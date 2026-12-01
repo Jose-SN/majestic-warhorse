@@ -1,5 +1,14 @@
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -68,6 +77,7 @@ type SpeechRecognitionResultEventLike = {
   imports: [CommonModule, FormsModule, NgTemplateOutlet],
   templateUrl: './ai-mode.component.html',
   styleUrl: './ai-mode.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiModeComponent implements OnInit, OnDestroy {
   readonly suggestions: AiModeSuggestion[] = AI_MODE_SUGGESTIONS;
@@ -122,7 +132,8 @@ export class AiModeComponent implements OnInit, OnDestroy {
   constructor(
     public commonService: CommonService,
     private chatApi: ChatApiService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -348,6 +359,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
           if (this.activeThreadId === threadId) {
             this.activeThreadId = null;
           }
+          this.cdr.markForCheck();
         },
         error: (err) => this.toastError(err, 'Could not delete conversation'),
       });
@@ -462,10 +474,12 @@ export class AiModeComponent implements OnInit, OnDestroy {
           this.threads = this.threads.map((item) =>
             item.id === thread!.id ? { ...thread! } : item
           );
+          this.cdr.markForCheck();
           this.toastError(err, 'Could not get an answer');
         },
         complete: () => {
           this.isSending = false;
+          this.cdr.markForCheck();
         },
       });
   }
@@ -536,6 +550,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
           content: draft.text,
         });
       }
+      this.cdr.markForCheck();
       this.toastError({ message: event.message }, event.message || 'Could not get an answer');
       return;
     }
@@ -583,6 +598,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
       item.id === previousId || item.id === nextId ? { ...thread } : item
     );
     this.activeThreadId = nextId;
+    this.cdr.markForCheck();
     queueMicrotask(() => this.scrollThreadToBottom());
   }
 
@@ -595,6 +611,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
       msg.id === messageId ? { ...msg, ...patch } : msg
     );
     this.threads = this.threads.map((item) => (item.id === thread.id ? { ...thread } : item));
+    this.cdr.markForCheck();
   }
 
   onPromptKeydown(event: KeyboardEvent): void {
@@ -637,9 +654,11 @@ export class AiModeComponent implements OnInit, OnDestroy {
                 : item;
             });
           }
+          this.cdr.markForCheck();
         },
         error: (err) => {
           this.loadingHistory = false;
+          this.cdr.markForCheck();
           this.toastError(err, 'Could not load chat history');
         },
       });
@@ -676,10 +695,12 @@ export class AiModeComponent implements OnInit, OnDestroy {
                 }
               : thread
           );
+          this.cdr.markForCheck();
           queueMicrotask(() => this.scrollThreadToBottom());
         },
         error: (err) => {
           this.loadingThread = false;
+          this.cdr.markForCheck();
           this.toastError(err, 'Could not load conversation');
         },
       });
@@ -787,6 +808,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
     if (!recognition) {
       this.speechSupported = false;
       this.voiceError = 'Speech recognition unavailable';
+      this.cdr.markForCheck();
       return;
     }
 
@@ -800,6 +822,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
 
     recognition.onstart = () => {
       this.isListening = true;
+      this.cdr.markForCheck();
     };
 
     recognition.onresult = (event) => {
@@ -819,6 +842,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
         this.appendToQuery(finalChunk.trim());
       }
       this.interimTranscript = interim.trim();
+      this.cdr.markForCheck();
     };
 
     recognition.onerror = (event) => {
@@ -831,20 +855,24 @@ export class AiModeComponent implements OnInit, OnDestroy {
         this.voiceError = `Voice error: ${code}`;
       }
       this.stopListening();
+      this.cdr.markForCheck();
     };
 
     recognition.onend = () => {
       this.isListening = false;
       this.stopAudioMeter();
+      this.cdr.markForCheck();
     };
 
     try {
       await this.startAudioMeter();
       recognition.start();
       this.isListening = true;
+      this.cdr.markForCheck();
     } catch {
       this.voiceError = 'Could not start microphone';
       this.stopListening(true);
+      this.cdr.markForCheck();
     }
   }
 
@@ -853,6 +881,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
     this.recognition = null;
     this.isListening = false;
     this.stopAudioMeter();
+    this.cdr.markForCheck();
 
     if (!recognition) {
       return;
@@ -898,11 +927,13 @@ export class AiModeComponent implements OnInit, OnDestroy {
         }
         const rms = Math.sqrt(sum / data.length);
         this.audioLevel = Math.min(1, rms * 4);
+        this.cdr.markForCheck();
         this.levelRaf = requestAnimationFrame(tick);
       };
       this.levelRaf = requestAnimationFrame(tick);
     } catch {
       this.audioLevel = 0;
+      this.cdr.markForCheck();
     }
   }
 
