@@ -1,5 +1,13 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, skip, takeUntil } from 'rxjs';
@@ -29,6 +37,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
   imports: [FormsModule, CommonModule, RouterLink, StarRatingModule],
   templateUrl: './dashboard-overview.component.html',
   styleUrl: './dashboard-overview.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardOverviewComponent implements OnDestroy {
   public isMobileNav = false;
@@ -90,7 +99,8 @@ export class DashboardOverviewComponent implements OnDestroy {
     private favoritesApiService: FavoritesApiService,
     private router: Router,
     private demoModeService: DemoModeService,
-    private brandingService: BrandingService
+    private brandingService: BrandingService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -99,6 +109,7 @@ export class DashboardOverviewComponent implements OnDestroy {
     this.brandLogo = this.brandingService.displayLogoUrl();
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
       this.brandLogo = this.brandingService.displayLogoUrl(branding);
+      this.cdr.markForCheck();
     });
 
     this.demoModeService.demoLoading$.pipe(takeUntil(this.destroy$)).subscribe((loading) => {
@@ -106,6 +117,7 @@ export class DashboardOverviewComponent implements OnDestroy {
         this.viewModel = createEmptyDashboardViewModel();
         this.recommendationIndex = 0;
         this.carouselOffset = 0;
+        this.cdr.markForCheck();
       }
     });
 
@@ -116,6 +128,7 @@ export class DashboardOverviewComponent implements OnDestroy {
       } else {
         this.setCoursesContentLoading(false);
       }
+      this.cdr.markForCheck();
     });
 
     this.commonService
@@ -125,6 +138,7 @@ export class DashboardOverviewComponent implements OnDestroy {
         this.searchText = searchText ?? '';
         this.recommendationIndex = 0;
         this.carouselOffset = 0;
+        this.cdr.markForCheck();
       });
 
     if (!this.demoModeService.isDemoMode) {
@@ -144,6 +158,7 @@ export class DashboardOverviewComponent implements OnDestroy {
     );
     this.getCurrentTime();
     this.refreshDashboardView();
+    this.cdr.markForCheck();
   }
 
   private refreshDashboardView(): void {
@@ -760,6 +775,7 @@ export class DashboardOverviewComponent implements OnDestroy {
           );
           if (favoriteIds.size === 0) {
             this.favoriteCourses = [];
+            this.cdr.markForCheck();
             return;
           }
           try {
@@ -768,9 +784,11 @@ export class DashboardOverviewComponent implements OnDestroy {
           } catch {
             this.favoriteCourses = [];
           }
+          this.cdr.markForCheck();
         },
         error: () => {
           this.favoriteCourses = [];
+          this.cdr.markForCheck();
         },
       });
   }
@@ -851,6 +869,7 @@ export class DashboardOverviewComponent implements OnDestroy {
       this.coursesLoading = false;
       this.coursesLoaded = true;
       this.setCoursesContentLoading(false);
+      this.cdr.markForCheck();
     }
   }
 
@@ -928,6 +947,7 @@ export class DashboardOverviewComponent implements OnDestroy {
     if (!this.demoModeService.isDemoMode) {
       this.applyStatWidgetsFromOverview();
     }
+    this.cdr.markForCheck();
   }
 
   get chartLinePath(): string {
