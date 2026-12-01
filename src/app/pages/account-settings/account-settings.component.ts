@@ -17,11 +17,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { decodeText } from 'src/app/shared/utils/utils';
 
 @Component({
-  selector: 'app-account-settings',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './account-settings.component.html',
-  styleUrl: './account-settings.component.scss',
+    selector: 'app-account-settings',
+    imports: [CommonModule, ReactiveFormsModule],
+    templateUrl: './account-settings.component.html',
+    styleUrl: './account-settings.component.scss'
 })
 export class AccountSettingsComponent implements OnInit, OnDestroy {
   public getPasswordError: (arg1: FormGroup, arg2: string) => boolean;

@@ -36,11 +36,10 @@ type LibraryTab = { id: LibraryTabId; label: string };
 type UsageFilterOption = { id: LibraryUsageFilter; label: string };
 
 @Component({
-  selector: 'app-library-page',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
-  templateUrl: './library-page.component.html',
-  styleUrl: './library-page.component.scss',
+    selector: 'app-library-page',
+    imports: [CommonModule, FormsModule, RouterModule],
+    templateUrl: './library-page.component.html',
+    styleUrl: './library-page.component.scss'
 })
 export class LibraryPageComponent implements OnInit, OnDestroy {
   readonly homeRoute = DASHBOARD_NAV_ROUTES.overview;

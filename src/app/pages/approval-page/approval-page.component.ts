@@ -8,11 +8,10 @@ import { StudentApprovalListComponent } from '../student-approval-list/student-a
 export type ApprovalTab = 'teachers' | 'students';
 
 @Component({
-  selector: 'app-approval-page',
-  standalone: true,
-  imports: [ApprovalListComponent, StudentApprovalListComponent],
-  templateUrl: './approval-page.component.html',
-  styleUrl: './approval-page.component.scss',
+    selector: 'app-approval-page',
+    imports: [ApprovalListComponent, StudentApprovalListComponent],
+    templateUrl: './approval-page.component.html',
+    styleUrl: './approval-page.component.scss'
 })
 export class ApprovalPageComponent implements OnInit, OnDestroy {
   activeTab: ApprovalTab = 'teachers';

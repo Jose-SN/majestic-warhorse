@@ -22,11 +22,10 @@ import { AppBranding } from 'src/app/core/branding/branding.model';
 import { OAuthService } from 'src/app/core/auth/oauth.service';
 
 @Component({
-  selector: 'app-registration-page',
-  standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, CommonModule, RouterModule],
-  templateUrl: './registration-page.component.html',
-  styleUrl: './registration-page.component.scss',
+    selector: 'app-registration-page',
+    imports: [FormsModule, ReactiveFormsModule, CommonModule, RouterModule],
+    templateUrl: './registration-page.component.html',
+    styleUrl: './registration-page.component.scss'
 })
 export class RegistrationPageComponent implements OnDestroy, OnInit {
   @HostBinding('class.signup-standalone')

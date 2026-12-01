@@ -12,11 +12,10 @@ import {
 } from './data/pricing.data';
 
 @Component({
-  selector: 'app-pricing-page',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './pricing-page.component.html',
-  styleUrl: './pricing-page.component.scss',
+    selector: 'app-pricing-page',
+    imports: [CommonModule],
+    templateUrl: './pricing-page.component.html',
+    styleUrl: './pricing-page.component.scss'
 })
 export class PricingPageComponent {
   readonly plans = PRICING_PLANS;

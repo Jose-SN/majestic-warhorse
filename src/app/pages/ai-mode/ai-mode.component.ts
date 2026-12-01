@@ -71,11 +71,10 @@ type SpeechRecognitionResultEventLike = {
 };
 
 @Component({
-  selector: 'app-ai-mode',
-  standalone: true,
-  imports: [CommonModule, FormsModule, NgTemplateOutlet],
-  templateUrl: './ai-mode.component.html',
-  styleUrl: './ai-mode.component.scss',
+    selector: 'app-ai-mode',
+    imports: [CommonModule, FormsModule, NgTemplateOutlet],
+    templateUrl: './ai-mode.component.html',
+    styleUrl: './ai-mode.component.scss'
 })
 export class AiModeComponent implements OnInit, OnDestroy {
   readonly suggestions: AiModeSuggestion[] = AI_MODE_SUGGESTIONS;

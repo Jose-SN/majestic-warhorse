@@ -9,11 +9,10 @@ import { ApproveTeacherService } from './approve-teacher.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 
 @Component({
-  selector: 'app-approval-list',
-  standalone: true,
-  imports: [SearchFilterPipe],
-  templateUrl: './approval-list.component.html',
-  styleUrl: './approval-list.component.scss',
+    selector: 'app-approval-list',
+    imports: [SearchFilterPipe],
+    templateUrl: './approval-list.component.html',
+    styleUrl: './approval-list.component.scss'
 })
 export class ApprovalListComponent implements OnInit, OnDestroy {
   @Input() embedded = false;

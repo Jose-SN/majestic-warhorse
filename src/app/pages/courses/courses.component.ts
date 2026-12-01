@@ -14,11 +14,10 @@ import { StarRatingModule } from 'angular-star-rating';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 
 @Component({
-  selector: 'app-courses',
-  standalone: true,
-  imports: [FormsModule, CommonModule, SearchFilterPipe, StarRatingModule],
-  templateUrl: './courses.component.html',
-  styleUrl: './courses.component.scss',
+    selector: 'app-courses',
+    imports: [FormsModule, CommonModule, SearchFilterPipe, StarRatingModule],
+    templateUrl: './courses.component.html',
+    styleUrl: './courses.component.scss'
 })
 export class CoursesComponent {
   public profileUrl: string = '';

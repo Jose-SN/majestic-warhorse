@@ -18,11 +18,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 
 @Component({
-  selector: 'app-view-assigned-students',
-  standalone: true,
-  imports: [FormsModule, CommonModule],
-  templateUrl: './view-assigned-students.component.html',
-  styleUrl: './view-assigned-students.component.scss',
+    selector: 'app-view-assigned-students',
+    imports: [FormsModule, CommonModule],
+    templateUrl: './view-assigned-students.component.html',
+    styleUrl: './view-assigned-students.component.scss'
 })
 export class ViewAssignedStudentsComponent implements OnInit, OnDestroy {
   studentsList: RosterDisplayUser[] = [];

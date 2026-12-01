@@ -13,18 +13,17 @@ import { DASHBOARD_NAV_ROUTES, DASHBOARD_TECHNICAL_BACKDROP_SEGMENTS, isDashboar
 import { BannerComponent } from 'src/app/shared/banner/banner.component';
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [
-    FormsModule,
-    CommonModule,
-    RouterModule,
-    DashboardSidepanelComponent,
-    CommonSearchProfileComponent,
-    BannerComponent,
-  ],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss',
+    selector: 'app-dashboard',
+    imports: [
+        FormsModule,
+        CommonModule,
+        RouterModule,
+        DashboardSidepanelComponent,
+        CommonSearchProfileComponent,
+        BannerComponent,
+    ],
+    templateUrl: './dashboard.component.html',
+    styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   public isMobileNav = false;

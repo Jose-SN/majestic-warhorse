@@ -14,11 +14,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 
 @Component({
-  selector: 'app-invite-teacher',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
-  templateUrl: './invite-teacher.component.html',
-  styleUrl: './invite-teacher.component.scss',
+    selector: 'app-invite-teacher',
+    imports: [CommonModule, ReactiveFormsModule, RouterModule],
+    templateUrl: './invite-teacher.component.html',
+    styleUrl: './invite-teacher.component.scss'
 })
 export class InviteTeacherComponent implements OnDestroy {
   readonly navRoutes = DASHBOARD_NAV_ROUTES;

@@ -4,11 +4,10 @@ import { IAttachmentObjectInfo } from 'src/app/pages/course-upload/model/file-ob
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
-  selector: 'app-attachment-accordion',
-  standalone: true,
-  imports: [],
-  templateUrl: './attachment-accordion.component.html',
-  styleUrl: './attachment-accordion.component.scss',
+    selector: 'app-attachment-accordion',
+    imports: [],
+    templateUrl: './attachment-accordion.component.html',
+    styleUrl: './attachment-accordion.component.scss'
 })
 export class AttachmentAccordionComponent {
   @Input() attachmentList: IAttachmentObjectInfo[] = [];

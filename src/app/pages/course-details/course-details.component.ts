@@ -37,20 +37,19 @@ import { firstValueFrom } from 'rxjs';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
 @Component({
-  selector: 'app-course-detils',
-  standalone: true,
-  imports: [
-    FormsModule,
-    CommonModule,
-    VideoPlayerComponent,
-    StarRatingModule,
-    CommonSearchProfileComponent,
-    QuestionnaireComponent,
-    AssessmentAnswersComponent,
-    StudentAssessmentComponent,
-  ],
-  templateUrl: './course-details.component.html',
-  styleUrl: './course-details.component.scss',
+    selector: 'app-course-detils',
+    imports: [
+        FormsModule,
+        CommonModule,
+        VideoPlayerComponent,
+        StarRatingModule,
+        CommonSearchProfileComponent,
+        QuestionnaireComponent,
+        AssessmentAnswersComponent,
+        StudentAssessmentComponent,
+    ],
+    templateUrl: './course-details.component.html',
+    styleUrl: './course-details.component.scss'
 })
 export class CourseDetailsComponent {
   public mobMenu: boolean = false;

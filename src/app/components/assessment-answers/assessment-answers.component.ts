@@ -55,11 +55,10 @@ export interface AnswerAttemptRow {
 }
 
 @Component({
-  selector: 'app-assessment-answers',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './assessment-answers.component.html',
-  styleUrl: './assessment-answers.component.scss',
+    selector: 'app-assessment-answers',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './assessment-answers.component.html',
+    styleUrl: './assessment-answers.component.scss'
 })
 export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy {
   @Input() courseId: string = '';

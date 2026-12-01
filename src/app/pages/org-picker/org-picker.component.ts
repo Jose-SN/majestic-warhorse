@@ -11,11 +11,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { decodeText } from 'src/app/shared/utils/utils';
 
 @Component({
-  selector: 'app-org-picker',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './org-picker.component.html',
-  styleUrl: './org-picker.component.scss',
+    selector: 'app-org-picker',
+    imports: [CommonModule],
+    templateUrl: './org-picker.component.html',
+    styleUrl: './org-picker.component.scss'
 })
 export class OrgPickerComponent implements OnInit {
   organizations: UserOrganizationEntry[] = [];

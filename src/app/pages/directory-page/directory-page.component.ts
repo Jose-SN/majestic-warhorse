@@ -11,11 +11,10 @@ import { StudentsListComponent } from '../students-list/students-list.component'
 export type DirectoryTab = 'teachers' | 'students';
 
 @Component({
-  selector: 'app-directory-page',
-  standalone: true,
-  imports: [TeachersListComponent, StudentsListComponent],
-  templateUrl: './directory-page.component.html',
-  styleUrl: './directory-page.component.scss',
+    selector: 'app-directory-page',
+    imports: [TeachersListComponent, StudentsListComponent],
+    templateUrl: './directory-page.component.html',
+    styleUrl: './directory-page.component.scss'
 })
 export class DirectoryPageComponent implements OnInit, OnDestroy {
   activeTab: DirectoryTab = 'teachers';

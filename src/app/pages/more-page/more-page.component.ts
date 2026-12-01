@@ -14,11 +14,10 @@ export interface MoreNavItem {
 }
 
 @Component({
-  selector: 'app-more-page',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
-  templateUrl: './more-page.component.html',
-  styleUrl: './more-page.component.scss',
+    selector: 'app-more-page',
+    imports: [CommonModule, RouterModule],
+    templateUrl: './more-page.component.html',
+    styleUrl: './more-page.component.scss'
 })
 export class MorePageComponent {
   readonly homeRoute = DASHBOARD_NAV_ROUTES.overview;

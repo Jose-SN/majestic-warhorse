@@ -11,11 +11,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 
 @Component({
-  selector: 'app-customize-app',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './customize-app.component.html',
-  styleUrl: './customize-app.component.scss',
+    selector: 'app-customize-app',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './customize-app.component.html',
+    styleUrl: './customize-app.component.scss'
 })
 export class CustomizeAppComponent implements OnInit, OnDestroy {
   @Input() embedded = false;

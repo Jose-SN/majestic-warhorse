@@ -10,11 +10,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { IQuestion, IQuestionCreate, IQuestionOption } from './model/question.model';
 
 @Component({
-  selector: 'app-questionnaire',
-  standalone: true,
-  imports: [FormsModule, CommonModule],
-  templateUrl: './questionnaire.component.html',
-  styleUrl: './questionnaire.component.scss',
+    selector: 'app-questionnaire',
+    imports: [FormsModule, CommonModule],
+    templateUrl: './questionnaire.component.html',
+    styleUrl: './questionnaire.component.scss'
 })
 export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   @Input() courseId: string = '';

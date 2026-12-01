@@ -3,11 +3,10 @@ import { IModelInfo } from '../common-dialog/model/popupmodel';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-file-viwer',
-  standalone: true,
-  imports: [],
-  templateUrl: './file-viwer.component.html',
-  styleUrl: './file-viwer.component.scss',
+    selector: 'app-file-viwer',
+    imports: [],
+    templateUrl: './file-viwer.component.html',
+    styleUrl: './file-viwer.component.scss'
 })
 export class FileViwerComponent {
   @Input() popupModelInfo: IModelInfo = {} as IModelInfo;

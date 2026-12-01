@@ -29,11 +29,10 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
 const SIDEBAR_COLLAPSED_KEY = 'mw-sidebar-collapsed';
 
 @Component({
-  selector: 'app-dashboard-sidepanel',
-  standalone: true,
-  imports: [FormsModule, CommonModule, RouterModule],
-  templateUrl: './dashboard-sidepanel.component.html',
-  styleUrl: './dashboard-sidepanel.component.scss',
+    selector: 'app-dashboard-sidepanel',
+    imports: [FormsModule, CommonModule, RouterModule],
+    templateUrl: './dashboard-sidepanel.component.html',
+    styleUrl: './dashboard-sidepanel.component.scss'
 })
 export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   @Input() navDisabled = false;

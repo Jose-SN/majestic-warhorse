@@ -25,11 +25,10 @@ import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
 @Component({
-  selector: 'app-dashboard-overview',
-  standalone: true,
-  imports: [FormsModule, CommonModule, RouterLink, StarRatingModule],
-  templateUrl: './dashboard-overview.component.html',
-  styleUrl: './dashboard-overview.component.scss',
+    selector: 'app-dashboard-overview',
+    imports: [FormsModule, CommonModule, RouterLink, StarRatingModule],
+    templateUrl: './dashboard-overview.component.html',
+    styleUrl: './dashboard-overview.component.scss'
 })
 export class DashboardOverviewComponent implements OnDestroy {
   public isMobileNav = false;

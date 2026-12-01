@@ -16,11 +16,10 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
 import { AppBranding } from 'src/app/core/branding/branding.model';
 
 @Component({
-  selector: 'app-forgot-password',
-  standalone: true,
-  imports: [FormsModule, ReactiveFormsModule],
-  templateUrl: './forgot-password.component.html',
-  styleUrl: './forgot-password.component.scss',
+    selector: 'app-forgot-password',
+    imports: [FormsModule, ReactiveFormsModule],
+    templateUrl: './forgot-password.component.html',
+    styleUrl: './forgot-password.component.scss'
 })
 export class ForgotPasswordComponent implements OnInit, OnDestroy {
   public isFieldInvalid: (arg1: FormGroup, arg2: string) => boolean | undefined;

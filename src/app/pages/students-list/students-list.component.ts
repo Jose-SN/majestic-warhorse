@@ -8,11 +8,10 @@ import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 
 @Component({
-  selector: 'app-students-list',
-  standalone: true,
-  imports: [SearchFilterPipe],
-  templateUrl: './students-list.component.html',
-  styleUrl: './students-list.component.scss',
+    selector: 'app-students-list',
+    imports: [SearchFilterPipe],
+    templateUrl: './students-list.component.html',
+    styleUrl: './students-list.component.scss'
 })
 export class StudentsListComponent implements OnInit, OnDestroy {
   @Input() embedded = false;

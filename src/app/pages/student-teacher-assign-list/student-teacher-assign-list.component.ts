@@ -10,11 +10,10 @@ import { Subject, takeUntil } from 'rxjs';
 import { RosterDisplayUser, RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
 
 @Component({
-  selector: 'app-student-teacher-assign-list',
-  standalone: true,
-  imports: [CommonSearchProfileComponent, SearchFilterPipe],
-  templateUrl: './student-teacher-assign-list.component.html',
-  styleUrl: './student-teacher-assign-list.component.scss',
+    selector: 'app-student-teacher-assign-list',
+    imports: [CommonSearchProfileComponent, SearchFilterPipe],
+    templateUrl: './student-teacher-assign-list.component.html',
+    styleUrl: './student-teacher-assign-list.component.scss'
 })
 export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
   public profileUrl: string = '';

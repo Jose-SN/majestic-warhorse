@@ -9,11 +9,10 @@ import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.c
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
-  selector: 'app-how-it-works-page',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
-  templateUrl: './how-it-works-page.component.html',
-  styleUrl: './how-it-works-page.component.scss',
+    selector: 'app-how-it-works-page',
+    imports: [CommonModule, RouterModule],
+    templateUrl: './how-it-works-page.component.html',
+    styleUrl: './how-it-works-page.component.scss'
 })
 export class HowItWorksPageComponent implements OnInit, OnDestroy {
   @ViewChild('embedFrame') embedFrame?: ElementRef<HTMLIFrameElement>;

@@ -19,17 +19,16 @@ import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { StarRatingModule } from 'angular-star-rating';
 
 @Component({
-  selector: 'app-course-overview',
-  standalone: true,
-  imports: [
-    FormsModule,
-    CommonModule,
-    CommonSearchProfileComponent,
-    SearchFilterPipe,
-    StarRatingModule,
-  ],
-  templateUrl: './course-overview.component.html',
-  styleUrl: './course-overview.component.scss',
+    selector: 'app-course-overview',
+    imports: [
+        FormsModule,
+        CommonModule,
+        CommonSearchProfileComponent,
+        SearchFilterPipe,
+        StarRatingModule,
+    ],
+    templateUrl: './course-overview.component.html',
+    styleUrl: './course-overview.component.scss'
 })
 export class CourseOverviewComponent implements OnInit, OnDestroy {
   public mobMenu: boolean = false;

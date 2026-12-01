@@ -8,11 +8,10 @@ import { ApproveTeacherService } from '../approval-list/approve-teacher.service'
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 
 @Component({
-  selector: 'app-student-approval-list',
-  standalone: true,
-  imports: [SearchFilterPipe],
-  templateUrl: './student-approval-list.component.html',
-  styleUrl: './student-approval-list.component.scss',
+    selector: 'app-student-approval-list',
+    imports: [SearchFilterPipe],
+    templateUrl: './student-approval-list.component.html',
+    styleUrl: './student-approval-list.component.scss'
 })
 export class StudentApprovalListComponent implements OnInit, OnDestroy {
   @Input() embedded = false;

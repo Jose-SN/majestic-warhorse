@@ -9,11 +9,10 @@ import { CustomizeAppComponent } from '../customize-app/customize-app.component'
 export type SettingsTab = 'account' | 'customize';
 
 @Component({
-  selector: 'app-settings-page',
-  standalone: true,
-  imports: [AccountSettingsComponent, CustomizeAppComponent],
-  templateUrl: './settings-page.component.html',
-  styleUrl: './settings-page.component.scss',
+    selector: 'app-settings-page',
+    imports: [AccountSettingsComponent, CustomizeAppComponent],
+    templateUrl: './settings-page.component.html',
+    styleUrl: './settings-page.component.scss'
 })
 export class SettingsPageComponent implements OnInit, OnDestroy {
   activeTab: SettingsTab = 'account';

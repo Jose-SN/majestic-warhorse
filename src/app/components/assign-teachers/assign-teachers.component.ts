@@ -10,11 +10,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
 
 @Component({
-  selector: 'app-assign-teachers',
-  standalone: true,
-  imports: [FormsModule],
-  templateUrl: './assign-teachers.component.html',
-  styleUrl: './assign-teachers.component.scss',
+    selector: 'app-assign-teachers',
+    imports: [FormsModule],
+    templateUrl: './assign-teachers.component.html',
+    styleUrl: './assign-teachers.component.scss'
 })
 export class AssignTeachersComponent implements OnInit, OnDestroy {
   teachersList: UserModel[] = [];

@@ -29,11 +29,10 @@ import { NgxSpinnerService } from 'ngx-spinner';
 type RightPaneTab = 'preview' | 'recent';
 
 @Component({
-  selector: 'app-course-upload',
-  standalone: true,
-  imports: [FormsModule, CommonModule, ProgressBarComponent, VideoPlayerComponent],
-  templateUrl: './course-upload.component.html',
-  styleUrl: './course-upload.component.scss',
+    selector: 'app-course-upload',
+    imports: [FormsModule, CommonModule, ProgressBarComponent, VideoPlayerComponent],
+    templateUrl: './course-upload.component.html',
+    styleUrl: './course-upload.component.scss'
 })
 export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   public mobMenu: boolean = false;

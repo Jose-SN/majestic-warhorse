@@ -17,11 +17,10 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
 import { AppBranding } from 'src/app/core/branding/branding.model';
 
 @Component({
-  selector: 'app-login-page',
-  standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterModule],
-  templateUrl: './login-page.component.html',
-  styleUrl: './login-page.component.scss',
+    selector: 'app-login-page',
+    imports: [FormsModule, ReactiveFormsModule, RouterModule],
+    templateUrl: './login-page.component.html',
+    styleUrl: './login-page.component.scss'
 })
 export class LoginPageComponent implements OnInit, OnDestroy {
   public loginForm!: FormGroup;

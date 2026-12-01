@@ -6,11 +6,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { UserRoleApiService } from 'src/app/services/api-service/user-role-api.service';
 
 @Component({
-  selector: 'app-approval-pending',
-  standalone: true,
-  imports: [RouterModule],
-  templateUrl: './approval-pending.component.html',
-  styleUrl: './approval-pending.component.scss',
+    selector: 'app-approval-pending',
+    imports: [RouterModule],
+    templateUrl: './approval-pending.component.html',
+    styleUrl: './approval-pending.component.scss'
 })
 export class ApprovalPendingComponent implements OnInit, OnDestroy {
   infoMessage = '';

@@ -17,11 +17,10 @@ import { ThemeService } from 'src/app/core/theme/theme.service';
 import { AppThemeMode, ThemeOption } from 'src/app/core/theme/theme.model';
 
 @Component({
-  selector: 'app-search-profile',
-  standalone: true,
-  imports: [FormsModule, CommonModule],
-  templateUrl: './common-search-profile.component.html',
-  styleUrl: './common-search-profile.component.scss'
+    selector: 'app-search-profile',
+    imports: [FormsModule, CommonModule],
+    templateUrl: './common-search-profile.component.html',
+    styleUrl: './common-search-profile.component.scss'
 })
 export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   public isMobileNav = false;

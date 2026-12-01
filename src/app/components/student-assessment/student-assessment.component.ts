@@ -17,11 +17,10 @@ import {
 // import { AnswerHistoryItem } from 'src/app/pages/questionnaire/model/answer.model';
 
 @Component({
-  selector: 'app-student-assessment',
-  standalone: true,
-  imports: [FormsModule, CommonModule],
-  templateUrl: './student-assessment.component.html',
-  styleUrl: './student-assessment.component.scss',
+    selector: 'app-student-assessment',
+    imports: [FormsModule, CommonModule],
+    templateUrl: './student-assessment.component.html',
+    styleUrl: './student-assessment.component.scss'
 })
 export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy {
   @Input() courseId: string = '';
