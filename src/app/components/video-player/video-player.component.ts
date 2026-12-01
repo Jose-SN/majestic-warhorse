@@ -1,5 +1,6 @@
 import {
   AfterViewChecked,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   Input,
@@ -133,6 +134,7 @@ function loadVimeoApi(): Promise<void> {
   imports: [],
   templateUrl: './video-player.component.html',
   styleUrl: './video-player.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
   mode: VideoPlayerMode = 'file';
