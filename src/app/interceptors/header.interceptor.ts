@@ -27,7 +27,6 @@ export class HeaderInterceptors implements HttpInterceptor {
     }
     if (appId) {
       headers['x-app-id'] = appId;
-      headers['app_id'] = appId;
     }
     const clonedRequest = Object.keys(headers).length > 0
       ? req.clone({ setHeaders: headers })

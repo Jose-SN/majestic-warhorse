@@ -399,7 +399,6 @@ export class ChatApiService {
     }
     if (appId) {
       headers['x-app-id'] = appId;
-      headers['app_id'] = appId;
     }
 
     let res: Response;
