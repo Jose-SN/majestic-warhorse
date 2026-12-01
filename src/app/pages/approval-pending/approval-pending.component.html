@@ -40,7 +40,7 @@
           <div class="ap-status-board__item">
             <div class="ap-status-board__label">Status</div>
             <div class="ap-status-board__value ap-status-board__value--secondary">
-              <span class="ap-status-board__dot" [class.ap-status-board__dot--active]="isPolling || isRefreshing"></span>
+              <span class="ap-status-board__dot" [class.ap-status-board__dot--active]="isPolling() || isRefreshing()"></span>
               {{ queueStatusLabel }}
             </div>
           </div>
@@ -55,11 +55,11 @@
             type="button"
             class="ap-actions__refresh"
             (click)="refreshStatus()"
-            [disabled]="isRefreshing"
+            [disabled]="isRefreshing()"
           >
             <span
               class="material-symbols-outlined"
-              [class.ap-actions__refresh-icon--spin]="isRefreshing"
+              [class.ap-actions__refresh-icon--spin]="isRefreshing()"
             >
               sync
             </span>

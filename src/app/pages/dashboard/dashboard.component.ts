@@ -1,11 +1,11 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { DashboardSidepanelComponent } from 'src/app/components/dashboard-sidepanel/dashboard-sidepanel.component';
 import { DashboardService } from './dashboard.service';
 import { ICourseList } from '../courses/modal/course-list';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, filter, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
 import { AssignTeacherService } from 'src/app/components/assign-teachers/assign-teacher.service';
@@ -23,12 +23,15 @@ import { BannerComponent } from 'src/app/shared/banner/banner.component';
         BannerComponent,
     ],
     templateUrl: './dashboard.component.html',
-    styleUrl: './dashboard.component.scss'
+    styleUrl: './dashboard.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   public isMobileNav = false;
   public infoMessage: string = '';
   public sidebarCollapsed = false;
+  /** Tracks the active URL so route-derived views recompute under OnPush. */
+  private readonly currentUrl = signal('');
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -45,11 +48,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   get isApprovalPendingRoute(): boolean {
-    return this.router.url.includes(DASHBOARD_NAV_ROUTES.approvalPending);
+    return this.currentUrl().includes(DASHBOARD_NAV_ROUTES.approvalPending);
   }
 
   get showTechnicalBackdrop(): boolean {
-    return isDashboardNavActive(this.router.url, DASHBOARD_TECHNICAL_BACKDROP_SEGMENTS);
+    return isDashboardNavActive(this.currentUrl(), DASHBOARD_TECHNICAL_BACKDROP_SEGMENTS);
   }
 
   ngOnInit(): void {
@@ -57,6 +60,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.router.navigate(['/org-picker']);
       return;
     }
+
+    this.currentUrl.set(this.router.url);
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((event) => this.currentUrl.set(event.urlAfterRedirects));
 
     this.dashboardService
       .getCourseDetailsInfo()
@@ -112,7 +123,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   isMobileNavActive(section: 'overview' | 'courses' | 'network' | 'more' | 'ai-mode'): boolean {
-    const url = this.router.url;
+    const url = this.currentUrl();
     switch (section) {
       case 'overview':
         return (

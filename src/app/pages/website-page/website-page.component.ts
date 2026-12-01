@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterModule } from '@angular/router';
@@ -13,12 +13,13 @@ import { CommonService } from 'src/app/shared/services/common.service';
   imports: [RouterModule],
   templateUrl: './website-page.component.html',
   styleUrl: './website-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WebsitePageComponent implements OnInit, OnDestroy {
   readonly embedFrame = viewChild<ElementRef<HTMLIFrameElement>>('embedFrame');
 
   readonly embedUrl: SafeResourceUrl;
-  appName = 'PetaxAI Learning';
+  readonly appName = signal('PetaxAI Learning');
   isLoggedIn = false;
   canCustomize = false;
   private destroy$ = new Subject<void>();
@@ -42,7 +43,7 @@ export class WebsitePageComponent implements OnInit, OnDestroy {
       this.isLoggedIn && this.commonService.loginedUserInfo?.role === 'organization';
 
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
-      this.appName = branding.appName || this.appName;
+      this.appName.set(branding.appName || this.appName());
       if (this.frameReady) {
         this.pushBranding();
       }

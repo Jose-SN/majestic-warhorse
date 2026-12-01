@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { interval, Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -9,12 +9,13 @@ import { UserRoleApiService } from 'src/app/services/api-service/user-role-api.s
     selector: 'app-approval-pending',
     imports: [RouterModule],
     templateUrl: './approval-pending.component.html',
-    styleUrl: './approval-pending.component.scss'
+    styleUrl: './approval-pending.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ApprovalPendingComponent implements OnInit, OnDestroy {
   infoMessage = '';
-  isPolling = false;
-  isRefreshing = false;
+  readonly isPolling = signal(false);
+  readonly isRefreshing = signal(false);
   readonly defaultMessage =
     'Please wait for an administrator to approve your access to PetaxAI Learning. You will be notified once your account is ready.';
 
@@ -82,30 +83,30 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
   }
 
   get queueStatusLabel(): string {
-    if (this.isRefreshing) {
+    if (this.isRefreshing()) {
       return 'Checking…';
     }
-    if (this.isPolling) {
+    if (this.isPolling()) {
       return 'Waiting for admin';
     }
     return 'Under review';
   }
 
   refreshStatus(): void {
-    if (this.isRefreshing) {
+    if (this.isRefreshing()) {
       return;
     }
 
-    this.isRefreshing = true;
+    this.isRefreshing.set(true);
     void this.checkOverviewAndNavigate().finally(() => {
       window.setTimeout(() => {
-        this.isRefreshing = false;
+        this.isRefreshing.set(false);
       }, 1200);
     });
   }
 
   private startApprovalPolling(): void {
-    this.isPolling = true;
+    this.isPolling.set(true);
     interval(this.pollIntervalMs)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
@@ -149,7 +150,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
         message: "You're approved. Redirecting to your dashboard.",
         messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
       });
-      this.isPolling = false;
+      this.isPolling.set(false);
       await this.router.navigate(['/dashboard']);
       return true;
     } catch {
