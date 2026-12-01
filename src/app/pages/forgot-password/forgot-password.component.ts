@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -19,7 +19,8 @@ import { AppBranding } from 'src/app/core/branding/branding.model';
     selector: 'app-forgot-password',
     imports: [FormsModule, ReactiveFormsModule],
     templateUrl: './forgot-password.component.html',
-    styleUrl: './forgot-password.component.scss'
+    styleUrl: './forgot-password.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ForgotPasswordComponent implements OnInit, OnDestroy {
   public isFieldInvalid: (arg1: FormGroup, arg2: string) => boolean | undefined;
@@ -29,12 +30,12 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
   public otpForm!: FormGroup;
   private formValidator = new FormValidators();
   private destroy$ = new Subject<void>();
-  public showOtpSection: boolean = false;
+  readonly showOtpSection = signal(false);
   public heroTransform = 'scale(1.05)';
   private selectedAccountType: string = 'user';
-  public brandLogo = '';
-  public appName = '';
-  public tagline = '';
+  readonly brandLogo = signal('');
+  readonly appName = signal('');
+  readonly tagline = signal('');
 
   constructor(
     private formGroup: FormBuilder,
@@ -69,9 +70,9 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
   }
 
   private applyBrand(branding: AppBranding): void {
-    this.brandLogo = this.brandingService.displayLogoUrl(branding);
-    this.appName = branding.appName;
-    this.tagline = branding.tagline;
+    this.brandLogo.set(this.brandingService.displayLogoUrl(branding));
+    this.appName.set(branding.appName);
+    this.tagline.set(branding.tagline);
   }
 
   onSubmit() {
@@ -92,24 +93,24 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
             this.otpForm.get('email')?.disable();
             this.otpForm.get('userId')?.setValue(data.data.userId || data.data.otpData.user_id || '');
             this.otpForm.get('password')?.setValue(resetPasswordForm.password);
-            this.showOtpSection = true;
+            this.showOtpSection.set(true);
           }, 1000);
         } else {
-          this.showOtpSection = false;
+          this.showOtpSection.set(false);
           this.commonService.openToaster({
             message: 'Error while sending OTP.',
             messageType: TOASTER_MESSAGE_TYPE.ERROR,
           });
         }
       }).catch(() => {
-        this.showOtpSection = false;
+        this.showOtpSection.set(false);
         this.commonService.openToaster({
           message: 'Error while updating password.',
           messageType: TOASTER_MESSAGE_TYPE.ERROR,
         });
       })
     } else {
-      this.showOtpSection = false;
+      this.showOtpSection.set(false);
       console.error('Form is invalid');
       this.resetPasswordForm.markAllAsTouched();
     }
@@ -155,7 +156,7 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
     }
   }
   gotoForgotPassword() {
-    this.showOtpSection = false;
+    this.showOtpSection.set(false);
   }
   gotToLoginPage() {
     this.router.navigate(['/login']);

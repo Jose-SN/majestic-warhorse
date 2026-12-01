@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, OnDestroy, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, OnDestroy, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -14,10 +14,11 @@ import { RosterDisplayService } from 'src/app/services/api-service/roster-displa
   imports: [FormsModule],
   templateUrl: './assign-teachers.component.html',
   styleUrl: './assign-teachers.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssignTeachersComponent implements OnInit, OnDestroy {
-  teachersList: UserModel[] = [];
-  selectedTeachers: string[] = [];
+  readonly teachersList = signal<UserModel[]>([]);
+  readonly selectedTeachers = signal<string[]>([]);
   selectedItems: UserModel[] = [];
   dropdownSettings: any = {};
   readonly popupModelInfo = input<IModelInfo>({} as IModelInfo);
@@ -49,7 +50,7 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
     const orgId = sessionStorage.getItem('organization_id') || '';
     if (orgId) {
       this.rosterDisplay.loadTeachers(orgId, 'active').then((teachers) => {
-        this.teachersList = teachers;
+        this.teachersList.set(teachers);
       });
     }
     this.loadAssignedTeachers();
@@ -75,7 +76,7 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
             teacherIds = responseData.teacher_ids;
           }
 
-          this.selectedTeachers = [...teacherIds];
+          this.selectedTeachers.set([...teacherIds]);
         },
       });
   }
@@ -103,14 +104,11 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
     const isChecked = input.checked;
     const teacherId = this.getTeacherId(teacher);
     if (isChecked) {
-      if (!this.selectedTeachers.includes(teacherId)) {
-        this.selectedTeachers.push(teacherId);
-      }
+      this.selectedTeachers.update((list) =>
+        list.includes(teacherId) ? list : [...list, teacherId]
+      );
     } else {
-      const index = this.selectedTeachers.indexOf(teacherId);
-      if (index > -1) {
-        this.selectedTeachers.splice(index, 1);
-      }
+      this.selectedTeachers.update((list) => list.filter((id) => id !== teacherId));
     }
   }
 
@@ -119,7 +117,7 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
     const payload = [
       {
         student_id: studentId,
-        teacher_ids: this.selectedTeachers,
+        teacher_ids: this.selectedTeachers(),
       },
     ];
 

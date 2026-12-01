@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { UserModel } from '../login-page/model/user-model';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -17,15 +17,16 @@ import {
   imports: [CommonSearchProfileComponent, SearchFilterPipe],
   templateUrl: './student-teacher-assign-list.component.html',
   styleUrl: './student-teacher-assign-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
   public profileUrl: string = '';
   public mobMenu: boolean = false;
-  public studentList: RosterDisplayUser[] = [];
+  readonly studentList = signal<RosterDisplayUser[]>([]);
   public showSliderView: boolean = false;
   private destroy$ = new Subject<void>();
   private editedStudent: RosterDisplayUser = {} as RosterDisplayUser;
-  public searchText: string = '';
+  readonly searchText = signal('');
   readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
 
   constructor(
@@ -53,7 +54,7 @@ export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
       .getCommonSearchText()
       .pipe(takeUntil(this.destroy$))
       .subscribe((searchText) => {
-        this.searchText = searchText;
+        this.searchText.set(searchText);
       });
     this.dashboardService.getAllUsers();
   }
@@ -83,7 +84,7 @@ export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
     const orgId = sessionStorage.getItem('organization_id') || '';
     if (!orgId) return;
     this.rosterDisplay.loadStudents(orgId, 'active').then((students) => {
-      this.studentList = students;
+      this.studentList.set(students);
     });
   }
 
