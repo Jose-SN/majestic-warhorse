@@ -1,4 +1,12 @@
-import { Component, ElementRef, OnInit, Input, ChangeDetectorRef, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  Input,
+  ChangeDetectorRef,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -51,6 +59,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
   ],
   templateUrl: './course-details.component.html',
   styleUrl: './course-details.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CourseDetailsComponent {
   public mobMenu: boolean = false;
@@ -113,6 +122,7 @@ export class CourseDetailsComponent {
     this.brandLogo = this.brandingService.displayLogoUrl();
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
       this.brandLogo = this.brandingService.displayLogoUrl(branding);
+      this.cdr.markForCheck();
     });
     // Get selected course from route state
     const navigation = this.router.getCurrentNavigation();
@@ -149,6 +159,7 @@ export class CourseDetailsComponent {
     });
     this.checkActiveVideoStatus();
     this.checkCourseRatingStatus();
+    this.cdr.markForCheck();
     this.courseDetailsService
       .getReconfigurationHandler()
       .pipe(takeUntil(this.destroy$))
@@ -164,6 +175,7 @@ export class CourseDetailsComponent {
       chapterDetails?.fileDetails?.forEach(async (fileDetails) => {
         const time = await this.videoDurationService.getVideoDuration(fileDetails.fileURL);
         fileDetails.videoDuration = this.commonService.formatTime(time);
+        this.cdr.markForCheck();
       });
     });
     // this.checkAssesmentView();
@@ -171,6 +183,7 @@ export class CourseDetailsComponent {
     await this.ensureAuthorDirectory();
     await this.loadTeacherDetails();
     await this.loadDiscussions();
+    this.cdr.markForCheck();
   }
 
   private async ensureAuthorDirectory(): Promise<void> {
@@ -214,6 +227,7 @@ export class CourseDetailsComponent {
     }
 
     this.discussionsLoading = true;
+    this.cdr.markForCheck();
     try {
       const organizationId =
         sessionStorage.getItem('organization_id') ||
@@ -241,6 +255,7 @@ export class CourseDetailsComponent {
       this.discussions = [];
     } finally {
       this.discussionsLoading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -277,9 +292,11 @@ export class CourseDetailsComponent {
           } else {
             void this.loadDiscussions();
           }
+          this.cdr.markForCheck();
         },
         error: () => {
           this.submittingComment = false;
+          this.cdr.markForCheck();
           this.commonService.openToaster({
             message: 'Unable to post comment. Discussions API may not be available yet.',
             messageType: TOASTER_MESSAGE_TYPE.ERROR,
@@ -440,6 +457,7 @@ export class CourseDetailsComponent {
     const fetchedUser = await this.iam.loadUserById(creatorId);
     if (fetchedUser) {
       this.teacherDetails = this.mapUserToTeacher(fetchedUser);
+      this.cdr.markForCheck();
     }
   }
 
@@ -458,10 +476,12 @@ export class CourseDetailsComponent {
           const fav = favorites.find((f: any) => (f.courseId ?? f.course_id) === courseId);
           this.isCourseFavorited = !!fav;
           this.favoriteId = fav?.id ?? null;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.isCourseFavorited = false;
           this.favoriteId = null;
+          this.cdr.markForCheck();
         },
       });
   }
@@ -479,6 +499,7 @@ export class CourseDetailsComponent {
         next: () => {
           this.isCourseFavorited = false;
           this.favoriteId = null;
+          this.cdr.markForCheck();
         },
         error: (err) => console.error('Error removing favorite:', err),
       });
@@ -491,6 +512,7 @@ export class CourseDetailsComponent {
             const data = res?.data ?? res;
             this.isCourseFavorited = true;
             this.favoriteId = data?.id ?? null;
+            this.cdr.markForCheck();
           },
           error: (err) => console.error('Error adding favorite:', err),
         });
@@ -608,6 +630,7 @@ export class CourseDetailsComponent {
       );
     } finally {
       this.ratingSaving = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -657,7 +680,9 @@ export class CourseDetailsComponent {
     );
     setTimeout(() => {
       this.checkAssesmentView();
+      this.cdr.markForCheck();
     }, 1000);
+    this.cdr.markForCheck();
   }
   checkActiveVideoStatus() {
     const userId = this.commonService.loginedUserInfo?.id;
