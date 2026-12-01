@@ -1,4 +1,13 @@
-import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  OnDestroy,
+  OnChanges,
+  SimpleChanges,
+  input,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
@@ -59,6 +68,7 @@ export interface AnswerAttemptRow {
   imports: [CommonModule, FormsModule],
   templateUrl: './assessment-answers.component.html',
   styleUrl: './assessment-answers.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy {
   readonly courseId = input<string>('');
@@ -89,7 +99,8 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
   constructor(
     private questionnaireApiService: QuestionnaireApiService,
     public commonService: CommonService,
-    private confirmationPopupService: ConfirmationPopupService
+    private confirmationPopupService: ConfirmationPopupService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   get activeFeedback(): string {
@@ -183,6 +194,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (items) => {
+          this.cdr.markForCheck();
           this.historyLoading = false;
           if (this.submissionKey(this.selectedSubmission) !== this.submissionKey(target)) {
             return;
@@ -190,6 +202,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
           this.feedbackHistory = this.normalizeHistoryItems(items);
         },
         error: () => {
+          this.cdr.markForCheck();
           this.historyLoading = false;
           if (this.submissionKey(this.selectedSubmission) !== this.submissionKey(target)) {
             return;
@@ -215,6 +228,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (items) => {
+          this.cdr.markForCheck();
           this.answerHistoryLoading = false;
           if (this.submissionKey(this.selectedSubmission) !== this.submissionKey(target)) {
             return;
@@ -222,6 +236,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
           this.answerHistory = this.normalizeAnswerHistoryItems(items);
         },
         error: () => {
+          this.cdr.markForCheck();
           this.answerHistoryLoading = false;
           if (this.submissionKey(this.selectedSubmission) !== this.submissionKey(target)) {
             return;
@@ -399,12 +414,14 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
         next: (questions) => {
           this.questionsList = questions || [];
           this.questionsLoading = false;
+          this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Error loading questions:', err);
           this.questionsList = [];
           this.questionsLoading = false;
           this.questionsLoadError = true;
+          this.cdr.markForCheck();
         },
       });
   }
@@ -427,6 +444,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (rows) => {
+          this.cdr.markForCheck();
           this.submissions = this.transformAnswerRowsToSubmissions(rows || []);
           this.loading = false;
           if (!this.submissions.length) {
@@ -448,6 +466,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
           this.selectedSubmission = null;
           this.feedbackHistory = [];
           this.answerHistory = [];
+          this.cdr.markForCheck();
         },
       });
   }
@@ -745,6 +764,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
       .subscribe({
         next: (res) => {
           this.savingFeedback = false;
+          this.cdr.markForCheck();
           const review = res?.data?.review;
           submission.feedback = review?.summary || summary;
           submission.outcome = review?.outcome || GRADE_TO_OUTCOME[this.selectedGrade];
@@ -772,6 +792,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
         },
         error: (err) => {
           this.savingFeedback = false;
+          this.cdr.markForCheck();
           console.error('Error saving feedback:', err);
           const status = err?.status ?? err?.statusCode;
           const message =
