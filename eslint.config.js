@@ -48,9 +48,10 @@ module.exports = tseslint.config(
       '@angular-eslint/template/click-events-have-key-events': 'off',
       '@angular-eslint/template/interactive-supports-focus': 'off',
       '@angular-eslint/template/elements-content': 'off',
-      // A11y backlog (see improvement item: accessibility pass) — warn for now.
-      '@angular-eslint/template/label-has-associated-control': 'warn',
-      '@angular-eslint/template/alt-text': 'warn',
+      // A11y: these were cleared in the accessibility pass, kept as errors.
+      '@angular-eslint/template/label-has-associated-control': 'error',
+      '@angular-eslint/template/alt-text': 'error',
+      // Remaining a11y/template backlog — warn for now.
       '@angular-eslint/template/eqeqeq': 'warn',
     },
   }

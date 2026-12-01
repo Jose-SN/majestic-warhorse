@@ -29,13 +29,13 @@
     @switch (qType) {
     @case ("Textbox") {
     <div class="input-holder">
-      <label class="sub-title">{{ question.question }}</label>
-      <input type="text" [(ngModel)]="answers[qId]" placeholder="Enter your answer" [disabled]="inputsLocked" />
+      <label class="sub-title" [for]="qId">{{ question.question }}</label>
+      <input type="text" [id]="qId" [(ngModel)]="answers[qId]" placeholder="Enter your answer" [disabled]="inputsLocked" />
     </div>
     }
     @case ("Textarea") {
     <div class="input-holder input-holder--textarea" [class.input-holder--submitted]="inputsLocked">
-      <label class="sub-title">{{ question.question }}</label>
+      <label class="sub-title" [for]="qId">{{ question.question }}</label>
       @if (inputsLocked) {
         <!-- TODO: remove answer-attempts later if not needed
         @let attempts = getAnswerAttemptsForQuestion(qId);
@@ -68,6 +68,7 @@
         <textarea
           class="answer-textarea"
           rows="5"
+          [id]="qId"
           [(ngModel)]="answers[qId]"
           placeholder="Enter your answer"
         ></textarea>
@@ -113,9 +114,9 @@
     }
     @case ("Dropdown") {
     <div class="input-holder">
-      <label class="sub-title">{{ question.question }}</label>
+      <label class="sub-title" [for]="qId">{{ question.question }}</label>
       @if ((question?.options?.length ?? 0) > 0) {
-      <select [(ngModel)]="answers[qId]" title="Select an option" aria-label="Select an option" [disabled]="inputsLocked">
+      <select [id]="qId" [(ngModel)]="answers[qId]" title="Select an option" aria-label="Select an option" [disabled]="inputsLocked">
         <option value="">Select an option</option>
         @for (option of question.options; track $any(option).value) {
         <option [value]="$any(option).value">{{ $any(option).label }}</option>
@@ -126,8 +127,8 @@
     }
     @default {
     <div class="input-holder">
-      <label class="sub-title">{{ question.question }}</label>
-      <input type="text" [(ngModel)]="answers[qId]" placeholder="Enter your answer" [disabled]="inputsLocked" />
+      <label class="sub-title" [for]="qId">{{ question.question }}</label>
+      <input type="text" [id]="qId" [(ngModel)]="answers[qId]" placeholder="Enter your answer" [disabled]="inputsLocked" />
     </div>
     }
     }
