@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import type { Organization } from 'src/app/models/organization.model';
@@ -15,6 +15,7 @@ import { decodeText } from 'src/app/shared/utils/utils';
   imports: [ReactiveFormsModule],
   templateUrl: './account-settings.component.html',
   styleUrl: './account-settings.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountSettingsComponent implements OnInit, OnDestroy {
   public getPasswordError: (arg1: FormGroup, arg2: string) => boolean;
@@ -22,11 +23,11 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
   public isPasswordMismatch: (arg1: FormGroup, arg2: string, arg3: string) => boolean | null;
 
   accountForm!: FormGroup;
-  profileUrl = '../../../../assets/images/img-placeholder.jpg';
+  readonly profileUrl = signal('../../../../assets/images/img-placeholder.jpg');
   showPassword = false;
   showConfirmPassword = false;
   isAdminLogin = false;
-  organizationsList: Organization[] = [];
+  readonly organizationsList = signal<Organization[]>([]);
 
   private formValidator = new FormValidators();
   private destroy$ = new Subject<void>();
@@ -96,19 +97,19 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
     if (!files?.length) return;
 
     const file = files[0];
-    const previousUrl = this.profileUrl;
+    const previousUrl = this.profileUrl();
     const localPreview = URL.createObjectURL(file);
-    this.profileUrl = localPreview;
+    this.profileUrl.set(localPreview);
 
     const successData: { [key: string]: string | boolean } =
       await this.registrationService.onFileSelected(this.destroy$, file);
 
     if (successData['success'] && successData['url']) {
       URL.revokeObjectURL(localPreview);
-      this.profileUrl = successData['url'] as string;
+      this.profileUrl.set(successData['url'] as string);
     } else {
       URL.revokeObjectURL(localPreview);
-      this.profileUrl = previousUrl;
+      this.profileUrl.set(previousUrl);
       this.accountForm.get('profileImage')?.setValue('');
       this.commonService.openToaster({
         message:
@@ -146,8 +147,8 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
         return;
       }
 
-      const profileImage = this.registrationService.imageUrl || this.profileUrl || '';
-      this.profileUrl = profileImage || this.profileUrl;
+      const profileImage = this.registrationService.imageUrl || this.profileUrl() || '';
+      this.profileUrl.set(profileImage || this.profileUrl());
 
       const updatedUser: UserModel = {
         ...this.commonService.loginedUserInfo,
@@ -175,7 +176,7 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
       return;
     }
     this.accountForm.reset(this.initialFormSnapshot);
-    this.profileUrl = this.registrationService.imageUrl;
+    this.profileUrl.set(this.registrationService.imageUrl);
     this.accountForm.get('email')?.disable({ emitEvent: false });
     this.accountForm.get('role')?.disable({ emitEvent: false });
     this.accountForm.get('organization_id')?.disable({ emitEvent: false });
@@ -248,7 +249,7 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
       return this.accountForm.get('name')?.value || '—';
     }
     const orgId = this.accountForm.get('organization_id')?.value;
-    const org = this.organizationsList.find((item) => item.id === orgId);
+    const org = this.organizationsList().find((item) => item.id === orgId);
     if (!org) {
       return '—';
     }
@@ -319,8 +320,8 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
       name: orgName,
     };
 
-    this.profileUrl = this.commonService.decodeUrl(profileImage) as string;
-    this.registrationService.imageUrl = this.profileUrl;
+    this.profileUrl.set(this.commonService.decodeUrl(profileImage) as string);
+    this.registrationService.imageUrl = this.profileUrl();
     this.isAdminLogin = role === 'organization';
     this.accountForm.setValue(userFormInfo);
 
@@ -330,7 +331,7 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
     this.accountForm.get('password')?.updateValueAndValidity();
     this.accountForm.get('confirmPassword')?.updateValueAndValidity();
 
-    if (this.profileUrl) {
+    if (this.profileUrl()) {
       this.accountForm.get('profileImage')?.clearValidators();
     }
 
@@ -373,7 +374,7 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (organizations) => {
-          this.organizationsList = organizations ?? [];
+          this.organizationsList.set(organizations ?? []);
         },
         error: (err) => {
           console.error('Error loading organizations:', err);

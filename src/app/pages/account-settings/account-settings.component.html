@@ -18,7 +18,7 @@
         <label class="account-profile__avatar-large" for="profileImageInput">
           <div class="account-profile__avatar-gradient">
             <div class="account-profile__avatar-frame">
-              <img [src]="profileUrl" alt="Profile picture" />
+              <img [src]="profileUrl()" alt="Profile picture" />
               <div class="account-profile__avatar-overlay">
                 <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
               </div>
@@ -109,7 +109,7 @@
         <div class="account-profile__form-hidden" aria-hidden="true">
           <input type="text" formControlName="role" tabindex="-1" />
           <select formControlName="organization_id" tabindex="-1">
-            @for (org of organizationsList; track org.id) {
+            @for (org of organizationsList(); track org.id) {
             <option [value]="org.id">{{ org.id }}</option>
             }
           </select>

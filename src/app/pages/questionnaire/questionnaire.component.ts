@@ -1,4 +1,4 @@
-import { Component, OnChanges, OnDestroy, OnInit, SimpleChanges, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnChanges, OnDestroy, OnInit, SimpleChanges, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
@@ -14,11 +14,12 @@ import { IQuestion, IQuestionCreate, IQuestionOption } from './model/question.mo
   imports: [FormsModule, CommonModule],
   templateUrl: './questionnaire.component.html',
   styleUrl: './questionnaire.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   readonly courseId = input<string>('');
   private destroy$ = new Subject<void>();
-  public questionsList: IQuestion[] = [];
+  readonly questionsList = signal<IQuestion[]>([]);
   public userRole: string = '';
   public isTeacher: boolean = false;
 
@@ -34,8 +35,8 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   public editingQuestionId: string | null = null;
   public expandedQuestionId: string | null = null;
   public isOrganization: boolean = false;
-  public questionsLoading = false;
-  public questionsLoadError = false;
+  readonly questionsLoading = signal(false);
+  readonly questionsLoadError = signal(false);
 
   readonly questionVectors = [
     { value: 'radio', label: 'Multiple Choice', icon: 'checklist' },
@@ -71,33 +72,35 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   loadQuestions() {
     const courseId = this.courseId()?.trim();
     if (!courseId) {
-      this.questionsList = [];
-      this.questionsLoading = false;
-      this.questionsLoadError = false;
+      this.questionsList.set([]);
+      this.questionsLoading.set(false);
+      this.questionsLoadError.set(false);
       return;
     }
 
-    this.questionsLoading = true;
-    this.questionsLoadError = false;
+    this.questionsLoading.set(true);
+    this.questionsLoadError.set(false);
     this.questionnaireApiService
       .getQuestionsByCourse(courseId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (questionsList) => {
           const rawList = questionsList ?? [];
-          this.questionsList = [...rawList].sort((a: any, b: any) => {
-            const dateA = a.creation_date || a.creationDate || a.created_at || a.createdAt || '';
-            const dateB = b.creation_date || b.creationDate || b.created_at || b.createdAt || '';
-            if (!dateA) return 1;
-            if (!dateB) return -1;
-            return new Date(dateA).getTime() - new Date(dateB).getTime();
-          });
-          this.questionsLoading = false;
+          this.questionsList.set(
+            [...rawList].sort((a: any, b: any) => {
+              const dateA = a.creation_date || a.creationDate || a.created_at || a.createdAt || '';
+              const dateB = b.creation_date || b.creationDate || b.created_at || b.createdAt || '';
+              if (!dateA) return 1;
+              if (!dateB) return -1;
+              return new Date(dateA).getTime() - new Date(dateB).getTime();
+            })
+          );
+          this.questionsLoading.set(false);
         },
         error: () => {
-          this.questionsList = [];
-          this.questionsLoading = false;
-          this.questionsLoadError = true;
+          this.questionsList.set([]);
+          this.questionsLoading.set(false);
+          this.questionsLoadError.set(true);
         },
       });
   }

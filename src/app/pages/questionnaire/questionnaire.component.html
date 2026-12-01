@@ -9,10 +9,10 @@
             <h2>Course Questions</h2>
           </div>
           <p class="qf-roster__meta">
-            @if (questionsLoading) {
+            @if (questionsLoading()) {
               Loading course questions…
             } @else {
-              {{ questionsList.length }} question{{ questionsList.length === 1 ? '' : 's' }} in this
+              {{ questionsList().length }} question{{ questionsList().length === 1 ? '' : 's' }} in this
               course
             }
           </p>
@@ -20,12 +20,12 @@
       </header>
 
       <div class="qf-roster__list">
-        @if (questionsLoading) {
+        @if (questionsLoading()) {
           <div class="qf-roster__empty">
             <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
             <p>Loading questions for this course…</p>
           </div>
-        } @else if (questionsLoadError) {
+        } @else if (questionsLoadError()) {
           <div class="qf-roster__empty">
             <span class="material-symbols-outlined" aria-hidden="true">error</span>
             <p>Could not load course questions. Please try again.</p>
@@ -35,13 +35,13 @@
             <span class="material-symbols-outlined" aria-hidden="true">link_off</span>
             <p>Open this questionnaire from a course to load its questions.</p>
           </div>
-        } @else if (questionsList.length === 0) {
+        } @else if (questionsList().length === 0) {
           <div class="qf-roster__empty">
             <span class="material-symbols-outlined" aria-hidden="true">quiz</span>
             <p>No questions yet. Write a question on the right and add it to this course.</p>
           </div>
         } @else {
-          @for (question of questionsList; track question.id || $index) {
+          @for (question of questionsList(); track question.id || $index) {
             <article class="qf-card">
               <div class="qf-card__body">
                 <div class="qf-card__main">
@@ -103,7 +103,7 @@
         <div>
           <p class="qf-roster__footer-label">Total questions</p>
           <p class="qf-roster__footer-value">
-            {{ questionsList.length }}
+            {{ questionsList().length }}
             <span>READY</span>
           </p>
         </div>
