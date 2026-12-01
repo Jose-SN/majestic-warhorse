@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -20,7 +20,7 @@ import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
   styleUrl: './courses.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CoursesComponent {
+export class CoursesComponent implements OnInit, OnDestroy {
   public profileUrl: string = '';
   public mobMenu: boolean = false;
   readonly courseList = signal<ICourseList[]>([]);

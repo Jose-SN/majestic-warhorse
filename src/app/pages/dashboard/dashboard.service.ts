@@ -52,7 +52,7 @@ export class DashboardService {
     return this.courseDetailsInfo.asObservable();
   }
   async fetchUploadedCourseCount() {
-    let role: string = this.commonService.loginedUserInfo?.role || '';
+    const role: string = this.commonService.loginedUserInfo?.role || '';
     
     // For organization, calculate stats from roster joins and teacher-student relationships
     if (role === 'organization') {

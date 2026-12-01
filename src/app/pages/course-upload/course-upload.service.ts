@@ -165,6 +165,8 @@ export class CourseUploadService {
     progressBarInfo: any = {},
     onProgress?: () => void
   ): Promise<string> {
+    // Pre-existing: async executor is benign here (validation is awaited before upload).
+    // eslint-disable-next-line no-async-promise-executor
     return new Promise(async (resolve) => {
       if (await this.onFileUploadValidation(selectedFile, uploadType)) {
         const formData: FormData = new FormData();
@@ -297,7 +299,7 @@ export class CourseUploadService {
           return;
         }
       }
-      for (let chapter of courseDetails.chapterInfo) {
+      for (const chapter of courseDetails.chapterInfo) {
         if (!chapter.chapterTitle) {
           this.commonService.openToaster({
             message: 'Please Enter Course Chapter Title',
@@ -306,7 +308,7 @@ export class CourseUploadService {
           resolve(false);
           return;
         }
-        for (let video of chapter.fileDetails) {
+        for (const video of chapter.fileDetails) {
           if (!video.fileURL) {
             this.commonService.openToaster({
               message: 'Please Upload Course Video',

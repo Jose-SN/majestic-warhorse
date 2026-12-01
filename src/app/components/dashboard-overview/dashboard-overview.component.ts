@@ -6,7 +6,7 @@ import {
   ElementRef,
   HostListener,
   OnDestroy,
-  viewChild,
+  viewChild, OnInit,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -39,7 +39,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
   styleUrl: './dashboard-overview.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardOverviewComponent implements OnDestroy {
+export class DashboardOverviewComponent implements OnDestroy, OnInit {
   public isMobileNav = false;
   public activePanel: string = '';
   public courseLists: ICourseList[] = [];

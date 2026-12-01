@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core'
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Pre-existing selector (used across templates as <progress-bar>); renaming is a separate change.
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'progress-bar',
   standalone: true,
   styles: [
@@ -45,7 +47,7 @@ import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core'
 export class ProgressBarComponent {
   /** Inputs **/
   readonly progress = input.required<string>();
-  @Input('color') color: string;
+  @Input() color: string;
   readonly degraded = input<any>(undefined, { alias: 'color-degraded' });
   @Input('disable-percentage') disabledP: boolean;
 
@@ -67,11 +69,11 @@ export class ProgressBarComponent {
     // Sort them by value
     k = k.sort((a, b) => a - b);
     // Percent as number
-    let p = +percent;
+    const p = +percent;
     // Set last by default as the first occurrence
     let last = k[0];
     // Foreach keys
-    for (let val of k) {
+    for (const val of k) {
       // if current val is < than percent
       if (val < p) {
         last = val;

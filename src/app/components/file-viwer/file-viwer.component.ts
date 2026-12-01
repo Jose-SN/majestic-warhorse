@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, OnInit } from '@angular/core';
 import { IModelInfo } from '../common-dialog/model/popupmodel';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
@@ -9,7 +9,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   templateUrl: './file-viwer.component.html',
   styleUrl: './file-viwer.component.scss',
 })
-export class FileViwerComponent {
+export class FileViwerComponent implements OnInit {
   readonly popupModelInfo = input<IModelInfo>({} as IModelInfo);
   public urlSafe!: SafeResourceUrl;
   constructor(private sanitizer: DomSanitizer) {}

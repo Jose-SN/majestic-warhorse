@@ -5,7 +5,7 @@ import {
   OnInit,
   Input,
   ChangeDetectorRef,
-  viewChild,
+  viewChild, OnDestroy,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -61,7 +61,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
   styleUrl: './course-details.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CourseDetailsComponent {
+export class CourseDetailsComponent implements OnDestroy, OnInit {
   public mobMenu: boolean = false;
   public profileUrl: string = '';
   public videoRating: number = 0;

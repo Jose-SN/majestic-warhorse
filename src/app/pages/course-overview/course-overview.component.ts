@@ -121,7 +121,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
           );
         });
         const rating = chapterDetails.fileDetails.reduce((accumulator, current) => {
-          let selectedRating = this.courseDetailsService.courseStatusList.find(
+          const selectedRating = this.courseDetailsService.courseStatusList.find(
             (courseStatus) =>
               courseStatus.createdBy === this.commonService.loginedUserInfo.id &&
               courseStatus.parentId === current.parentId
