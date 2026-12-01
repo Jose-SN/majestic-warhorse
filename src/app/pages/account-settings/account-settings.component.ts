@@ -1,11 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import type { Organization } from 'src/app/models/organization.model';
 import { UserModel, isOrganization } from '../login-page/model/user-model';
@@ -17,10 +11,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { decodeText } from 'src/app/shared/utils/utils';
 
 @Component({
-    selector: 'app-account-settings',
-    imports: [CommonModule, ReactiveFormsModule],
-    templateUrl: './account-settings.component.html',
-    styleUrl: './account-settings.component.scss'
+  selector: 'app-account-settings',
+  imports: [ReactiveFormsModule],
+  templateUrl: './account-settings.component.html',
+  styleUrl: './account-settings.component.scss',
 })
 export class AccountSettingsComponent implements OnInit, OnDestroy {
   public getPasswordError: (arg1: FormGroup, arg2: string) => boolean;
@@ -53,7 +47,13 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
         profileImage: [''],
         email: ['', [Validators.required, Validators.email]],
         phone: ['', [Validators.required, Validators.pattern('^\\+?\\d{10,15}$')]],
-        password: ['', [Validators.minLength(6), this.formValidator.customPasswordValidator.bind(this.formValidator)]],
+        password: [
+          '',
+          [
+            Validators.minLength(6),
+            this.formValidator.customPasswordValidator.bind(this.formValidator),
+          ],
+        ],
         confirmPassword: [''],
         role: ['student', [Validators.required]],
         status: ['active'],
@@ -111,8 +111,7 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
       this.accountForm.get('profileImage')?.setValue('');
       this.commonService.openToaster({
         message:
-          (successData['message'] as string) ||
-          'Error while uploading image, please re-upload',
+          (successData['message'] as string) || 'Error while uploading image, please re-upload',
         messageType: TOASTER_MESSAGE_TYPE.ERROR,
       });
     }
@@ -127,7 +126,9 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
 
     const userFormInfo = this.accountForm.getRawValue();
     userFormInfo.email =
-      this.accountForm.get('email')?.value || this.commonService.loginedUserInfo?.contact?.email || '';
+      this.accountForm.get('email')?.value ||
+      this.commonService.loginedUserInfo?.contact?.email ||
+      '';
     userFormInfo.phone = this.accountForm.get('phone')?.value || '';
     userFormInfo.firstName = this.accountForm.get('firstName')?.value;
     userFormInfo.lastName = this.accountForm.get('lastName')?.value;
@@ -144,8 +145,7 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
         return;
       }
 
-      const profileImage =
-        this.registrationService.imageUrl || this.profileUrl || '';
+      const profileImage = this.registrationService.imageUrl || this.profileUrl || '';
       this.profileUrl = profileImage || this.profileUrl;
 
       const updatedUser: UserModel = {
@@ -199,7 +199,9 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
     if (!id) {
       return 'PENDING';
     }
-    const token = String(id).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    const token = String(id)
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase();
     const prefix = token.slice(0, 4).padEnd(4, '0');
     const suffix = token.slice(-3).padStart(3, '0');
     return `${prefix}-NWX-${suffix}`;
@@ -281,8 +283,9 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
 
     const loginedId = this.commonService.loginedUserInfo?.id;
     const loginedUser: UserModel | Organization =
-      (this.commonService.allUsersList.find((user: UserModel) => user.id === loginedId) as UserModel) ||
-      this.commonService.loginedUserInfo;
+      (this.commonService.allUsersList.find(
+        (user: UserModel) => user.id === loginedId
+      ) as UserModel) || this.commonService.loginedUserInfo;
 
     const firstName = !isOrganization(loginedUser)
       ? loginedUser?.first_name || loginedUser?.firstName || ''
@@ -292,10 +295,14 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
       : '';
     const email = loginedUser?.contact?.email || (loginedUser as UserModel)?.email || '';
     const phone = loginedUser?.contact?.phone || (loginedUser as UserModel)?.phone || '';
-    const profileImage = loginedUser?.profile_image || (loginedUser as UserModel)?.profileImage || '';
+    const profileImage =
+      loginedUser?.profile_image || (loginedUser as UserModel)?.profileImage || '';
     const role =
-      (loginedUser as UserModel)?.role || (isOrganization(loginedUser) ? 'organization' : 'student');
-    const orgName = isOrganization(loginedUser) ? loginedUser.name : (loginedUser as UserModel)?.name || '';
+      (loginedUser as UserModel)?.role ||
+      (isOrganization(loginedUser) ? 'organization' : 'student');
+    const orgName = isOrganization(loginedUser)
+      ? loginedUser.name
+      : (loginedUser as UserModel)?.name || '';
 
     const userFormInfo = {
       password: '',

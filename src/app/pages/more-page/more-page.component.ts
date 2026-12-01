@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterModule } from '@angular/router';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -14,10 +14,10 @@ export interface MoreNavItem {
 }
 
 @Component({
-    selector: 'app-more-page',
-    imports: [CommonModule, RouterModule],
-    templateUrl: './more-page.component.html',
-    styleUrl: './more-page.component.scss'
+  selector: 'app-more-page',
+  imports: [RouterModule],
+  templateUrl: './more-page.component.html',
+  styleUrl: './more-page.component.scss',
 })
 export class MorePageComponent {
   readonly homeRoute = DASHBOARD_NAV_ROUTES.overview;

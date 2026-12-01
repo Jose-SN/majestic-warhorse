@@ -1,13 +1,21 @@
-import {  Component, Output, EventEmitter, ViewChild, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {
+  Component,
+  Output,
+  EventEmitter,
+  ViewChild,
+  Input,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { CourseUploadComponent } from 'src/app/pages/course-upload/course-upload.component';
 import { ICourseList } from 'src/app/pages/courses/modal/course-list';
 @Component({
-    selector: 'app-common-slider',
-    imports: [FormsModule, CommonModule, CourseUploadComponent],
-    templateUrl: './common-slider.component.html',
-    styleUrl: './common-slider.component.scss'
+  selector: 'app-common-slider',
+  imports: [FormsModule, CourseUploadComponent],
+  templateUrl: './common-slider.component.html',
+  styleUrl: './common-slider.component.scss',
 })
 export class CommonSliderComponent implements OnChanges {
   @Input() courseData: ICourseList | null = null;

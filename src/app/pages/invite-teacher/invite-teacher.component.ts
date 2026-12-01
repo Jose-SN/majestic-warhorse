@@ -1,11 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnDestroy } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { RosterRegistrationService } from 'src/app/services/api-service/roster-registration.service';
@@ -14,10 +8,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 
 @Component({
-    selector: 'app-invite-teacher',
-    imports: [CommonModule, ReactiveFormsModule, RouterModule],
-    templateUrl: './invite-teacher.component.html',
-    styleUrl: './invite-teacher.component.scss'
+  selector: 'app-invite-teacher',
+  imports: [ReactiveFormsModule, RouterModule],
+  templateUrl: './invite-teacher.component.html',
+  styleUrl: './invite-teacher.component.scss',
 })
 export class InviteTeacherComponent implements OnDestroy {
   readonly navRoutes = DASHBOARD_NAV_ROUTES;

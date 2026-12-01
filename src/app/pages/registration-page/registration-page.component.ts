@@ -13,7 +13,7 @@ import { Router, RouterModule } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UserModel, isOrganization } from '../login-page/model/user-model';
 import type { Organization } from 'src/app/models/organization.model';
-import { CommonModule } from '@angular/common';
+
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { decodeText } from 'src/app/shared/utils/utils';
@@ -22,10 +22,10 @@ import { AppBranding } from 'src/app/core/branding/branding.model';
 import { OAuthService } from 'src/app/core/auth/oauth.service';
 
 @Component({
-    selector: 'app-registration-page',
-    imports: [FormsModule, ReactiveFormsModule, CommonModule, RouterModule],
-    templateUrl: './registration-page.component.html',
-    styleUrl: './registration-page.component.scss'
+  selector: 'app-registration-page',
+  imports: [FormsModule, ReactiveFormsModule, RouterModule],
+  templateUrl: './registration-page.component.html',
+  styleUrl: './registration-page.component.scss',
 })
 export class RegistrationPageComponent implements OnDestroy, OnInit {
   @HostBinding('class.signup-standalone')
@@ -103,7 +103,9 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
-    this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((b) => this.applyBrand(b));
+    this.brandingService.branding$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((b) => this.applyBrand(b));
     this.applyBrand(this.brandingService.branding);
     this.loadOrganizations();
     this.setupRoleValidators();
@@ -111,8 +113,9 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
     if (this.commonService?.loginedUserInfo) {
       const loginedId = this.commonService.loginedUserInfo?.id;
       const loginedUser: UserModel | Organization =
-        (this.commonService.allUsersList.find((user: UserModel) => user.id === loginedId) as UserModel) ||
-        this.commonService.loginedUserInfo;
+        (this.commonService.allUsersList.find(
+          (user: UserModel) => user.id === loginedId
+        ) as UserModel) || this.commonService.loginedUserInfo;
 
       const firstName = !isOrganization(loginedUser)
         ? loginedUser?.first_name || loginedUser?.firstName || ''
@@ -122,10 +125,14 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
         : '';
       const email = loginedUser?.contact?.email || (loginedUser as UserModel)?.email || '';
       const phone = loginedUser?.contact?.phone || (loginedUser as UserModel)?.phone || '';
-      const profileImage = loginedUser?.profile_image || (loginedUser as UserModel)?.profileImage || '';
+      const profileImage =
+        loginedUser?.profile_image || (loginedUser as UserModel)?.profileImage || '';
       const role =
-        (loginedUser as UserModel)?.role || (isOrganization(loginedUser) ? 'organization' : 'student');
-      const orgName = isOrganization(loginedUser) ? loginedUser.name : (loginedUser as UserModel)?.name || '';
+        (loginedUser as UserModel)?.role ||
+        (isOrganization(loginedUser) ? 'organization' : 'student');
+      const orgName = isOrganization(loginedUser)
+        ? loginedUser.name
+        : (loginedUser as UserModel)?.name || '';
 
       const userFormInfo = {
         password: '',
@@ -191,8 +198,13 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
     if (this.createAccountForm.valid) {
       const userFormInfo = this.createAccountForm.getRawValue();
       userFormInfo.email =
-        this.createAccountForm.get('email')?.value || this.commonService.loginedUserInfo?.contact?.email || '';
-      userFormInfo.phone = this.createAccountForm.get('phone')?.value || this.commonService.loginedUserInfo?.contact?.phone || '';
+        this.createAccountForm.get('email')?.value ||
+        this.commonService.loginedUserInfo?.contact?.email ||
+        '';
+      userFormInfo.phone =
+        this.createAccountForm.get('phone')?.value ||
+        this.commonService.loginedUserInfo?.contact?.phone ||
+        '';
       userFormInfo.firstName = this.createAccountForm.get('firstName')?.value;
       userFormInfo.lastName = this.createAccountForm.get('lastName')?.value;
       userFormInfo.profileImage = this.registrationService.imageUrl;
@@ -202,14 +214,16 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
       userFormInfo.confirmPassword = this.createAccountForm.get('confirmPassword')?.value;
       userFormInfo.organization_id = this.createAccountForm.get('organization_id')?.value;
       userFormInfo.name = this.createAccountForm.get('name')?.value;
-      this.registrationService.registerUserInfo(this.destroy$, userFormInfo, false).then((clearForms) => {
-        if (clearForms) {
-          if (this.isAdminLogin || this.createAccountForm.get('role')?.value === 'organization') {
-            this.createAccountForm.reset();
-            this.router.navigate(['/login']);
+      this.registrationService
+        .registerUserInfo(this.destroy$, userFormInfo, false)
+        .then((clearForms) => {
+          if (clearForms) {
+            if (this.isAdminLogin || this.createAccountForm.get('role')?.value === 'organization') {
+              this.createAccountForm.reset();
+              this.router.navigate(['/login']);
+            }
           }
-        }
-      });
+        });
     } else {
       console.error('Form is invalid');
     }

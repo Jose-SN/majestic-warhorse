@@ -1,198 +1,216 @@
-<section class="customize-app" [class.customize-app--embedded]="embedded" *ngIf="draft">
-  <header class="customize-app__toolbar">
-    @if (!embedded) {
-      <div class="customize-app__heading">
-        <p class="customize-app__eyebrow">White-label</p>
-        <h1 class="customize-app__title">Customize your app</h1>
-        <p class="customize-app__lead">
-          Brand identity and theme tokens for your organisation. Preview live, then save.
-        </p>
-      </div>
-    }
-    <div class="customize-app__actions" role="group" aria-label="Branding actions">
-      <button
-        type="button"
-        class="customize-app__btn customize-app__btn--ghost"
-        (click)="reset()"
-        [disabled]="saving"
-      >
-        Reset
-      </button>
-      <button
-        type="button"
-        class="customize-app__btn customize-app__btn--secondary"
-        (click)="previewLive()"
-        [disabled]="saving"
-      >
-        Preview
-      </button>
-      <button
-        type="button"
-        class="customize-app__btn customize-app__btn--primary"
-        [disabled]="saving"
-        (click)="save()"
-      >
-        {{ saving ? 'Saving…' : 'Save changes' }}
-      </button>
-    </div>
-  </header>
-
-  <div class="customize-app__grid">
-    <div class="customize-app__editor">
-      <section class="customize-app__card">
-        <h2 class="customize-app__card-title">Identity</h2>
-        <p class="customize-app__card-desc">App name, tagline, and marks shown across the product.</p>
-        <div class="customize-app__form-grid">
-          <label class="customize-app__field customize-app__field--span-6">
-            <span>App name</span>
-            <input type="text" [(ngModel)]="draft.appName" name="appName" maxlength="80" />
-          </label>
-          <label class="customize-app__field customize-app__field--span-6">
-            <span>Tagline</span>
-            <input type="text" [(ngModel)]="draft.tagline" name="tagline" maxlength="160" />
-          </label>
-          <label class="customize-app__field customize-app__field--span-6 customize-app__field--upload">
-            <span>Logo</span>
-            <div class="customize-app__upload-box">
-              <img [src]="previewLogoUrl" [alt]="draft.appName || 'Logo'" />
-              <input type="file" accept="image/*" (change)="onLogoSelected($event)" aria-label="Upload logo" />
-            </div>
-          </label>
-          <label class="customize-app__field customize-app__field--span-6 customize-app__field--upload">
-            <span>Favicon</span>
-            <div class="customize-app__upload-box customize-app__upload-box--favicon">
-              <img [src]="previewFaviconUrl" alt="Favicon" />
-              <input
-                type="file"
-                accept="image/*"
-                (change)="onFaviconSelected($event)"
-                aria-label="Upload favicon"
-              />
-            </div>
-          </label>
+@if (draft) {
+  <section class="customize-app" [class.customize-app--embedded]="embedded">
+    <header class="customize-app__toolbar">
+      @if (!embedded) {
+        <div class="customize-app__heading">
+          <p class="customize-app__eyebrow">White-label</p>
+          <h1 class="customize-app__title">Customize your app</h1>
+          <p class="customize-app__lead">
+            Brand identity and theme tokens for your organisation. Preview live, then save.
+          </p>
         </div>
-      </section>
-
-      <section class="customize-app__card">
-        <h2 class="customize-app__card-title">Theme presets</h2>
-        <p class="customize-app__card-desc">
-          Pick a starting palette. Each preset sets accents and the brand gradient.
-        </p>
-        <div class="customize-app__presets" role="list">
-          <button
-            type="button"
-            class="customize-app__preset"
-            *ngFor="let preset of presets"
-            (click)="applyPreset(preset)"
-            [class.customize-app__preset--active]="activePresetId === preset.id"
-            [attr.aria-pressed]="activePresetId === preset.id"
-            [attr.aria-label]="'Apply ' + preset.label + ' preset'"
-          >
-            <span
-              class="customize-app__preset-swatch"
-              [style.background]="
-                'linear-gradient(135deg,' +
-                preset.colors.gradientStart +
-                ' 0%,' +
-                preset.colors.gradientMid +
-                ' 50%,' +
-                preset.colors.gradientEnd +
-                ' 100%)'
-              "
-            ></span>
-            <span class="customize-app__preset-meta">
-              <span class="customize-app__preset-label">{{ preset.label }}</span>
-              <span class="customize-app__preset-stops">
-                {{ preset.colors.gradientStart }} · {{ preset.colors.gradientMid }}
-              </span>
-            </span>
-          </button>
-        </div>
-      </section>
-
-      <section class="customize-app__card customize-app__card--colors">
-        <div class="customize-app__card-head">
-          <div>
-            <h2 class="customize-app__card-title">Color system</h2>
-            <p class="customize-app__hint">
-              Maps to <code>--ds-*</code> and <code>--mc-*</code> tokens at runtime
-            </p>
-          </div>
-        </div>
-
-        <div class="customize-app__color-groups">
-          <div class="customize-app__color-group" *ngFor="let group of colorGroups">
-            <h3>{{ group.title }}</h3>
-            <div class="customize-app__colors">
-              <label class="customize-app__color" *ngFor="let key of group.keys">
-                <input
-                  type="color"
-                  [(ngModel)]="draft.colors[key]"
-                  [name]="key"
-                  [attr.title]="colorLabel(key)"
-                  [attr.aria-label]="colorLabel(key)"
-                  (ngModelChange)="onColorEdited()"
-                />
-                <span>{{ colorLabel(key) }}</span>
-                <input
-                  type="text"
-                  [(ngModel)]="draft.colors[key]"
-                  [name]="key + '-hex'"
-                  maxlength="7"
-                  (ngModelChange)="onColorEdited()"
-                />
-              </label>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <aside class="customize-app__preview" aria-live="polite">
-      <div class="customize-app__preview-sticky">
-        <h2 class="customize-app__card-title">Live preview</h2>
-        <div
-          class="customize-app__preview-shell"
-          [style.--preview-bg]="draft.colors.surfaceContainerLow"
-          [style.--preview-surface]="draft.colors.surface"
-          [style.--preview-panel]="draft.colors.surfaceContainer"
-          [style.--preview-border]="draft.colors.outline"
-          [style.--preview-text]="draft.colors.onSurface"
-          [style.--preview-muted]="draft.colors.onSurfaceVariant"
-          [style.--preview-secondary]="draft.colors.secondary"
-          [style.--preview-secondary-container]="draft.colors.secondaryContainer"
-          [style.--preview-gradient]="
-            'linear-gradient(135deg,' +
-            draft.colors.gradientStart +
-            ' 0%,' +
-            draft.colors.gradientMid +
-            ' 50%,' +
-            draft.colors.gradientEnd +
-            ' 100%)'
-          "
+      }
+      <div class="customize-app__actions" role="group" aria-label="Branding actions">
+        <button
+          type="button"
+          class="customize-app__btn customize-app__btn--ghost"
+          (click)="reset()"
+          [disabled]="saving"
         >
-          <div class="customize-app__preview-nav">
-            <img [src]="previewLogoUrl" [alt]="draft.appName" />
-            <span>{{ draft.appName || 'App name' }}</span>
+          Reset
+        </button>
+        <button
+          type="button"
+          class="customize-app__btn customize-app__btn--secondary"
+          (click)="previewLive()"
+          [disabled]="saving"
+        >
+          Preview
+        </button>
+        <button
+          type="button"
+          class="customize-app__btn customize-app__btn--primary"
+          [disabled]="saving"
+          (click)="save()"
+        >
+          {{ saving ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </header>
+    <div class="customize-app__grid">
+      <div class="customize-app__editor">
+        <section class="customize-app__card">
+          <h2 class="customize-app__card-title">Identity</h2>
+          <p class="customize-app__card-desc">
+            App name, tagline, and marks shown across the product.
+          </p>
+          <div class="customize-app__form-grid">
+            <label class="customize-app__field customize-app__field--span-6">
+              <span>App name</span>
+              <input type="text" [(ngModel)]="draft.appName" name="appName" maxlength="80" />
+            </label>
+            <label class="customize-app__field customize-app__field--span-6">
+              <span>Tagline</span>
+              <input type="text" [(ngModel)]="draft.tagline" name="tagline" maxlength="160" />
+            </label>
+            <label
+              class="customize-app__field customize-app__field--span-6 customize-app__field--upload"
+            >
+              <span>Logo</span>
+              <div class="customize-app__upload-box">
+                <img [src]="previewLogoUrl" [alt]="draft.appName || 'Logo'" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  (change)="onLogoSelected($event)"
+                  aria-label="Upload logo"
+                />
+              </div>
+            </label>
+            <label
+              class="customize-app__field customize-app__field--span-6 customize-app__field--upload"
+            >
+              <span>Favicon</span>
+              <div class="customize-app__upload-box customize-app__upload-box--favicon">
+                <img [src]="previewFaviconUrl" alt="Favicon" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  (change)="onFaviconSelected($event)"
+                  aria-label="Upload favicon"
+                />
+              </div>
+            </label>
           </div>
-          <div class="customize-app__preview-body">
-            <p class="customize-app__preview-eyebrow">Your organisation</p>
-            <h3>{{ draft.appName || 'App name' }}</h3>
-            <p>{{ draft.tagline || 'Tagline appears here' }}</p>
-            <div class="customize-app__preview-actions">
-              <button type="button" class="customize-app__preview-cta" tabindex="-1">
-                Continue learning
+        </section>
+        <section class="customize-app__card">
+          <h2 class="customize-app__card-title">Theme presets</h2>
+          <p class="customize-app__card-desc">
+            Pick a starting palette. Each preset sets accents and the brand gradient.
+          </p>
+          <div class="customize-app__presets" role="list">
+            @for (preset of presets; track preset) {
+              <button
+                type="button"
+                class="customize-app__preset"
+                (click)="applyPreset(preset)"
+                [class.customize-app__preset--active]="activePresetId === preset.id"
+                [attr.aria-pressed]="activePresetId === preset.id"
+                [attr.aria-label]="'Apply ' + preset.label + ' preset'"
+              >
+                <span
+                  class="customize-app__preset-swatch"
+                  [style.background]="
+                    'linear-gradient(135deg,' +
+                    preset.colors.gradientStart +
+                    ' 0%,' +
+                    preset.colors.gradientMid +
+                    ' 50%,' +
+                    preset.colors.gradientEnd +
+                    ' 100%)'
+                  "
+                ></span>
+                <span class="customize-app__preset-meta">
+                  <span class="customize-app__preset-label">{{ preset.label }}</span>
+                  <span class="customize-app__preset-stops">
+                    {{ preset.colors.gradientStart }} · {{ preset.colors.gradientMid }}
+                  </span>
+                </span>
               </button>
-              <button type="button" class="customize-app__preview-cta customize-app__preview-cta--secondary" tabindex="-1">
-                Secondary
-              </button>
+            }
+          </div>
+        </section>
+        <section class="customize-app__card customize-app__card--colors">
+          <div class="customize-app__card-head">
+            <div>
+              <h2 class="customize-app__card-title">Color system</h2>
+              <p class="customize-app__hint">
+                Maps to <code>--ds-*</code> and <code>--mc-*</code> tokens at runtime
+              </p>
             </div>
           </div>
-        </div>
-        <p class="customize-app__note">
-          Primary actions use the brand gradient. Secondary uses the organisation secondary colour.
-        </p>
+          <div class="customize-app__color-groups">
+            @for (group of colorGroups; track group) {
+              <div class="customize-app__color-group">
+                <h3>{{ group.title }}</h3>
+                <div class="customize-app__colors">
+                  @for (key of group.keys; track key) {
+                    <label class="customize-app__color">
+                      <input
+                        type="color"
+                        [(ngModel)]="draft.colors[key]"
+                        [name]="key"
+                        [attr.title]="colorLabel(key)"
+                        [attr.aria-label]="colorLabel(key)"
+                        (ngModelChange)="onColorEdited()"
+                      />
+                      <span>{{ colorLabel(key) }}</span>
+                      <input
+                        type="text"
+                        [(ngModel)]="draft.colors[key]"
+                        [name]="key + '-hex'"
+                        maxlength="7"
+                        (ngModelChange)="onColorEdited()"
+                      />
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
       </div>
-    </aside>
-  </div>
-</section>
+      <aside class="customize-app__preview" aria-live="polite">
+        <div class="customize-app__preview-sticky">
+          <h2 class="customize-app__card-title">Live preview</h2>
+          <div
+            class="customize-app__preview-shell"
+            [style.--preview-bg]="draft.colors.surfaceContainerLow"
+            [style.--preview-surface]="draft.colors.surface"
+            [style.--preview-panel]="draft.colors.surfaceContainer"
+            [style.--preview-border]="draft.colors.outline"
+            [style.--preview-text]="draft.colors.onSurface"
+            [style.--preview-muted]="draft.colors.onSurfaceVariant"
+            [style.--preview-secondary]="draft.colors.secondary"
+            [style.--preview-secondary-container]="draft.colors.secondaryContainer"
+            [style.--preview-gradient]="
+              'linear-gradient(135deg,' +
+              draft.colors.gradientStart +
+              ' 0%,' +
+              draft.colors.gradientMid +
+              ' 50%,' +
+              draft.colors.gradientEnd +
+              ' 100%)'
+            "
+          >
+            <div class="customize-app__preview-nav">
+              <img [src]="previewLogoUrl" [alt]="draft.appName" />
+              <span>{{ draft.appName || 'App name' }}</span>
+            </div>
+            <div class="customize-app__preview-body">
+              <p class="customize-app__preview-eyebrow">Your organisation</p>
+              <h3>{{ draft.appName || 'App name' }}</h3>
+              <p>{{ draft.tagline || 'Tagline appears here' }}</p>
+              <div class="customize-app__preview-actions">
+                <button type="button" class="customize-app__preview-cta" tabindex="-1">
+                  Continue learning
+                </button>
+                <button
+                  type="button"
+                  class="customize-app__preview-cta customize-app__preview-cta--secondary"
+                  tabindex="-1"
+                >
+                  Secondary
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="customize-app__note">
+            Primary actions use the brand gradient. Secondary uses the organisation secondary
+            colour.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+}

@@ -1,20 +1,23 @@
-import { CommonModule } from '@angular/common';
 import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { BRANDING_PRESETS } from 'src/app/core/branding/branding.defaults';
-import { AppBranding, BrandingPreset, BrandingThemeColors } from 'src/app/core/branding/branding.model';
+import {
+  AppBranding,
+  BrandingPreset,
+  BrandingThemeColors,
+} from 'src/app/core/branding/branding.model';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 
 @Component({
-    selector: 'app-customize-app',
-    imports: [CommonModule, FormsModule],
-    templateUrl: './customize-app.component.html',
-    styleUrl: './customize-app.component.scss'
+  selector: 'app-customize-app',
+  imports: [FormsModule],
+  templateUrl: './customize-app.component.html',
+  styleUrl: './customize-app.component.scss',
 })
 export class CustomizeAppComponent implements OnInit, OnDestroy {
   @Input() embedded = false;
@@ -57,9 +60,7 @@ export class CustomizeAppComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     if (!this.isOrganization) {
       void this.router.navigate(
-        this.embedded
-          ? [DASHBOARD_NAV_ROUTES.settings, 'account']
-          : [DASHBOARD_NAV_ROUTES.overview]
+        this.embedded ? [DASHBOARD_NAV_ROUTES.settings, 'account'] : [DASHBOARD_NAV_ROUTES.overview]
       );
       return;
     }
@@ -67,9 +68,7 @@ export class CustomizeAppComponent implements OnInit, OnDestroy {
     if (!this.organizationId) {
       this.toast('organization_id is required for branding.', TOASTER_MESSAGE_TYPE.ERROR);
       void this.router.navigate(
-        this.embedded
-          ? [DASHBOARD_NAV_ROUTES.settings, 'account']
-          : [DASHBOARD_NAV_ROUTES.overview]
+        this.embedded ? [DASHBOARD_NAV_ROUTES.settings, 'account'] : [DASHBOARD_NAV_ROUTES.overview]
       );
       return;
     }
@@ -184,8 +183,7 @@ export class CustomizeAppComponent implements OnInit, OnDestroy {
       this.toast('Branding saved for your organisation.', TOASTER_MESSAGE_TYPE.SUCCESS);
     } catch (err: unknown) {
       const message =
-        (err as { message?: string })?.message ||
-        'Could not save branding. Please try again.';
+        (err as { message?: string })?.message || 'Could not save branding. Please try again.';
       this.toast(message, TOASTER_MESSAGE_TYPE.ERROR);
     } finally {
       this.saving = false;
@@ -212,8 +210,7 @@ export class CustomizeAppComponent implements OnInit, OnDestroy {
       this.toast('Restored Majestic default branding.', TOASTER_MESSAGE_TYPE.SUCCESS);
     } catch (err: unknown) {
       const message =
-        (err as { message?: string })?.message ||
-        'Could not reset branding. Please try again.';
+        (err as { message?: string })?.message || 'Could not reset branding. Please try again.';
       this.toast(message, TOASTER_MESSAGE_TYPE.ERROR);
     } finally {
       this.saving = false;
@@ -269,9 +266,7 @@ export class CustomizeAppComponent implements OnInit, OnDestroy {
       this.activePresetId = null;
       return;
     }
-    const match = this.presets.find((preset) =>
-      this.colorsEqual(preset.colors, this.draft.colors)
-    );
+    const match = this.presets.find((preset) => this.colorsEqual(preset.colors, this.draft.colors));
     this.activePresetId = match?.id ?? null;
   }
 

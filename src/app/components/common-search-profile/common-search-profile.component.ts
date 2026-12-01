@@ -1,6 +1,15 @@
-import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject, filter, takeUntil } from 'rxjs';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
@@ -17,10 +26,10 @@ import { ThemeService } from 'src/app/core/theme/theme.service';
 import { AppThemeMode, ThemeOption } from 'src/app/core/theme/theme.model';
 
 @Component({
-    selector: 'app-search-profile',
-    imports: [FormsModule, CommonModule],
-    templateUrl: './common-search-profile.component.html',
-    styleUrl: './common-search-profile.component.scss'
+  selector: 'app-search-profile',
+  imports: [FormsModule],
+  templateUrl: './common-search-profile.component.html',
+  styleUrl: './common-search-profile.component.scss',
 })
 export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   public isMobileNav = false;
@@ -82,17 +91,18 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
         this.activityFeedItems = items ?? [];
       });
 
-    this.demoModeService.demoMode$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((isDemo) => {
-        if (isDemo) {
-          this.activityFeedItems = structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed);
-          this.commonService.setActivityFeed(this.activityFeedItems);
-        }
-      });
+    this.demoModeService.demoMode$.pipe(takeUntil(this.destroy$)).subscribe((isDemo) => {
+      if (isDemo) {
+        this.activityFeedItems = structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed);
+        this.commonService.setActivityFeed(this.activityFeedItems);
+      }
+    });
 
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
-      this.brandLogo = this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt);
+      this.brandLogo = this.withCacheBust(
+        this.brandingService.displayLogoUrl(branding),
+        branding.updatedAt
+      );
       this.appName = branding.appName;
     });
 
@@ -222,7 +232,11 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
     this.closeThemeMenu();
     this.activityFeedOpen = !this.activityFeedOpen;
 
-    if (this.activityFeedOpen && this.demoModeService.isDemoMode && !this.activityFeedItems.length) {
+    if (
+      this.activityFeedOpen &&
+      this.demoModeService.isDemoMode &&
+      !this.activityFeedItems.length
+    ) {
       this.activityFeedItems = structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed);
     }
   }

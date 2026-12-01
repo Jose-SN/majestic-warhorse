@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { Subject, takeUntil } from 'rxjs';
 import { QuestionnaireApiService } from 'src/app/services/api-service/questionnaire-api.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -17,10 +17,10 @@ import {
 // import { AnswerHistoryItem } from 'src/app/pages/questionnaire/model/answer.model';
 
 @Component({
-    selector: 'app-student-assessment',
-    imports: [FormsModule, CommonModule],
-    templateUrl: './student-assessment.component.html',
-    styleUrl: './student-assessment.component.scss'
+  selector: 'app-student-assessment',
+  imports: [FormsModule],
+  templateUrl: './student-assessment.component.html',
+  styleUrl: './student-assessment.component.scss',
 })
 export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy {
   @Input() courseId: string = '';
@@ -195,7 +195,10 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
         error: () => {
           this.loading = false;
           this.questionsList = [];
-          this.confirmationPopupService.showAlert('Error loading questions. Please try again.', 'Error');
+          this.confirmationPopupService.showAlert(
+            'Error loading questions. Please try again.',
+            'Error'
+          );
         },
       });
   }
@@ -380,11 +383,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
 
   private historySortTime(item: AnswerFeedbackHistoryItem): number {
     const raw =
-      item.published_at ||
-      item.modification_date ||
-      item.created_at ||
-      item.creation_date ||
-      0;
+      item.published_at || item.modification_date || item.created_at || item.creation_date || 0;
     return new Date(raw).getTime() || 0;
   }
 
@@ -394,11 +393,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   historyReviewerName(item: AnswerFeedbackHistoryItem): string {
-    return (
-      item.reviewed_by?.display_name ||
-      item.reviewed_by_display_name ||
-      'Teacher'
-    );
+    return item.reviewed_by?.display_name || item.reviewed_by_display_name || 'Teacher';
   }
 
   historyGradeLabel(item: AnswerFeedbackHistoryItem): string {
@@ -417,11 +412,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
 
   historyDate(item: AnswerFeedbackHistoryItem): string {
     const raw =
-      item.published_at ||
-      item.modification_date ||
-      item.created_at ||
-      item.creation_date ||
-      '';
+      item.published_at || item.modification_date || item.created_at || item.creation_date || '';
     if (!raw) return '';
     const date = new Date(raw);
     if (Number.isNaN(date.getTime())) return raw;
@@ -454,10 +445,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
 
     this.teacherFeedback = data.review;
 
-    const reviewedBy =
-      data.reviewed_by?.display_name ||
-      data.reviewed_by_display_name ||
-      '';
+    const reviewedBy = data.reviewed_by?.display_name || data.reviewed_by_display_name || '';
     const grade =
       data.review.grade_code ||
       OUTCOME_TO_GRADE[data.review.outcome as keyof typeof OUTCOME_TO_GRADE] ||
@@ -470,20 +458,15 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
     };
 
     const teacherRequestedRetry =
-      data.review.requires_resubmission === true ||
-      data.review.outcome === 'needs_resubmission';
+      data.review.requires_resubmission === true || data.review.outcome === 'needs_resubmission';
 
     const feedbackAtMs = this.parseTimestampMs(
-      data.published_at ||
-        (data as any).modification_date ||
-        (data as any).metadata?.reviewed_at
+      data.published_at || (data as any).modification_date || (data as any).metadata?.reviewed_at
     );
 
     // Student already resubmitted after this feedback → waiting for new review
     const alreadyResubmittedAfterFeedback =
-      teacherRequestedRetry &&
-      feedbackAtMs > 0 &&
-      this.latestAnswerAtMs > feedbackAtMs;
+      teacherRequestedRetry && feedbackAtMs > 0 && this.latestAnswerAtMs > feedbackAtMs;
 
     if (alreadyResubmittedAfterFeedback) {
       this.retrySubmittedPendingReview = false;
@@ -589,7 +572,10 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
 
     const submittedBy = this.commonService.loginedUserInfo?.id ?? '';
     if (!submittedBy) {
-      this.confirmationPopupService.showAlert('Unable to identify user. Please log in again.', 'Error');
+      this.confirmationPopupService.showAlert(
+        'Unable to identify user. Please log in again.',
+        'Error'
+      );
       return;
     }
     if (!this.courseId) {

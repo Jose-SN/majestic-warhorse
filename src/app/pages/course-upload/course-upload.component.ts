@@ -11,7 +11,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { IChapterInfo } from './model/chapter-info';
 import { CourseUploadService } from './course-upload.service';
@@ -29,10 +29,10 @@ import { NgxSpinnerService } from 'ngx-spinner';
 type RightPaneTab = 'preview' | 'recent';
 
 @Component({
-    selector: 'app-course-upload',
-    imports: [FormsModule, CommonModule, ProgressBarComponent, VideoPlayerComponent],
-    templateUrl: './course-upload.component.html',
-    styleUrl: './course-upload.component.scss'
+  selector: 'app-course-upload',
+  imports: [FormsModule, ProgressBarComponent, VideoPlayerComponent],
+  templateUrl: './course-upload.component.html',
+  styleUrl: './course-upload.component.scss',
 })
 export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   public mobMenu: boolean = false;
@@ -83,7 +83,9 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   get teacherAvatar(): string {
-    const raw = this.commonService.loginedUserInfo?.profileImage || this.commonService.loginedUserInfo?.profile_image;
+    const raw =
+      this.commonService.loginedUserInfo?.profileImage ||
+      this.commonService.loginedUserInfo?.profile_image;
     return this.commonService.decodeUrl(raw ?? '') || 'assets/images/petaxai-learning-logo.svg';
   }
 

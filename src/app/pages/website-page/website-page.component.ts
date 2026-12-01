@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { CommonModule, Location } from '@angular/common';
+import { Location } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterModule } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -9,10 +9,10 @@ import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.c
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
-    selector: 'app-website-page',
-    imports: [CommonModule, RouterModule],
-    templateUrl: './website-page.component.html',
-    styleUrl: './website-page.component.scss'
+  selector: 'app-website-page',
+  imports: [RouterModule],
+  templateUrl: './website-page.component.html',
+  styleUrl: './website-page.component.scss',
 })
 export class WebsitePageComponent implements OnInit, OnDestroy {
   @ViewChild('embedFrame') embedFrame?: ElementRef<HTMLIFrameElement>;
