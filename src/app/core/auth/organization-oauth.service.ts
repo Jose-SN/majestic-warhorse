@@ -39,7 +39,6 @@ export class OrganizationOAuthService {
     return new HttpHeaders({
       ...(json ? { 'Content-Type': 'application/json' } : {}),
       'x-app-id': appId,
-      app_id: appId,
     });
   }
 
