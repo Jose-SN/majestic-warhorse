@@ -141,28 +141,30 @@
                       @if (message.streamStatus && !message.modelThinking && !message.reasoning?.summary && !message.reasoning?.retrieval?.length) {
                         <p class="ai-mode__thinking-status">{{ message.streamStatus }}</p>
                       }
-                      @if (message.reasoning?.summary) {
-                        <p class="ai-mode__thinking-summary">{{ message.reasoning.summary }}</p>
-                      }
-                      @if (message.reasoning?.steps?.length) {
-                        <ul class="ai-mode__thinking-steps">
-                          @for (step of message.reasoning.steps; track $index) {
-                            <li>{{ step }}</li>
-                          }
-                        </ul>
-                      }
-                      @if (message.reasoning?.retrieval?.length) {
-                        <p class="ai-mode__thinking-sources-label">Sources found</p>
-                        <ul class="ai-mode__thinking-hits">
-                          @for (hit of message.reasoning.retrieval; track hit.file + (hit.page ?? '') + $index) {
-                            <li [attr.title]="hit.snippet || formatReasoningHitLabel(hit)">
-                              <span>{{ formatReasoningHitLabel(hit) }}</span>
-                              @if (hit.snippet) {
-                                <span class="ai-mode__thinking-snippet">{{ hit.snippet }}</span>
-                              }
-                            </li>
-                          }
-                        </ul>
+                      @if (message.reasoning; as thinkingReasoning) {
+                        @if (thinkingReasoning.summary) {
+                          <p class="ai-mode__thinking-summary">{{ thinkingReasoning.summary }}</p>
+                        }
+                        @if (thinkingReasoning.steps.length) {
+                          <ul class="ai-mode__thinking-steps">
+                            @for (step of thinkingReasoning.steps; track $index) {
+                              <li>{{ step }}</li>
+                            }
+                          </ul>
+                        }
+                        @if (thinkingReasoning.retrieval.length) {
+                          <p class="ai-mode__thinking-sources-label">Sources found</p>
+                          <ul class="ai-mode__thinking-hits">
+                            @for (hit of thinkingReasoning.retrieval; track hit.file + (hit.page ?? '') + $index) {
+                              <li [attr.title]="hit.snippet || formatReasoningHitLabel(hit)">
+                                <span>{{ formatReasoningHitLabel(hit) }}</span>
+                                @if (hit.snippet) {
+                                  <span class="ai-mode__thinking-snippet">{{ hit.snippet }}</span>
+                                }
+                              </li>
+                            }
+                          </ul>
+                        }
                       }
                       @if (message.modelThinking) {
                         <div class="ai-mode__thinking-text">{{ message.modelThinking }}</div>
