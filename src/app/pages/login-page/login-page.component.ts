@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import {
   FormBuilder,
@@ -20,15 +20,16 @@ import { AppBranding } from 'src/app/core/branding/branding.model';
     selector: 'app-login-page',
     imports: [FormsModule, ReactiveFormsModule, RouterModule],
     templateUrl: './login-page.component.html',
-    styleUrl: './login-page.component.scss'
+    styleUrl: './login-page.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginPageComponent implements OnInit, OnDestroy {
   public loginForm!: FormGroup;
-  public isGoogleLoading = false;
+  readonly isGoogleLoading = signal(false);
   public heroTransform = 'scale(1.05)';
-  public brandLogo = '';
-  public appName = '';
-  public tagline = '';
+  readonly brandLogo = signal('');
+  readonly appName = signal('');
+  readonly tagline = signal('');
   private destroy$ = new Subject<void>();
   constructor(
     private formBuilder: FormBuilder,
@@ -58,9 +59,9 @@ export class LoginPageComponent implements OnInit, OnDestroy {
   }
 
   private applyBrand(branding: AppBranding): void {
-    this.brandLogo = this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt);
-    this.appName = branding.appName;
-    this.tagline = branding.tagline;
+    this.brandLogo.set(this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt));
+    this.appName.set(branding.appName);
+    this.tagline.set(branding.tagline);
   }
 
   private withCacheBust(url: string, version?: string): string {
@@ -86,15 +87,15 @@ export class LoginPageComponent implements OnInit, OnDestroy {
     }
   }
   async signInWithGoogle(): Promise<void> {
-    if (this.isGoogleLoading) return;
-    this.isGoogleLoading = true;
+    if (this.isGoogleLoading()) return;
+    this.isGoogleLoading.set(true);
     try {
       const accountType = this.loginForm.get('accountType')?.value === 'organization'
         ? 'organization'
         : 'user';
       await this.oauthService.signInWithGoogle(accountType);
     } catch (error: any) {
-      this.isGoogleLoading = false;
+      this.isGoogleLoading.set(false);
       this.commonService.openToaster({
         message: error?.message || 'Unable to start Google sign-in. Please try again.',
         messageType: TOASTER_MESSAGE_TYPE.ERROR,

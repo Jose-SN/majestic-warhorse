@@ -1,4 +1,4 @@
-import { Component, ElementRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -18,14 +18,15 @@ import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
   imports: [FormsModule, CommonModule, SearchFilterPipe, StarRatingModule],
   templateUrl: './courses.component.html',
   styleUrl: './courses.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CoursesComponent {
   public profileUrl: string = '';
   public mobMenu: boolean = false;
-  public courseList: ICourseList[] = [];
-  public coursesLoading = true;
+  readonly courseList = signal<ICourseList[]>([]);
+  readonly coursesLoading = signal(true);
   public activeFilterTab: string = 'All';
-  public searchText: string = '';
+  readonly searchText = signal('');
   public loginedUserPrivilege: string = '';
   private destroy$ = new Subject<void>();
   filterList: string[] = ['All', 'New', 'Progress', 'Completed'];
@@ -53,7 +54,7 @@ export class CoursesComponent {
       .getCommonSearchText()
       .pipe(takeUntil(this.destroy$))
       .subscribe((searchText) => {
-        this.searchText = searchText;
+        this.searchText.set(searchText);
       });
     this.fetchCourseList();
   }
@@ -95,18 +96,18 @@ export class CoursesComponent {
     this.destroy$.complete();
   }
   fetchCourseList() {
-    this.coursesLoading = true;
+    this.coursesLoading.set(true);
     this.coursesService
       .getCourseList()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (courses) => {
-          this.courseList = courses;
-          this.coursesLoading = false;
+          this.courseList.set(courses);
+          this.coursesLoading.set(false);
         },
         error: () => {
-          this.courseList = [];
-          this.coursesLoading = false;
+          this.courseList.set([]);
+          this.coursesLoading.set(false);
         },
       });
   }
