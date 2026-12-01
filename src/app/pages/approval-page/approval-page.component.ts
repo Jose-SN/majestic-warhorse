@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
@@ -11,10 +11,11 @@ export type ApprovalTab = 'teachers' | 'students';
     selector: 'app-approval-page',
     imports: [ApprovalListComponent, StudentApprovalListComponent],
     templateUrl: './approval-page.component.html',
-    styleUrl: './approval-page.component.scss'
+    styleUrl: './approval-page.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ApprovalPageComponent implements OnInit, OnDestroy {
-  activeTab: ApprovalTab = 'teachers';
+  readonly activeTab = signal<ApprovalTab>('teachers');
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -33,12 +34,12 @@ export class ApprovalPageComponent implements OnInit, OnDestroy {
       }
 
       if (tab === 'students') {
-        this.activeTab = 'students';
+        this.activeTab.set('students');
         return;
       }
 
       if (tab === 'teachers') {
-        this.activeTab = 'teachers';
+        this.activeTab.set('teachers');
         return;
       }
 
@@ -47,7 +48,7 @@ export class ApprovalPageComponent implements OnInit, OnDestroy {
   }
 
   setTab(tab: ApprovalTab): void {
-    if (this.activeTab === tab) {
+    if (this.activeTab() === tab) {
       return;
     }
 

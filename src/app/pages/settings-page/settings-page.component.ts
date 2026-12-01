@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
@@ -12,10 +12,11 @@ export type SettingsTab = 'account' | 'customize';
     selector: 'app-settings-page',
     imports: [AccountSettingsComponent, CustomizeAppComponent],
     templateUrl: './settings-page.component.html',
-    styleUrl: './settings-page.component.scss'
+    styleUrl: './settings-page.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SettingsPageComponent implements OnInit, OnDestroy {
-  activeTab: SettingsTab = 'account';
+  readonly activeTab = signal<SettingsTab>('account');
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -43,12 +44,12 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
           void this.router.navigate([DASHBOARD_NAV_ROUTES.settings, defaultTab], { replaceUrl: true });
           return;
         }
-        this.activeTab = 'customize';
+        this.activeTab.set('customize');
         return;
       }
 
       if (tab === 'account') {
-        this.activeTab = 'account';
+        this.activeTab.set('account');
         return;
       }
 
@@ -60,7 +61,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     if (tab === 'customize' && !this.showCustomizeTab) {
       return;
     }
-    if (this.activeTab === tab) {
+    if (this.activeTab() === tab) {
       return;
     }
     void this.router.navigate([DASHBOARD_NAV_ROUTES.settings, tab]);

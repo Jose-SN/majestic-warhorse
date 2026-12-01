@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -14,10 +14,11 @@ export type DirectoryTab = 'teachers' | 'students';
     selector: 'app-directory-page',
     imports: [TeachersListComponent, StudentsListComponent],
     templateUrl: './directory-page.component.html',
-    styleUrl: './directory-page.component.scss'
+    styleUrl: './directory-page.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DirectoryPageComponent implements OnInit, OnDestroy {
-  activeTab: DirectoryTab = 'teachers';
+  readonly activeTab = signal<DirectoryTab>('teachers');
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -45,12 +46,12 @@ export class DirectoryPageComponent implements OnInit, OnDestroy {
       }
 
       if (tab === 'students') {
-        this.activeTab = 'students';
+        this.activeTab.set('students');
         return;
       }
 
       if (tab === 'teachers' && this.showTeachersTab) {
-        this.activeTab = 'teachers';
+        this.activeTab.set('teachers');
         return;
       }
 
@@ -59,7 +60,7 @@ export class DirectoryPageComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.activeTab = defaultTab;
+      this.activeTab.set(defaultTab);
     });
   }
 
@@ -68,7 +69,7 @@ export class DirectoryPageComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.activeTab === tab) {
+    if (this.activeTab() === tab) {
       return;
     }
 

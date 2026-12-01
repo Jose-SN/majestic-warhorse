@@ -15,7 +15,7 @@
           <span>Account & branding</span>
           <span>|</span>
           <span class="is-muted">
-            @if (activeTab === 'account') {
+            @if (activeTab() === 'account') {
               Account profile
             } @else {
               App branding
@@ -34,8 +34,8 @@
       >
         <li
           role="tab"
-          [attr.aria-selected]="activeTab === 'account'"
-          [class.is-active]="activeTab === 'account'"
+          [attr.aria-selected]="activeTab() === 'account'"
+          [class.is-active]="activeTab() === 'account'"
           (click)="setTab('account')"
         >
           Account
@@ -43,8 +43,8 @@
         @if (showCustomizeTab) {
           <li
             role="tab"
-            [attr.aria-selected]="activeTab === 'customize'"
-            [class.is-active]="activeTab === 'customize'"
+            [attr.aria-selected]="activeTab() === 'customize'"
+            [class.is-active]="activeTab() === 'customize'"
             (click)="setTab('customize')"
           >
             Customize
@@ -54,9 +54,9 @@
     </div>
 
     <div class="settings-page__panel" role="tabpanel">
-      @if (activeTab === 'account') {
+      @if (activeTab() === 'account') {
         <app-account-settings />
-      } @else if (activeTab === 'customize' && showCustomizeTab) {
+      } @else if (activeTab() === 'customize' && showCustomizeTab) {
         <app-customize-app [embedded]="true" />
       }
     </div>
