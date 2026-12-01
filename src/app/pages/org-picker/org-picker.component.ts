@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnInit, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  OnInit,
+  computed,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PostLoginWorkflowService } from 'src/app/core/auth/post-login-workflow.service';
@@ -15,20 +24,45 @@ import { decodeText } from 'src/app/shared/utils/utils';
   imports: [CommonModule],
   templateUrl: './org-picker.component.html',
   styleUrl: './org-picker.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrgPickerComponent implements OnInit {
-  organizations: UserOrganizationEntry[] = [];
-  loading = true;
-  submitting = false;
-  isSwitchMode = false;
-  activeOrgId = '';
-  selectedOrgId: string | null = null;
-  orgDropdownOpen = false;
-  orgSearchQuery = '';
-  dropdownPanelStyle: Record<string, string> = {};
+  readonly organizations = signal<UserOrganizationEntry[]>([]);
+  readonly loading = signal(true);
+  readonly submitting = signal(false);
+  readonly isSwitchMode = signal(false);
+  readonly activeOrgId = signal('');
+  readonly selectedOrgId = signal<string | null>(null);
+  readonly orgDropdownOpen = signal(false);
+  readonly orgSearchQuery = signal('');
+  readonly dropdownPanelStyle = signal<Record<string, string>>({});
 
   readonly orgDropdownTrigger = viewChild<ElementRef<HTMLButtonElement>>('orgDropdownTrigger');
   readonly orgSearchInput = viewChild<ElementRef<HTMLInputElement>>('orgSearchInput');
+
+  readonly selectedOrganization = computed<UserOrganizationEntry | null>(() => {
+    const id = this.selectedOrgId();
+    if (!id) {
+      return null;
+    }
+    return this.organizations().find((o) => o.id === id) ?? null;
+  });
+
+  readonly filteredOrganizations = computed<UserOrganizationEntry[]>(() => {
+    const query = this.orgSearchQuery().trim().toLowerCase();
+    const orgs = this.organizations();
+    if (!query) {
+      return orgs;
+    }
+
+    return orgs.filter((org) => {
+      const name = this.displayName(org.name).toLowerCase();
+      const email = (org.email || '').toLowerCase();
+      return name.includes(query) || email.includes(query);
+    });
+  });
+
+  readonly canContinue = computed(() => !!this.selectedOrgId() && !this.submitting());
 
   constructor(
     private iam: IamFacade,
@@ -46,17 +80,11 @@ export class OrgPickerComponent implements OnInit {
       return;
     }
 
-    this.isSwitchMode = this.route.snapshot.queryParamMap.get('switch') === 'true';
-    this.activeOrgId = sessionStorage.getItem('organization_id') || '';
-    this.selectedOrgId = this.activeOrgId || null;
+    this.isSwitchMode.set(this.route.snapshot.queryParamMap.get('switch') === 'true');
+    const activeOrgId = sessionStorage.getItem('organization_id') || '';
+    this.activeOrgId.set(activeOrgId);
+    this.selectedOrgId.set(activeOrgId || null);
     this.loadOrganizations();
-  }
-
-  get selectedOrganization(): UserOrganizationEntry | null {
-    if (!this.selectedOrgId) {
-      return null;
-    }
-    return this.organizations.find((o) => o.id === this.selectedOrgId) ?? null;
   }
 
   get loggedInEmail(): string {
@@ -64,26 +92,9 @@ export class OrgPickerComponent implements OnInit {
     return (user?.email || user?.contact?.email || '').trim();
   }
 
-  get canContinue(): boolean {
-    return !!this.selectedOrgId && !this.submitting;
-  }
-
-  get filteredOrganizations(): UserOrganizationEntry[] {
-    const query = this.orgSearchQuery.trim().toLowerCase();
-    if (!query) {
-      return this.organizations;
-    }
-
-    return this.organizations.filter((org) => {
-      const name = this.displayName(org.name).toLowerCase();
-      const email = (org.email || '').toLowerCase();
-      return name.includes(query) || email.includes(query);
-    });
-  }
-
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (!this.orgDropdownOpen) {
+    if (!this.orgDropdownOpen()) {
       return;
     }
     const target = event.target as Node | null;
@@ -97,16 +108,16 @@ export class OrgPickerComponent implements OnInit {
   @HostListener('window:resize')
   @HostListener('window:scroll')
   onViewportChange(): void {
-    if (this.orgDropdownOpen) {
+    if (this.orgDropdownOpen()) {
       this.syncDropdownPanelPosition();
     }
   }
 
   toggleOrgDropdown(): void {
-    if (this.submitting) {
+    if (this.submitting()) {
       return;
     }
-    if (this.orgDropdownOpen) {
+    if (this.orgDropdownOpen()) {
       this.closeOrgDropdown();
       return;
     }
@@ -114,8 +125,8 @@ export class OrgPickerComponent implements OnInit {
   }
 
   openOrgDropdown(): void {
-    this.orgSearchQuery = '';
-    this.orgDropdownOpen = true;
+    this.orgSearchQuery.set('');
+    this.orgDropdownOpen.set(true);
     requestAnimationFrame(() => {
       this.syncDropdownPanelPosition();
       this.orgSearchInput()?.nativeElement.focus();
@@ -123,12 +134,12 @@ export class OrgPickerComponent implements OnInit {
   }
 
   closeOrgDropdown(): void {
-    this.orgDropdownOpen = false;
-    this.orgSearchQuery = '';
+    this.orgDropdownOpen.set(false);
+    this.orgSearchQuery.set('');
   }
 
   onOrgSearchInput(event: Event): void {
-    this.orgSearchQuery = (event.target as HTMLInputElement).value;
+    this.orgSearchQuery.set((event.target as HTMLInputElement).value);
   }
 
   private syncDropdownPanelPosition(): void {
@@ -147,20 +158,20 @@ export class OrgPickerComponent implements OnInit {
       Math.min(maxPanelHeight, openUp ? spaceAbove : spaceBelow)
     );
 
-    this.dropdownPanelStyle = {
+    this.dropdownPanelStyle.set({
       position: 'fixed',
       width: `${rect.width}px`,
       maxHeight: `${availableHeight}px`,
       zIndex: '1200',
-    };
+    });
   }
 
   private async loadOrganizations(): Promise<void> {
-    this.loading = true;
+    this.loading.set(true);
     try {
       await this.loadUserOrganizations();
 
-      if (!this.organizations.length) {
+      if (!this.organizations().length) {
         sessionStorage.removeItem('needsOrgPicker');
         this.commonService.openToaster({
           message: 'No organizations found.',
@@ -175,11 +186,15 @@ export class OrgPickerComponent implements OnInit {
       }
 
       // Prefer the user's current org, otherwise the first membership.
-      if (!this.selectedOrgId || !this.organizations.some((o) => o.id === this.selectedOrgId)) {
-        this.selectedOrgId =
-          this.activeOrgId && this.organizations.some((o) => o.id === this.activeOrgId)
-            ? this.activeOrgId
-            : this.organizations[0].id;
+      const organizations = this.organizations();
+      const selectedOrgId = this.selectedOrgId();
+      if (!selectedOrgId || !organizations.some((o) => o.id === selectedOrgId)) {
+        const activeOrgId = this.activeOrgId();
+        this.selectedOrgId.set(
+          activeOrgId && organizations.some((o) => o.id === activeOrgId)
+            ? activeOrgId
+            : organizations[0].id
+        );
       }
     } catch {
       this.commonService.openToaster({
@@ -187,7 +202,7 @@ export class OrgPickerComponent implements OnInit {
         messageType: TOASTER_MESSAGE_TYPE.ERROR,
       });
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 
@@ -198,7 +213,7 @@ export class OrgPickerComponent implements OnInit {
       try {
         const parsed = JSON.parse(cached) as UserOrganizationEntry[];
         if (Array.isArray(parsed) && parsed.length) {
-          this.organizations = parsed;
+          this.organizations.set(parsed);
           return;
         }
       } catch {
@@ -207,12 +222,13 @@ export class OrgPickerComponent implements OnInit {
     }
 
     const user = this.commonService.loginedUserInfo ?? this.readUserFromSession();
-    this.organizations = await firstValueFrom(
+    const organizations = await firstValueFrom(
       this.iam.loadOrganizationsForUser({
         userId: user?.id,
         email: user?.email || user?.contact?.email,
       })
     );
+    this.organizations.set(organizations);
   }
 
   displayName(name: string): string {
@@ -220,22 +236,23 @@ export class OrgPickerComponent implements OnInit {
   }
 
   pickOrganization(orgId: string): void {
-    if (this.submitting) return;
-    this.selectedOrgId = orgId;
+    if (this.submitting()) return;
+    this.selectedOrgId.set(orgId);
     this.closeOrgDropdown();
 
     // Switch mode still applies immediately on pick.
-    if (this.isSwitchMode) {
+    if (this.isSwitchMode()) {
       void this.continueToDashboard();
     }
   }
 
   async continueToDashboard(): Promise<void> {
-    if (!this.canContinue || !this.selectedOrgId) return;
+    const selectedOrgId = this.selectedOrgId();
+    if (!this.canContinue() || !selectedOrgId) return;
 
-    this.submitting = true;
+    this.submitting.set(true);
     try {
-      const org = this.organizations.find((o) => o.id === this.selectedOrgId);
+      const org = this.organizations().find((o) => o.id === selectedOrgId);
       if (org?.name) {
         sessionStorage.setItem('activeOrganizationName', org.name);
       }
@@ -243,11 +260,11 @@ export class OrgPickerComponent implements OnInit {
       sessionStorage.removeItem('needsOrgPicker');
       sessionStorage.removeItem('pendingRoleIntent');
 
-      await this.postLoginWorkflow.selectOrganization(this.selectedOrgId, {
+      await this.postLoginWorkflow.selectOrganization(selectedOrgId, {
         skipRouting: true,
       });
 
-      if (this.isSwitchMode) {
+      if (this.isSwitchMode()) {
         this.commonService.openToaster({
           message: 'Organization switched successfully.',
           messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
@@ -261,7 +278,7 @@ export class OrgPickerComponent implements OnInit {
         messageType: TOASTER_MESSAGE_TYPE.ERROR,
       });
     } finally {
-      this.submitting = false;
+      this.submitting.set(false);
     }
   }
 
