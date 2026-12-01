@@ -55,6 +55,39 @@ API clients live in `src/app/services/api-service/` (one service per domain: cou
 
 This repo is developed on Windows (PowerShell). Per `.cursor/rules/windows-shell-scripts.mdc`: never open `.sh` files in the editor — run them explicitly via `bash path/to/script.sh` (or convert to `.ps1`/PowerShell). Prefer PowerShell one-liners on Windows.
 
+## Code conventions
+
+These apply to **new and changed code**. Don't mass-migrate existing code to match — adopt per file as you touch it.
+
+**NgRx call path (mandatory).** Data flows one direction only:
+
+```
+component → facade → store → effect → *-api.service → API
+```
+
+| Layer | May | May NOT |
+| ----- | --- | ------- |
+| Component | Inject the feature `*.facade.ts`; read via `toSignal(facade.x$)` or `async` pipe; dispatch through facade methods; hold local `signal()`/`computed()` UI state | Inject `Store`; dispatch actions directly; call effects; call an `*-api.service` or Supabase client; kick off loads (`loadX()`) |
+| Facade | `select` from the store; expose `dispatch` wrappers (create/update/delete, setFilter, …) | HTTP, Supabase, or any `*-api.service` call |
+| Effect | Call the feature `*-api.service.ts`, dispatch results | — |
+| `*-api.service` (`services/api-service/`) | Call HTTP / Supabase | Be called from a component or facade — effects only |
+
+Components must not start fetches; a lifecycle or filter-change **effect** loads data. The `iam` slice (`store/iam/`) is the reference implementation of the actions/reducer/effects/selectors/**facade**/state/utils pattern.
+
+**Angular component style (Angular 18 — all available today):**
+
+- **Standalone components** (`standalone: true`); `inject()` for DI; `private` on private members. `LoginPageComponent` is an existing standalone example.
+- **`ChangeDetectionStrategy.OnPush`** on new components.
+- Local UI state (dialog open, inline edit, hover) in `signal()`; derived state in `computed()`. Shared/entity state stays in NgRx + facade. Use RxJS/effects for debounce, cancellation, and streams.
+- Inputs/outputs via `input()`, `output()`, `model()`; `@if` / `@for` / `@switch` in templates (not `*ngIf`/`*ngFor`).
+- **Typed reactive forms** (`FormGroup`/`FormControl` + `Validators.*`); show errors via `touched`/`invalid` with accessible, linked messages. The server still validates API bodies.
+- Unsubscribe with `takeUntilDestroyed()`, not manual `ngOnDestroy` bookkeeping.
+- **Trust boundaries:** validate `sessionStorage`/`localStorage` values and route/deep-link params before trusting them. Avoid `as any`.
+
+**Styling.** Use the `--ds-*` semantic tokens from `src/styles/` — no hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components (see the design-system work in `src/styles/_design-system.scss` and `_themes.scss`). Sentence case for labels; one accent per screen.
+
+**Accessibility (WCAG 2.1 AA).** Icon-only buttons need an `aria-label` (decorative icons `aria-hidden="true"`); every `<img>` needs `alt`; dialogs trap focus and restore it on close; keyboard focus rings must be visible in all three themes.
+
 ---
 
 ## Behavioral guidelines
