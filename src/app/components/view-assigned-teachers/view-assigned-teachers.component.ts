@@ -1,4 +1,11 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,6 +25,7 @@ import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.c
   imports: [FormsModule],
   templateUrl: './view-assigned-teachers.component.html',
   styleUrl: './view-assigned-teachers.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
   teachersList: RosterDisplayUser[] = [];
