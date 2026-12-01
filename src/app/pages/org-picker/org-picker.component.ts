@@ -18,6 +18,7 @@ import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { decodeText } from 'src/app/shared/utils/utils';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Component({
   selector: 'app-org-picker',
@@ -71,7 +72,8 @@ export class OrgPickerComponent implements OnInit {
     private commonService: CommonService,
     private router: Router,
     private route: ActivatedRoute,
-    private host: ElementRef<HTMLElement>
+    private host: ElementRef<HTMLElement>,
+    private session: SessionFacade
   ) {}
 
   ngOnInit(): void {
@@ -81,7 +83,7 @@ export class OrgPickerComponent implements OnInit {
     }
 
     this.isSwitchMode.set(this.route.snapshot.queryParamMap.get('switch') === 'true');
-    const activeOrgId = sessionStorage.getItem('organization_id') || '';
+    const activeOrgId = this.session.organizationId() || '';
     this.activeOrgId.set(activeOrgId);
     this.selectedOrgId.set(activeOrgId || null);
     this.loadOrganizations();
@@ -172,7 +174,7 @@ export class OrgPickerComponent implements OnInit {
       await this.loadUserOrganizations();
 
       if (!this.organizations().length) {
-        sessionStorage.removeItem('needsOrgPicker');
+        this.session.setNeedsOrgPicker(false);
         this.commonService.openToaster({
           message: 'No organizations found.',
           messageType: TOASTER_MESSAGE_TYPE.ERROR,
@@ -208,10 +210,10 @@ export class OrgPickerComponent implements OnInit {
 
   /** Orgs the user already belongs to (login picker + switch mode). */
   private async loadUserOrganizations(): Promise<void> {
-    const cached = sessionStorage.getItem('pendingUserOrganizations');
+    const cached = this.session.pendingUserOrganizations();
     if (cached) {
       try {
-        const parsed = JSON.parse(cached) as UserOrganizationEntry[];
+        const parsed = cached as UserOrganizationEntry[];
         if (Array.isArray(parsed) && parsed.length) {
           this.organizations.set(parsed);
           return;
@@ -254,11 +256,13 @@ export class OrgPickerComponent implements OnInit {
     try {
       const org = this.organizations().find((o) => o.id === selectedOrgId);
       if (org?.name) {
-        sessionStorage.setItem('activeOrganizationName', org.name);
+        this.session.patch({ activeOrganizationName: org.name });
       }
-      sessionStorage.removeItem('pendingUserOrganizations');
-      sessionStorage.removeItem('needsOrgPicker');
-      sessionStorage.removeItem('pendingRoleIntent');
+      this.session.patch({
+        pendingUserOrganizations: [],
+        needsOrgPicker: false,
+        pendingRoleIntent: null,
+      });
 
       await this.postLoginWorkflow.selectOrganization(selectedOrgId, {
         skipRouting: true,
@@ -293,8 +297,7 @@ export class OrgPickerComponent implements OnInit {
 
   private readUserFromSession() {
     try {
-      const raw = sessionStorage.getItem('login_details');
-      return raw ? JSON.parse(raw) : null;
+      return this.session.loginDetailsValue;
     } catch {
       return null;
     }

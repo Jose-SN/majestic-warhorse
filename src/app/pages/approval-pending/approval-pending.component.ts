@@ -4,6 +4,7 @@ import { interval, Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { UserRoleApiService } from 'src/app/services/api-service/user-role-api.service';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Component({
     selector: 'app-approval-pending',
@@ -28,7 +29,8 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private commonService: CommonService,
-    private userRoleApi: UserRoleApiService
+    private userRoleApi: UserRoleApiService,
+    private session: SessionFacade
   ) {}
 
   async ngOnInit() {
@@ -37,7 +39,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
     this.infoMessage = state['infoMessage'] || '';
 
     // No org selected yet → pick one; otherwise stay here until user roles exist
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
     if (!orgId) {
       this.router.navigate(['/org-picker']);
       return;
@@ -75,7 +77,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
   }
 
   get organizationLabel(): string {
-    const orgName = sessionStorage.getItem('organization_name') || '';
+    const orgName = this.session.organizationName() || '';
     if (orgName) {
       return orgName.slice(0, 40);
     }
@@ -120,7 +122,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
    */
   private async checkOverviewAndNavigate(): Promise<boolean> {
     const user = this.commonService.loginedUserInfo;
-    const orgId = sessionStorage.getItem('organization_id') || user?.organization_id || '';
+    const orgId = this.session.organizationId() || user?.organization_id || '';
     const userId = user?.id || '';
     if (!orgId || !userId) {
       return false;
@@ -142,8 +144,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
 
       user.status = 'active';
       user.role = primary.role_code;
-      sessionStorage.setItem('login_details', JSON.stringify(user));
-      sessionStorage.setItem('userRoles', JSON.stringify(roles));
+      this.session.patch({ loginDetails: user, userRoles: roles });
       this.commonService.loginedUserInfo = user;
 
       this.commonService.openToaster({

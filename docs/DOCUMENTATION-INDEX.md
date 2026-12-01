@@ -12,11 +12,15 @@
 | If you need… | Open |
 |--------------|------|
 | Product vision / PRD / Class vs Gold | [`product_requirements/`](./product_requirements/) |
+| Sunday school + mentorship (planned) / Claude phases | [`product_requirements/SUNDAY_SCHOOL_AND_MENTORSHIP.md`](./product_requirements/SUNDAY_SCHOOL_AND_MENTORSHIP.md) · [`IMPLEMENTATION_PHASES_CLAUDE.md`](./product_requirements/IMPLEMENTATION_PHASES_CLAUDE.md) |
+| Multi-programme kernel (planned) | [`product_requirements/MULTI_PROGRAMME_KERNEL.md`](./product_requirements/MULTI_PROGRAMME_KERNEL.md) |
 | How users move through the product | [`workflow/`](./workflow/) |
 | How IAM / Logic / Shared AI are built | [`service_architecture/`](./service_architecture/) |
+| Programme kernel schema/APIs (planned) | [`service_architecture/PROGRAMME_KERNEL_ARCHITECTURE.md`](./service_architecture/PROGRAMME_KERNEL_ARCHITECTURE.md) |
 | HTTP endpoints (Logic) + what the FE calls | [`API_DOCUMENTATION.md`](./API_DOCUMENTATION.md) |
 | Library + AI Mode FE MVP checklist | [`FRONTEND-MVP.md`](./FRONTEND-MVP.md) |
 | Angular structure, auth, HTTP wiring | [`frontend_architecture/FRONTEND-ARCHITECTURE.md`](./frontend_architecture/FRONTEND-ARCHITECTURE.md) |
+| Programme FE implementation (planned) | [`frontend_architecture/PROGRAMME_FE_IMPLEMENTATION.md`](./frontend_architecture/PROGRAMME_FE_IMPLEMENTATION.md) |
 | AI MVP shared HTTP contract (FE ↔ Logic ↔ AI) | [`ai-architecture/AI-MVP-SHARED-CONTRACT.md`](./ai-architecture/AI-MVP-SHARED-CONTRACT.md) |
 | Future course-file RAG (Phase 2) | [`ai-architecture/PHASE-2-COURSE-RAG.md`](./ai-architecture/PHASE-2-COURSE-RAG.md) |
 | Design system / tokens / components | [`design_v1/`](./design_v1/) |
@@ -64,6 +68,9 @@ flowchart LR
 | [05_AI_Tutor_Adaptive_Learning_Strategy.md](./product_requirements/05_AI_Tutor_Adaptive_Learning_Strategy.md) | AI tutor strategy (vision — not runtime code truth) |
 | [MAJESTIC_WARHORSE_PRD.md](./product_requirements/MAJESTIC_WARHORSE_PRD.md) | Full PRD |
 | [LIBRARY_MODULE_PRD.md](./product_requirements/LIBRARY_MODULE_PRD.md) | Library / Drive PRD |
+| [MULTI_PROGRAMME_KERNEL.md](./product_requirements/MULTI_PROGRAMME_KERNEL.md) | Extensible multi-vertical kernel (**planned**) |
+| [SUNDAY_SCHOOL_AND_MENTORSHIP.md](./product_requirements/SUNDAY_SCHOOL_AND_MENTORSHIP.md) | P0 hybrid Sunday school + P1 mentorship (**planned**) |
+| [IMPLEMENTATION_PHASES_CLAUDE.md](./product_requirements/IMPLEMENTATION_PHASES_CLAUDE.md) | Phase-by-phase Claude / engineer checklist |
 
 ---
 
@@ -75,6 +82,8 @@ flowchart LR
 |----------|------|
 | [USER_WORKFLOW.md](./workflow/USER_WORKFLOW.md) | Non-technical user journeys |
 | [UI_WORKFLOW.md](./workflow/UI_WORKFLOW.md) | Screens, flows, which API when |
+| [SUNDAY_SCHOOL_WORKFLOW.md](./workflow/SUNDAY_SCHOOL_WORKFLOW.md) | Hybrid Sunday school journeys (**planned**) |
+| [MENTORSHIP_WORKFLOW.md](./workflow/MENTORSHIP_WORKFLOW.md) | Mentorship journeys (**planned**) |
 
 ---
 
@@ -87,6 +96,7 @@ flowchart LR
 | [IAM-ARCHITECTURE.md](./service_architecture/IAM-ARCHITECTURE.md) | Shared IAM (JWT, orgs, applications / `IAM_APP_ID`) |
 | [LEARNING_ARCHITECTURE.md](./service_architecture/LEARNING_ARCHITECTURE.md) | Majestic Logic (courses, files, library, chat proxy) |
 | [AI-ARCHITECTURE.md](./service_architecture/AI-ARCHITECTURE.md) | Shared AI + RAG data ownership (`document_chunks`) |
+| [PROGRAMME_KERNEL_ARCHITECTURE.md](./service_architecture/PROGRAMME_KERNEL_ARCHITECTURE.md) | Planned programmes / cohorts / sessions / attendance |
 
 ---
 
@@ -96,6 +106,7 @@ flowchart LR
 |----------|------|
 | [FRONTEND-MVP.md](./FRONTEND-MVP.md) | Library + AI Mode MVP checklist |
 | [frontend_architecture/FRONTEND-ARCHITECTURE.md](./frontend_architecture/FRONTEND-ARCHITECTURE.md) | Angular architecture onboarding |
+| [frontend_architecture/PROGRAMME_FE_IMPLEMENTATION.md](./frontend_architecture/PROGRAMME_FE_IMPLEMENTATION.md) | Planned FE for programmes / SS / mentorship |
 
 Env bases (Observed): `environment.majesticWarhorseApi` (Logic), `environment.iamApi` (IAM).
 
@@ -169,6 +180,7 @@ Detail: [`service_architecture/`](./service_architecture/) and [`API_DOCUMENTATI
 | Task | Start here |
 |------|------------|
 | Implement Library / AI Mode FE | [FRONTEND-MVP.md](./FRONTEND-MVP.md) → [AI-MVP-SHARED-CONTRACT.md](./ai-architecture/AI-MVP-SHARED-CONTRACT.md) §§1–6 |
+| Implement Sunday school / mentorship (Claude) | [IMPLEMENTATION_PHASES_CLAUDE.md](./product_requirements/IMPLEMENTATION_PHASES_CLAUDE.md) |
 | See which Angular service calls which path | [API_DOCUMENTATION.md § Frontend API usage](./API_DOCUMENTATION.md#frontend-api-usage-map) |
 | Understand JWT / org / app scoping | [IAM-ARCHITECTURE.md](./service_architecture/IAM-ARCHITECTURE.md) |
 | Plan course-file RAG later | [PHASE-2-COURSE-RAG.md](./ai-architecture/PHASE-2-COURSE-RAG.md) |

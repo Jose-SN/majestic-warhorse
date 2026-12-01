@@ -20,6 +20,7 @@ import { decodeText } from 'src/app/shared/utils/utils';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { AppBranding } from 'src/app/core/branding/branding.model';
 import { OAuthService } from 'src/app/core/auth/oauth.service';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Component({
   selector: 'app-registration-page',
@@ -72,7 +73,8 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
     public registrationService: RegistrationPageService,
     private iam: IamFacade,
     private oauthService: OAuthService,
-    private brandingService: BrandingService
+    private brandingService: BrandingService,
+    private session: SessionFacade
   ) {
     this.createAccountForm = this.formBuilder.group(
       {
@@ -281,11 +283,9 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
     try {
       const role = this.selectedRole;
       const accountType = role === 'organization' ? 'organization' : 'user';
-      if (role === 'student' || role === 'teacher') {
-        sessionStorage.setItem('pendingRoleIntent', role);
-      } else {
-        sessionStorage.removeItem('pendingRoleIntent');
-      }
+      this.session.patch({
+        pendingRoleIntent: role === 'student' || role === 'teacher' ? role : null,
+      });
       await this.oauthService.signInWithGoogle(accountType);
     } catch (error: any) {
       this.isGoogleLoading.set(false);

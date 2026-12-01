@@ -8,6 +8,7 @@ import { IRegistrationModel } from './model/registration-model';
 import type { OrganizationCreatePayload } from 'src/app/models/organization.model';
 import { Subject, takeUntil } from 'rxjs';
 import { HttpEventType } from '@angular/common/http';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +21,8 @@ export class RegistrationPageService {
     private iam: IamFacade,
     private commonApiService: CommonApiService,
     private commonService: CommonService,
-    private postLoginWorkflow: PostLoginWorkflowService
+    private postLoginWorkflow: PostLoginWorkflowService,
+    private session: SessionFacade
   ) {}
 
   public onFileSelected(
@@ -255,10 +257,12 @@ export class RegistrationPageService {
                 }
 
                 const role = registrationInfo.role === 'teacher' ? 'teacher' : 'student';
-                sessionStorage.setItem('pendingRoleIntent', role);
-                if (registrationInfo.organization_id) {
-                  sessionStorage.setItem('pendingOrganizationId', registrationInfo.organization_id);
-                }
+                this.session.patch({
+                  pendingRoleIntent: role,
+                  ...(registrationInfo.organization_id
+                    ? { pendingOrganizationId: registrationInfo.organization_id }
+                    : {}),
+                });
 
                 this.iam
                   .loginUser({

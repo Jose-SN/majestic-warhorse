@@ -6,6 +6,7 @@ import { UserLogin, UserLoginResponse, UserModel } from 'src/app/pages/login-pag
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IPassWordUpdate } from 'src/app/pages/forgot-password/model';
 import { Router } from '@angular/router';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 @Injectable({
   providedIn: 'root',
 })
@@ -15,17 +16,18 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private session: SessionFacade
   ) {
-    this.isAuthenticated = sessionStorage.getItem('isAuthenticated') === 'true';
-    const loginedInfo = sessionStorage.getItem('login_details');
+    this.isAuthenticated = this.session.isAuthenticated();
+    const loginedInfo = this.session.loginDetailsValue;
     if (loginedInfo) {
-      this.commonService.loginedUserInfo = JSON.parse(loginedInfo);
+      this.commonService.loginedUserInfo = loginedInfo;
     }
   }
 
   set setLogin(isLoggedIn: boolean) {
-    sessionStorage.setItem('isAuthenticated', '' + isLoggedIn); // Store login state
+    this.session.patch({ isAuthenticated: isLoggedIn });
     this.isAuthenticated = isLoggedIn;
   }
   getAllUsers(): Promise<UserModel[]> {
@@ -119,6 +121,7 @@ export class AuthService {
     // Keep app context so login/signup still send the correct app_id header.
     const appId = sessionStorage.getItem('app_id');
     const application = sessionStorage.getItem('application');
+    this.session.clear();
     sessionStorage.clear();
     localStorage.clear();
     if (appId) {
