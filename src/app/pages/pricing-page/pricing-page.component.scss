@@ -74,8 +74,8 @@
   margin: 0;
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
   .material-symbols-outlined {
@@ -157,8 +157,8 @@
   color: var(--mc-warning, #f59e0b);
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 
   .is-active & {
     background: color-mix(in srgb, var(--mc-on-primary, #ffffff) 22%, transparent);
@@ -212,8 +212,8 @@
   color: var(--mc-on-primary, #ffffff);
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .pricing-card__head {
@@ -266,8 +266,8 @@
   color: var(--mc-success, #22c55e);
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .pricing-card__features {
@@ -395,8 +395,8 @@
   margin: 0 0 0.35rem;
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-primary, var(--mc-primary-container));
 }
 

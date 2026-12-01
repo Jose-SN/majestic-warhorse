@@ -177,8 +177,8 @@
     margin-bottom: var(--ds-space-3, 12px);
     @include type-caption;
     @include type-weight-bold;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--muted);
   }
 }
@@ -392,8 +392,8 @@
     flex-shrink: 0;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--muted);
     border: 1px solid var(--line);
     border-radius: var(--ds-radius-full, 999px);

@@ -344,13 +344,13 @@
           @include type-h2;
           @include type-weight-regular;
           color: var(--light-blue);
-          letter-spacing: 1.5px;
+          letter-spacing: normal;
         }
         h3 {
           @include type-h4;
           @include type-weight-regular;
           color: var(--light-blue);
-          letter-spacing: 1.5px;
+          letter-spacing: normal;
         }
         a {
           @include type-h4;
@@ -627,8 +627,8 @@
     .insight-title {
       @include type-caption;
       @include type-weight-semibold;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--insight-title-color);
       margin: 0 0 8px;
       flex-shrink: 0;
@@ -669,8 +669,8 @@
         margin: 0;
         @include type-caption;
         @include type-weight-medium;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
+        letter-spacing: normal;
+        text-transform: none;
         color: var(--ds-primary, #ff6b2c);
       }
 
@@ -750,8 +750,8 @@
       z-index: 2;
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--white);
       background: var(--mc-brand-gradient);
       padding: 2px 8px;
@@ -804,8 +804,8 @@
       display: inline-block;
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface);
       background: rgba(255, 107, 44, 0.14);
       border: 1px solid rgba(255, 107, 44, 0.28);
@@ -817,8 +817,8 @@
       margin: 0;
       @include type-form-label;
       @include type-weight-semibold;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       background: var(--mc-brand-text-gradient);
       -webkit-background-clip: text;
       background-clip: text;

@@ -77,8 +77,8 @@
     margin: 0;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
@@ -450,8 +450,8 @@
       margin: 0 0 var(--ds-space-2, 8px);
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
     }
   }
@@ -568,8 +568,8 @@
   &__preview-eyebrow {
     margin: 0 !important;
     @include type-form-label;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   &__preview-actions {

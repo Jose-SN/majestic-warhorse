@@ -126,7 +126,7 @@
             <textarea
               id="qf-prompt"
               [(ngModel)]="newQuestion.question"
-              placeholder="Write the question students will answer…"
+              placeholder="Write the question students will answer"
               rows="8"
             ></textarea>
           </div>
@@ -177,7 +177,7 @@
                   id="qf-option"
                   type="text"
                   [(ngModel)]="newOption"
-                  placeholder="Add option…"
+                  placeholder="Add option"
                   (keydown.enter)="$event.preventDefault(); addOption()"
                 />
                 <button type="button" class="qf-tags__add-btn" (click)="addOption()">+ Add</button>

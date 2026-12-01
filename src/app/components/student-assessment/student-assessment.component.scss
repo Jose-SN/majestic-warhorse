@@ -119,8 +119,8 @@
         align-items: center;
         gap: 8px;
         @include type-caption;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        text-transform: none;
+        letter-spacing: normal;
         color: var(--bg-light-grey);
       }
 
@@ -131,7 +131,7 @@
         padding: 0 7px;
         @include border-radius(999px);
         text-transform: none;
-        letter-spacing: 0.04em;
+        letter-spacing: normal;
         color: var(--white);
         background: color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 55%, transparent);
       }
@@ -175,8 +175,8 @@
       &__label {
         @include type-caption;
         @include type-weight-semibold;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        letter-spacing: normal;
+        text-transform: none;
         color: var(--bg-light-grey);
       }
 
@@ -362,7 +362,7 @@
       @include border-radius(999px);
       @include type-caption;
       @include type-weight-semibold;
-      letter-spacing: 0.06em;
+      letter-spacing: normal;
       color: #fff;
       background: var(--mc-brand-gradient, linear-gradient(135deg, #ff6b2c, #ab0063));
     }
@@ -414,7 +414,7 @@
       @include border-radius(999px);
       @include type-caption;
       @include type-weight-semibold;
-      letter-spacing: 0.04em;
+      letter-spacing: normal;
       color: #fff;
       background: var(--fp-accent);
     }
@@ -446,8 +446,8 @@
       margin: 0 0 6px;
       @include type-caption;
       @include type-weight-semibold;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--fp-accent-text);
     }
 
@@ -559,7 +559,7 @@
       @include border-radius(999px);
       @include type-caption;
       @include type-weight-semibold;
-      letter-spacing: 0.04em;
+      letter-spacing: normal;
     }
 
     &__grade {

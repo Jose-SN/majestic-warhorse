@@ -63,8 +63,8 @@
     h2 {
       margin: 0;
       @include type-h3;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface);
     }
   }
@@ -90,8 +90,8 @@
 
 .qf-label {
   @include type-form-label;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--mc-on-surface-variant);
 }
 
@@ -180,8 +180,8 @@
     span:last-child {
       @include type-caption;
       @include type-weight-semibold;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface-variant);
     }
 
@@ -230,8 +230,8 @@
   background: rgba(255, 107, 44, 0.08);
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--mc-primary);
 
   &__remove {
@@ -293,8 +293,8 @@
     linear-gradient(var(--mc-surface-container-low), var(--mc-surface-container-low)) padding-box,
     var(--mc-brand-gradient) border-box;
   @include type-button;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--mc-on-surface);
   cursor: pointer;
   @include transition(background 0.2s ease);
@@ -312,8 +312,8 @@
   border: 0;
   @include type-button;
   @include type-weight-bold;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
   @include transition(background 0.2s ease, opacity 0.2s ease, color 0.2s ease);
 
@@ -389,8 +389,8 @@
     h2 {
       margin: 0;
       @include type-h4;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface);
     }
   }
@@ -399,8 +399,8 @@
     margin: 0;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
   }
 
@@ -468,8 +468,8 @@
     margin: 0 0 4px;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
   }
 
@@ -484,7 +484,7 @@
       margin-left: 8px;
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.12em;
+      letter-spacing: normal;
       color: var(--mc-on-surface-variant);
     }
   }
@@ -532,8 +532,8 @@
     margin-bottom: 6px;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-primary);
   }
 
@@ -558,8 +558,8 @@
     background: rgba(255, 107, 44, 0.08);
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-primary);
   }
 
@@ -617,16 +617,16 @@
   &__stat-label {
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
   }
 
   &__stat-value {
     @include type-body-small;
     @include type-weight-bold;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface);
   }
 }

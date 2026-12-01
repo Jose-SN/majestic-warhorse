@@ -42,7 +42,7 @@ video {
     background: rgba(3, 3, 4, 0.72);
     color: rgba(255, 255, 255, 0.9);
     font-size: 0.6875rem;
-    letter-spacing: 0.04em;
+    letter-spacing: normal;
     text-decoration: none;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -108,7 +108,7 @@ video {
     padding: 0.7rem 1.25rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: normal;
     color: #fff;
     cursor: pointer;
     background: linear-gradient(135deg, #ff6b2c 0%, #ab0063 50%, #4a0084 100%);

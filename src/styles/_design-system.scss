@@ -26,24 +26,11 @@
   padding: var(--ds-space-5, 24px);
   color: var(--ds-text, var(--mc-on-surface));
   box-shadow: var(--shadow-card);
-  transition:
-    transform var(--ds-motion-fast, 150ms) ease-out,
-    box-shadow var(--ds-motion-fast, 150ms) ease-out;
+  transition: border-color var(--ds-motion-fast, 150ms) ease-out;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-orange, var(--shadow-card));
-    }
-  }
-
-  html[data-theme='light'] &,
-  html[data-theme='dark'] & {
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        transform: none;
-        box-shadow: var(--shadow-card);
-      }
+      border-color: var(--ds-border-strong, var(--ds-border, rgba(255, 255, 255, 0.18)));
     }
   }
 }
@@ -60,15 +47,13 @@
   color: #fff;
   @include type-button;
   cursor: pointer;
-  box-shadow: 0 0 20px color-mix(in srgb, var(--ds-primary) 40%, transparent);
   transition:
+    filter var(--ds-motion-fast, 150ms) ease-out,
     transform var(--ds-motion-fast, 150ms) ease-out,
-    box-shadow var(--ds-motion-fast, 150ms) ease-out,
     opacity var(--ds-motion-fast, 150ms) ease-out;
 
   &:hover:not(:disabled) {
-    transform: scale(1.02);
-    box-shadow: var(--shadow-orange);
+    filter: brightness(1.05);
   }
 
   &:active:not(:disabled) {

@@ -46,8 +46,8 @@
       margin-bottom: -1px;
       @include type-body-small;
       @include type-weight-medium;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
       cursor: pointer;
       background: transparent;

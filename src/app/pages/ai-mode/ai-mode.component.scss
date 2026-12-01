@@ -569,8 +569,8 @@
 .ai-mode__thinking-title {
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ai-muted);
 }
 
@@ -622,8 +622,8 @@
   margin: 0.65rem 0 0.35rem;
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ai-muted);
 }
 
@@ -686,8 +686,8 @@
 .ai-mode__reasoning-label {
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ai-muted);
 }
 
@@ -711,8 +711,8 @@
   margin: 0.7rem 0 0.35rem;
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ai-muted);
 }
 

@@ -88,7 +88,7 @@
   margin-bottom: var(--ds-space-2, 8px);
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
   a {
@@ -221,8 +221,8 @@
   margin: 0;
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted);
 }
 
@@ -354,8 +354,8 @@
     margin-bottom: var(--ds-space-1, 4px);
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted);
   }
 
@@ -509,8 +509,8 @@ span.material-symbols-outlined.library-dropzone__icon {
   margin: 0;
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted);
   white-space: nowrap;
 }
@@ -585,8 +585,8 @@ span.material-symbols-outlined.library-dropzone__icon {
   margin: 0;
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted);
 }
 
@@ -635,8 +635,8 @@ span.material-symbols-outlined.library-dropzone__icon {
 .library-user-filter__users-label {
   margin: 0 0 var(--ds-space-2, 8px);
   @include type-form-label;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted);
 }
 
@@ -709,8 +709,8 @@ span.material-symbols-outlined.library-dropzone__icon {
     margin-bottom: -1px;
     @include type-body-small;
     @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
     cursor: pointer;
 
@@ -798,8 +798,8 @@ span.material-symbols-outlined.library-dropzone__icon {
     background: var(--ds-surface-alt, var(--mc-surface-container));
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted);
   }
 
@@ -888,7 +888,7 @@ span.material-symbols-outlined.library-dropzone__icon {
   background: var(--ds-surface-alt, var(--mc-surface-container));
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
 }
 
 .library-status {
@@ -899,7 +899,7 @@ span.material-symbols-outlined.library-dropzone__icon {
   border-radius: var(--ds-radius-full, 999px);
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
   background: var(--ds-surface-alt, var(--mc-surface-container));
 
   &[data-status='ready'] {

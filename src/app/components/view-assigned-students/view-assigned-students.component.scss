@@ -32,8 +32,8 @@
     border: none;
     background: transparent;
     @include type-navigation;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
     cursor: pointer;
     transition: color 0.2s ease;
@@ -67,8 +67,8 @@
     gap: 0.5rem;
     padding: 0.625rem 1rem;
     @include type-button;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface);
     cursor: pointer;
     background: var(--mc-surface-container-low);
@@ -112,8 +112,8 @@
     padding: 0 0.5rem;
     @include type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
     opacity: 0.7;
   }
@@ -340,8 +340,8 @@
   &__label {
     @include type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
   }
 

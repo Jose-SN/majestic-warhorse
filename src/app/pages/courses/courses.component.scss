@@ -139,8 +139,8 @@
     @include border-radius(2px);
     @include type-body-small;
     @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
     cursor: pointer;
     @include transition(color 0.2s ease, background 0.2s ease, border-color 0.2s ease);
@@ -229,8 +229,8 @@
     background: var(--ds-background, var(--mc-surface-container-lowest));
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text, var(--mc-on-surface));
   }
 
@@ -244,8 +244,8 @@
     background: color-mix(in srgb, var(--mc-success, #22c55e) 16%, var(--ds-surface, var(--mc-surface)));
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-success, #22c55e);
 
     &.is-private {
@@ -313,8 +313,8 @@
     min-width: 0;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
@@ -326,8 +326,8 @@
     background: var(--ds-surface-alt, var(--mc-surface-container));
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text, var(--mc-on-surface));
 
     &--new {
@@ -362,8 +362,8 @@
     gap: 8px;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
     span:last-child {
@@ -408,8 +408,8 @@
     color: var(--mc-on-primary, #ffffff);
     @include type-caption;
     @include type-weight-bold;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     cursor: pointer;
     @include transition(opacity 0.2s ease, box-shadow 0.2s ease);
 

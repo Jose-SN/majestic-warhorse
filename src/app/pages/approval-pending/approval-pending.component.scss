@@ -140,8 +140,8 @@
     margin-top: 1rem;
     @include type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-primary);
   }
 
@@ -193,7 +193,7 @@
     margin: 0;
     @include type-h2;
     letter-spacing: 0.02em;
-    text-transform: uppercase;
+    text-transform: none;
     color: var(--mc-primary);
     text-shadow: 0 0 10px color-mix(in srgb, var(--mc-primary-container) 35%, transparent);
   }
@@ -243,8 +243,8 @@
     margin-bottom: 0.25rem;
     @include type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
     opacity: 0.6;
   }
@@ -252,7 +252,7 @@
   &__value {
     @include type-caption;
     font-weight: var(--font-weight-bold);
-    letter-spacing: 0.05em;
+    letter-spacing: normal;
     color: var(--mc-on-surface);
 
     &--primary {
@@ -306,8 +306,8 @@
     background: var(--mc-surface-container-high);
     color: var(--mc-on-surface);
     @include type-button;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     cursor: pointer;
     transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
 
@@ -362,8 +362,8 @@
     border-bottom: 1px solid transparent;
     color: var(--mc-on-surface-variant);
     @include type-navigation;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     text-decoration: none;
     transition: color 0.2s ease, border-color 0.2s ease;
 
@@ -403,8 +403,8 @@
     gap: 1.5rem;
     @include type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
 
     span {
       display: inline-flex;
@@ -420,7 +420,7 @@
   &__copy {
     @include type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
+    letter-spacing: normal;
   }
 }
 

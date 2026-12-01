@@ -52,14 +52,14 @@
       margin: 0;
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface-variant);
     }
     &__badge {
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.04em;
+      letter-spacing: normal;
       color: var(--mc-outline);
 
       &.accent {
@@ -210,8 +210,8 @@
       padding: 5px 12px;
       @include type-body-small;
       @include type-weight-medium;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface-variant);
       @include border-radius(6px);
       cursor: pointer;
@@ -479,8 +479,8 @@
       margin: 0;
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--ds-primary, #ff6b2c);
     }
 
@@ -620,8 +620,8 @@
       backdrop-filter: blur(12px);
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: #fff;
     }
 
@@ -637,8 +637,8 @@
       backdrop-filter: blur(12px);
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: #a7f3d0;
 
       &.is-private {
@@ -722,8 +722,8 @@
       min-width: 0;
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface-variant);
       @include text-ellipsis($lines: 1);
 
@@ -742,8 +742,8 @@
       background: var(--mc-surface-container);
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface);
 
       &--new {
@@ -778,8 +778,8 @@
       gap: 8px;
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface-variant);
 
       span:last-child {
@@ -824,8 +824,8 @@
       color: var(--mc-on-primary, #fff);
       @include type-caption;
       @include type-weight-bold;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       cursor: pointer;
       @include transition(opacity 0.2s ease, box-shadow 0.2s ease);
 

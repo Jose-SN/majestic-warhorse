@@ -156,8 +156,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     display: block;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--accent);
   }
 
@@ -315,8 +315,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     margin: 0;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--accent);
   }
 
@@ -433,8 +433,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
       margin: 0 var(--ds-space-4, 16px);
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--muted);
     }
   }
@@ -658,8 +658,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     padding: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
     @include type-caption;
     @include type-weight-bold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--on-accent);
     background: var(--mc-brand-gradient);
     border-radius: var(--ds-radius-full, 999px);
@@ -756,7 +756,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     padding: var(--ds-space-2, 8px) var(--ds-space-4, 16px);
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.05em;
+    letter-spacing: normal;
     white-space: nowrap;
     color: var(--ink);
     pointer-events: none;

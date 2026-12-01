@@ -212,7 +212,7 @@
           <label class="library-search">
             <span class="material-symbols-outlined" aria-hidden="true">search</span>
             <input type="search" [ngModel]="search" (ngModelChange)="onSearchInput($event)"
-              placeholder="Search files, uploader, type…" aria-label="Search library" />
+              placeholder="Search files, uploader, type" aria-label="Search library" />
             @if (search) {
             <button type="button" class="library-search__clear" aria-label="Clear search" (click)="clearSearch()">
               <span class="material-symbols-outlined">close</span>

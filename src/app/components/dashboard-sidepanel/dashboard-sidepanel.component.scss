@@ -71,14 +71,14 @@
   &__eyebrow {
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.14em;
+    letter-spacing: normal;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
   &__title {
     @include type-metadata;
     @include type-weight-semibold;
-    letter-spacing: 0.08em;
+    letter-spacing: normal;
     color: var(--ds-text, var(--white));
     line-height: 1.25;
   }
@@ -144,8 +144,8 @@
     margin: 0 0 4px;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--color-primary, #ff6b2c);
   }
 
@@ -166,7 +166,7 @@
     background: var(--mc-brand-gradient);
     color: #fff;
     @include type-button;
-    letter-spacing: 0.04em;
+    letter-spacing: normal;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -270,8 +270,8 @@
     z-index: 2;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--white);
     background: var(--mc-brand-gradient);
     padding: 2px 8px;
@@ -282,7 +282,7 @@
       bottom: -1px;
       right: -4px;
       @include type-caption;
-      letter-spacing: 0.06em;
+      letter-spacing: normal;
       padding: 1px 4px;
       box-shadow: 0 0 6px rgba(255, 107, 44, 0.45);
     }
@@ -333,8 +333,8 @@
     display: inline-block;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface);
     background: rgba(255, 107, 44, 0.14);
     border: 1px solid rgba(255, 107, 44, 0.28);
@@ -346,8 +346,8 @@
     margin: 0;
     @include type-form-label;
     @include type-weight-semibold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     background: var(--mc-brand-text-gradient);
     -webkit-background-clip: text;
     background-clip: text;

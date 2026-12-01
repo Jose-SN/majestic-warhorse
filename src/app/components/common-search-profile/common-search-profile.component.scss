@@ -300,8 +300,8 @@
       background: rgba(31, 31, 34, 0.65);
       color: var(--mc-on-surface);
       @include type-button;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       cursor: pointer;
       @include transition(all 0.2s ease);
 
@@ -637,8 +637,8 @@
           .detail-label {
             @include type-form-label;
             color: rgba(255, 255, 255, 0.7);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            text-transform: none;
+            letter-spacing: normal;
           }
 
           .detail-value {
@@ -750,8 +750,8 @@
         background: rgba(31, 31, 34, 0.65);
         color: var(--mc-on-surface);
         @include type-caption;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        letter-spacing: normal;
+        text-transform: none;
         cursor: pointer;
         @include transition(all 0.2s ease);
 
@@ -926,8 +926,8 @@
         display: inline-block;
         @include type-caption;
         @include type-weight-medium;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        letter-spacing: normal;
+        text-transform: none;
         color: var(--mc-on-surface);
         background: rgba(255, 107, 44, 0.14);
         border: 1px solid rgba(255, 107, 44, 0.28);
@@ -939,8 +939,8 @@
         margin: 0;
         @include type-form-label;
         @include type-weight-semibold;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        letter-spacing: normal;
+        text-transform: none;
         background: var(--mc-brand-text-gradient);
         -webkit-background-clip: text;
         background-clip: text;

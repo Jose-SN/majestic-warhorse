@@ -46,8 +46,8 @@
     color: var(--ds-primary);
     @include type-weight-medium;
     font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   &__message {

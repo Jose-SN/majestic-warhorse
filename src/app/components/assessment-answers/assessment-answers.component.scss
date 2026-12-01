@@ -84,8 +84,8 @@
     border-bottom: 1px solid var(--mc-outline-variant);
     @include type-caption;
     @include type-weight-bold;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
 
     .material-symbols-outlined {
@@ -99,14 +99,14 @@
   margin: 0;
   @include type-caption;
   @include type-weight-medium;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--mc-on-surface-variant);
 }
 
 .aa-mono {
   @include type-weight-medium;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
 }
 
 .aa-state {
@@ -188,7 +188,7 @@
       @include type-h1;
       @include type-weight-bold;
       color: var(--mc-primary);
-      letter-spacing: 0.08em;
+      letter-spacing: normal;
     }
   }
 
@@ -392,7 +392,7 @@
   &__index {
     @include type-caption;
     color: var(--mc-primary);
-    text-transform: uppercase;
+    text-transform: none;
   }
 
   &__type {
@@ -402,8 +402,8 @@
     background: rgba(255, 107, 44, 0.08);
     @include type-caption;
   @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-primary);
   }
 
@@ -482,8 +482,8 @@
   &__label {
     @include type-caption;
     @include type-weight-semibold;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
   }
 
@@ -502,7 +502,7 @@
     @include border-radius(999px);
     @include type-caption;
     @include type-weight-semibold;
-    letter-spacing: 0.04em;
+    letter-spacing: normal;
     color: var(--mc-on-surface-variant);
     border: 1px solid var(--mc-outline-variant);
     background: transparent;
@@ -516,7 +516,7 @@
     @include border-radius(999px);
     @include type-caption;
     @include type-weight-semibold;
-    letter-spacing: 0.04em;
+    letter-spacing: normal;
     color: #fff;
     background: var(--aa-status);
 
@@ -599,7 +599,7 @@
     text-align: center;
     @include type-caption;
   @include type-weight-medium;
-    letter-spacing: 0.08em;
+    letter-spacing: normal;
     color: var(--mc-on-surface-variant);
     font-style: italic;
   }
@@ -677,8 +677,8 @@
     background: var(--mc-surface-container-low);
     @include type-button;
     @include type-weight-semibold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
     cursor: pointer;
     @include transition(all 0.2s ease);
@@ -836,7 +836,7 @@
     @include border-radius(999px);
     @include type-caption;
     @include type-weight-semibold;
-    letter-spacing: 0.04em;
+    letter-spacing: normal;
   }
 
   &__grade {
@@ -888,8 +888,8 @@
   border: 0;
   @include type-button;
   @include type-weight-bold;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
   @include transition(background 0.2s ease, opacity 0.2s ease, color 0.2s ease);
 
@@ -959,7 +959,7 @@
       margin: 0;
       @include type-caption;
   @include type-weight-medium;
-      letter-spacing: 0.04em;
+      letter-spacing: normal;
       color: var(--mc-on-surface-variant);
     }
   }

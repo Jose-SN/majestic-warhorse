@@ -130,8 +130,8 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
     display: block;
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--accent);
   }
 
@@ -290,8 +290,8 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
     padding: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
     @include type-caption;
     @include type-weight-bold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--on-accent);
     background: var(--mc-brand-gradient);
     border-radius: var(--ds-radius-full, 999px);
@@ -351,8 +351,8 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   &__chips-label {
     @include type-caption;
     @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--muted);
   }
 
@@ -375,8 +375,8 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
       margin: 0 var(--ds-space-4, 16px);
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--muted);
     }
   }
@@ -502,7 +502,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   span:last-child {
     @include type-caption;
     @include type-weight-semibold;
-    letter-spacing: 0.04em;
+    letter-spacing: normal;
   }
 
   &:hover {

@@ -320,7 +320,7 @@
       font-weight: normal;
       font-size: 1.875rem;
       color: var(--light-blue);
-      letter-spacing: 1.5px;
+      letter-spacing: normal;
     }
     .data-refreshed-holder {
       span {
@@ -334,7 +334,7 @@
         @include type-weight-medium;
         font-size: 0.875rem;
         text-align: center;
-        letter-spacing: 1px;
+        letter-spacing: normal;
         color: var(--white);
         max-width: 312px;
         padding: 15px 46px;
@@ -389,7 +389,7 @@
             font-size: 1.875rem;
             font-weight: normal;
             color: var(--white);
-            letter-spacing: 1.5px;
+            letter-spacing: normal;
           }
           a {
             font-size: 1.25rem;

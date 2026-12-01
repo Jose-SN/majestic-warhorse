@@ -291,8 +291,8 @@
       margin: 0.25rem 0 0;
       @include type-caption;
       @include type-weight-medium;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-primary);
     }
   }
@@ -309,8 +309,8 @@
       display: block;
       margin-bottom: 0.35rem;
       @include type-form-label;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface-variant);
     }
 
@@ -528,8 +528,8 @@
     h3 {
       margin: 0;
       @include type-h4;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface-variant);
     }
   }
@@ -591,8 +591,8 @@
       gap: 0.5rem;
       margin-bottom: 0.5rem;
       @include type-form-label;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-primary);
 
       .material-symbols-outlined {
@@ -704,8 +704,8 @@
   &__reset {
     @include account-btn-secondary;
     @include type-button;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   &__submit {
@@ -713,8 +713,8 @@
     gap: 0.75rem;
     @include type-button;
     @include type-weight-bold;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
 
     .material-symbols-outlined {
       font-size: 1.125rem;
@@ -746,8 +746,8 @@
   width: 100%;
   gap: 0.5rem;
   @include type-button;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   background: transparent;
 
   &:hover:not(:disabled) {

@@ -37,8 +37,8 @@
       border-bottom: 2px solid transparent;
       margin-bottom: -1px;
       @include type-navigation;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--mc-on-surface-variant);
       cursor: pointer;
       background: transparent;

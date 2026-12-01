@@ -260,7 +260,7 @@
           <input
             type="search"
             [(ngModel)]="historySearch"
-            placeholder="Search chats…"
+            placeholder="Search chats"
             aria-label="Search chat history"
           />
         </label>
@@ -332,13 +332,13 @@
     }
 
     <label class="ai-mode__input-wrap">
-      <span class="visually-hidden">Ask anything</span>
+      <span class="visually-hidden">Ask about your courses</span>
       <textarea
         #promptInput
         class="ai-mode__input"
         [(ngModel)]="query"
         rows="2"
-        placeholder="Ask anything about your courses, study plan, or next steps…"
+        placeholder="Ask about your courses, study plan, or next steps"
         (keydown)="onPromptKeydown($event)"
       ></textarea>
     </label>
@@ -413,7 +413,7 @@
           <input
             type="search"
             [(ngModel)]="commandSearch"
-            placeholder="Search…"
+            placeholder="Search"
             aria-label="Search commands"
           />
         </label>
