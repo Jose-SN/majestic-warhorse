@@ -1,4 +1,6 @@
 import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   OnChanges,
@@ -32,6 +34,7 @@ type RightPaneTab = 'preview' | 'recent';
   imports: [FormsModule, ProgressBarComponent, VideoPlayerComponent],
   templateUrl: './course-upload.component.html',
   styleUrl: './course-upload.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   public mobMenu: boolean = false;
@@ -51,7 +54,8 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
     private commonService: CommonService,
     private router: Router,
     private route: ActivatedRoute,
-    private spinner: NgxSpinnerService
+    private spinner: NgxSpinnerService,
+    private cdr: ChangeDetectorRef
   ) {
     this.mainCourseInfo = { ...this.courseUploadService.MAIN_COURSE_INFO };
     this.addNewChapter();
@@ -64,6 +68,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     await this.fetchLastUpdatedCourses();
     await this.loadCourseFromRoute();
+    this.cdr.markForCheck();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -242,7 +247,8 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       this.destroy$,
       files[0],
       uploadType,
-      uploadObjectItem
+      uploadObjectItem,
+      () => this.cdr.markForCheck()
     );
     switch (uploadType) {
       case 'COVER_IMAGE':
@@ -270,6 +276,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
         }
         break;
     }
+    this.cdr.markForCheck();
   }
 
   async saveButtonClick() {
@@ -296,6 +303,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       }
     } finally {
       this.isPublishing = false;
+      this.cdr.markForCheck();
       void this.spinner.hide();
     }
   }
@@ -328,6 +336,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       }
     } finally {
       this.isDeleting = false;
+      this.cdr.markForCheck();
       void this.spinner.hide();
     }
   }
@@ -339,6 +348,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
 
   private async fetchLastUpdatedCourses() {
     this.lastUpdatedCourse = await this.courseUploadService.fetchUploadedCourses();
+    this.cdr.markForCheck();
   }
 
   private async loadCourseFromRoute(): Promise<void> {
@@ -362,6 +372,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       access: courseInfo.access === 'private' ? 'private' : 'public',
     };
     this.courseChapterList = structuredClone(courseInfo.chapterDetails as IChapterInfo[]);
+    this.cdr.markForCheck();
   }
 
   previewAttachment(attachment: IAttachmentObjectInfo): void {

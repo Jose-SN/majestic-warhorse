@@ -162,7 +162,8 @@ export class CourseUploadService {
     _destroy$: Subject<void>,
     selectedFile: File,
     uploadType: string,
-    progressBarInfo: any = {}
+    progressBarInfo: any = {},
+    onProgress?: () => void
   ): Promise<string> {
     return new Promise(async (resolve) => {
       if (await this.onFileUploadValidation(selectedFile, uploadType)) {
@@ -178,6 +179,7 @@ export class CourseUploadService {
                 progressBarInfo.completedPercentage = Math.round(
                   (100 * event.loaded) / event.total
                 );
+                onProgress?.();
               } else if (event.type === HttpEventType.Response) {
                 resolve(event?.body?.['url']);
               }
