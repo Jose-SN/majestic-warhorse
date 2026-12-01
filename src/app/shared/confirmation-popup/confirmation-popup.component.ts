@@ -1,8 +1,9 @@
-import { Component, Input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, output } from '@angular/core';
 
 import { IConfirmationPopupConfig } from './confirmation-popup.model';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-confirmation-popup',
   imports: [],
   templateUrl: './confirmation-popup.component.html',

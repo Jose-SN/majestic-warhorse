@@ -1,9 +1,10 @@
-import { Component, OnChanges, SimpleChanges, input, viewChild, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnChanges, SimpleChanges, input, viewChild, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { CourseUploadComponent } from 'src/app/pages/course-upload/course-upload.component';
 import { ICourseList } from 'src/app/pages/courses/modal/course-list';
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-common-slider',
   imports: [FormsModule, CourseUploadComponent],
   templateUrl: './common-slider.component.html',

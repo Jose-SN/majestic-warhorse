@@ -1,9 +1,10 @@
 import { AsyncPipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-banner',
     imports: [AsyncPipe],
     templateUrl: './banner.component.html',
