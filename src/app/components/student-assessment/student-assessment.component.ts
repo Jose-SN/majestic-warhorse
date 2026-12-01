@@ -102,13 +102,13 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
 
   get feedbackStatusLabel(): string {
     if (this.awaitingReviewAfterRetry()) {
-      return 'Resubmitted — awaiting review';
+      return 'Resubmitted, awaiting review';
     }
     if (this.canRetry() && this.feedbackStatusKey === 'fail') {
-      return 'Failed — retry required';
+      return 'Failed, retry required';
     }
     if (this.canRetry() && this.feedbackStatusKey !== 'retry') {
-      return `${this.gradeOnlyStatusLabel} — retry required`;
+      return `${this.gradeOnlyStatusLabel}, retry required`;
     }
     switch (this.feedbackStatusKey) {
       case 'fail':
