@@ -17,6 +17,7 @@ import {
 } from './services/api-service/health-check.service';
 import { BrandingService } from './core/branding/branding.service';
 import { ThemeService } from './core/theme/theme.service';
+import { OAuthService } from './core/auth/oauth.service';
 import { environment } from '../environments/environment';
 
 @Component({
@@ -43,12 +44,15 @@ export class AppComponent implements OnInit, OnDestroy {
     private dashboardService: DashboardService,
     private healthCheckService: HealthCheckService,
     private brandingService: BrandingService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private oauthService: OAuthService
   ) {}
 
   ngOnInit() {
     this.themeService.init();
     this.brandingService.init();
+    // Native (Capacitor) OAuth redirect handling; no-op on the web.
+    this.oauthService.initDeepLinkListener();
 
     this.healthCheckService.state$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
       this.healthState = state;

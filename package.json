@@ -12,7 +12,10 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
-    "prettier": "prettier --write \"src/**/*.{ts,js,json,css,scss,html}\""
+    "prettier": "prettier --write \"src/**/*.{ts,js,json,css,scss,html}\"",
+    "mobile:sync": "ng build --configuration production && cap sync",
+    "mobile:android": "npm run mobile:sync && cap open android",
+    "mobile:copy": "cap copy"
   },
   "private": true,
   "engines": {
@@ -30,6 +33,13 @@
     "@angular/platform-browser-dynamic": "^18.0.0",
     "@angular/router": "^18.0.0",
     "@angular/service-worker": "^18.0.0",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/keyboard": "^8.0.6",
+    "@capacitor/status-bar": "^8.0.4",
     "@ngrx/effects": "^18.1.1",
     "@ngrx/store": "^18.1.1",
     "@ngrx/store-devtools": "^18.1.1",

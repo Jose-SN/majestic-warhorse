@@ -1,10 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { Router } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { SupabaseService } from './supabase.service';
 import { IamUser, UserSyncPayload } from './user-oauth.service';
 import { IamOrganization, OrganizationSyncPayload } from './organization-oauth.service';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { PostLoginWorkflowService } from './post-login-workflow.service';
 import { AppContextService } from '../app-context.service';
 import { getOAuthCallbackUrl } from './auth-redirect.util';
@@ -24,8 +28,48 @@ export class OAuthService {
     private postLoginWorkflow: PostLoginWorkflowService,
     private appContext: AppContextService,
     private commonService: CommonService,
-    private router: Router
+    private router: Router,
+    private zone: NgZone
   ) {}
+
+  /** Guards against registering the native deep-link listener more than once. */
+  private deepLinkListenerReady = false;
+
+  /**
+   * Native only: listen for the OAuth redirect deep link
+   * (com.petaxai.learning://auth/callback?code=…), close the in-app browser,
+   * and run the same callback exchange the web `/auth/callback` route uses.
+   * Call once from AppComponent; a no-op on the web.
+   */
+  initDeepLinkListener(): void {
+    if (!Capacitor.isNativePlatform() || this.deepLinkListenerReady) {
+      return;
+    }
+    this.deepLinkListenerReady = true;
+
+    CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+      if (!url || url.indexOf('auth/callback') === -1) {
+        return;
+      }
+      // Capacitor events fire outside Angular's zone — re-enter so routing works.
+      this.zone.run(async () => {
+        try {
+          await Browser.close();
+        } catch {
+          // No browser to close (e.g. system browser already dismissed).
+        }
+        try {
+          await this.handleGoogleCallback(url);
+        } catch (error: any) {
+          this.commonService.openToaster({
+            message: error?.message || 'Sign-in failed. Please try again.',
+            messageType: TOASTER_MESSAGE_TYPE.ERROR,
+          });
+          this.router.navigate(['/login']);
+        }
+      });
+    });
+  }
 
   /** Preserve app_id while clearing any previous IAM session state. */
   private clearIamSessionKeepAppId(): void {
@@ -54,31 +98,50 @@ export class OAuthService {
     this.clearIamSessionKeepAppId();
     sessionStorage.setItem('loginType', loginType);
 
+    // Allow a fresh callback each sign-in (the native app is not reloaded
+    // between attempts the way a web redirect reloads the page).
+    this.callbackHandled = false;
+
+    const isNative = Capacitor.isNativePlatform();
+
     const { data, error } = await this.supabaseService.client.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: getOAuthCallbackUrl(),
         queryParams: { access_type: 'offline', prompt: 'consent' },
+        // Native: we open the URL ourselves in the system browser and catch
+        // the redirect via the appUrlOpen deep-link listener.
+        skipBrowserRedirect: isNative,
       },
     });
 
     if (error || !data?.url) {
       throw new Error(error?.message || 'Unable to start Google sign-in.');
     }
-    window.location.assign(data.url);
+
+    if (isNative) {
+      await Browser.open({ url: data.url });
+    } else {
+      window.location.assign(data.url);
+    }
   }
 
   /**
    * Handle the OAuth return: exchange code -> supabase session,
    * sync with IAM, persist JWT session, and redirect to dashboard.
    */
-  async handleGoogleCallback(): Promise<void> {
+  async handleGoogleCallback(callbackUrl?: string): Promise<void> {
     if (this.callbackHandled) return;
     this.callbackHandled = true;
 
     await this.appContext.ensureAppId();
 
-    const params = new URLSearchParams(window.location.search);
+    // Native passes the deep-link URL (com.petaxai.learning://auth/callback?code=…);
+    // web reads the current location's query string.
+    const query = callbackUrl
+      ? callbackUrl.split('?')[1] ?? ''
+      : window.location.search;
+    const params = new URLSearchParams(query);
     const code = params.get('code');
     if (!code) {
       throw new Error('Missing authorization code in callback URL.');
