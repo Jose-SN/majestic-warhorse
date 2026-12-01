@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -40,6 +48,7 @@ type UsageFilterOption = { id: LibraryUsageFilter; label: string };
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './library-page.component.html',
   styleUrl: './library-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LibraryPageComponent implements OnInit, OnDestroy {
   readonly homeRoute = DASHBOARD_NAV_ROUTES.overview;
@@ -100,7 +109,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     private demoModeService: DemoModeService,
     private route: ActivatedRoute,
     private router: Router,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -132,6 +142,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         this.loadingStats = true;
         this.files = [];
         this.stats = null;
+        this.cdr.markForCheck();
       }
     });
 
@@ -347,6 +358,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
             });
         });
         this.uploadProgress = Math.round(((i + 1) / files.length) * 100);
+        this.cdr.markForCheck();
       } catch (err) {
         this.toast((err as Error)?.message || 'Upload failed', TOASTER_MESSAGE_TYPE.ERROR);
       }
@@ -354,6 +366,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
     this.uploading = false;
     this.uploadProgress = 0;
+    this.cdr.markForCheck();
     this.loadStats();
     this.loadFiles();
     if (this.role === 'organization') {
@@ -401,6 +414,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
             this.closePreview();
           }
           this.toast('File deleted', TOASTER_MESSAGE_TYPE.SUCCESS);
+          this.cdr.markForCheck();
           this.loadStats();
           this.loadFiles();
           if (this.role === 'organization') {
@@ -428,6 +442,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
               this.selectedIds.clear();
               this.selectedIds = new Set();
               this.toast('Selected files deleted', TOASTER_MESSAGE_TYPE.SUCCESS);
+              this.cdr.markForCheck();
               this.loadStats();
               this.loadFiles();
               this.loadUsage();
@@ -635,10 +650,12 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         next: (stats) => {
           this.stats = stats;
           this.loadingStats = false;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.loadingStats = false;
           this.toast('Could not load storage stats', TOASTER_MESSAGE_TYPE.ERROR);
+          this.cdr.markForCheck();
         },
       });
   }
@@ -654,6 +671,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
             this.selectedUsage =
               rows.find((row) => row.userId === this.selectedUsage?.userId) ?? null;
           }
+          this.cdr.markForCheck();
         },
       });
   }
@@ -693,12 +711,14 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
           this.totalItems = res.totalItems;
           this.loadingFiles = false;
           this.syncIngestPolling();
+          this.cdr.markForCheck();
         },
         error: () => {
           this.loadingFiles = false;
           if (!silent) {
             this.toast('Could not load files', TOASTER_MESSAGE_TYPE.ERROR);
           }
+          this.cdr.markForCheck();
         },
       });
   }
