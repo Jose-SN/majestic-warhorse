@@ -65,7 +65,7 @@
                 </figure>
               </div>
               <div class="detail-right">
-                <h2>{{ dashboardOverview.totalTeachers ?? dashboardOverview.assignedStudents }}</h2>
+                <h2>{{ dashboardOverview().totalTeachers ?? dashboardOverview().assignedStudents }}</h2>
                 <span>{{
                   ['organization', 'teacher'].includes(loginedUserPrivilege)
                     ? 'Total Teachers'
@@ -93,7 +93,7 @@
                 </figure>
               </div>
               <div class="detail-right">
-                <h2>{{ dashboardOverview.totalStudents ?? dashboardOverview.uploadedCourses }}</h2>
+                <h2>{{ dashboardOverview().totalStudents ?? dashboardOverview().uploadedCourses }}</h2>
                 <span>{{
                   ['organization', 'teacher'].includes(loginedUserPrivilege)
                     ? 'Total Students'
@@ -122,7 +122,7 @@
               </div>
               <div class="detail-right">
                 <h2>
-                  {{ dashboardOverview.unassignedTeachers ?? dashboardOverview.totalDownloads }}
+                  {{ dashboardOverview().unassignedTeachers ?? dashboardOverview().totalDownloads }}
                 </h2>
                 <span>{{
                   ['organization', 'teacher'].includes(loginedUserPrivilege)
@@ -161,7 +161,7 @@
                   </figure>
                 </div>
                 <div class="detail-right">
-                  <h2>{{ dashboardOverview.unassignedStudents }}</h2>
+                  <h2>{{ dashboardOverview().unassignedStudents }}</h2>
                   <span>Unassigned Students</span>
                 </div>
               </div>
@@ -176,9 +176,9 @@
       </div>
 
       <div class="scroll-container courses">
-        @if (courseLists.length > 0) {
+        @if (courseLists().length > 0) {
           <div class="course-card-holder">
-            @for (course of courseLists | searchFilter: searchText : 'COURSE'; track $index) {
+            @for (course of courseLists() | searchFilter: searchText() : 'COURSE'; track $index) {
               <div class="course-card" (click)="openCourseDetailsPage(course)">
                 <div class="card-content">
                   <figure><img [src]="course.courseCoverImage" alt="" /></figure>
@@ -212,7 +212,7 @@
             }
           </div>
         }
-        @if (courseLists.length === 0) {
+        @if (courseLists().length === 0) {
           <div class="no-courses-found">
             <figure>
               <svg
@@ -260,14 +260,14 @@
       <h3>Teachers</h3>
       <div class="reading-list-wrapper">
         <div class="reading-list-content">
-          @for (course of teachersList; track $index) {
+          @for (course of teachersList(); track $index) {
             <div class="reading-list">
               <figure>
                 <img src="{{ commonService.decodeUrl(course?.profileImage ?? '') }}" alt="" />
               </figure>
               <div class="reading-list-right">
                 <h4>{{ course?.firstName }} {{ course?.lastName }}</h4>
-                <span>{{ courseLists.length }} courses</span>
+                <span>{{ courseLists().length }} courses</span>
               </div>
             </div>
           }
@@ -280,7 +280,7 @@
       <h3>Students</h3>
       <div class="reading-list-wrapper">
         <div class="reading-list-content">
-          @for (student of studentsList; track $index) {
+          @for (student of studentsList(); track $index) {
             <div class="reading-list">
               <figure>
                 <img src="{{ commonService.decodeUrl(student?.profileImage ?? '') }}" alt="" />

@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { CommonSliderComponent } from 'src/app/components/common-slider/common-slider.component';
@@ -29,21 +29,22 @@ import { StarRatingModule } from 'angular-star-rating';
   ],
   templateUrl: './course-overview.component.html',
   styleUrl: './course-overview.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CourseOverviewComponent implements OnInit, OnDestroy {
   public mobMenu: boolean = false;
   public profileUrl: string = '';
   public showSliderView: boolean = false;
-  public courseLists: ICourseList[] = [];
+  readonly courseLists = signal<ICourseList[]>([]);
   public loginedUserPrivilege: string = '';
-  public dashboardOverview: any = {
+  readonly dashboardOverview = signal<any>({
     coursesUploaded: 0,
-  };
+  });
   public isOnline: boolean = navigator.onLine;
-  public teachersList: UserModel[] = [];
-  public studentsList: UserModel[] = [];
+  readonly teachersList = signal<UserModel[]>([]);
+  readonly studentsList = signal<UserModel[]>([]);
   private destroy$ = new Subject<void>();
-  public searchText: string = '';
+  readonly searchText = signal('');
   readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
   constructor(
     private courseUploadService: CourseUploadService,
@@ -74,10 +75,10 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
       this.commonService.allUsersList.forEach((user) => {
         switch (user.role) {
           case 'teacher':
-            this.teachersList = this.teachersList.concat(user);
+            this.teachersList.update((list) => list.concat(user));
             break;
           case 'student':
-            this.studentsList = this.studentsList.concat(user);
+            this.studentsList.update((list) => list.concat(user));
             break;
         }
       });
@@ -88,7 +89,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
       .getCommonSearchText()
       .pipe(takeUntil(this.destroy$))
       .subscribe((searchText) => {
-        this.searchText = searchText;
+        this.searchText.set(searchText);
       });
   }
   triggerMenu() {
@@ -105,11 +106,11 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
     this.showSliderView = false;
   }
   async fetchCourseList() {
-    this.courseLists = await this.courseUploadService.fetchUploadedCourses();
+    const courseLists = await this.courseUploadService.fetchUploadedCourses();
     await this.courseDetailsService.getCourseStatusList(
       this.courseDetailsService.getOrganizationStatusQuery()
     );
-    this.courseLists.forEach((course) => {
+    courseLists.forEach((course) => {
       let averageRating = 0;
       let completedLessonCount = 0;
       course.chapterDetails.forEach((chapterDetails, index) => {
@@ -142,6 +143,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
         }
       });
     });
+    this.courseLists.set(courseLists);
   }
   logOut() {
     this.authService.logOutApplication();
@@ -153,11 +155,12 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
     });
   }
   async fetchDashboardOverview() {
-    this.dashboardOverview = await this.dashboardService.fetchUploadedCourseCount();
+    this.dashboardOverview.set(await this.dashboardService.fetchUploadedCourseCount());
   }
 
   hasDashboardData(): boolean {
-    return this.dashboardOverview && Object.keys(this.dashboardOverview).length > 0;
+    const overview = this.dashboardOverview();
+    return overview && Object.keys(overview).length > 0;
   }
 
   navigateToPrimaryStat(): void {

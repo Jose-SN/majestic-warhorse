@@ -1,22 +1,22 @@
-@if (healthState?.hasOutage) {
+@if (healthState()?.hasOutage) {
   <div class="service-health-banner" role="alert">
     <div class="service-health-banner__content">
       <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
       <div class="service-health-banner__text">
         <strong>Some services are unavailable</strong>
         <ul>
-          @if (healthState?.iam?.status === 'down') {
-            <li>{{ healthState?.iam?.message || 'IAM service is unavailable.' }}</li>
+          @if (healthState()?.iam?.status === 'down') {
+            <li>{{ healthState()?.iam?.message || 'IAM service is unavailable.' }}</li>
           }
-          @if (healthState?.majestic?.status === 'down') {
-            <li>{{ healthState?.majestic?.message || 'PetaxAI Learning API is unavailable.' }}</li>
+          @if (healthState()?.majestic?.status === 'down') {
+            <li>{{ healthState()?.majestic?.message || 'PetaxAI Learning API is unavailable.' }}</li>
           }
         </ul>
       </div>
     </div>
     <div class="service-health-banner__actions">
-      <button type="button" class="service-health-banner__btn" (click)="retryHealthCheck()" [disabled]="healthState?.checking">
-        {{ healthState?.checking ? 'Checking…' : 'Retry' }}
+      <button type="button" class="service-health-banner__btn" (click)="retryHealthCheck()" [disabled]="healthState()?.checking">
+        {{ healthState()?.checking ? 'Checking…' : 'Retry' }}
       </button>
       <button type="button" class="service-health-banner__dismiss" (click)="dismissHealthBanner()" aria-label="Dismiss">
         <span class="material-symbols-outlined" aria-hidden="true">close</span>
@@ -30,8 +30,8 @@
 </div>
 
 <router-outlet></router-outlet>
-@if (PARTICLE_ROUTES_LIST.includes(activeRouteName)) {
+@if (PARTICLE_ROUTES_LIST.includes(activeRouteName())) {
   <app-particle></app-particle>
 }
 <ngx-spinner size="medium" type="ball-clip-rotate-pulse"></ngx-spinner>
-<app-common-dialog [ngClass]="{'d-none': !isDialogOpen}" [customStyle]="popupModelInfo.customStyle || {}" (closed)="closeModel();"></app-common-dialog>
+<app-common-dialog [ngClass]="{'d-none': !isDialogOpen()}" [customStyle]="popupModelInfo().customStyle || {}" (closed)="closeModel();"></app-common-dialog>

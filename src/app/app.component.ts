@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { PARTICLE_ROUTES_LIST } from './constants/common-constant';
 import { CommonService } from './shared/services/common.service';
@@ -25,16 +25,17 @@ import { environment } from '../environments/environment';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'majestic-warhorse';
-  public activeRouteName: string = '';
-  public isDialogOpen: boolean = false;
-  public healthState: ServicesHealthState | null = null;
+  readonly activeRouteName = signal('');
+  readonly isDialogOpen = signal(false);
+  readonly healthState = signal<ServicesHealthState | null>(null);
   public betaVersionText = `BETA v${environment.appVersion}`;
   private destroy$ = new Subject<void>();
   readonly commonDialogComponent = viewChild.required(CommonDialogComponent);
-  public popupModelInfo: IModelInfo = {} as IModelInfo;
+  readonly popupModelInfo = signal<IModelInfo>({} as IModelInfo);
   public PARTICLE_ROUTES_LIST: string[] = PARTICLE_ROUTES_LIST;
 
   constructor(
@@ -56,7 +57,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.oauthService.initDeepLinkListener();
 
     this.healthCheckService.state$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
-      this.healthState = state;
+      this.healthState.set(state);
     });
     // One-time health check on app load only
     this.healthCheckService.checkOnAppLoad().pipe(takeUntil(this.destroy$)).subscribe();
@@ -67,7 +68,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.activeRouteName = event?.url?.split('/')?.[1]?.toUpperCase();
+        this.activeRouteName.set(event?.url?.split('/')?.[1]?.toUpperCase());
       }
     });
     this.commonService
@@ -107,8 +108,8 @@ export class AppComponent implements OnInit, OnDestroy {
         break;
     }
     this.commonDialogComponent().loadComponent(componentName, { popupModelInfo: modelInfo });
-    this.popupModelInfo = modelInfo;
-    this.isDialogOpen = true;
+    this.popupModelInfo.set(modelInfo);
+    this.isDialogOpen.set(true);
   }
 
   ngOnDestroy(): void {
@@ -117,7 +118,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   closeModel() {
-    this.isDialogOpen = !this.isDialogOpen;
-    this.popupModelInfo = {} as IModelInfo;
+    this.isDialogOpen.set(!this.isDialogOpen());
+    this.popupModelInfo.set({} as IModelInfo);
   }
 }
