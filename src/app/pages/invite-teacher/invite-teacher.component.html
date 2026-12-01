@@ -37,8 +37,8 @@
     </div>
 
     <div class="form-actions">
-      <button type="submit" class="btn-submit" [disabled]="submitting">
-        {{ submitting ? 'Inviting…' : 'Invite Teacher' }}
+      <button type="submit" class="btn-submit" [disabled]="submitting()">
+        {{ submitting() ? 'Inviting…' : 'Invite Teacher' }}
       </button>
       <a class="btn-secondary" [routerLink]="navRoutes.teachers">View Teachers</a>
     </div>

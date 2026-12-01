@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -12,11 +12,12 @@ import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
   imports: [ReactiveFormsModule, RouterModule],
   templateUrl: './invite-student.component.html',
   styleUrl: './invite-student.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InviteStudentComponent implements OnDestroy {
   readonly navRoutes = DASHBOARD_NAV_ROUTES;
   inviteForm: FormGroup;
-  submitting = false;
+  readonly submitting = signal(false);
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -44,7 +45,7 @@ export class InviteStudentComponent implements OnDestroy {
 
   async onSubmit(): Promise<void> {
     this.inviteForm.markAllAsTouched();
-    if (this.inviteForm.invalid || this.submitting) return;
+    if (this.inviteForm.invalid || this.submitting()) return;
 
     const orgId = this.organizationId;
     if (!orgId) {
@@ -55,7 +56,7 @@ export class InviteStudentComponent implements OnDestroy {
       return;
     }
 
-    this.submitting = true;
+    this.submitting.set(true);
     const { email, firstName, lastName, phone } = this.inviteForm.value;
 
     try {
@@ -81,7 +82,7 @@ export class InviteStudentComponent implements OnDestroy {
         messageType: TOASTER_MESSAGE_TYPE.ERROR,
       });
     } finally {
-      this.submitting = false;
+      this.submitting.set(false);
     }
   }
 
