@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { CommonSliderComponent } from 'src/app/components/common-slider/common-slider.component';
@@ -19,16 +19,16 @@ import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { StarRatingModule } from 'angular-star-rating';
 
 @Component({
-    selector: 'app-course-overview',
-    imports: [
-        FormsModule,
-        CommonModule,
-        CommonSearchProfileComponent,
-        SearchFilterPipe,
-        StarRatingModule,
-    ],
-    templateUrl: './course-overview.component.html',
-    styleUrl: './course-overview.component.scss'
+  selector: 'app-course-overview',
+  imports: [
+    FormsModule,
+    CommonModule,
+    CommonSearchProfileComponent,
+    SearchFilterPipe,
+    StarRatingModule,
+  ],
+  templateUrl: './course-overview.component.html',
+  styleUrl: './course-overview.component.scss',
 })
 export class CourseOverviewComponent implements OnInit, OnDestroy {
   public mobMenu: boolean = false;
@@ -44,7 +44,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
   public studentsList: UserModel[] = [];
   private destroy$ = new Subject<void>();
   public searchText: string = '';
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
   constructor(
     private courseUploadService: CourseUploadService,
     private authService: AuthService,
@@ -56,7 +56,9 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
   ) {
     this.fetchCourseList();
     this.profileUrl = this.commonService.decodeUrl(
-      (this.commonService.loginedUserInfo.profileImage || this.commonService.loginedUserInfo.profile_image) ?? ''
+      (this.commonService.loginedUserInfo.profileImage ||
+        this.commonService.loginedUserInfo.profile_image) ??
+        ''
     );
   }
   async ngOnInit() {
@@ -90,7 +92,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
       });
   }
   triggerMenu() {
-    this.btnTrigger.nativeElement.click();
+    this.btnTrigger().nativeElement.click();
     this.mobMenu = false;
   }
   mobileMenu() {
@@ -153,7 +155,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
   async fetchDashboardOverview() {
     this.dashboardOverview = await this.dashboardService.fetchUploadedCourseCount();
   }
-  
+
   hasDashboardData(): boolean {
     return this.dashboardOverview && Object.keys(this.dashboardOverview).length > 0;
   }
@@ -171,7 +173,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
       : DASHBOARD_NAV_ROUTES.courses;
     void this.router.navigate([route]);
   }
-  
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

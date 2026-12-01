@@ -1,5 +1,5 @@
-<div class="approval-grid-page" [class.approval-grid-page--embedded]="embedded">
-  @if (!embedded) {
+<div class="approval-grid-page" [class.approval-grid-page--embedded]="embedded()">
+  @if (!embedded()) {
     <div class="approval-grid-page__backdrop" aria-hidden="true">
       <div class="approval-grid-page__technical-grid"></div>
       <div class="approval-grid-page__glow approval-grid-page__glow--purple"></div>
@@ -58,7 +58,11 @@
     </div>
 
     @if (rosterLoading) {
-      <div class="approval-grid-page__empty approval-grid-page__empty--loading" role="status" aria-live="polite">
+      <div
+        class="approval-grid-page__empty approval-grid-page__empty--loading"
+        role="status"
+        aria-live="polite"
+      >
         <div class="approval-grid-page__spinner" aria-hidden="true"></div>
         <h3>Loading Pending Students</h3>
         <p>Loading students awaiting approval…</p>
@@ -124,7 +128,9 @@
 
                 <!-- <p class="approval-grid-page__list-node">{{ getNodeId(student) }}</p> -->
 
-                <p class="approval-grid-page__list-status approval-grid-page__list-status--pending">Pending</p>
+                <p class="approval-grid-page__list-status approval-grid-page__list-status--pending">
+                  Pending
+                </p>
 
                 <span class="approval-grid-page__list-action">
                   {{ isStudentSelected(student) ? 'Selected' : 'Select' }}
@@ -136,7 +142,10 @@
           <div class="approval-grid-page__empty">
             <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
             <h3>No Matching Students</h3>
-            <p>We couldn't find any pending students matching your search criteria. Try adjusting your search terms.</p>
+            <p>
+              We couldn't find any pending students matching your search criteria. Try adjusting
+              your search terms.
+            </p>
           </div>
         }
       }

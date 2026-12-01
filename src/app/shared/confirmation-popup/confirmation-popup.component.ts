@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Input, output } from '@angular/core';
 
 import { IConfirmationPopupConfig } from './confirmation-popup.model';
 
@@ -10,7 +10,7 @@ import { IConfirmationPopupConfig } from './confirmation-popup.model';
 })
 export class ConfirmationPopupComponent {
   @Input() config: IConfirmationPopupConfig | null = null;
-  @Output() result = new EventEmitter<boolean>();
+  readonly result = output<boolean>();
 
   onConfirm(): void {
     this.result.emit(true);

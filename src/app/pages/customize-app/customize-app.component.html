@@ -1,7 +1,7 @@
 @if (draft) {
-  <section class="customize-app" [class.customize-app--embedded]="embedded">
+  <section class="customize-app" [class.customize-app--embedded]="embedded()">
     <header class="customize-app__toolbar">
-      @if (!embedded) {
+      @if (!embedded()) {
         <div class="customize-app__heading">
           <p class="customize-app__eyebrow">White-label</p>
           <h1 class="customize-app__title">Customize your app</h1>

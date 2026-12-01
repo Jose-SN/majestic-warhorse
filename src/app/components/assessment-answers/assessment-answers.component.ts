@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
@@ -55,13 +55,13 @@ export interface AnswerAttemptRow {
 }
 
 @Component({
-    selector: 'app-assessment-answers',
-    imports: [CommonModule, FormsModule],
-    templateUrl: './assessment-answers.component.html',
-    styleUrl: './assessment-answers.component.scss'
+  selector: 'app-assessment-answers',
+  imports: [CommonModule, FormsModule],
+  templateUrl: './assessment-answers.component.html',
+  styleUrl: './assessment-answers.component.scss',
 })
 export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() courseId: string = '';
+  readonly courseId = input<string>('');
   private destroy$ = new Subject<void>();
   public submissions: AnswerSubmission[] = [];
   public questionsList: any[] = [];
@@ -135,15 +135,19 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
     const key = this.submissionKey(submission);
     const stored = submission.feedback ?? this.feedbackMap[key] ?? '';
 
-    if (submission.gradeCode && this.gradeOptions.includes(submission.gradeCode as FeedbackGradeCode)) {
+    if (
+      submission.gradeCode &&
+      this.gradeOptions.includes(submission.gradeCode as FeedbackGradeCode)
+    ) {
       this.selectedGrade = submission.gradeCode as FeedbackGradeCode;
-    } else if (submission.outcome && OUTCOME_TO_GRADE[submission.outcome as keyof typeof OUTCOME_TO_GRADE]) {
+    } else if (
+      submission.outcome &&
+      OUTCOME_TO_GRADE[submission.outcome as keyof typeof OUTCOME_TO_GRADE]
+    ) {
       this.selectedGrade = OUTCOME_TO_GRADE[submission.outcome as keyof typeof OUTCOME_TO_GRADE]!;
     } else {
       const gradeMatch = stored.match(/^\s*\[(FAIL|PASS|DIST)\]\s*/i);
-      this.selectedGrade = gradeMatch
-        ? (gradeMatch[1].toUpperCase() as FeedbackGradeCode)
-        : 'PASS';
+      this.selectedGrade = gradeMatch ? (gradeMatch[1].toUpperCase() as FeedbackGradeCode) : 'PASS';
     }
 
     this.requireRetry =
@@ -166,7 +170,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
   loadFeedbackHistory(submission?: AnswerSubmission | null): void {
     const target = submission ?? this.selectedSubmission;
     const studentUserId = String(target?.userId || '').trim();
-    const courseId = this.courseId?.trim();
+    const courseId = this.courseId()?.trim();
     if (!studentUserId || !courseId) {
       this.feedbackHistory = [];
       this.historyLoading = false;
@@ -198,7 +202,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
   loadAnswerHistory(submission?: AnswerSubmission | null): void {
     const target = submission ?? this.selectedSubmission;
     const studentUserId = String(target?.userId || '').trim();
-    const courseId = this.courseId?.trim();
+    const courseId = this.courseId()?.trim();
     if (!studentUserId || !courseId) {
       this.answerHistory = [];
       this.answerHistoryLoading = false;
@@ -249,11 +253,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   historyReviewerName(item: AnswerFeedbackHistoryItem): string {
-    return (
-      item.reviewed_by?.display_name ||
-      item.reviewed_by_display_name ||
-      'Teacher'
-    );
+    return item.reviewed_by?.display_name || item.reviewed_by_display_name || 'Teacher';
   }
 
   historyGradeLabel(item: AnswerFeedbackHistoryItem): string {
@@ -286,11 +286,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
 
   historyDate(item: AnswerFeedbackHistoryItem): string {
     const raw =
-      item.published_at ||
-      item.modification_date ||
-      item.created_at ||
-      item.creation_date ||
-      '';
+      item.published_at || item.modification_date || item.created_at || item.creation_date || '';
     if (!raw) return '';
     const date = new Date(raw);
     if (Number.isNaN(date.getTime())) return raw;
@@ -306,11 +302,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
 
   private historySortTime(item: AnswerFeedbackHistoryItem): number {
     const raw =
-      item.published_at ||
-      item.modification_date ||
-      item.created_at ||
-      item.creation_date ||
-      0;
+      item.published_at || item.modification_date || item.created_at || item.creation_date || 0;
     return new Date(raw).getTime() || 0;
   }
 
@@ -358,9 +350,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
     if (typeof submission.answerRecordCount === 'number') {
       return submission.answerRecordCount;
     }
-    return Object.values(submission.answers || {}).filter((value) =>
-      this.hasAnswer(value)
-    ).length;
+    return Object.values(submission.answers || {}).filter((value) => this.hasAnswer(value)).length;
   }
 
   answerTotalCount(): number {
@@ -392,7 +382,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   loadQuestions(): void {
-    const courseId = this.courseId?.trim();
+    const courseId = this.courseId()?.trim();
     if (!courseId) {
       this.questionsList = [];
       this.questionsLoading = false;
@@ -420,7 +410,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   loadSubmissions(): void {
-    const courseId = this.courseId?.trim() ?? '';
+    const courseId = this.courseId()?.trim() ?? '';
     if (!courseId) {
       this.loading = false;
       this.submissionsLoadError = false;
@@ -503,10 +493,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
           answerVersions: {},
           answerRecordCount: 0,
           submittedAt: row.submitted_at ?? row.submittedAt ?? row.creation_date ?? row.created_at,
-          feedback:
-            row.review?.summary ??
-            row.feedback_summary ??
-            row.feedback,
+          feedback: row.review?.summary ?? row.feedback_summary ?? row.feedback,
           outcome: row.review?.outcome ?? row.outcome,
           gradeCode: row.review?.grade_code ?? row.grade_code,
           submissionId: row.submission_id ?? row.submissionId,
@@ -603,9 +590,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
     );
 
     historyAsc.forEach((item, feedbackIndex) => {
-      const fb = (item.item_feedback || []).find(
-        (entry) => String(entry.question_id) === qId
-      );
+      const fb = (item.item_feedback || []).find((entry) => String(entry.question_id) === qId);
       if (!fb) return;
 
       const matchedAnswer = this.matchAnswerHistoryForFeedback(
@@ -621,10 +606,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
         value: matchedAnswer
           ? this.parseStoredAnswer(matchedAnswer.answer)
           : ((fb.corrected_answer?.value ?? current ?? '') as string | string[]),
-        version:
-          matchedAnswer?.version ??
-          item.assessment?.attempt_number ??
-          item.version,
+        version: matchedAnswer?.version ?? item.assessment?.attempt_number ?? item.version,
         gradeLabel: this.historyGradeLabel(item),
         statusKey: this.historyStatusKey(item),
         teacherComment: fb.teacher_comment,
@@ -649,8 +631,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
     rows.forEach((row, index) => {
       row.attemptNumber = index + 1;
       const ver = row.version ? ` · v${row.version}` : '';
-      row.label =
-        rows.length === 1 ? `Answer${ver}` : `Attempt ${index + 1}${ver}`;
+      row.label = rows.length === 1 ? `Answer${ver}` : `Attempt ${index + 1}${ver}`;
     });
 
     return rows;
@@ -679,9 +660,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
     }
 
     if (fb.answer_id) {
-      const byId = answerVersions.find(
-        (row) => String(row.id || '') === String(fb.answer_id)
-      );
+      const byId = answerVersions.find((row) => String(row.id || '') === String(fb.answer_id));
       if (byId) return byId;
     }
 
@@ -701,14 +680,11 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
   saveFeedback(submission: AnswerSubmission): void {
     const studentUserId = String(submission.userId || '').trim();
     if (!studentUserId) {
-      this.confirmationPopupService.showAlert(
-        'Missing student id for this submission.',
-        'Error'
-      );
+      this.confirmationPopupService.showAlert('Missing student id for this submission.', 'Error');
       return;
     }
 
-    const courseId = this.courseId?.trim();
+    const courseId = this.courseId()?.trim();
     if (!courseId) {
       this.confirmationPopupService.showAlert('Course id is required.', 'Error');
       return;
@@ -827,11 +803,12 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
     }
   ): AnswerFeedbackPayload {
     const requiresResubmission = opts.requireRetry || opts.grade === 'FAIL';
-    const outcome = requiresResubmission && opts.grade === 'FAIL'
-      ? GRADE_TO_OUTCOME[opts.grade]
-      : requiresResubmission && opts.grade !== 'FAIL'
-        ? 'needs_resubmission'
-        : GRADE_TO_OUTCOME[opts.grade];
+    const outcome =
+      requiresResubmission && opts.grade === 'FAIL'
+        ? GRADE_TO_OUTCOME[opts.grade]
+        : requiresResubmission && opts.grade !== 'FAIL'
+          ? 'needs_resubmission'
+          : GRADE_TO_OUTCOME[opts.grade];
     const itemFeedback: FeedbackItemPayload[] = Object.entries(submission.answers || {}).map(
       ([questionId, value]) => {
         const question = this.getQuestionById(questionId);
@@ -863,8 +840,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
       reviewed_by_role: opts.reviewedByRole,
       reviewed_by_display_name: opts.reviewedByDisplayName,
       course_id: opts.courseId,
-      submission_id:
-        submission.id && submission.id !== submission.userId ? submission.id : null,
+      submission_id: submission.id && submission.id !== submission.userId ? submission.id : null,
       assessment: {
         attempt_number: Math.max(
           1,

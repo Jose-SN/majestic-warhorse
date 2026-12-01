@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, viewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PostLoginWorkflowService } from 'src/app/core/auth/post-login-workflow.service';
@@ -11,10 +11,10 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { decodeText } from 'src/app/shared/utils/utils';
 
 @Component({
-    selector: 'app-org-picker',
-    imports: [CommonModule],
-    templateUrl: './org-picker.component.html',
-    styleUrl: './org-picker.component.scss'
+  selector: 'app-org-picker',
+  imports: [CommonModule],
+  templateUrl: './org-picker.component.html',
+  styleUrl: './org-picker.component.scss',
 })
 export class OrgPickerComponent implements OnInit {
   organizations: UserOrganizationEntry[] = [];
@@ -27,8 +27,8 @@ export class OrgPickerComponent implements OnInit {
   orgSearchQuery = '';
   dropdownPanelStyle: Record<string, string> = {};
 
-  @ViewChild('orgDropdownTrigger') orgDropdownTrigger?: ElementRef<HTMLButtonElement>;
-  @ViewChild('orgSearchInput') orgSearchInput?: ElementRef<HTMLInputElement>;
+  readonly orgDropdownTrigger = viewChild<ElementRef<HTMLButtonElement>>('orgDropdownTrigger');
+  readonly orgSearchInput = viewChild<ElementRef<HTMLInputElement>>('orgSearchInput');
 
   constructor(
     private iam: IamFacade,
@@ -118,7 +118,7 @@ export class OrgPickerComponent implements OnInit {
     this.orgDropdownOpen = true;
     requestAnimationFrame(() => {
       this.syncDropdownPanelPosition();
-      this.orgSearchInput?.nativeElement.focus();
+      this.orgSearchInput()?.nativeElement.focus();
     });
   }
 
@@ -132,7 +132,7 @@ export class OrgPickerComponent implements OnInit {
   }
 
   private syncDropdownPanelPosition(): void {
-    const trigger = this.orgDropdownTrigger?.nativeElement;
+    const trigger = this.orgDropdownTrigger()?.nativeElement;
     if (!trigger) {
       return;
     }
@@ -142,7 +142,10 @@ export class OrgPickerComponent implements OnInit {
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
     const openUp = spaceBelow < 200 && spaceAbove > spaceBelow;
-    const availableHeight = Math.max(180, Math.min(maxPanelHeight, openUp ? spaceAbove : spaceBelow));
+    const availableHeight = Math.max(
+      180,
+      Math.min(maxPanelHeight, openUp ? spaceAbove : spaceBelow)
+    );
 
     this.dropdownPanelStyle = {
       position: 'fixed',
@@ -173,9 +176,10 @@ export class OrgPickerComponent implements OnInit {
 
       // Prefer the user's current org, otherwise the first membership.
       if (!this.selectedOrgId || !this.organizations.some((o) => o.id === this.selectedOrgId)) {
-        this.selectedOrgId = this.activeOrgId && this.organizations.some((o) => o.id === this.activeOrgId)
-          ? this.activeOrgId
-          : this.organizations[0].id;
+        this.selectedOrgId =
+          this.activeOrgId && this.organizations.some((o) => o.id === this.activeOrgId)
+            ? this.activeOrgId
+            : this.organizations[0].id;
       }
     } catch {
       this.commonService.openToaster({

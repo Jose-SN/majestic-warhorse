@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import type { Organization } from 'src/app/models/organization.model';
@@ -32,7 +32,8 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private initialFormSnapshot: Record<string, unknown> | null = null;
 
-  @ViewChild('profileImageInput') profileImageInput!: ElementRef<HTMLInputElement>;
+  readonly profileImageInput =
+    viewChild.required<ElementRef<HTMLInputElement>>('profileImageInput');
 
   constructor(
     private formBuilder: FormBuilder,
@@ -86,7 +87,7 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
   }
 
   triggerFileInput(): void {
-    this.profileImageInput?.nativeElement?.click();
+    this.profileImageInput()?.nativeElement?.click();
   }
 
   async onFileSelected(event: Event): Promise<void> {

@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, OnDestroy, input, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -10,22 +10,22 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
 
 @Component({
-    selector: 'app-assign-teachers',
-    imports: [FormsModule],
-    templateUrl: './assign-teachers.component.html',
-    styleUrl: './assign-teachers.component.scss'
+  selector: 'app-assign-teachers',
+  imports: [FormsModule],
+  templateUrl: './assign-teachers.component.html',
+  styleUrl: './assign-teachers.component.scss',
 })
 export class AssignTeachersComponent implements OnInit, OnDestroy {
   teachersList: UserModel[] = [];
   selectedTeachers: string[] = [];
   selectedItems: UserModel[] = [];
   dropdownSettings: any = {};
-  @Input() popupModelInfo: IModelInfo = {} as IModelInfo;
+  readonly popupModelInfo = input<IModelInfo>({} as IModelInfo);
   private destroy$ = new Subject<void>();
 
   public mobMenu: boolean = false;
   public showSliderView: boolean = false;
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
 
   constructor(
     public commonService: CommonService,
@@ -56,7 +56,7 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
   }
 
   private loadAssignedTeachers(): void {
-    const studentId = this.popupModelInfo?.data?.id;
+    const studentId = this.popupModelInfo()?.data?.id;
     if (!studentId) return;
 
     this.assignTeacherService
@@ -81,7 +81,7 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
   }
 
   triggerMenu() {
-    this.btnTrigger.nativeElement.click();
+    this.btnTrigger().nativeElement.click();
     this.mobMenu = false;
   }
   mobileMenu() {
@@ -115,7 +115,7 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
   }
 
   handleTeacherAssign() {
-    const studentId = this.popupModelInfo.data.id;
+    const studentId = this.popupModelInfo().data.id;
     const payload = [
       {
         student_id: studentId,

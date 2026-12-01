@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, skip, takeUntil } from 'rxjs';
@@ -25,10 +25,10 @@ import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
 @Component({
-    selector: 'app-dashboard-overview',
-    imports: [FormsModule, CommonModule, RouterLink, StarRatingModule],
-    templateUrl: './dashboard-overview.component.html',
-    styleUrl: './dashboard-overview.component.scss'
+  selector: 'app-dashboard-overview',
+  imports: [FormsModule, CommonModule, RouterLink, StarRatingModule],
+  templateUrl: './dashboard-overview.component.html',
+  styleUrl: './dashboard-overview.component.scss',
 })
 export class DashboardOverviewComponent implements OnDestroy {
   public isMobileNav = false;
@@ -77,8 +77,8 @@ export class DashboardOverviewComponent implements OnDestroy {
   public searchText = '';
   public insightsPanelOpen = false;
 
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
-  @ViewChild('futuristicDashboard') futuristicDashboard?: ElementRef<HTMLElement>;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
+  readonly futuristicDashboard = viewChild<ElementRef<HTMLElement>>('futuristicDashboard');
 
   constructor(
     private courseUploadService: CourseUploadService,
@@ -101,26 +101,22 @@ export class DashboardOverviewComponent implements OnDestroy {
       this.brandLogo = this.brandingService.displayLogoUrl(branding);
     });
 
-    this.demoModeService.demoLoading$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((loading) => {
-        if (loading) {
-          this.viewModel = createEmptyDashboardViewModel();
-          this.recommendationIndex = 0;
-          this.carouselOffset = 0;
-        }
-      });
+    this.demoModeService.demoLoading$.pipe(takeUntil(this.destroy$)).subscribe((loading) => {
+      if (loading) {
+        this.viewModel = createEmptyDashboardViewModel();
+        this.recommendationIndex = 0;
+        this.carouselOffset = 0;
+      }
+    });
 
-    this.demoModeService.demoMode$
-      .pipe(skip(1), takeUntil(this.destroy$))
-      .subscribe((isDemo) => {
-        this.refreshDashboardView();
-        if (!isDemo) {
-          void this.fetchCourseList();
-        } else {
-          this.setCoursesContentLoading(false);
-        }
-      });
+    this.demoModeService.demoMode$.pipe(skip(1), takeUntil(this.destroy$)).subscribe((isDemo) => {
+      this.refreshDashboardView();
+      if (!isDemo) {
+        void this.fetchCourseList();
+      } else {
+        this.setCoursesContentLoading(false);
+      }
+    });
 
     this.commonService
       .getCommonSearchText()
@@ -205,7 +201,10 @@ export class DashboardOverviewComponent implements OnDestroy {
       this.carouselOffset = 0;
       return;
     }
-    const maxOffset = Math.max(0, Math.floor((total - 1) / this.carouselPageSize) * this.carouselPageSize);
+    const maxOffset = Math.max(
+      0,
+      Math.floor((total - 1) / this.carouselPageSize) * this.carouselPageSize
+    );
     this.carouselOffset = Math.min(this.recommendationPageOffset, maxOffset);
   }
 
@@ -219,7 +218,9 @@ export class DashboardOverviewComponent implements OnDestroy {
     const byStatus =
       !active || active === 'All'
         ? all
-        : all.filter((course) => this.normalizeFilterTab(this.getSubscribedStatus(course)) === active);
+        : all.filter(
+            (course) => this.normalizeFilterTab(this.getSubscribedStatus(course)) === active
+          );
 
     return byStatus.filter((course) =>
       this.matchesCourseSearch([
@@ -341,11 +342,7 @@ export class DashboardOverviewComponent implements OnDestroy {
   get userDisplayName(): string {
     const info = this.loginedUserInfo;
     if (this.isOrganizationAccount) {
-      return (
-        info.name?.trim() ||
-        sessionStorage.getItem('activeOrganizationName')?.trim() ||
-        ''
-      );
+      return info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || '';
     }
 
     const first = (info.firstName || info.first_name || '').trim();
@@ -542,7 +539,7 @@ export class DashboardOverviewComponent implements OnDestroy {
       Number(
         this.loginedUserPrivilege === 'teacher'
           ? overview.assignedStudents
-          : overview.totalStudents ?? overview.assignedStudents ?? 0
+          : (overview.totalStudents ?? overview.assignedStudents ?? 0)
       )
     );
     const newSubscriptions = Math.max(0, Number(overview.newStudentSubscriptions ?? 0));
@@ -561,13 +558,11 @@ export class DashboardOverviewComponent implements OnDestroy {
 
     const totalSubscribed = Math.max(
       0,
-      subscribedFromCourses ||
-        Number(overview.totalCourses ?? overview.uploadedCourses ?? 0)
+      subscribedFromCourses || Number(overview.totalCourses ?? overview.uploadedCourses ?? 0)
     );
     const totalCompleted = Math.max(
       0,
-      completedFromCourses ||
-        Number(overview.completedCourses ?? overview.courseCompleted ?? 0)
+      completedFromCourses || Number(overview.completedCourses ?? overview.courseCompleted ?? 0)
     );
     const completionRate =
       totalSubscribed > 0 ? Math.round((totalCompleted / totalSubscribed) * 100) : 0;
@@ -682,8 +677,7 @@ export class DashboardOverviewComponent implements OnDestroy {
       createdBy?.email?.split('@')[0] ||
       '';
     const statusLevel =
-      course.courseStatusLevel ||
-      this.courseDetailsService.resolveCourseStatusLevel(course);
+      course.courseStatusLevel || this.courseDetailsService.resolveCourseStatusLevel(course);
 
     return {
       id: course.id,
@@ -836,14 +830,15 @@ export class DashboardOverviewComponent implements OnDestroy {
           }, 0);
           if (rating) {
             averageRating =
-              averageRating + Math.round(((rating || 0) / (chapterDetails.fileDetails?.length || 1)) * 100) / 100;
+              averageRating +
+              Math.round(((rating || 0) / (chapterDetails.fileDetails?.length || 1)) * 100) / 100;
           }
           if (chapterCompleted) {
             completedLessonCount = (completedLessonCount || 0) + 1;
           }
           if (index + 1 === (course.chapterDetails?.length || 0)) {
             course.chapterCompletedCount = completedLessonCount || 0;
-            course.completionPercent = `${((completedLessonCount / (course.chapterDetails?.length || 1)) * 100)}%`;
+            course.completionPercent = `${(completedLessonCount / (course.chapterDetails?.length || 1)) * 100}%`;
             course.averageRating = averageRating;
           }
         });

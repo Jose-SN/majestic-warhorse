@@ -1,12 +1,5 @@
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  ElementRef,
-  HostListener,
-  OnDestroy,
-  OnInit,
-  ViewChild,
-} from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -71,10 +64,10 @@ type SpeechRecognitionResultEventLike = {
 };
 
 @Component({
-    selector: 'app-ai-mode',
-    imports: [CommonModule, FormsModule, NgTemplateOutlet],
-    templateUrl: './ai-mode.component.html',
-    styleUrl: './ai-mode.component.scss'
+  selector: 'app-ai-mode',
+  imports: [CommonModule, FormsModule, NgTemplateOutlet],
+  templateUrl: './ai-mode.component.html',
+  styleUrl: './ai-mode.component.scss',
 })
 export class AiModeComponent implements OnInit, OnDestroy {
   readonly suggestions: AiModeSuggestion[] = AI_MODE_SUGGESTIONS;
@@ -114,9 +107,9 @@ export class AiModeComponent implements OnInit, OnDestroy {
   voiceError = '';
   audioLevel = 0;
 
-  @ViewChild('promptInput') promptInput?: ElementRef<HTMLTextAreaElement>;
-  @ViewChild('composerRoot') composerRoot?: ElementRef<HTMLElement>;
-  @ViewChild('threadScroll') threadScroll?: ElementRef<HTMLElement>;
+  readonly promptInput = viewChild<ElementRef<HTMLTextAreaElement>>('promptInput');
+  readonly composerRoot = viewChild<ElementRef<HTMLElement>>('composerRoot');
+  readonly threadScroll = viewChild<ElementRef<HTMLElement>>('threadScroll');
 
   private recognition: BrowserSpeechRecognition | null = null;
   private mediaStream: MediaStream | null = null;
@@ -155,7 +148,9 @@ export class AiModeComponent implements OnInit, OnDestroy {
   get userDisplayName(): string {
     const info = this.loginedUserInfo;
     if (this.isOrganizationAccount) {
-      return info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || 'there';
+      return (
+        info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || 'there'
+      );
     }
 
     const first = (info.firstName || info.first_name || '').trim();
@@ -237,7 +232,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
     if (!this.menuOpen && !this.attachPanelOpen) {
       return;
     }
-    const root = this.composerRoot?.nativeElement;
+    const root = this.composerRoot()?.nativeElement;
     if (root && !root.contains(event.target as Node)) {
       this.menuOpen = false;
       this.attachPanelOpen = false;
@@ -245,7 +240,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
   }
 
   focusInput(): void {
-    this.promptInput?.nativeElement.focus();
+    this.promptInput()?.nativeElement.focus();
   }
 
   toggleMenu(event: Event): void {
@@ -309,7 +304,10 @@ export class AiModeComponent implements OnInit, OnDestroy {
 
   applySuggestion(suggestion: AiModeSuggestion): void {
     this.query = suggestion.text;
-    this.recentIds = [suggestion.id, ...this.recentIds.filter((id) => id !== suggestion.id)].slice(0, 8);
+    this.recentIds = [suggestion.id, ...this.recentIds.filter((id) => id !== suggestion.id)].slice(
+      0,
+      8
+    );
     this.focusInput();
   }
 
@@ -461,7 +459,9 @@ export class AiModeComponent implements OnInit, OnDestroy {
               content: draft.text,
             });
           }
-          this.threads = this.threads.map((item) => (item.id === thread!.id ? { ...thread! } : item));
+          this.threads = this.threads.map((item) =>
+            item.id === thread!.id ? { ...thread! } : item
+          );
           this.toastError(err, 'Could not get an answer');
         },
         complete: () => {
@@ -586,8 +586,14 @@ export class AiModeComponent implements OnInit, OnDestroy {
     queueMicrotask(() => this.scrollThreadToBottom());
   }
 
-  private patchAssistant(thread: AiChatThread, messageId: string, patch: Partial<AiChatMessage>): void {
-    thread.messages = thread.messages.map((msg) => (msg.id === messageId ? { ...msg, ...patch } : msg));
+  private patchAssistant(
+    thread: AiChatThread,
+    messageId: string,
+    patch: Partial<AiChatMessage>
+  ): void {
+    thread.messages = thread.messages.map((msg) =>
+      msg.id === messageId ? { ...msg, ...patch } : msg
+    );
     this.threads = this.threads.map((item) => (item.id === thread.id ? { ...thread } : item));
   }
 
@@ -929,7 +935,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
 
   private scrollThreadToBottom(): void {
     const attempt = (remaining: number) => {
-      const scroller = this.threadScroll?.nativeElement;
+      const scroller = this.threadScroll()?.nativeElement;
       if (scroller) {
         scroller.scrollTop = scroller.scrollHeight;
         if (remaining > 0) {

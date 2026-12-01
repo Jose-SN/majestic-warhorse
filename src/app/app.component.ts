@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { PARTICLE_ROUTES_LIST } from './constants/common-constant';
 import { CommonService } from './shared/services/common.service';
@@ -21,10 +21,10 @@ import { OAuthService } from './core/auth/oauth.service';
 import { environment } from '../environments/environment';
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    standalone: false
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'majestic-warhorse';
@@ -33,7 +33,7 @@ export class AppComponent implements OnInit, OnDestroy {
   public healthState: ServicesHealthState | null = null;
   public betaVersionText = `BETA v${environment.appVersion}`;
   private destroy$ = new Subject<void>();
-  @ViewChild(CommonDialogComponent) commonDialogComponent!: CommonDialogComponent;
+  readonly commonDialogComponent = viewChild.required(CommonDialogComponent);
   public popupModelInfo: IModelInfo = {} as IModelInfo;
   public PARTICLE_ROUTES_LIST: string[] = PARTICLE_ROUTES_LIST;
 
@@ -96,7 +96,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   loadPopupComponent(modelInfo: IModelInfo) {
-    this.commonDialogComponent.title = modelInfo.title;
+    this.commonDialogComponent().title = modelInfo.title;
     let componentName;
     switch (modelInfo.componentName) {
       case COMPONENT_NAME.FILE_VIEWER:
@@ -106,7 +106,7 @@ export class AppComponent implements OnInit, OnDestroy {
         componentName = AssignTeachersComponent;
         break;
     }
-    this.commonDialogComponent.loadComponent(componentName, { popupModelInfo: modelInfo });
+    this.commonDialogComponent().loadComponent(componentName, { popupModelInfo: modelInfo });
     this.popupModelInfo = modelInfo;
     this.isDialogOpen = true;
   }

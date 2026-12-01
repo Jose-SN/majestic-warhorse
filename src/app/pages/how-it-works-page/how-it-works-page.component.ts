@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterModule } from '@angular/router';
@@ -15,7 +15,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
   styleUrl: './how-it-works-page.component.scss',
 })
 export class HowItWorksPageComponent implements OnInit, OnDestroy {
-  @ViewChild('embedFrame') embedFrame?: ElementRef<HTMLIFrameElement>;
+  readonly embedFrame = viewChild<ElementRef<HTMLIFrameElement>>('embedFrame');
 
   readonly embedUrl: SafeResourceUrl;
   appName = 'PetaxAI Learning';
@@ -73,7 +73,7 @@ export class HowItWorksPageComponent implements OnInit, OnDestroy {
   };
 
   private pushBranding(): void {
-    postBrandingToFrame(this.embedFrame?.nativeElement, this.brandingService.branding);
+    postBrandingToFrame(this.embedFrame()?.nativeElement, this.brandingService.branding);
   }
 
   goBack(): void {

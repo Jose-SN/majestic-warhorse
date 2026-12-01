@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, OnInit, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, OnInit, Input, ChangeDetectorRef, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -22,34 +22,35 @@ import { QuestionnaireComponent } from '../questionnaire/questionnaire.component
 import { AssessmentAnswersComponent } from 'src/app/components/assessment-answers/assessment-answers.component';
 import { StudentAssessmentComponent } from 'src/app/components/student-assessment/student-assessment.component';
 import { FavoritesApiService } from 'src/app/services/api-service/favorites-api.service';
-import { COURSE_DETAILS_DEMO, ChapterMaterialsGroup, CourseMaterialItem } from './data/course-details-demo.data';
+import {
+  COURSE_DETAILS_DEMO,
+  ChapterMaterialsGroup,
+  CourseMaterialItem,
+} from './data/course-details-demo.data';
 import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { UserModel } from '../login-page/model/user-model';
 import { Organization } from 'src/app/models/organization.model';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { CourseDiscussionsApiService } from 'src/app/services/api-service/course-discussions-api.service';
-import {
-  CourseDiscussionItem,
-  CourseDiscussionRecord,
-} from './model/course-discussion.model';
+import { CourseDiscussionItem, CourseDiscussionRecord } from './model/course-discussion.model';
 import { mapOrganizationToUserShape } from 'src/app/shared/utils/user-mapper.util';
 import { firstValueFrom } from 'rxjs';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
 @Component({
-    selector: 'app-course-detils',
-    imports: [
-        FormsModule,
-        CommonModule,
-        VideoPlayerComponent,
-        StarRatingModule,
-        CommonSearchProfileComponent,
-        QuestionnaireComponent,
-        AssessmentAnswersComponent,
-        StudentAssessmentComponent,
-    ],
-    templateUrl: './course-details.component.html',
-    styleUrl: './course-details.component.scss'
+  selector: 'app-course-detils',
+  imports: [
+    FormsModule,
+    CommonModule,
+    VideoPlayerComponent,
+    StarRatingModule,
+    CommonSearchProfileComponent,
+    QuestionnaireComponent,
+    AssessmentAnswersComponent,
+    StudentAssessmentComponent,
+  ],
+  templateUrl: './course-details.component.html',
+  styleUrl: './course-details.component.scss',
 })
 export class CourseDetailsComponent {
   public mobMenu: boolean = false;
@@ -85,8 +86,8 @@ export class CourseDetailsComponent {
   readonly ringCircumference = 2 * Math.PI * 15;
   brandLogo = 'assets/images/petaxai-learning-logo.svg';
   @Input() selectedCourseInfo: ICourseList = {} as ICourseList;
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
-  @ViewChild(VideoPlayerComponent) videoPlayerComponent!: VideoPlayerComponent;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
+  readonly videoPlayerComponent = viewChild.required(VideoPlayerComponent);
   constructor(
     private authService: AuthService,
     public commonService: CommonService,
@@ -103,7 +104,9 @@ export class CourseDetailsComponent {
     private brandingService: BrandingService
   ) {
     this.profileUrl = this.commonService.decodeUrl(
-      (this.commonService.loginedUserInfo.profileImage || this.commonService.loginedUserInfo.profile_image) ?? ''
+      (this.commonService.loginedUserInfo.profileImage ||
+        this.commonService.loginedUserInfo.profile_image) ??
+        ''
     );
   }
   async ngOnInit(): Promise<void> {
@@ -114,7 +117,7 @@ export class CourseDetailsComponent {
     // Get selected course from route state
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras?.state) {
-      this.selectedCourseInfo = navigation.extras.state['selectedCourse'] || {} as ICourseList;
+      this.selectedCourseInfo = navigation.extras.state['selectedCourse'] || ({} as ICourseList);
     } else {
       // Fallback: check history state
       const state = history.state;
@@ -504,7 +507,7 @@ export class CourseDetailsComponent {
     }
   }
   triggerMenu() {
-    this.btnTrigger.nativeElement.click();
+    this.btnTrigger().nativeElement.click();
     this.mobMenu = false;
   }
   mobileMenu() {
@@ -634,14 +637,12 @@ export class CourseDetailsComponent {
     if (event?.rating) {
       this.videoRating = event?.rating;
     }
-    const videoTimeInfo = this.videoPlayerComponent?.getVideoTimeUpdate ?? {
+    const videoTimeInfo = this.videoPlayerComponent()?.getVideoTimeUpdate ?? {
       currentTime: 0,
       duration: 0,
     };
     const videoPercentage =
-      videoTimeInfo.duration > 0
-        ? (videoTimeInfo.currentTime / videoTimeInfo.duration) * 100
-        : 0;
+      videoTimeInfo.duration > 0 ? (videoTimeInfo.currentTime / videoTimeInfo.duration) * 100 : 0;
     await this.courseDetailsService.saveCourseRating(
       {
         isVideo: isVideo,
@@ -662,8 +663,7 @@ export class CourseDetailsComponent {
     const userId = this.commonService.loginedUserInfo?.id;
     const courseStatusInfo = this.courseDetailsService.courseStatusList.find(
       (courseStatus) =>
-        courseStatus.createdBy === userId &&
-        courseStatus.parentId === this.activeVideoInfo.parentId
+        courseStatus.createdBy === userId && courseStatus.parentId === this.activeVideoInfo.parentId
     );
     const videoStatusInfo = this.courseDetailsService.courseStatusList.find(
       (courseStatus) =>
@@ -748,10 +748,7 @@ export class CourseDetailsComponent {
     if (!raw) {
       return '';
     }
-    const escaped = raw
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+    const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const highlights = [
       '3D sculpting process',
       'concept sketch',
@@ -820,7 +817,9 @@ export class CourseDetailsComponent {
     return 'zip';
   }
 
-  downloadMaterialItem(material: CourseMaterialItem & { attachment?: IAttachmentObjectInfo }): void {
+  downloadMaterialItem(
+    material: CourseMaterialItem & { attachment?: IAttachmentObjectInfo }
+  ): void {
     const attachment = this.resolveMaterialAttachment(material);
     if (attachment) {
       this.downloadFile(attachment);

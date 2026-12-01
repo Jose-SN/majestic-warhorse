@@ -1,12 +1,4 @@
-import {
-  Component,
-  Output,
-  EventEmitter,
-  ViewChild,
-  Input,
-  OnChanges,
-  SimpleChanges,
-} from '@angular/core';
+import { Component, OnChanges, SimpleChanges, input, viewChild, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { CourseUploadComponent } from 'src/app/pages/course-upload/course-upload.component';
@@ -18,18 +10,20 @@ import { ICourseList } from 'src/app/pages/courses/modal/course-list';
   styleUrl: './common-slider.component.scss',
 })
 export class CommonSliderComponent implements OnChanges {
-  @Input() courseData: ICourseList | null = null;
-  @Output() removeClass = new EventEmitter<void>();
-  @ViewChild(CourseUploadComponent) courseUploadComponent!: CourseUploadComponent;
+  readonly courseData = input<ICourseList | null>(null);
+  readonly removeClass = output<void>();
+  readonly courseUploadComponent = viewChild.required(CourseUploadComponent);
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['courseData'] && this.courseData) {
+    const courseDataValue = this.courseData();
+    if (changes['courseData'] && courseDataValue) {
       // Store courseData in a local variable to preserve type narrowing
-      const courseData = this.courseData;
+      const courseData = courseDataValue;
       // Use setTimeout to ensure ViewChild is initialized
       setTimeout(() => {
-        if (this.courseUploadComponent && courseData) {
-          this.courseUploadComponent.handleCourseEdit(courseData);
+        const courseUploadComponent = this.courseUploadComponent();
+        if (courseUploadComponent && courseData) {
+          courseUploadComponent.handleCourseEdit(courseData);
         }
       }, 0);
     }
@@ -37,6 +31,6 @@ export class CommonSliderComponent implements OnChanges {
 
   sliderRemoveAction(): void {
     this.removeClass.emit();
-    this.courseUploadComponent.clearPage();
+    this.courseUploadComponent().clearPage();
   }
 }

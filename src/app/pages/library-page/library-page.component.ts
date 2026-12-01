@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -36,10 +36,10 @@ type LibraryTab = { id: LibraryTabId; label: string };
 type UsageFilterOption = { id: LibraryUsageFilter; label: string };
 
 @Component({
-    selector: 'app-library-page',
-    imports: [CommonModule, FormsModule, RouterModule],
-    templateUrl: './library-page.component.html',
-    styleUrl: './library-page.component.scss'
+  selector: 'app-library-page',
+  imports: [CommonModule, FormsModule, RouterModule],
+  templateUrl: './library-page.component.html',
+  styleUrl: './library-page.component.scss',
 })
 export class LibraryPageComponent implements OnInit, OnDestroy {
   readonly homeRoute = DASHBOARD_NAV_ROUTES.overview;
@@ -87,7 +87,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   previewOpen = false;
   previewFile: LibraryFileItem | null = null;
 
-  @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
+  readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   private destroy$ = new Subject<void>();
   private ingestPollSub: Subscription | null = null;
@@ -287,7 +287,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   }
 
   openFilePicker(): void {
-    this.fileInput?.nativeElement.click();
+    this.fileInput()?.nativeElement.click();
   }
 
   onDragOver(event: DragEvent): void {
@@ -433,7 +433,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
               this.loadUsage();
             }
           },
-          error: (err) => this.toast(err?.message || 'Bulk delete failed', TOASTER_MESSAGE_TYPE.ERROR),
+          error: (err) =>
+            this.toast(err?.message || 'Bulk delete failed', TOASTER_MESSAGE_TYPE.ERROR),
         });
     });
   }
@@ -475,7 +476,9 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  previewKind(file: LibraryFileItem | null): 'pdf' | 'image' | 'video' | 'audio' | 'text' | 'fallback' {
+  previewKind(
+    file: LibraryFileItem | null
+  ): 'pdf' | 'image' | 'video' | 'audio' | 'text' | 'fallback' {
     if (!file) {
       return 'fallback';
     }
@@ -570,10 +573,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
   private resolveUser(): void {
     const info: UserModel = this.commonService.loginedUserInfo ?? ({} as UserModel);
-    this.role = resolveLibrarySessionRole(
-      info.role,
-      sessionStorage.getItem('loginType')
-    );
+    this.role = resolveLibrarySessionRole(info.role, sessionStorage.getItem('loginType'));
     this.currentUserId = String(info.id || `${this.role}-local`);
     if (this.role === 'organization') {
       this.currentUserName = info.name?.trim() || 'Organization';
@@ -651,7 +651,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         next: (rows) => {
           this.usageRows = rows;
           if (this.selectedUsage) {
-            this.selectedUsage = rows.find((row) => row.userId === this.selectedUsage?.userId) ?? null;
+            this.selectedUsage =
+              rows.find((row) => row.userId === this.selectedUsage?.userId) ?? null;
           }
         },
       });
@@ -677,10 +678,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
           search: this.search,
           tab: this.activeTab,
           uploadedBy,
-          role:
-            !uploadedBy && this.usageFilter !== 'all'
-              ? this.usageFilter
-              : undefined,
+          role: !uploadedBy && this.usageFilter !== 'all' ? this.usageFilter : undefined,
         },
         this.role,
         this.currentUserId,
@@ -707,8 +705,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
   /** Refresh via GET /file/library while ingest is pending/processing — never call /file/ingest-status. */
   private syncIngestPolling(): void {
-    const needsPoll =
-      !this.isDemoMode && this.libraryService.needsIngestPolling(this.files);
+    const needsPoll = !this.isDemoMode && this.libraryService.needsIngestPolling(this.files);
     if (!needsPoll) {
       this.stopIngestPolling();
       return;

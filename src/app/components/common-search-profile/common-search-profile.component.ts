@@ -1,12 +1,11 @@
 import {
   Component,
   ElementRef,
-  EventEmitter,
   HostListener,
   OnDestroy,
   OnInit,
-  Output,
-  ViewChild,
+  viewChild,
+  output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -43,7 +42,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   public activityFeedItems: ActivityFeedItem[] = [];
   public themeOptions: ThemeOption[] = [];
   public activeTheme: AppThemeMode = 'dark';
-  @Output() mobNavchild = new EventEmitter<void>();
+  readonly mobNavchild = output<void>();
   public mobMenu: boolean = false;
   public loginedUserInfo: UserModel = {} as UserModel;
   brandLogo = 'assets/images/petaxai-learning-logo.svg';
@@ -52,9 +51,9 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   private readonly mobileViewportMq =
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1024px)') : null;
 
-  @ViewChild('userMenu') userMenuRef?: ElementRef<HTMLElement>;
-  @ViewChild('notificationMenu') notificationMenuRef?: ElementRef<HTMLElement>;
-  @ViewChild('themeMenu') themeMenuRef?: ElementRef<HTMLElement>;
+  readonly userMenuRef = viewChild<ElementRef<HTMLElement>>('userMenu');
+  readonly notificationMenuRef = viewChild<ElementRef<HTMLElement>>('notificationMenu');
+  readonly themeMenuRef = viewChild<ElementRef<HTMLElement>>('themeMenu');
 
   constructor(
     private authService: AuthService,
@@ -266,21 +265,21 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
     const target = event.target as Node;
 
     if (this.userMenuOpen) {
-      const menu = this.userMenuRef?.nativeElement;
+      const menu = this.userMenuRef()?.nativeElement;
       if (menu && !menu.contains(target)) {
         this.userMenuOpen = false;
       }
     }
 
     if (this.activityFeedOpen) {
-      const notifications = this.notificationMenuRef?.nativeElement;
+      const notifications = this.notificationMenuRef()?.nativeElement;
       if (notifications && !notifications.contains(target)) {
         this.activityFeedOpen = false;
       }
     }
 
     if (this.themeMenuOpen) {
-      const theme = this.themeMenuRef?.nativeElement;
+      const theme = this.themeMenuRef()?.nativeElement;
       if (theme && !theme.contains(target)) {
         this.themeMenuOpen = false;
       }

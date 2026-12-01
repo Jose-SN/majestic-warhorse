@@ -1,27 +1,28 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { IModelInfo } from '../common-dialog/model/popupmodel';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
-    selector: 'app-file-viwer',
-    imports: [],
-    templateUrl: './file-viwer.component.html',
-    styleUrl: './file-viwer.component.scss'
+  selector: 'app-file-viwer',
+  imports: [],
+  templateUrl: './file-viwer.component.html',
+  styleUrl: './file-viwer.component.scss',
 })
 export class FileViwerComponent {
-  @Input() popupModelInfo: IModelInfo = {} as IModelInfo;
+  readonly popupModelInfo = input<IModelInfo>({} as IModelInfo);
   public urlSafe!: SafeResourceUrl;
   constructor(private sanitizer: DomSanitizer) {}
   ngOnInit() {
-    if (this.popupModelInfo.url) {
+    const popupModelInfo = this.popupModelInfo();
+    if (popupModelInfo.url) {
       const supportedExtensions = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
-      const fileExtension = this.popupModelInfo.url.split('.').pop()?.toLowerCase();
+      const fileExtension = popupModelInfo.url.split('.').pop()?.toLowerCase();
       if (fileExtension && supportedExtensions.includes(fileExtension)) {
         this.urlSafe = this.sanitizer.bypassSecurityTrustResourceUrl(
-          `https://view.officeapps.live.com/op/embed.aspx?src=${this.popupModelInfo.url}`
+          `https://view.officeapps.live.com/op/embed.aspx?src=${popupModelInfo.url}`
         );
       } else {
-        this.urlSafe = this.sanitizer.bypassSecurityTrustResourceUrl(this.popupModelInfo.url);
+        this.urlSafe = this.sanitizer.bypassSecurityTrustResourceUrl(popupModelInfo.url);
       }
     }
   }

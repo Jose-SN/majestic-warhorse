@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { UserModel } from '../login-page/model/user-model';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -7,13 +7,16 @@ import { CommonSearchProfileComponent } from 'src/app/components/common-search-p
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { Subject, takeUntil } from 'rxjs';
-import { RosterDisplayUser, RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
+import {
+  RosterDisplayUser,
+  RosterDisplayService,
+} from 'src/app/services/api-service/roster-display.service';
 
 @Component({
-    selector: 'app-student-teacher-assign-list',
-    imports: [CommonSearchProfileComponent, SearchFilterPipe],
-    templateUrl: './student-teacher-assign-list.component.html',
-    styleUrl: './student-teacher-assign-list.component.scss'
+  selector: 'app-student-teacher-assign-list',
+  imports: [CommonSearchProfileComponent, SearchFilterPipe],
+  templateUrl: './student-teacher-assign-list.component.html',
+  styleUrl: './student-teacher-assign-list.component.scss',
 })
 export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
   public profileUrl: string = '';
@@ -23,7 +26,7 @@ export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private editedStudent: RosterDisplayUser = {} as RosterDisplayUser;
   public searchText: string = '';
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
 
   constructor(
     private authService: AuthService,
@@ -56,7 +59,7 @@ export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
   }
 
   triggerMenu() {
-    this.btnTrigger.nativeElement.click();
+    this.btnTrigger().nativeElement.click();
     this.mobMenu = false;
   }
 

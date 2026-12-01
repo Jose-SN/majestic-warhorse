@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostBinding, OnDestroy, OnInit, viewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -61,7 +61,8 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   public appName = '';
   public tagline = '';
   public profileUrl: string = '../../../../assets/images/img-placeholder.jpg';
-  @ViewChild('profileImageInput') profileImageInput!: ElementRef<HTMLInputElement>;
+  readonly profileImageInput =
+    viewChild.required<ElementRef<HTMLInputElement>>('profileImageInput');
 
   constructor(
     private router: Router,
@@ -172,7 +173,7 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
 
   triggerFileInput(): void {
-    this.profileImageInput?.nativeElement?.click();
+    this.profileImageInput()?.nativeElement?.click();
   }
 
   async onFileSelected(event: Event): Promise<void> {

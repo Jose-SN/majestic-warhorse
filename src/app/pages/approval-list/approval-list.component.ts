@@ -1,24 +1,27 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, input } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
-import { RosterDisplayUser, RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
+import {
+  RosterDisplayUser,
+  RosterDisplayService,
+} from 'src/app/services/api-service/roster-display.service';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { ApproveTeacherService } from './approve-teacher.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 
 @Component({
-    selector: 'app-approval-list',
-    imports: [SearchFilterPipe],
-    templateUrl: './approval-list.component.html',
-    styleUrl: './approval-list.component.scss'
+  selector: 'app-approval-list',
+  imports: [SearchFilterPipe],
+  templateUrl: './approval-list.component.html',
+  styleUrl: './approval-list.component.scss',
 })
 export class ApprovalListComponent implements OnInit, OnDestroy {
-  @Input() embedded = false;
+  readonly embedded = input(false);
   @HostBinding('class.approval-grid-page-host--embedded')
   get isEmbeddedHost(): boolean {
-    return this.embedded;
+    return this.embedded();
   }
 
   public searchText: string = '';
@@ -69,7 +72,9 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   }
 
   getTeacherAvatar(teacher: RosterDisplayUser): string {
-    return this.commonService.decodeUrl((teacher.profileImage || teacher.profile_image) ?? '') as string;
+    return this.commonService.decodeUrl(
+      (teacher.profileImage || teacher.profile_image) ?? ''
+    ) as string;
   }
 
   getNodeId(teacher: RosterDisplayUser): string {
@@ -77,7 +82,9 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     if (!id) {
       return '#MX-0000';
     }
-    const token = String(id).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    const token = String(id)
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase();
     return `#MX-${token.slice(-4).padStart(4, '0')}`;
   }
 
@@ -136,18 +143,16 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     this.displayedCount = this.filteredTeachers.length;
   }
 
-  private filterTeachers(
-    teachers: RosterDisplayUser[],
-    searchText: string
-  ): RosterDisplayUser[] {
+  private filterTeachers(teachers: RosterDisplayUser[], searchText: string): RosterDisplayUser[] {
     const term = searchText?.trim().toLowerCase() ?? '';
     if (!term) {
       return teachers;
     }
     return teachers.filter((teacher) => {
-      const fullName = `${teacher.firstName || teacher.first_name || ''} ${teacher.lastName || teacher.last_name || ''}`
-        .trim()
-        .toLowerCase();
+      const fullName =
+        `${teacher.firstName || teacher.first_name || ''} ${teacher.lastName || teacher.last_name || ''}`
+          .trim()
+          .toLowerCase();
       return fullName.includes(term);
     });
   }

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, input } from '@angular/core';
 
 @Component({
   selector: 'progress-bar',
@@ -28,14 +28,14 @@ import { Component, Input } from '@angular/core';
   template: `<div class="progress-outer">
     <div
       class="progress-inner"
-      [style.width]="whichProgress(progress) + '%'"
-      [style.background-color]="degraded == null ? color : whichColor(progress)"
+      [style.width]="whichProgress(progress()) + '%'"
+      [style.background-color]="degraded() == null ? color : whichColor(progress())"
     >
       @if (!disabledP) {
-        <ng-container> {{ whichProgress(progress) }}% </ng-container>
+        <ng-container> {{ whichProgress(progress()) }}% </ng-container>
       } @else {
         <ng-container>
-          {{ whichProgress(progress) }}
+          {{ whichProgress(progress()) }}
         </ng-container>
       }
     </div>
@@ -43,9 +43,9 @@ import { Component, Input } from '@angular/core';
 })
 export class ProgressBarComponent {
   /** Inputs **/
-  @Input('progress') progress!: string;
+  readonly progress = input.required<string>();
   @Input('color') color: string;
-  @Input('color-degraded') degraded: any;
+  readonly degraded = input<any>(undefined, { alias: 'color-degraded' });
   @Input('disable-percentage') disabledP: boolean;
 
   constructor() {
@@ -60,7 +60,7 @@ export class ProgressBarComponent {
    */
   whichColor(percent: string) {
     // Get all entries index as an array
-    let k: Array<any> = Object.keys(this.degraded);
+    let k: Array<any> = Object.keys(this.degraded());
     // Convert string to number
     k.forEach((e, i) => (k[i] = +e));
     // Sort them by value
@@ -77,11 +77,11 @@ export class ProgressBarComponent {
       }
       // if val >= percent then the val that we could show has been reached
       else if (val >= p - 1) {
-        return this.degraded[last];
+        return this.degraded()[last];
       }
     }
     // if its the last one return the last
-    return this.degraded[last];
+    return this.degraded()[last];
   }
 
   whichProgress(progress: string) {

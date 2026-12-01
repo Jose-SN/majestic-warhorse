@@ -12,7 +12,8 @@
             @if (questionsLoading) {
               Loading course questions…
             } @else {
-              {{ questionsList.length }} question{{ questionsList.length === 1 ? '' : 's' }} in this course
+              {{ questionsList.length }} question{{ questionsList.length === 1 ? '' : 's' }} in this
+              course
             }
           </p>
         </div>
@@ -29,7 +30,7 @@
             <span class="material-symbols-outlined" aria-hidden="true">error</span>
             <p>Could not load course questions. Please try again.</p>
           </div>
-        } @else if (!courseId) {
+        } @else if (!courseId()) {
           <div class="qf-roster__empty">
             <span class="material-symbols-outlined" aria-hidden="true">link_off</span>
             <p>Open this questionnaire from a course to load its questions.</p>
@@ -70,7 +71,9 @@
                 <div class="qf-card__stats">
                   <div class="qf-card__stat">
                     <span class="qf-card__stat-label">Type</span>
-                    <span class="qf-card__stat-value">{{ getQuestionTypeLabel(question.type) }}</span>
+                    <span class="qf-card__stat-value">{{
+                      getQuestionTypeLabel(question.type)
+                    }}</span>
                   </div>
                   <div class="qf-card__stat">
                     <span class="qf-card__stat-label">Options</span>
@@ -146,7 +149,9 @@
                   [(ngModel)]="newQuestion.type"
                 />
                 <span class="qf-vector__card">
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ vector.icon }}</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">{{
+                    vector.icon
+                  }}</span>
                   <span>{{ vector.label }}</span>
                 </span>
               </label>
@@ -191,7 +196,9 @@
             {{ editingQuestionId ? 'Update question' : 'Add question' }}
           </button>
           @if (editingQuestionId) {
-            <button type="button" class="qf-btn qf-btn--ghost" (click)="cancelEditQuestion()">Cancel</button>
+            <button type="button" class="qf-btn qf-btn--ghost" (click)="cancelEditQuestion()">
+              Cancel
+            </button>
           }
         </div>
       </div>

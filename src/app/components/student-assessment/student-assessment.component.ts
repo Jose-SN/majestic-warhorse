@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Subject, takeUntil } from 'rxjs';
@@ -23,7 +23,7 @@ import {
   styleUrl: './student-assessment.component.scss',
 })
 export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() courseId: string = '';
+  readonly courseId = input<string>('');
   private destroy$ = new Subject<void>();
   public questionsList: IQuestion[] = [];
   public answers: Record<string, string | string[]> = {};
@@ -147,7 +147,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   loadQuestions(): void {
-    const id = this.courseId || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
+    const id = this.courseId() || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
     if (!id) return;
 
     this.loading = true;
@@ -204,7 +204,8 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   loadSubmittedAnswers(): void {
-    const courseId = this.courseId || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
+    const courseId =
+      this.courseId() || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
     const submittedBy = this.commonService.loginedUserInfo?.id ?? '';
     if (!courseId || !submittedBy) return;
 
@@ -262,7 +263,8 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   loadTeacherFeedback(): void {
-    const courseId = this.courseId || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
+    const courseId =
+      this.courseId() || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
     const studentId = this.commonService.loginedUserInfo?.id ?? '';
     if (!courseId || !studentId) return;
 
@@ -286,7 +288,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
     const sid = studentId || this.commonService.loginedUserInfo?.id || '';
     const cid =
       courseId ||
-      this.courseId ||
+      this.courseId() ||
       (this.commonService.loginedUserInfo as any)?.selectedCourseId ||
       '';
     if (!sid || !cid) {
@@ -578,7 +580,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
       );
       return;
     }
-    if (!this.courseId) {
+    if (!this.courseId()) {
       this.confirmationPopupService.showAlert('Course information is missing.', 'Error');
       return;
     }
@@ -589,7 +591,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
       const raw = this.answers[questionId];
       const answer = JSON.stringify(raw ?? '');
       return {
-        course_id: this.courseId,
+        course_id: this.courseId(),
         question_id: questionId,
         answer,
         submitted_by: submittedBy,
@@ -605,7 +607,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
         const currentVersion = this.answerVersions[questionId] || 1;
         return {
           id: answerId,
-          course_id: this.courseId,
+          course_id: this.courseId(),
           question_id: questionId,
           answer: JSON.stringify(this.answers[questionId] ?? ''),
           submitted_by: submittedBy,

@@ -2,14 +2,14 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   ElementRef,
-  EventEmitter,
   HostBinding,
   HostListener,
   Input,
   OnDestroy,
   OnInit,
-  Output,
-  ViewChild,
+  input,
+  viewChild,
+  output,
 } from '@angular/core';
 import { FormControl, FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -29,15 +29,15 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
 const SIDEBAR_COLLAPSED_KEY = 'mw-sidebar-collapsed';
 
 @Component({
-    selector: 'app-dashboard-sidepanel',
-    imports: [FormsModule, CommonModule, RouterModule],
-    templateUrl: './dashboard-sidepanel.component.html',
-    styleUrl: './dashboard-sidepanel.component.scss'
+  selector: 'app-dashboard-sidepanel',
+  imports: [FormsModule, CommonModule, RouterModule],
+  templateUrl: './dashboard-sidepanel.component.html',
+  styleUrl: './dashboard-sidepanel.component.scss',
 })
 export class DashboardSidepanelComponent implements OnInit, OnDestroy {
-  @Input() navDisabled = false;
+  readonly navDisabled = input(false);
   @Input() collapsed = false;
-  @Output() collapsedChange = new EventEmitter<boolean>();
+  readonly collapsedChange = output<boolean>();
   public mobMenu: boolean = false;
   public loginedUserPrivilege: string = '';
   public loginedUserInfo: UserModel = {} as UserModel;
@@ -51,7 +51,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   readonly navRoutes = DASHBOARD_NAV_ROUTES;
   readonly navActiveSegments = DASHBOARD_NAV_ACTIVE_SEGMENTS;
 
-  @ViewChild('userMenu') userMenuRef?: ElementRef<HTMLElement>;
+  readonly userMenuRef = viewChild<ElementRef<HTMLElement>>('userMenu');
   public popupModelInfo: IModelInfo = {
     title: 'Assign Teacher',
     isDynamicContent: true,
@@ -75,8 +75,14 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       (this.loginedUserInfo.profileImage || this.loginedUserInfo.profile_image) ?? ''
     );
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
-      this.brandLogo = this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt);
-      this.brandIcon = this.withCacheBust(this.brandingService.displayFaviconUrl(branding), branding.updatedAt);
+      this.brandLogo = this.withCacheBust(
+        this.brandingService.displayLogoUrl(branding),
+        branding.updatedAt
+      );
+      this.brandIcon = this.withCacheBust(
+        this.brandingService.displayFaviconUrl(branding),
+        branding.updatedAt
+      );
       this.appName = branding.appName;
     });
 
@@ -129,7 +135,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   disableListItems(): boolean {
-    return this.navDisabled;
+    return this.navDisabled();
   }
 
   @HostBinding('class.sidepanel--nav-disabled')
@@ -191,7 +197,9 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   get userRoleLabel(): string {
-    return this.commonService.transformText(this.loginedUserPrivilege || this.loginedUserInfo.role || '');
+    return this.commonService.transformText(
+      this.loginedUserPrivilege || this.loginedUserInfo.role || ''
+    );
   }
 
   get hasProfileImage(): boolean {
@@ -199,7 +207,9 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   get profileImageUrl(): string {
-    return this.loginedUserInfo.profileImage || this.loginedUserInfo.profile_image || this.brandLogo;
+    return (
+      this.loginedUserInfo.profileImage || this.loginedUserInfo.profile_image || this.brandLogo
+    );
   }
 
   get userInitial(): string {
@@ -243,7 +253,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const menu = this.userMenuRef?.nativeElement;
+    const menu = this.userMenuRef()?.nativeElement;
     if (menu && !menu.contains(event.target as Node)) {
       this.userMenuOpen = false;
     }

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Component, OnChanges, OnDestroy, OnInit, SimpleChanges, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
@@ -10,13 +10,13 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { IQuestion, IQuestionCreate, IQuestionOption } from './model/question.model';
 
 @Component({
-    selector: 'app-questionnaire',
-    imports: [FormsModule, CommonModule],
-    templateUrl: './questionnaire.component.html',
-    styleUrl: './questionnaire.component.scss'
+  selector: 'app-questionnaire',
+  imports: [FormsModule, CommonModule],
+  templateUrl: './questionnaire.component.html',
+  styleUrl: './questionnaire.component.scss',
 })
 export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() courseId: string = '';
+  readonly courseId = input<string>('');
   private destroy$ = new Subject<void>();
   public questionsList: IQuestion[] = [];
   public userRole: string = '';
@@ -69,7 +69,7 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadQuestions() {
-    const courseId = this.courseId?.trim();
+    const courseId = this.courseId()?.trim();
     if (!courseId) {
       this.questionsList = [];
       this.questionsLoading = false;
@@ -186,7 +186,12 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   deleteQuestion(question: IQuestion) {
     if (!question.id) return;
     this.confirmationPopupService
-      .showConfirm('Are you sure you want to delete this question?', 'Delete Question', 'Delete', 'Cancel')
+      .showConfirm(
+        'Are you sure you want to delete this question?',
+        'Delete Question',
+        'Delete',
+        'Cancel'
+      )
       .then((confirmed) => {
         if (confirmed) {
           this.questionnaireApiService
@@ -225,16 +230,23 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     // Validate options for Radio, Checkbox, and Dropdown
-    const needsOptions = ['radio', 'checkbox', 'dropdown'].includes((this.newQuestion.type ?? '').toLowerCase());
+    const needsOptions = ['radio', 'checkbox', 'dropdown'].includes(
+      (this.newQuestion.type ?? '').toLowerCase()
+    );
     if (needsOptions && (!this.newQuestion.options || this.newQuestion.options.length === 0)) {
-      this.confirmationPopupService.showAlert('Please add at least one option for this question type');
+      this.confirmationPopupService.showAlert(
+        'Please add at least one option for this question type'
+      );
       return;
     }
 
-    const courseId = this.courseId || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
+    const courseId =
+      this.courseId() || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
     const createdBy = this.commonService.loginedUserInfo?.id;
     if (!courseId || !createdBy) {
-      this.confirmationPopupService.showAlert('Course context or user not found. Please open the questionnaire from a course.');
+      this.confirmationPopupService.showAlert(
+        'Course context or user not found. Please open the questionnaire from a course.'
+      );
       return;
     }
 

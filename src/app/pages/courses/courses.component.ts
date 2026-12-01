@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component, ElementRef, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -14,10 +14,10 @@ import { StarRatingModule } from 'angular-star-rating';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 
 @Component({
-    selector: 'app-courses',
-    imports: [FormsModule, CommonModule, SearchFilterPipe, StarRatingModule],
-    templateUrl: './courses.component.html',
-    styleUrl: './courses.component.scss'
+  selector: 'app-courses',
+  imports: [FormsModule, CommonModule, SearchFilterPipe, StarRatingModule],
+  templateUrl: './courses.component.html',
+  styleUrl: './courses.component.scss',
 })
 export class CoursesComponent {
   public profileUrl: string = '';
@@ -29,7 +29,7 @@ export class CoursesComponent {
   public loginedUserPrivilege: string = '';
   private destroy$ = new Subject<void>();
   filterList: string[] = ['All', 'New', 'Progress', 'Completed'];
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
   constructor(
     private coursesService: CoursesService,
     private authService: AuthService,
@@ -39,7 +39,9 @@ export class CoursesComponent {
     private router: Router
   ) {
     this.profileUrl = this.commonService.decodeUrl(
-      (this.commonService.loginedUserInfo.profileImage || this.commonService.loginedUserInfo.profile_image) ?? ''
+      (this.commonService.loginedUserInfo.profileImage ||
+        this.commonService.loginedUserInfo.profile_image) ??
+        ''
     );
   }
   async ngOnInit(): Promise<void> {
@@ -56,7 +58,7 @@ export class CoursesComponent {
     this.fetchCourseList();
   }
   triggerMenu() {
-    this.btnTrigger.nativeElement.click();
+    this.btnTrigger().nativeElement.click();
     this.mobMenu = false;
   }
   mobileMenu() {

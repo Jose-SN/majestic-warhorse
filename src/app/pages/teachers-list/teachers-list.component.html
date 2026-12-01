@@ -1,5 +1,5 @@
-<div class="approval-grid-page" [class.approval-grid-page--embedded]="embedded">
-  @if (!embedded) {
+<div class="approval-grid-page" [class.approval-grid-page--embedded]="embedded()">
+  @if (!embedded()) {
     <div class="approval-grid-page__backdrop" aria-hidden="true">
       <div class="approval-grid-page__technical-grid"></div>
       <div class="approval-grid-page__glow approval-grid-page__glow--purple"></div>
@@ -35,7 +35,11 @@
     </div>
 
     @if (rosterLoading) {
-      <div class="approval-grid-page__empty approval-grid-page__empty--loading" role="status" aria-live="polite">
+      <div
+        class="approval-grid-page__empty approval-grid-page__empty--loading"
+        role="status"
+        aria-live="polite"
+      >
         <div class="approval-grid-page__spinner" aria-hidden="true"></div>
         <h3>Loading Teachers</h3>
         <p>Loading your teachers…</p>
@@ -84,7 +88,9 @@
 
                 <!-- <p class="approval-grid-page__list-node">{{ getNodeId(teacher) }}</p> -->
 
-                <p class="approval-grid-page__list-status approval-grid-page__list-status--active">Active</p>
+                <p class="approval-grid-page__list-status approval-grid-page__list-status--active">
+                  Active
+                </p>
 
                 <div class="approval-grid-page__list-actions">
                   <button
@@ -102,7 +108,9 @@
                     (click)="viewAssignedStudents(teacher)"
                   >
                     Manage
-                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >arrow_forward_ios</span
+                    >
                   </button>
                 </div>
               </div>
@@ -112,7 +120,9 @@
           <div class="approval-grid-page__empty">
             <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
             <h3>No Matching Teachers</h3>
-            <p>We couldn't find any teachers matching your search. Try adjusting your search terms.</p>
+            <p>
+              We couldn't find any teachers matching your search. Try adjusting your search terms.
+            </p>
           </div>
         }
       }
