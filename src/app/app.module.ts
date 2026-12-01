@@ -48,7 +48,8 @@ import { IamEffects } from './store/iam/iam.effects';
         strictActionImmutability: true,
         strictStateSerializability: !environment.production,
         strictActionSerializability: !environment.production,
-        strictActionWithinNgZone: !environment.production,
+        // Zoneless: there is no NgZone, so this check is disabled.
+        strictActionWithinNgZone: false,
         strictActionTypeUniqueness: true,
       },
     }),
@@ -59,7 +60,7 @@ import { IamEffects } from './store/iam/iam.effects';
           StoreDevtoolsModule.instrument({
             maxAge: 25,
             logOnly: false,
-            connectInZone: true,
+            connectInZone: false,
             actionSanitizer,
             stateSanitizer,
             features: {
