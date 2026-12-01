@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -15,6 +15,7 @@ import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
   imports: [SearchFilterPipe],
   templateUrl: './students-list.component.html',
   styleUrl: './students-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentsListComponent implements OnInit, OnDestroy {
   readonly embedded = input(false);
@@ -23,10 +24,10 @@ export class StudentsListComponent implements OnInit, OnDestroy {
     return this.embedded();
   }
 
-  public studentList: RosterDisplayUser[] = [];
-  public searchText: string = '';
-  public displayedCount = 0;
-  public rosterLoading = true;
+  readonly studentList = signal<RosterDisplayUser[]>([]);
+  readonly searchText = signal('');
+  readonly displayedCount = signal(0);
+  readonly rosterLoading = signal(true);
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -39,7 +40,7 @@ export class StudentsListComponent implements OnInit, OnDestroy {
       .getCommonSearchText()
       .pipe(takeUntil(this.destroy$))
       .subscribe((searchText) => {
-        this.searchText = searchText;
+        this.searchText.set(searchText);
         this.updateDisplayedCount();
       });
   }
@@ -50,21 +51,21 @@ export class StudentsListComponent implements OnInit, OnDestroy {
   }
 
   private async loadStudents(): Promise<void> {
-    this.rosterLoading = true;
+    this.rosterLoading.set(true);
     const orgId = sessionStorage.getItem('organization_id') || '';
     if (!orgId) {
-      this.studentList = [];
-      this.rosterLoading = false;
+      this.studentList.set([]);
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
       return;
     }
 
     try {
-      this.studentList = await this.rosterDisplay.loadStudents(orgId, 'active');
+      this.studentList.set(await this.rosterDisplay.loadStudents(orgId, 'active'));
     } catch {
-      this.studentList = [];
+      this.studentList.set([]);
     } finally {
-      this.rosterLoading = false;
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
     }
   }
@@ -115,7 +116,7 @@ export class StudentsListComponent implements OnInit, OnDestroy {
   }
 
   private updateDisplayedCount(): void {
-    this.displayedCount = this.filterStudents(this.studentList, this.searchText).length;
+    this.displayedCount.set(this.filterStudents(this.studentList(), this.searchText()).length);
   }
 
   private filterStudents(students: RosterDisplayUser[], searchText: string): RosterDisplayUser[] {

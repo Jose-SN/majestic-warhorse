@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
@@ -15,6 +15,7 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
   imports: [SearchFilterPipe],
   templateUrl: './student-approval-list.component.html',
   styleUrl: './student-approval-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentApprovalListComponent implements OnInit, OnDestroy {
   readonly embedded = input(false);
@@ -23,11 +24,11 @@ export class StudentApprovalListComponent implements OnInit, OnDestroy {
     return this.embedded();
   }
 
-  public searchText: string = '';
-  public studentsList: RosterDisplayUser[] = [];
-  public selectedStudents: string[] = [];
-  public displayedCount = 0;
-  public rosterLoading = true;
+  readonly searchText = signal('');
+  readonly studentsList = signal<RosterDisplayUser[]>([]);
+  readonly selectedStudents = signal<string[]>([]);
+  readonly displayedCount = signal(0);
+  readonly rosterLoading = signal(true);
   private destroy$ = new Subject<void>();
   private filteredStudents: RosterDisplayUser[] = [];
 
@@ -41,7 +42,7 @@ export class StudentApprovalListComponent implements OnInit, OnDestroy {
       .getCommonSearchText()
       .pipe(takeUntil(this.destroy$))
       .subscribe((searchText) => {
-        this.searchText = searchText;
+        this.searchText.set(searchText);
         this.updateDisplayedCount();
       });
   }
@@ -87,21 +88,21 @@ export class StudentApprovalListComponent implements OnInit, OnDestroy {
   }
 
   isStudentSelected(student: RosterDisplayUser): boolean {
-    return this.selectedStudents.includes(this.getStudentId(student));
+    return this.selectedStudents().includes(this.getStudentId(student));
   }
 
   onStudentSelect(student: RosterDisplayUser, currentTarget: EventTarget | null) {
     const isChecked = (currentTarget as HTMLInputElement)?.checked ?? false;
     const rosterRowId = this.getRosterRowId(student);
-    if (isChecked && rosterRowId) {
-      if (!this.selectedStudents.includes(rosterRowId)) {
-        this.selectedStudents.push(rosterRowId);
-      }
+    if (!rosterRowId) {
+      return;
+    }
+    if (isChecked) {
+      this.selectedStudents.update((list) =>
+        list.includes(rosterRowId) ? list : [...list, rosterRowId]
+      );
     } else {
-      const index = rosterRowId ? this.selectedStudents.indexOf(rosterRowId) : -1;
-      if (index > -1) {
-        this.selectedStudents.splice(index, 1);
-      }
+      this.selectedStudents.update((list) => list.filter((id) => id !== rosterRowId));
     }
   }
 
@@ -109,36 +110,36 @@ export class StudentApprovalListComponent implements OnInit, OnDestroy {
     const visibleIds = this.filteredStudents
       .map((student) => this.getStudentId(student))
       .filter((id) => !!id);
-    this.selectedStudents = [...new Set([...this.selectedStudents, ...visibleIds])];
+    this.selectedStudents.update((list) => [...new Set([...list, ...visibleIds])]);
   }
 
   clearSelection(): void {
-    this.selectedStudents = [];
+    this.selectedStudents.set([]);
   }
 
   async loadPendingStudents(): Promise<void> {
-    this.rosterLoading = true;
+    this.rosterLoading.set(true);
     const orgId = sessionStorage.getItem('organization_id') || '';
     if (!orgId) {
-      this.studentsList = [];
-      this.rosterLoading = false;
+      this.studentsList.set([]);
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
       return;
     }
 
     try {
-      this.studentsList = await this.rosterDisplay.loadStudents(orgId, 'pending');
+      this.studentsList.set(await this.rosterDisplay.loadStudents(orgId, 'pending'));
     } catch {
-      this.studentsList = [];
+      this.studentsList.set([]);
     } finally {
-      this.rosterLoading = false;
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
     }
   }
 
   private updateDisplayedCount(): void {
-    this.filteredStudents = this.filterStudents(this.studentsList, this.searchText);
-    this.displayedCount = this.filteredStudents.length;
+    this.filteredStudents = this.filterStudents(this.studentsList(), this.searchText());
+    this.displayedCount.set(this.filteredStudents.length);
   }
 
   private filterStudents(students: RosterDisplayUser[], searchText: string): RosterDisplayUser[] {
@@ -156,10 +157,11 @@ export class StudentApprovalListComponent implements OnInit, OnDestroy {
   }
 
   approveStudents() {
-    if (!this.selectedStudents.length) return;
+    if (!this.selectedStudents().length) return;
 
-    const recipients = this.studentsList
-      .filter((student) => this.selectedStudents.includes(this.getRosterRowId(student)))
+    const selectedStudents = this.selectedStudents();
+    const recipients = this.studentsList()
+      .filter((student) => selectedStudents.includes(this.getRosterRowId(student)))
       .map((student) => ({
         rosterRowId: this.getRosterRowId(student),
         email: this.getStudentEmail(student),
@@ -167,11 +169,11 @@ export class StudentApprovalListComponent implements OnInit, OnDestroy {
       }));
 
     this.approveTeacherService
-      .approveStudents(this.selectedStudents, recipients)
+      .approveStudents(selectedStudents, recipients)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          this.selectedStudents = [];
+          this.selectedStudents.set([]);
           void this.loadPendingStudents();
           this.commonService.openToaster({
             message: 'Students approved successfully!',
