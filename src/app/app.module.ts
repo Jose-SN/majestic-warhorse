@@ -4,7 +4,6 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { LoginPageComponent } from './pages/login-page/login-page.component';
 import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
 import { ParticleComponent } from './particle/particle.component';
 import { ToastrModule } from 'ngx-toastr';
@@ -35,7 +34,6 @@ import { IamEffects } from './store/iam/iam.effects';
       enabled: false,
       registrationStrategy: 'registerWhenStable:30000',
     }),
-    LoginPageComponent,
     HttpClientModule,
     ParticleComponent,
     ToastrModule.forRoot(),
