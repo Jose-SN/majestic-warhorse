@@ -8,6 +8,7 @@ import { TOASTER_MESSAGE_TYPE } from '../toaster/toaster-info';
 import { IModelInfo } from 'src/app/components/common-dialog/model/popupmodel';
 import { isActiveStatus } from 'src/app/models/user-status.model';
 import { ActivityFeedItem } from 'src/app/components/dashboard-overview/data/dashboard-demo.data';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Injectable({
   providedIn: 'root',
@@ -26,7 +27,10 @@ export class CommonService {
   private activityFeed$ = new BehaviorSubject<ActivityFeedItem[]>([]);
   private userProfile$ = new BehaviorSubject<UserModel | null>(null);
   public onlineStatusChanged = new EventEmitter<boolean>();
-  constructor(private toastrService: ToastrService) {
+  constructor(
+    private toastrService: ToastrService,
+    private session: SessionFacade
+  ) {
     this.initializeStatus();
   }
 
@@ -98,16 +102,11 @@ export class CommonService {
 
   /** True when session has at least one active/approved course user-role. */
   hasApprovedUserRole(): boolean {
-    try {
-      const raw = sessionStorage.getItem('userRoles');
-      const roles = raw ? (JSON.parse(raw) as Array<{ status?: string }>) : [];
-      if (!Array.isArray(roles) || !roles.length) {
-        return false;
-      }
-      return roles.some((role) => isActiveStatus(role.status));
-    } catch {
+    const roles = this.session.userRolesValue as Array<{ status?: string }>;
+    if (!Array.isArray(roles) || !roles.length) {
       return false;
     }
+    return roles.some((role) => isActiveStatus(role.status));
   }
 
   /** Teacher/student waiting on organization approval (no active user-roles). */
