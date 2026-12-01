@@ -15,7 +15,7 @@
           type="button"
           class="customize-app__btn customize-app__btn--ghost"
           (click)="reset()"
-          [disabled]="saving"
+          [disabled]="saving()"
         >
           Reset
         </button>
@@ -23,17 +23,17 @@
           type="button"
           class="customize-app__btn customize-app__btn--secondary"
           (click)="previewLive()"
-          [disabled]="saving"
+          [disabled]="saving()"
         >
           Preview
         </button>
         <button
           type="button"
           class="customize-app__btn customize-app__btn--primary"
-          [disabled]="saving"
+          [disabled]="saving()"
           (click)="save()"
         >
-          {{ saving ? 'Saving…' : 'Save changes' }}
+          {{ saving() ? 'Saving…' : 'Save changes' }}
         </button>
       </div>
     </header>
@@ -94,8 +94,8 @@
                 type="button"
                 class="customize-app__preset"
                 (click)="applyPreset(preset)"
-                [class.customize-app__preset--active]="activePresetId === preset.id"
-                [attr.aria-pressed]="activePresetId === preset.id"
+                [class.customize-app__preset--active]="activePresetId() === preset.id"
+                [attr.aria-pressed]="activePresetId() === preset.id"
                 [attr.aria-label]="'Apply ' + preset.label + ' preset'"
               >
                 <span
