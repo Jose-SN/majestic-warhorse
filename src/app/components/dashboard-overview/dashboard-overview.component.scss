@@ -1,6 +1,10 @@
-@import '../../../styles/index';
-@import './dashboard-reference.scss';
-@import './dashboard-mobile.scss';
+@use '../../../styles/index';
+@use 'dashboard-reference.scss';
+@use 'dashboard-mobile.scss';
+@use "../../../styles/dashboard-scale";
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 @function insight-text($size) {
   @return calc(#{$size} * var(--insight-scale));
@@ -16,10 +20,10 @@
 }
 
 .common-container {
-  @include flex(flex, column, null, null);
+  @include mixins.flex(flex, column, null, null);
 }
 .content-holder {
-  @include flex(flex, column, null, null);
+  @include mixins.flex(flex, column, null, null);
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -31,7 +35,7 @@
   margin-bottom: 12px;
 }
 .content-area {
-  @include flex(flex, null, space-between, stretch);
+  @include mixins.flex(flex, null, space-between, stretch);
   gap: 16px;
   flex: 1;
   min-height: 0;
@@ -59,7 +63,7 @@
         height: 220px;
       }
       .no-courses-found {
-        @include flex(flex, column, center, center);
+        @include mixins.flex(flex, column, center, center);
         padding: 60px 40px;
         text-align: center;
         min-height: 400px;
@@ -81,13 +85,13 @@
         }
         
         h3 {
-          @include type-h2;
+          @include typography.type-h2;
           color: var(--white);
           margin: 0 0 20px 0;
         }
         
         p {
-          @include type-body;
+          @include typography.type-body;
           color: var(--bg-light-grey);
           margin: 0 0 15px 0;
           opacity: 0.9;
@@ -102,7 +106,7 @@
           max-width: 550px;
           
           li {
-            @include type-body;
+            @include typography.type-body;
             color: var(--bg-light-grey);
             margin: 10px 0;
             padding-left: 25px;
@@ -115,15 +119,15 @@
               position: absolute;
               left: 10px;
               color: var(--bg-mit1);
-              @include type-h4;
-              @include type-weight-bold;
+              @include typography.type-h4;
+              @include typography.type-weight-bold;
             }
           }
         }
         
         .help-text {
-          @include type-form-input;
-          @include type-weight-medium;
+          @include typography.type-form-input;
+          @include typography.type-weight-medium;
           color: var(--bg-light-grey);
           margin-top: 20px;
           padding-top: 20px;
@@ -134,7 +138,7 @@
       }
     }
     .content-top {
-      @include flex(flex, null, space-between, null);
+      @include mixins.flex(flex, null, space-between, null);
       flex-shrink: 0;
       left: 0;
       top: 0;
@@ -142,25 +146,25 @@
       .course-detail {
         width: 100%;
         padding: 24px;
-        @include border-radius(15px);
-        @include dashboard-glass-card;
+        @include mixins.border-radius(15px);
+        @include dashboard-scale.dashboard-glass-card;
         position: relative;
         overflow: hidden;
         .detail-top {
-          @include flex(flex, null, null, center);
+          @include mixins.flex(flex, null, null, center);
           position: relative;
           z-index: 1;
           gap: 20px;
           .icons {
-            @include flex(flex, null, center, center);
+            @include mixins.flex(flex, null, center, center);
             width: 52px;
             height: 52px;
-            @include border-radius(100%);
+            @include mixins.border-radius(100%);
             &.mit1,
             &.mit2,
             &.mit3,
             &.mit4 {
-              @include transition(all 0.3s ease-in-out);
+              @include mixins.transition(all 0.3s ease-in-out);
             }
             &.mit1 {
               background: var(--bg-mit1);
@@ -179,8 +183,8 @@
             flex-shrink: 0;
           }
           h2 {
-            @include type-h3;
-            @include type-weight-regular;
+            @include typography.type-h3;
+            @include typography.type-weight-regular;
             color: var(--light-blue);
             margin-bottom: 10px;
             max-width: 196px;
@@ -189,17 +193,17 @@
             white-space: nowrap;
           }
           span {
-            @include type-body;
+            @include typography.type-body;
             color: var(--bg-light-grey);
           }
         }
         .detail-bottom {
-          @include flex(flex, null, null, null);
+          @include mixins.flex(flex, null, null, null);
           margin-top: 30px;
           position: relative;
           z-index: 1;
           span {
-            @include type-body;
+            @include typography.type-body;
             color: var(--bg-light-grey);
             margin-bottom: 10px;
             display: block;
@@ -207,7 +211,7 @@
           .rate {
             flex: 1;
             .rate-holder {
-              @include flex(flex, null, null, null);
+              @include mixins.flex(flex, null, null, null);
               gap: 10px;
               .rate-icon,
               .rate-content {
@@ -216,16 +220,16 @@
                 }
                 strong,
                 small {
-                  @include type-weight-regular;
+                  @include typography.type-weight-regular;
                   color: var(--white);
                   display: block;
                 }
                 strong {
-                  @include type-h3;
+                  @include typography.type-h3;
                   line-height: 1.313rem;
                 }
                 small {
-                  @include type-caption;
+                  @include typography.type-caption;
                   margin-top: 10px;
                 }
               }
@@ -234,7 +238,7 @@
           .type {
             flex: 1;
             strong {
-              @include type-body;
+              @include typography.type-body;
               color: var(--white);
               line-height: 1.5rem;
             }
@@ -247,9 +251,9 @@
           left: 0;
           width: 100%;
           height: 100%;
-          @include gradient-course();
-          @include border-radius(15px);
-          @include transition(all 0.3s ease-in-out);
+          @include mixins.gradient-course();
+          @include mixins.border-radius(15px);
+          @include mixins.transition(all 0.3s ease-in-out);
           opacity: 0;
           z-index: 0;
         }
@@ -258,11 +262,11 @@
           background: #fb6959b5;
           width: 185px;
           height: 185px;
-          @include border-radius(100%);
+          @include mixins.border-radius(100%);
           position: absolute;
           bottom: -90px;
           right: -15px;
-          @include transition(all 0.35s ease-in-out);
+          @include mixins.transition(all 0.35s ease-in-out);
           opacity: 0;
         }
         &:hover {
@@ -286,23 +290,23 @@
     }
     .courses-wrapper {
       padding: 20px;
-      @include border-radius(15px);
-      @include dashboard-glass-card;
+      @include mixins.border-radius(15px);
+      @include dashboard-scale.dashboard-glass-card;
       flex: 1;
       min-height: 0;
       margin: 12px 0 0;
       overflow: hidden;
-      @include flex(flex, column, null, null);
+      @include mixins.flex(flex, column, null, null);
 
       .recommendations-header h2 {
-        @include dashboard-cyan-glow;
-        @include type-h3;
+        @include dashboard-scale.dashboard-cyan-glow;
+        @include typography.type-h3;
       }
       .content-holder {
         flex: 1;
         min-height: 0;
         overflow: hidden;
-        @include flex(flex, column, null, null);
+        @include mixins.flex(flex, column, null, null);
         &.favorites-section, &.subscribed-section {
           margin-bottom: 20px;
         }
@@ -324,36 +328,36 @@
         cursor: pointer;
         // user-select: none;
         .favorite-header-actions {
-          @include flex(flex, null, null, center);
+          @include mixins.flex(flex, null, null, center);
           gap: 12px;
           align-items: center;
         }
         .toggle-icon {
           display: inline-flex;
           color: var(--light-blue);
-          @include transition(transform 0.25s ease);
+          @include mixins.transition(transform 0.25s ease);
           &.collapsed {
             transform: rotate(-90deg);
           }
         }
       }
       .course-top {
-        @include flex(flex, null, space-between, null);
+        @include mixins.flex(flex, null, space-between, null);
         margin-bottom: 20px;
         h2 {
-          @include type-h2;
-          @include type-weight-regular;
+          @include typography.type-h2;
+          @include typography.type-weight-regular;
           color: var(--light-blue);
           letter-spacing: normal;
         }
         h3 {
-          @include type-h4;
-          @include type-weight-regular;
+          @include typography.type-h4;
+          @include typography.type-weight-regular;
           color: var(--light-blue);
           letter-spacing: normal;
         }
         a {
-          @include type-h4;
+          @include typography.type-h4;
           color: var(--bg-text-orange);
           height: 26px;
           position: relative;
@@ -367,7 +371,7 @@
             left: 0;
             right: 0;
             margin: auto;
-            @include transition(all 0.35s ease-in-out);
+            @include mixins.transition(all 0.35s ease-in-out);
           }
           &:hover {
             color: var(--white);
@@ -382,15 +386,15 @@
           list-style: none;
           margin: 0;
           padding: 5px;
-          @include border-radius(15px);
-          @include flex(flex, null, null, center);
+          @include mixins.border-radius(15px);
+          @include mixins.flex(flex, null, null, center);
           li {
-            @include type-body-small;
-            @include border-radius(15px);
+            @include typography.type-body-small;
+            @include mixins.border-radius(15px);
             color: var(--white);
             padding: 15px 24px;
             cursor: pointer;
-            @include transition(all 0.3s ease-in-out);
+            @include mixins.transition(all 0.3s ease-in-out);
             &.active {
               background: var(--bg-tab-active);
             }
@@ -399,7 +403,7 @@
       }
       .course-card-holder {
         width: 100%;
-        @include flex(flex, null, null, null);
+        @include mixins.flex(flex, null, null, null);
         flex-flow: column wrap;
         flex-direction: row;
         gap: 15px;
@@ -409,11 +413,11 @@
           max-width: 268px;
           width: calc(25% - 12px);
           min-width: 220px;
-          @include border-radius(12px);
+          @include mixins.border-radius(12px);
           border: 1px solid rgba(79, 137, 252, 0.2);
-          @include flex(flex, column, null, null);
+          @include mixins.flex(flex, column, null, null);
           overflow: hidden;
-          @include transition(all 0.25s ease);
+          @include mixins.transition(all 0.25s ease);
 
           &:hover {
             border-color: rgba(0, 242, 255, 0.45);
@@ -435,7 +439,7 @@
               padding: 25px 25px 0;
               overflow: hidden;
               figure {
-                @include flex(flex, column, flex-end, null);
+                @include mixins.flex(flex, column, flex-end, null);
               }
             }
             &:last-child {
@@ -445,18 +449,18 @@
               }
               padding: 20px;
               span {
-                @include type-caption;
+                @include typography.type-caption;
                 color: var(--bg-light-grey);
               }
               h3 {
-                @include type-h5;
-                @include type-weight-regular;
+                @include typography.type-h5;
+                @include typography.type-weight-regular;
                 color: var(--light-blue);
                 line-height: 1.25rem;
                 min-height: 45px;
                 max-height: 45px;
                 margin: 10px 0 0;
-                @include text-ellipsis($lines: 1);
+                @include mixins.text-ellipsis($lines: 1);
               }
               .loader-holder {
                 background: rgba(255, 255, 255, 0.12);
@@ -465,12 +469,12 @@
                 margin-top: 10px;
                 max-width: 223px;
                 position: relative;
-                @include border-radius(10px);
+                @include mixins.border-radius(10px);
 
                 span {
                   background: var(--mc-brand-gradient);
                   box-shadow: 0 0 10px rgba(255, 107, 44, 0.5);
-                  @include border-radius(10px);
+                  @include mixins.border-radius(10px);
                   height: 100%;
                   position: absolute;
                   top: 0;
@@ -480,7 +484,7 @@
               .lesson-holder {
                 width: 100%;
                 height: 10px;
-                @include flex(flex, null, space-between,center);
+                @include mixins.flex(flex, null, space-between,center);
                 position: relative;
               }
             }
@@ -499,12 +503,12 @@
     padding: 0;
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
     border-right: 0;
-    @include border-radius(8px 0 0 8px);
+    @include mixins.border-radius(8px 0 0 8px);
     background: var(--ds-surface, var(--mc-surface));
     color: var(--mc-on-surface);
     cursor: pointer;
     box-shadow: -4px 2px 12px rgba(3, 3, 4, 0.16);
-    @include flex(flex, null, center, center);
+    @include mixins.flex(flex, null, center, center);
 
     .insights-fab__chevrons {
       font-size: 40px;
@@ -529,7 +533,7 @@
       right: min(400px, 92vw);
       z-index: 1000;
       border-right: 1px solid var(--ds-border, var(--mc-outline-variant));
-      @include border-radius(8px 0 0 8px);
+      @include mixins.border-radius(8px 0 0 8px);
     }
   }
 
@@ -586,7 +590,7 @@
 
       h2 {
         margin: 0;
-        @include type-h5;
+        @include typography.type-h5;
         color: var(--mc-on-surface);
       }
     }
@@ -596,11 +600,11 @@
       height: 36px;
       padding: 0;
       border: 0;
-      @include border-radius(50%);
+      @include mixins.border-radius(50%);
       background: transparent;
       color: var(--mc-on-surface);
       cursor: pointer;
-      @include flex(flex, null, center, center);
+      @include mixins.flex(flex, null, center, center);
 
       .material-symbols-outlined {
         font-size: 22px;
@@ -613,10 +617,10 @@
     }
 
     .insight-card {
-      @include dashboard-glass-card;
-      @include mc-luminous-stroke;
+      @include dashboard-scale.dashboard-glass-card;
+      @include dashboard-scale.mc-luminous-stroke;
       padding: calc(12px * var(--insight-scale)) calc(14px * var(--insight-scale));
-      @include border-radius(8px);
+      @include mixins.border-radius(8px);
       // flex: 1 1 160px;
       min-height: 160px;
       overflow: hidden;
@@ -625,8 +629,8 @@
     }
 
     .insight-title {
-      @include type-caption;
-      @include type-weight-semibold;
+      @include typography.type-caption;
+      @include typography.type-weight-semibold;
       letter-spacing: normal;
       text-transform: none;
       color: var(--insight-title-color);
@@ -640,11 +644,11 @@
       margin-top: 0;
       padding: 20px 12px;
       gap: 6px;
-      @include border-radius(10px);
+      @include mixins.border-radius(10px);
       border: 1px solid var(--ds-border, var(--mc-outline-variant));
       background: var(--ds-surface-alt, var(--mc-surface-container));
       box-shadow: var(--shadow-card, none);
-      @include flex(flex, column, center, center);
+      @include mixins.flex(flex, column, center, center);
       text-align: center;
 
       .panel-state__spinner {
@@ -659,7 +663,7 @@
       }
 
       .panel-state__icon {
-        @include type-h3;
+        @include typography.type-h3;
         line-height: 1;
         color: color-mix(in srgb, var(--ds-primary, #ff6b2c) 75%, transparent);
         filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ds-primary, #ff6b2c) 35%, transparent));
@@ -667,8 +671,8 @@
 
       .panel-state__eyebrow {
         margin: 0;
-        @include type-caption;
-        @include type-weight-medium;
+        @include typography.type-caption;
+        @include typography.type-weight-medium;
         letter-spacing: normal;
         text-transform: none;
         color: var(--ds-primary, #ff6b2c);
@@ -676,8 +680,8 @@
 
       .panel-state__message {
         margin: 0;
-        @include type-body-small;
-        @include type-weight-semibold;
+        @include typography.type-body-small;
+        @include typography.type-weight-semibold;
         color: var(--mc-on-surface);
         line-height: 1.35;
       }
@@ -685,7 +689,7 @@
       .panel-state__hint {
         margin: 0;
         max-width: 16rem;
-        @include type-caption;
+        @include typography.type-caption;
         line-height: 1.45;
         color: var(--insight-muted);
       }
@@ -704,7 +708,7 @@
     }
 
     .insight-title-row {
-      @include flex(flex, row, space-between, center);
+      @include mixins.flex(flex, row, space-between, center);
       margin-bottom: 8px;
       flex-shrink: 0;
 
@@ -713,7 +717,7 @@
       }
 
       .insight-link {
-        @include type-caption;
+        @include typography.type-caption;
         color: var(--mc-primary);
       }
     }
@@ -735,7 +739,7 @@
       &__glow {
         position: absolute;
         inset: -4px;
-        @include border-radius(50%);
+        @include mixins.border-radius(50%);
         background: var(--mc-brand-gradient);
         opacity: 0.75;
         filter: blur(8px);
@@ -748,14 +752,14 @@
       bottom: -2px;
       right: -2px;
       z-index: 2;
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--white);
       background: var(--mc-brand-gradient);
       padding: 2px 8px;
-      @include border-radius(999px);
+      @include mixins.border-radius(999px);
       box-shadow: 0 0 10px rgba(255, 107, 44, 0.55);
     }
 
@@ -765,11 +769,11 @@
       width: 100%;
       height: 100%;
       margin: 0;
-      @include border-radius(50%);
+      @include mixins.border-radius(50%);
       overflow: hidden;
       border: 2px solid var(--mc-surface);
       background: radial-gradient(circle, rgba(255, 107, 44, 0.18) 0%, var(--mc-surface-container-lowest) 55%);
-      @include flex(flex, null, center, center);
+      @include mixins.flex(flex, null, center, center);
 
       img {
         width: 100%;
@@ -787,36 +791,36 @@
 
     .hologram-name {
       margin: 0;
-      @include type-body-small;
-      @include type-weight-semibold;
+      @include typography.type-body-small;
+      @include typography.type-weight-semibold;
       color: var(--mc-on-surface);
       line-height: 1.3;
     }
 
     .hologram-email {
       margin: 0;
-      @include type-metadata;
+      @include typography.type-metadata;
       color: var(--insight-muted);
       word-break: break-all;
     }
 
     .hologram-account-type {
       display: inline-block;
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--mc-on-surface);
       background: rgba(255, 107, 44, 0.14);
       border: 1px solid rgba(255, 107, 44, 0.28);
       padding: 2px 10px;
-      @include border-radius(999px);
+      @include mixins.border-radius(999px);
     }
 
     .hologram-label {
       margin: 0;
-      @include type-form-label;
-      @include type-weight-semibold;
+      @include typography.type-form-label;
+      @include typography.type-weight-semibold;
       letter-spacing: normal;
       text-transform: none;
       background: var(--mc-brand-text-gradient);
@@ -830,12 +834,12 @@
       width: 100%;
       padding: 8px 12px;
       border: 1px solid var(--mc-outline-variant);
-      @include border-radius(8px);
+      @include mixins.border-radius(8px);
       background: var(--mc-surface-container);
       color: var(--mc-on-surface);
-      @include type-button;
+      @include typography.type-button;
       cursor: pointer;
-      @include transition(all 0.2s ease);
+      @include mixins.transition(all 0.2s ease);
 
       &:hover {
         border-color: var(--mc-primary-container);
@@ -850,14 +854,14 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      @include flex(flex, column, null, null);
+      @include mixins.flex(flex, column, null, null);
       gap: 8px;
 
       .activity-item {
-        @include flex(flex, row, null, center);
+        @include mixins.flex(flex, row, null, center);
         gap: 10px;
         padding: calc(8px * var(--insight-scale)) calc(10px * var(--insight-scale));
-        @include border-radius(10px);
+        @include mixins.border-radius(10px);
         background: var(--mc-surface-container);
         border: 1px solid var(--ds-border, var(--mc-outline-variant));
       }
@@ -866,8 +870,8 @@
         width: calc(32px * var(--insight-scale));
         height: calc(32px * var(--insight-scale));
         flex-shrink: 0;
-        @include flex(flex, null, center, center);
-        @include border-radius(6px);
+        @include mixins.flex(flex, null, center, center);
+        @include mixins.border-radius(6px);
         background: rgba(255, 107, 44, 0.18);
         color: var(--mc-primary);
         border: 1px solid rgba(255, 107, 44, 0.25);
@@ -884,15 +888,15 @@
 
         strong {
           display: block;
-          @include type-metadata;
-          @include type-weight-medium;
+          @include typography.type-metadata;
+          @include typography.type-weight-medium;
           color: var(--mc-on-surface);
           line-height: 1.35;
         }
 
         small {
           display: block;
-          @include type-caption;
+          @include typography.type-caption;
           color: var(--insight-muted);
           margin-top: 2px;
         }
@@ -902,14 +906,14 @@
         width: 8px;
         height: 8px;
         flex-shrink: 0;
-        @include border-radius(50%);
+        @include mixins.border-radius(50%);
         background: var(--mc-primary-container);
         box-shadow: 0 0 8px rgba(255, 107, 44, 0.6);
       }
     }
 
     .badge-row {
-      @include flex(flex, row, space-between, center);
+      @include mixins.flex(flex, row, space-between, center);
       padding: 4px 2px;
       flex: 1;
       min-height: 0;
@@ -921,8 +925,8 @@
       .badge-icon {
         width: calc(60px * var(--insight-scale));
         height: calc(60px * var(--insight-scale));
-        @include flex(flex, null, center, center);
-        @include border-radius(50%);
+        @include mixins.flex(flex, null, center, center);
+        @include mixins.border-radius(50%);
 
         svg {
           width: calc(28px * var(--insight-scale));
@@ -955,19 +959,19 @@
 
         strong {
           display: block;
-          @include type-body;
-          @include type-weight-medium;
+          @include typography.type-body;
+          @include typography.type-weight-medium;
           color: var(--mc-on-surface);
           margin-bottom: 15px;
 
           &.is-empty {
-            @include type-body;
+            @include typography.type-body;
             color: var(--mc-on-surface-variant);
           }
         }
 
         .badge-stars {
-          @include flex(flex, row, center, center);
+          @include mixins.flex(flex, row, center, center);
           gap: calc(2px * var(--insight-scale));
 
           svg {
@@ -993,11 +997,11 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      @include flex(flex, column, null, null);
+      @include mixins.flex(flex, column, null, null);
       gap: 10px;
 
       .goal-item {
-        @include flex(flex, row, null, center);
+        @include mixins.flex(flex, row, null, center);
         gap: 10px;
       }
 
@@ -1005,8 +1009,8 @@
         width: calc(32px * var(--insight-scale));
         height: calc(32px * var(--insight-scale));
         flex-shrink: 0;
-        @include flex(flex, null, center, center);
-        @include border-radius(50%);
+        @include mixins.flex(flex, null, center, center);
+        @include mixins.border-radius(50%);
 
         svg {
           width: calc(18px * var(--insight-scale));
@@ -1030,14 +1034,14 @@
 
         strong {
           display: block;
-          @include type-metadata;
-          @include type-weight-medium;
+          @include typography.type-metadata;
+          @include typography.type-weight-medium;
           color: var(--mc-on-surface);
         }
 
         small {
           display: block;
-          @include type-caption;
+          @include typography.type-caption;
           color: var(--insight-muted);
           margin-top: 2px;
         }
@@ -1045,7 +1049,7 @@
         .goal-bar {
           display: block;
           height: calc(3px * var(--insight-scale));
-          @include border-radius(3px);
+          @include mixins.border-radius(3px);
           background: color-mix(in srgb, var(--mc-on-surface) 12%, transparent);
           overflow: hidden;
           margin-top: 6px;
@@ -1059,8 +1063,8 @@
       }
 
       .goal-percent {
-        @include type-body-small;
-        @include type-weight-medium;
+        @include typography.type-body-small;
+        @include typography.type-weight-medium;
         color: var(--mc-primary);
         flex-shrink: 0;
       }
@@ -1071,7 +1075,7 @@
 
       .analytics-subtitle {
         margin: -4px 0 6px;
-        @include type-caption;
+        @include typography.type-caption;
         color: var(--insight-muted);
         flex-shrink: 0;
       }
@@ -1090,22 +1094,22 @@
       }
 
       .chart-legend {
-        @include flex(flex, row, center, center);
+        @include mixins.flex(flex, row, center, center);
         gap: 18px;
         margin-top: 6px;
         flex-shrink: 0;
-        @include type-caption;
+        @include typography.type-caption;
         color: var(--insight-muted);
 
         span {
-          @include flex(flex, row, null, center);
+          @include mixins.flex(flex, row, null, center);
           gap: 6px;
         }
 
         .dot {
           width: 8px;
           height: 8px;
-          @include border-radius(50%);
+          @include mixins.border-radius(50%);
           display: inline-block;
 
           &.cyan {
@@ -1171,7 +1175,7 @@
       gap: 11;
     }
     h2 {
-      @include type-h5;
+      @include typography.type-h5;
       width: 99%;
     }
     .icons {
@@ -1180,17 +1184,17 @@
     }
     .detail-bottom {
       span {
-        @include type-body;
+        @include typography.type-body;
       }
       .rate-content {
         strong {
-          @include type-h4;
+          @include typography.type-h4;
           line-height: 18px;
         }
       }
       .type {
         strong {
-          @include type-metadata;
+          @include typography.type-metadata;
           line-height: 16px;
         }
       }
@@ -1206,7 +1210,7 @@
   }
   .content-area {
     span {
-      @include type-h4;
+      @include typography.type-h4;
     }
   }
 }
@@ -1217,7 +1221,7 @@
         .course-top {
           flex-direction: column;
           h2 {
-            @include type-h3;
+            @include typography.type-h3;
             text-align: center;
           }
           ul {
@@ -1242,7 +1246,7 @@
         .course-top {
           ul {
             li {
-              @include border-radius(7px);
+              @include mixins.border-radius(7px);
               padding: 13px 14px;
             }
           }
@@ -1267,7 +1271,7 @@
   }
 
   .content-area {
-    @include flex(flex, column, null, null);
+    @include mixins.flex(flex, column, null, null);
     height: auto !important;
     min-height: min-content !important;
     overflow: visible !important;
@@ -1282,7 +1286,7 @@
         .course-top {
           ul {
             li {
-              @include border-radius(7px);
+              @include mixins.border-radius(7px);
               padding: 13px 17px;
             }
           }
@@ -1317,7 +1321,7 @@
 @media screen and (max-width: 880px) {
   .content-area {
     margin-top: 0;
-    @include flex(flex, column, null, null);
+    @include mixins.flex(flex, column, null, null);
 
     .content-left {
       .courses-wrapper {
@@ -1350,13 +1354,13 @@
 @media screen and (max-width: 640px) {
   .content-area {
     margin: 0;
-    @include flex(flex, column, null, null);
+    @include mixins.flex(flex, column, null, null);
 
     .content-left {
       .courses-wrapper {
         .course-top {
           h2 {
-            @include type-h4;
+            @include typography.type-h4;
             margin: 0 auto;
             display: block;
           }

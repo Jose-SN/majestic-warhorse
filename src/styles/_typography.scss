@@ -2,8 +2,9 @@
  * Learning Web App Typography System
  * Source: docs/design_v1/learning-web-app-typography.md
  *
- * Mixins only — safe to `@import` from any component SCSS.
- * Tokens live in `_variables.scss`. Base + utility classes are applied in `styles.scss`.
+ * Mixins only — safe to `@use` from any component SCSS.
+ * Owns $font-family-primary; other legacy font aliases live in `_variables.scss`.
+ * Base + utility classes are applied in `styles.scss`.
  */
 
 $font-family-primary: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

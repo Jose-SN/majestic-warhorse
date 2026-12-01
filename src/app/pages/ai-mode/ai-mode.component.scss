@@ -1,4 +1,4 @@
-@import '../../../styles/typography';
+@use '../../../styles/typography';
 
 :host {
   display: flex;
@@ -67,7 +67,7 @@
   background: var(--ai-panel);
   backdrop-filter: blur(12px);
   color: var(--ai-ink);
-  @include type-button;
+  @include typography.type-button;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
@@ -97,7 +97,7 @@
   padding: 0 0.35rem;
   border-radius: 999px;
   background: var(--ai-soft);
-  @include type-caption;
+  @include typography.type-caption;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -222,13 +222,13 @@
 
 .ai-mode__history-title {
   margin: 0;
-  @include type-h4;
+  @include typography.type-h4;
   color: var(--ai-ink);
 }
 
 .ai-mode__history-sub {
   margin: 0.2rem 0 0;
-  @include type-caption;
+  @include typography.type-caption;
   color: var(--ai-muted);
 }
 
@@ -253,7 +253,7 @@
     outline: none;
     background: transparent;
     color: var(--ai-ink);
-    @include type-body-small;
+    @include typography.type-body-small;
 
     &::placeholder {
       color: var(--ai-muted);
@@ -317,7 +317,7 @@
 }
 
 .ai-mode__history-item-title {
-  @include type-body-small;
+  @include typography.type-body-small;
   font-weight: var(--font-weight-semibold);
   color: var(--ai-ink);
   white-space: nowrap;
@@ -326,7 +326,7 @@
 }
 
 .ai-mode__history-item-preview {
-  @include type-caption;
+  @include typography.type-caption;
   color: var(--ai-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -335,7 +335,7 @@
 }
 
 .ai-mode__history-time {
-  @include type-caption;
+  @include typography.type-caption;
   color: var(--ai-muted);
   white-space: nowrap;
   margin-top: 0.15rem;
@@ -377,7 +377,7 @@
   padding: 1.5rem 0.75rem;
   text-align: center;
   color: var(--ai-muted);
-  @include type-body-small;
+  @include typography.type-body-small;
 }
 
 .ai-mode__chat {
@@ -414,7 +414,7 @@
 
 .ai-mode__chat-title {
   margin: 0 0 0.5rem;
-  @include type-h4;
+  @include typography.type-h4;
   color: var(--ai-ink);
 }
 
@@ -472,7 +472,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 0.4rem;
-  @include type-caption;
+  @include typography.type-caption;
   color: var(--ai-muted);
 
   span:first-child {
@@ -482,7 +482,7 @@
 }
 
 .ai-mode__msg-content {
-  @include type-chat-message;
+  @include typography.type-chat-message;
   white-space: pre-wrap;
   color: var(--ai-ink);
 }
@@ -503,7 +503,7 @@
     border-radius: 999px;
     border: 1px solid var(--ai-line);
     background: var(--ai-soft);
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--ai-muted);
   }
 
@@ -528,7 +528,7 @@
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--ai-warning) 28%, transparent);
     background: color-mix(in srgb, var(--ai-warning) 8%, transparent);
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--ai-ink);
   }
 
@@ -567,8 +567,8 @@
 }
 
 .ai-mode__thinking-title {
-  @include type-caption;
-  @include type-weight-medium;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
   letter-spacing: normal;
   text-transform: none;
   color: var(--ai-muted);
@@ -597,7 +597,7 @@
 .ai-mode__thinking-status,
 .ai-mode__thinking-summary {
   margin: 0;
-  @include type-body-small;
+  @include typography.type-body-small;
   color: var(--ai-muted);
   font-style: italic;
 }
@@ -610,7 +610,7 @@
 .ai-mode__thinking-steps {
   margin: 0.5rem 0 0;
   padding-left: 1.1rem;
-  @include type-body-small;
+  @include typography.type-body-small;
   color: var(--ai-ink);
 
   li + li {
@@ -620,8 +620,8 @@
 
 .ai-mode__thinking-sources-label {
   margin: 0.65rem 0 0.35rem;
-  @include type-caption;
-  @include type-weight-medium;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
   letter-spacing: normal;
   text-transform: none;
   color: var(--ai-muted);
@@ -639,7 +639,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.12rem;
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--ai-ink);
   }
 }
@@ -656,7 +656,7 @@
   margin-top: 0.55rem;
   padding-top: 0.55rem;
   border-top: 1px solid var(--ai-line);
-  @include type-body-small;
+  @include typography.type-body-small;
   color: var(--ai-muted);
   white-space: pre-wrap;
   max-height: 12rem;
@@ -684,22 +684,22 @@
 }
 
 .ai-mode__reasoning-label {
-  @include type-caption;
-  @include type-weight-medium;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
   letter-spacing: normal;
   text-transform: none;
   color: var(--ai-muted);
 }
 
 .ai-mode__reasoning-summary {
-  @include type-body-small;
+  @include typography.type-body-small;
   color: var(--ai-ink);
 }
 
 .ai-mode__reasoning-steps {
   margin: 0.65rem 0 0;
   padding-left: 1.1rem;
-  @include type-body-small;
+  @include typography.type-body-small;
   color: var(--ai-ink);
 
   li + li {
@@ -709,8 +709,8 @@
 
 .ai-mode__reasoning-sources-label {
   margin: 0.7rem 0 0.35rem;
-  @include type-caption;
-  @include type-weight-medium;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
   letter-spacing: normal;
   text-transform: none;
   color: var(--ai-muted);
@@ -728,7 +728,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--ai-ink);
   }
 }
@@ -749,7 +749,7 @@
 .ai-mode__chat-loading {
   margin: 0.75rem 0;
   color: var(--ai-muted);
-  @include type-body-small;
+  @include typography.type-body-small;
 }
 
 .ai-mode__chat-composer {
@@ -802,7 +802,7 @@
   background: var(--ai-panel);
   backdrop-filter: blur(12px);
   color: var(--ai-ink);
-  @include type-metadata;
+  @include typography.type-metadata;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 
   .material-symbols-outlined {
@@ -814,7 +814,7 @@
 .ai-mode__greeting {
   margin: 0;
   text-align: center;
-  @include type-display;
+  @include typography.type-display;
   color: var(--ai-ink);
   text-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
 }
@@ -863,7 +863,7 @@
   border: 1px solid var(--ai-line);
   background: var(--ai-soft);
   color: var(--ai-ink);
-  @include type-caption;
+  @include typography.type-caption;
 
   > span:nth-child(2) {
     overflow: hidden;
@@ -921,7 +921,7 @@
   resize: none;
   background: transparent;
   color: var(--ai-ink);
-  @include type-form-input;
+  @include typography.type-form-input;
 
   &::placeholder {
     color: var(--ai-muted);
@@ -950,7 +950,7 @@
 }
 
 .ai-mode__live-text {
-  @include type-metadata;
+  @include typography.type-metadata;
   color: var(--ai-ink);
   white-space: nowrap;
   overflow: hidden;
@@ -1093,7 +1093,7 @@
     outline: none;
     background: transparent;
     color: var(--ai-ink);
-    @include type-form-input;
+    @include typography.type-form-input;
 
     &::placeholder {
       color: var(--ai-muted);
@@ -1117,7 +1117,7 @@
   border-radius: 0.75rem;
   background: transparent;
   color: var(--ai-ink);
-  @include type-body-small;
+  @include typography.type-body-small;
   text-align: left;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -1141,7 +1141,7 @@
 .ai-mode__menu-empty {
   padding: 0.85rem 0.65rem;
   color: var(--ai-muted);
-  @include type-body-small;
+  @include typography.type-body-small;
 }
 
 .ai-mode__attach-panel {
@@ -1157,12 +1157,12 @@
 
 .ai-mode__attach-title {
   margin: 0;
-  @include type-h5;
+  @include typography.type-h5;
 }
 
 .ai-mode__attach-hint {
   margin: 0.35rem 0 0.85rem;
-  @include type-metadata;
+  @include typography.type-metadata;
   color: var(--ai-muted);
 }
 
@@ -1177,7 +1177,7 @@
   border-radius: 999px;
   background: var(--ai-soft);
   color: var(--ai-ink);
-  @include type-button;
+  @include typography.type-button;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 
@@ -1229,14 +1229,14 @@
 }
 
 .ai-mode__attach-name {
-  @include type-caption;
+  @include typography.type-caption;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .ai-mode__attach-size {
-  @include type-caption;
+  @include typography.type-caption;
   color: var(--ai-muted);
 }
 
@@ -1281,7 +1281,7 @@
   padding: 0.55rem 0.95rem;
   background: transparent;
   color: var(--ai-muted);
-  @include type-navigation;
+  @include typography.type-navigation;
   white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -1396,7 +1396,7 @@
   background: color-mix(in srgb, var(--ai-inverse) 45%, transparent);
   border: 1px solid var(--ai-line);
   color: var(--ai-ink);
-  @include type-caption;
+  @include typography.type-caption;
   letter-spacing: 0.02em;
 }
 
@@ -1409,14 +1409,14 @@
 
 .ai-mode__card-title {
   margin: 0;
-  @include type-body-small;
+  @include typography.type-body-small;
   font-weight: var(--font-weight-semibold);
   color: var(--ai-ink);
 }
 
 .ai-mode__card-text {
   margin: 0;
-  @include type-caption;
+  @include typography.type-caption;
   color: var(--ai-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1430,7 +1430,7 @@
   padding: 2rem 1rem;
   text-align: center;
   color: var(--ai-muted);
-  @include type-body-small;
+  @include typography.type-body-small;
 }
 
 .visually-hidden {

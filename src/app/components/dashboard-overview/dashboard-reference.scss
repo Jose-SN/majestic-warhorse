@@ -1,4 +1,8 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/dashboard-scale";
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 .content-area.dashboard-futuristic {
   .content-left.futuristic-main {
@@ -31,9 +35,9 @@
   }
 
   .stat-widget {
-    @include dashboard-glass-card;
-    @include mc-luminous-stroke;
-    @include border-radius(8px);
+    @include dashboard-scale.dashboard-glass-card;
+    @include dashboard-scale.mc-luminous-stroke;
+    @include mixins.border-radius(8px);
     padding: 12px;
     min-height: 0;
     display: flex;
@@ -50,15 +54,15 @@
 
     &__title {
       margin: 0;
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--mc-on-surface-variant);
     }
     &__badge {
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       color: var(--mc-outline);
 
@@ -90,7 +94,7 @@
     .mini-bar {
       flex: 1;
       min-width: 4px;
-      @include border-radius(4px 4px 0 0);
+      @include mixins.border-radius(4px 4px 0 0);
       background: var(--mc-brand-gradient);
       box-shadow: 0 0 8px rgba(255, 107, 44, 0.35);
 
@@ -155,15 +159,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      @include type-body-large;
+      @include typography.type-body-large;
       color: var(--mc-on-surface);
     }
   }
 
   .panel-block {
-    @include dashboard-glass-card;
-    @include mc-luminous-stroke;
-    @include border-radius(8px);
+    @include dashboard-scale.dashboard-glass-card;
+    @include dashboard-scale.mc-luminous-stroke;
+    @include mixins.border-radius(8px);
     padding: 12px;
     min-height: 0;
     display: flex;
@@ -187,7 +191,7 @@
 
       h2 {
         margin: 0;
-        @include type-h5;
+        @include typography.type-h5;
         color: var(--mc-on-surface);
         letter-spacing: 0.02em;
       }
@@ -199,7 +203,7 @@
     padding: 4px;
     display: flex;
     gap: 4px;
-    @include border-radius(8px);
+    @include mixins.border-radius(8px);
     background: var(--mc-surface-container-low);
     border: 1px solid rgba(89, 65, 57, 0.35);
 
@@ -208,14 +212,14 @@
       border: none;
       background: transparent;
       padding: 5px 12px;
-      @include type-body-small;
-      @include type-weight-medium;
+      @include typography.type-body-small;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--mc-on-surface-variant);
-      @include border-radius(6px);
+      @include mixins.border-radius(6px);
       cursor: pointer;
-      @include transition(all 0.2s ease);
+      @include mixins.transition(all 0.2s ease);
 
       &.active {
         background: var(--mc-brand-gradient);
@@ -239,8 +243,8 @@
       display: inline-flex;
       align-items: center;
       margin-left: auto;
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       color: var(--mc-primary);
       text-decoration: none;
       white-space: nowrap;
@@ -298,10 +302,10 @@
     background: color-mix(in srgb, var(--ds-surface, var(--mc-surface)) 82%, transparent);
     border: 1px solid var(--mc-outline-variant);
     color: var(--mc-primary);
-    @include border-radius(50%);
+    @include mixins.border-radius(50%);
     height: 28px;
     cursor: pointer;
-    @include transition(all 0.2s ease);
+    @include mixins.transition(all 0.2s ease);
 
     &.prev {
       left: -6px;
@@ -321,7 +325,7 @@
       cursor: not-allowed;
     }
 
-    @include flex(flex, null, center, center);
+    @include mixins.flex(flex, null, center, center);
   }
 
   .carousel-track {
@@ -358,19 +362,19 @@
 
       h3 {
         margin: 0;
-        @include type-h5;
+        @include typography.type-h5;
         color: #fff;
         line-height: 1.2;
         min-width: 0;
-        @include text-ellipsis($lines: 2);
+        @include mixins.text-ellipsis($lines: 2);
       }
 
       p {
         margin: 0;
-        @include type-caption;
+        @include typography.type-caption;
         color: rgba(255, 255, 255, 0.82);
         min-width: 0;
-        @include text-ellipsis($lines: 1);
+        @include mixins.text-ellipsis($lines: 1);
       }
     }
 
@@ -382,13 +386,13 @@
       min-height: 26px;
       flex-shrink: 0;
       align-self: flex-end;
-      @include border-radius(6px);
+      @include mixins.border-radius(6px);
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: rgba(42, 42, 45, 0.8);
       color: #fff;
       cursor: pointer;
-      @include type-caption;
-      @include transition(all 0.2s ease);
+      @include typography.type-caption;
+      @include mixins.transition(all 0.2s ease);
 
       span {
         line-height: 1;
@@ -414,10 +418,10 @@
       height: 4px;
       padding: 0;
       border: none;
-      @include border-radius(4px);
+      @include mixins.border-radius(4px);
       background: color-mix(in srgb, var(--mc-on-surface) 22%, transparent);
       cursor: pointer;
-      @include transition(all 0.2s ease);
+      @include mixins.transition(all 0.2s ease);
 
       &.active {
         width: 16px;
@@ -437,8 +441,8 @@
 
     &__title {
       margin: 0 0 10px;
-      @include type-body-large;
-      @include type-weight-semibold;
+      @include typography.type-body-large;
+      @include typography.type-weight-semibold;
       color: var(--mc-on-surface);
       flex-shrink: 0;
     }
@@ -450,9 +454,9 @@
     margin-top: 4px;
     padding: 28px 20px;
     text-align: center;
-    @include flex(flex, column, center, center);
+    @include mixins.flex(flex, column, center, center);
     gap: 8px;
-    @include border-radius(12px);
+    @include mixins.border-radius(12px);
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
     background: var(--ds-surface-alt, var(--mc-surface-container));
     box-shadow: var(--shadow-card, none);
@@ -469,7 +473,7 @@
     }
 
     &__icon {
-      @include type-h1;
+      @include typography.type-h1;
       line-height: 1;
       color: color-mix(in srgb, var(--ds-primary, #ff6b2c) 75%, transparent);
       filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ds-primary, #ff6b2c) 35%, transparent));
@@ -477,8 +481,8 @@
 
     &__eyebrow {
       margin: 0;
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--ds-primary, #ff6b2c);
@@ -486,8 +490,8 @@
 
     &__message {
       margin: 0;
-      @include type-body;
-      @include type-weight-semibold;
+      @include typography.type-body;
+      @include typography.type-weight-semibold;
       color: var(--mc-on-surface);
       line-height: 1.35;
     }
@@ -495,7 +499,7 @@
     &__hint {
       margin: 0;
       max-width: 28rem;
-      @include type-body-small;
+      @include typography.type-body-small;
       line-height: 1.5;
       color: var(--mc-on-surface-variant);
     }
@@ -529,7 +533,7 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      @include border-radius(6px);
+      @include mixins.border-radius(6px);
       background: rgba(255, 107, 44, 0.45);
     }
 
@@ -546,14 +550,14 @@
   }
 
   .course-glass-card {
-    @include dashboard-glass-card;
-    @include mc-luminous-stroke;
-    @include border-radius(12px);
+    @include dashboard-scale.dashboard-glass-card;
+    @include dashboard-scale.mc-luminous-stroke;
+    @include mixins.border-radius(12px);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     height: 400px;
-    @include transition(box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease);
+    @include mixins.transition(box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease);
 
     &:hover {
       box-shadow: 0 0 40px -10px rgba(255, 107, 44, 0.15);
@@ -579,7 +583,7 @@
         height: 100%;
         object-fit: cover;
         filter: saturate(1.2) contrast(1.1);
-        @include transition(transform 0.7s ease);
+        @include mixins.transition(transform 0.7s ease);
       }
 
       .course-glass-card:hover & img {
@@ -590,7 +594,7 @@
     &__media-fallback {
       width: 100%;
       height: 100%;
-      @include flex(flex, null, center, center);
+      @include mixins.flex(flex, null, center, center);
 
       img {
         width: 40%;
@@ -613,13 +617,13 @@
       top: 16px;
       left: 16px;
       padding: 4px 12px;
-      @include border-radius(2px);
+      @include mixins.border-radius(2px);
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(3, 3, 4, 0.72);
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: #fff;
@@ -630,13 +634,13 @@
       top: 16px;
       right: 16px;
       padding: 4px 12px;
-      @include border-radius(2px);
+      @include mixins.border-radius(2px);
       border: 1px solid rgba(52, 211, 153, 0.35);
       background: rgba(6, 78, 59, 0.55);
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: #a7f3d0;
@@ -667,10 +671,10 @@
         margin: 0;
         flex: 1;
         min-width: 0;
-        @include type-h5;
+        @include typography.type-h5;
         line-height: 1.25;
         color: var(--mc-on-surface);
-        @include transition(color 0.2s ease);
+        @include mixins.transition(color 0.2s ease);
 
         .course-glass-card:hover & {
           color: var(--mc-primary);
@@ -690,7 +694,7 @@
         letter-spacing: inherit;
         line-height: inherit;
         cursor: pointer;
-        @include text-ellipsis($lines: 2);
+        @include mixins.text-ellipsis($lines: 2);
       }
     }
 
@@ -700,8 +704,8 @@
       gap: 4px;
       flex-shrink: 0;
       color: var(--mc-primary);
-      @include type-body-small;
-      @include type-weight-medium;
+      @include typography.type-body-small;
+      @include typography.type-weight-medium;
 
       .material-symbols-outlined {
         font-size: 18px;
@@ -720,12 +724,12 @@
       margin: 0;
       flex: 1;
       min-width: 0;
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--mc-on-surface-variant);
-      @include text-ellipsis($lines: 1);
+      @include mixins.text-ellipsis($lines: 1);
 
       .course-glass-card__author-name {
         text-transform: none;
@@ -737,11 +741,11 @@
     &__status {
       flex-shrink: 0;
       padding: 4px 10px;
-      @include border-radius(2px);
+      @include mixins.border-radius(2px);
       border: 1px solid var(--ds-border, var(--mc-outline-variant));
       background: var(--mc-surface-container);
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--mc-on-surface);
@@ -776,8 +780,8 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--mc-on-surface-variant);
@@ -789,7 +793,7 @@
 
     &__progress-track {
       height: 6px;
-      @include border-radius(999px);
+      @include mixins.border-radius(999px);
       background: var(--mc-surface-container-high);
       overflow: hidden;
 
@@ -797,14 +801,14 @@
         display: block;
         height: 100%;
         background: var(--mc-brand-gradient);
-        @include border-radius(999px);
+        @include mixins.border-radius(999px);
         box-shadow: 0 0 10px rgba(255, 107, 44, 0.35);
       }
     }
 
     &__lessons {
       margin: 0;
-      @include type-caption;
+      @include typography.type-caption;
       color: var(--mc-on-surface-variant);
     }
 
@@ -819,15 +823,15 @@
       flex: 1;
       padding: 12px 16px;
       border: 0;
-      @include border-radius(2px);
+      @include mixins.border-radius(2px);
       background: var(--mc-brand-gradient);
       color: var(--mc-on-primary, #fff);
-      @include type-caption;
-      @include type-weight-bold;
+      @include typography.type-caption;
+      @include typography.type-weight-bold;
       letter-spacing: normal;
       text-transform: none;
       cursor: pointer;
-      @include transition(opacity 0.2s ease, box-shadow 0.2s ease);
+      @include mixins.transition(opacity 0.2s ease, box-shadow 0.2s ease);
 
       &:hover {
         opacity: 0.92;

@@ -73,6 +73,7 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "lint-staged": "^15.2.9",
     "prettier": "^3.3.3",
+    "sass-migrator": "^2.7.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0",
     "wrangler": "^4.122.0"

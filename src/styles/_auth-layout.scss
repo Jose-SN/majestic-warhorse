@@ -1,6 +1,6 @@
-@import './mixins';
-@import './variables';
-@import './typography';
+@use 'mixins';
+@use 'variables';
+@use 'typography';
 
 /**
  * Auth pages layout — docs/design_v1/15_AUTH_LAYOUTS.md
@@ -35,7 +35,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   z-index: 1;
   background: var(--page-bg);
   color: var(--ink);
-  @include type-body;
+  @include typography.type-body;
 }
 
 .login-hero {
@@ -121,7 +121,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
 
   &__title {
     margin: 0 0 var(--ds-space-5, 24px);
-    @include type-display;
+    @include typography.type-display;
     color: var(--ink);
   }
 
@@ -135,7 +135,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   &__subtitle {
     margin: 0 0 var(--ds-space-6, 32px);
     max-width: 50rem;
-    @include type-body-large;
+    @include typography.type-body-large;
     color: var(--muted);
   }
 
@@ -149,13 +149,13 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     padding: var(--ds-space-3, 12px) var(--ds-space-4, 16px);
     background: color-mix(in srgb, var(--panel) 70%, transparent);
     border: 1px solid var(--line);
-    @include border-radius(12px);
+    @include mixins.border-radius(12px);
   }
 
   &__stat-label {
     display: block;
-    @include type-caption;
-    @include type-weight-medium;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
     letter-spacing: normal;
     text-transform: none;
     color: var(--accent);
@@ -164,8 +164,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   &__stat-value {
     display: block;
     margin-top: var(--ds-space-1, 4px);
-    @include type-metadata;
-    @include type-weight-medium;
+    @include typography.type-metadata;
+    @include typography.type-weight-medium;
     color: var(--ink);
   }
 }
@@ -313,8 +313,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
 
   &__eyebrow {
     margin: 0;
-    @include type-caption;
-    @include type-weight-medium;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
     letter-spacing: normal;
     text-transform: none;
     color: var(--accent);
@@ -322,13 +322,13 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
 
   &__heading {
     margin: var(--ds-space-2, 8px) 0 0;
-    @include type-h3;
+    @include typography.type-h3;
     color: var(--ink);
   }
 
   &__description {
     margin: var(--ds-space-3, 12px) 0 0;
-    @include type-body-small;
+    @include typography.type-body-small;
     color: var(--muted);
     max-width: 20rem;
   }
@@ -339,8 +339,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
 
     p {
       margin: 0;
-      @include type-body-small;
-      @include type-weight-medium;
+      @include typography.type-body-small;
+      @include typography.type-weight-medium;
       letter-spacing: 0.02em;
       color: var(--muted);
     }
@@ -348,9 +348,9 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
 
   &__signup,
   &__link {
-    @include type-link;
+    @include typography.type-link;
     color: var(--accent);
-    @include type-weight-bold;
+    @include typography.type-weight-bold;
     cursor: pointer;
     transition: opacity var(--ds-motion-fast, 150ms) ease;
   }
@@ -359,8 +359,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     margin-top: var(--ds-space-3, 12px);
 
     a {
-      @include type-link;
-      @include type-weight-medium;
+      @include typography.type-link;
+      @include typography.type-weight-medium;
       color: var(--accent);
       cursor: pointer;
     }
@@ -388,8 +388,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   }
 
   &__recover {
-    @include type-body-small;
-    @include type-link;
+    @include typography.type-body-small;
+    @include typography.type-link;
     letter-spacing: 0.02em;
     color: var(--accent);
     cursor: pointer;
@@ -403,12 +403,12 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     display: block;
     margin-top: var(--ds-space-4, 16px);
     text-align: center;
-    @include type-body-small;
-    @include type-weight-medium;
+    @include typography.type-body-small;
+    @include typography.type-weight-medium;
     color: var(--muted);
 
     a {
-      @include type-link;
+      @include typography.type-link;
       color: var(--accent);
       cursor: pointer;
     }
@@ -431,8 +431,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     span {
       flex-shrink: 0;
       margin: 0 var(--ds-space-4, 16px);
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--muted);
@@ -472,7 +472,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   }
 
   &__label {
-    @include type-button;
+    @include typography.type-button;
     letter-spacing: 0.02em;
     color: var(--muted);
     transition: color var(--ds-motion-fast, 150ms) ease;
@@ -512,7 +512,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   &__label {
     position: static;
     padding: 0;
-    @include type-form-label;
+    @include typography.type-form-label;
     text-transform: none;
     color: var(--muted);
     background: transparent;
@@ -526,7 +526,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     width: 100%;
     height: var(--ds-input-height, 48px);
     padding: 0 var(--ds-space-4, 16px);
-    @include type-form-input;
+    @include typography.type-form-input;
     color: var(--ink);
     background: var(--panel-alt);
     border: 1px solid var(--line);
@@ -565,8 +565,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
 
   &__error {
     display: block;
-    @include type-form-helper;
-    @include type-weight-medium;
+    @include typography.type-form-helper;
+    @include typography.type-weight-medium;
     color: var(--danger);
   }
 
@@ -576,8 +576,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     gap: var(--ds-space-1, 4px);
 
     span {
-      @include type-form-helper;
-      @include type-weight-medium;
+      @include typography.type-form-helper;
+      @include typography.type-weight-medium;
       color: var(--muted);
     }
   }
@@ -591,8 +591,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   width: 100%;
   min-height: var(--ds-btn-height, 48px);
   padding: 0 var(--ds-space-5, 24px);
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   text-transform: none;
   color: var(--on-accent);
   cursor: pointer;
@@ -634,8 +634,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   width: 100%;
   min-height: var(--ds-btn-height, 48px);
   padding: 0 var(--ds-space-5, 24px);
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   color: var(--ink);
   cursor: pointer;
   background: var(--panel);
@@ -656,8 +656,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     top: -0.55rem;
     right: var(--ds-space-4, 16px);
     padding: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
-    @include type-caption;
-    @include type-weight-bold;
+    @include typography.type-caption;
+    @include typography.type-weight-bold;
     letter-spacing: normal;
     text-transform: none;
     color: var(--on-accent);
@@ -754,8 +754,8 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     top: 50%;
     transform: translateY(-50%);
     padding: var(--ds-space-2, 8px) var(--ds-space-4, 16px);
-    @include type-caption;
-    @include type-weight-medium;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
     letter-spacing: normal;
     white-space: nowrap;
     color: var(--ink);

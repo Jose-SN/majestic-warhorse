@@ -1,4 +1,7 @@
-@import '../../../styles/approval-grid';
+@use '../../../styles/approval-grid';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 :host {
   display: flex;
@@ -44,14 +47,14 @@
       border: 0;
       border-bottom: 2px solid transparent;
       margin-bottom: -1px;
-      @include type-body-small;
-      @include type-weight-medium;
+      @include typography.type-body-small;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
       cursor: pointer;
       background: transparent;
-      @include transition(color 0.2s ease, border-color 0.2s ease);
+      @include mixins.transition(color 0.2s ease, border-color 0.2s ease);
 
       &:hover:not(.is-active) {
         color: var(--ds-text, var(--mc-on-surface));
@@ -59,7 +62,7 @@
 
       &.is-active {
         color: var(--ds-primary, var(--mc-primary-container));
-        @include type-weight-bold;
+        @include typography.type-weight-bold;
         border-bottom-color: var(--ds-primary, var(--mc-primary-container));
       }
     }

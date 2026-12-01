@@ -1,4 +1,8 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/dashboard-scale";
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 :host {
   display: block;
@@ -30,14 +34,14 @@
     radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--ds-primary) 16%, transparent) 0%, transparent 55%),
     radial-gradient(ellipse 60% 40% at 90% 10%, color-mix(in srgb, var(--ds-gold) 10%, transparent) 0%, transparent 50%),
     var(--ds-background, var(--bg-main));
-  @include flex(flex, null, null, stretch);
+  @include mixins.flex(flex, null, null, stretch);
 
   .dashboard-content {
-    @include flex(flex, column, null, null);
+    @include mixins.flex(flex, column, null, null);
   }
 
   .common-container {
-    @include flex(flex, column, null, null);
+    @include mixins.flex(flex, column, null, null);
     flex: 1;
     min-height: 0;
     overflow: hidden;
@@ -60,7 +64,7 @@
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 4px 0 24px color-mix(in srgb, var(--ds-primary) 8%, transparent);
   background: var(--ds-background, var(--bg-left-panel));
-  @include flex(flex, column, null, null);
+  @include mixins.flex(flex, column, null, null);
   min-height: 0;
   overflow: hidden;
   transition: width 0.22s ease, max-width 0.22s ease, padding 0.22s ease;
@@ -73,7 +77,7 @@
 }
 
 .dashboard-right {
-  @include flex(flex, column, null, null);
+  @include mixins.flex(flex, column, null, null);
   flex: 1;
   align-self: stretch;
   padding: var(--ds-space-4, 16px) var(--ds-space-6, 32px) var(--ds-space-2, 8px);
@@ -172,7 +176,7 @@
     top: 0;
     z-index: 130;
     transform: translateX(-100%);
-    @include transition(transform, 0.3s ease-in-out);
+    @include mixins.transition(transform, 0.3s ease-in-out);
 
     &.active {
       transform: translateX(0);
@@ -180,7 +184,7 @@
   }
 
   .dashboard-right {
-    @include flex(flex, column, null, null);
+    @include mixins.flex(flex, column, null, null);
     flex: 1;
     width: 100%;
     min-height: 0;
@@ -269,7 +273,7 @@
     z-index: 120;
     height: calc(var(--mobile-dashboard-nav-height) + var(--mobile-safe-bottom));
     padding: 0 max(20px, env(safe-area-inset-right, 0px)) var(--mobile-safe-bottom) max(20px, env(safe-area-inset-left, 0px));
-    @include dashboard-glass-card;
+    @include dashboard-scale.dashboard-glass-card;
     border-top: 1px solid rgba(89, 65, 57, 0.35);
     border-left: 0;
     border-right: 0;
@@ -288,14 +292,14 @@
       cursor: pointer;
       min-width: 52px;
       padding: 4px 0;
-      @include transition(color 0.2s ease);
+      @include mixins.transition(color 0.2s ease);
 
       .material-symbols-outlined {
         font-size: 22px;
       }
 
       span:last-child {
-        @include type-weight-medium;
+        @include typography.type-weight-medium;
         font-size: 0.625rem;
         letter-spacing: normal;
         text-transform: none;
@@ -312,13 +316,13 @@
       height: 56px;
       margin-top: -28px;
       border: 4px solid var(--mc-surface);
-      @include border-radius(50%);
+      @include mixins.border-radius(50%);
       background: var(--mc-brand-gradient);
       color: var(--white);
       cursor: pointer;
       box-shadow: 0 0 15px color-mix(in srgb, var(--ds-primary) 35%, transparent);
-      @include flex(flex, null, center, center);
-      @include transition(transform 0.2s ease);
+      @include mixins.flex(flex, null, center, center);
+      @include mixins.transition(transform 0.2s ease);
 
       .material-symbols-outlined {
         font-size: 30px;
@@ -412,7 +416,7 @@
     }
 
     .content-area {
-      @include flex(flex, column, null, null);
+      @include mixins.flex(flex, column, null, null);
 
       .content-left {
         order: 2;
@@ -427,7 +431,7 @@
         }
 
         .course-title {
-          @include flex(flex, column, null, null);
+          @include mixins.flex(flex, column, null, null);
         }
       }
 

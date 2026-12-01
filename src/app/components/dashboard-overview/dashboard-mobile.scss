@@ -1,4 +1,7 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 @media screen and (max-width: 1024px) {
   :host {
@@ -50,18 +53,18 @@
         display: flex !important;
         min-height: 140px;
         height: auto;
-        @include border-radius(12px);
+        @include mixins.border-radius(12px);
         padding: 14px;
 
         .stat-widget__header {
           margin-bottom: 10px;
 
           .stat-widget__title {
-            @include type-caption;
+            @include typography.type-caption;
           }
 
           .stat-widget__badge {
-            @include type-caption;
+            @include typography.type-caption;
           }
         }
 
@@ -93,7 +96,7 @@
           }
 
           strong {
-            @include type-body-small;
+            @include typography.type-body-small;
           }
         }
       }
@@ -110,7 +113,7 @@
       height: auto !important;
       min-height: min-content !important;
       overflow: visible !important;
-      @include border-radius(16px);
+      @include mixins.border-radius(16px);
       padding: 16px;
       gap: 12px;
 
@@ -123,15 +126,15 @@
 
         .panel-block__view-all {
           display: inline-block;
-          @include type-caption;
-          @include type-weight-medium;
+          @include typography.type-caption;
+          @include typography.type-weight-medium;
           color: var(--mc-primary);
           text-decoration: none;
         }
 
         h2 {
-          @include type-h5;
-          @include type-weight-bold;
+          @include typography.type-h5;
+          @include typography.type-weight-bold;
           color: var(--mc-on-surface);
           display: flex;
           align-items: center;
@@ -150,7 +153,7 @@
             &::before {
               content: 'neurology';
               font-family: 'Material Symbols Outlined';
-              @include type-h4;
+              @include typography.type-h4;
               color: var(--mc-primary);
               font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
             }
@@ -196,7 +199,7 @@
       height: auto !important;
       min-height: min-content !important;
       overflow: visible !important;
-      @include border-radius(16px);
+      @include mixins.border-radius(16px);
       padding: 16px;
       gap: 12px;
 
@@ -207,7 +210,7 @@
         padding: 0 0 4px;
 
         h2 {
-          @include type-h5;
+          @include typography.type-h5;
         }
 
         .filter-tabs {
@@ -247,7 +250,7 @@
         }
 
         &__head h3 {
-          @include type-h5;
+          @include typography.type-h5;
         }
       }
     }

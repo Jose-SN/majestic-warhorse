@@ -1,5 +1,5 @@
-@import '../../../styles/mixins';
-@import '../../../styles/typography';
+@use '../../../styles/mixins';
+@use '../../../styles/typography';
 
 :host {
   display: block;
@@ -21,7 +21,7 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 8px;
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--mc-on-surface-variant);
 
     a {
@@ -36,13 +36,13 @@
 
   &__title {
     margin: 0 0 6px;
-    @include type-h2;
+    @include typography.type-h2;
     color: var(--mc-on-surface);
   }
 
   &__subtitle {
     margin: 0;
-    @include type-body-small;
+    @include typography.type-body-small;
     color: var(--mc-on-surface-variant);
   }
 
@@ -63,12 +63,12 @@
     min-height: 108px;
     padding: 16px 10px 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    @include border-radius(14px);
+    @include mixins.border-radius(14px);
     background: color-mix(in srgb, var(--mc-surface-container-high, #2a211e) 88%, transparent);
     color: var(--mc-on-surface);
     text-decoration: none;
     text-align: center;
-    @include transition(border-color 0.2s ease, background 0.2s ease, transform 0.15s ease);
+    @include mixins.transition(border-color 0.2s ease, background 0.2s ease, transform 0.15s ease);
 
     &:hover,
     &:focus-visible {
@@ -85,8 +85,8 @@
   &__icon {
     width: 52px;
     height: 52px;
-    @include border-radius(14px);
-    @include flex(flex, null, center, center);
+    @include mixins.border-radius(14px);
+    @include mixins.flex(flex, null, center, center);
     background: var(--mc-brand-gradient, linear-gradient(135deg, #ff6b2c, #ab0063));
     color: #fff;
     box-shadow: 0 8px 18px color-mix(in srgb, var(--mc-primary, #ff6b2c) 28%, transparent);
@@ -97,8 +97,8 @@
   }
 
   &__label {
-    @include type-caption;
-    @include type-weight-semibold;
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
     letter-spacing: 0.02em;
     color: var(--mc-on-surface);
   }

@@ -1,7 +1,11 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/dashboard-scale";
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 .search-and-profile {
-  @include flex(flex, null, space-between, center);
+  @include mixins.flex(flex, null, space-between, center);
   gap: 24px;
   padding: 4px 0 15px;
   margin-bottom: 4px;
@@ -13,12 +17,12 @@
     height: 27px;
     flex-shrink: 0;
     position: relative;
-    @include flex(flex, null, center, center);
+    @include mixins.flex(flex, null, center, center);
     display: none;
   }
 
   h1.page-title {
-    @include type-h3;
+    @include typography.type-h3;
     color: var(--mc-on-surface);
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -37,7 +41,7 @@
       }
     }
 
-    @include flex(flex, null, null, center);
+    @include mixins.flex(flex, null, null, center);
   }
 
   .page-title-back {
@@ -51,7 +55,7 @@
     font: inherit;
     letter-spacing: inherit;
     cursor: pointer;
-    @include transition(color 0.2s ease);
+    @include mixins.transition(color 0.2s ease);
 
     .material-symbols-outlined {
       font-size: 22px;
@@ -64,7 +68,7 @@
   }
 
   .search-left {
-    @include flex(flex, null, space-between, center);
+    @include mixins.flex(flex, null, space-between, center);
     flex: 1;
     max-width: 650px;
     justify-content: flex-end;
@@ -73,7 +77,7 @@
   .search-holder {
     flex: 1;
     margin-right: 16px;
-    @include flex(flex, null, flex-end, null);
+    @include mixins.flex(flex, null, flex-end, null);
 
     .input-holder {
       position: relative;
@@ -81,15 +85,15 @@
       max-width: 450px;
 
       input {
-        @include type-form-input;
+        @include typography.type-form-input;
         color: var(--white);
         border: 1px solid var(--mc-outline-variant);
         background: rgba(31, 31, 34, 0.65);
         width: 100%;
         height: 44px;
         padding: 10px 46px 10px 16px;
-        @include border-radius(12px);
-        @include transition(all 0.2s ease);
+        @include mixins.border-radius(12px);
+        @include mixins.transition(all 0.2s ease);
 
         &::placeholder {
           color: var(--bg-label);
@@ -130,12 +134,12 @@
       height: 44px;
       padding: 0;
       border: 1px solid var(--ds-border, rgba(53, 69, 133, 0.5));
-      @include border-radius(12px);
+      @include mixins.border-radius(12px);
       background: color-mix(in srgb, var(--ds-surface-alt, #171a20) 85%, transparent);
-      @include flex(flex, null, center, center);
+      @include mixins.flex(flex, null, center, center);
       cursor: pointer;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
-      @include transition(all 0.2s ease);
+      @include mixins.transition(all 0.2s ease);
 
       .material-symbols-outlined {
         font-size: 22px;
@@ -157,7 +161,7 @@
       display: flex;
       flex-direction: column;
       padding: 14px;
-      @include border-radius(12px);
+      @include mixins.border-radius(12px);
       border: 1px solid var(--ds-border, var(--mc-outline));
       background:
         radial-gradient(
@@ -180,7 +184,7 @@
 
       h3 {
         margin: 0;
-        @include type-h5;
+        @include typography.type-h5;
         color: var(--ds-text, var(--mc-on-surface));
       }
     }
@@ -270,12 +274,12 @@
       flex: 1;
 
       strong {
-        @include type-body-small;
-        @include type-weight-semibold;
+        @include typography.type-body-small;
+        @include typography.type-weight-semibold;
       }
 
       small {
-        @include type-caption;
+        @include typography.type-caption;
         color: var(--ds-text-muted, var(--mc-on-surface-variant));
       }
     }
@@ -288,7 +292,7 @@
   }
 
   .profile-area {
-    @include flex(flex, null, flex-end, center);
+    @include mixins.flex(flex, null, flex-end, center);
     gap: 12px;
 
     .demo-mode-btn {
@@ -296,14 +300,14 @@
       padding: 0 16px;
       flex-shrink: 0;
       border: 1px solid rgba(255, 107, 44, 0.35);
-      @include border-radius(12px);
+      @include mixins.border-radius(12px);
       background: rgba(31, 31, 34, 0.65);
       color: var(--mc-on-surface);
-      @include type-button;
+      @include typography.type-button;
       letter-spacing: normal;
       text-transform: none;
       cursor: pointer;
-      @include transition(all 0.2s ease);
+      @include mixins.transition(all 0.2s ease);
 
       &:hover {
         border-color: var(--mc-primary-container);
@@ -334,11 +338,11 @@
         height: 44px;
         padding: 0;
         border: 1px solid rgba(53, 69, 133, 0.5);
-        @include border-radius(12px);
+        @include mixins.border-radius(12px);
         background: rgba(0, 25, 59, 0.55);
-        @include flex(flex, null, center, center);
+        @include mixins.flex(flex, null, center, center);
         cursor: pointer;
-        @include transition(all 0.2s ease);
+        @include mixins.transition(all 0.2s ease);
 
         &:hover,
         .notification-holder.is-open & {
@@ -366,11 +370,11 @@
         min-width: 18px;
         height: 18px;
         padding: 0 5px;
-        @include border-radius(999px);
+        @include mixins.border-radius(999px);
         background: var(--mc-primary-container);
         color: var(--mc-on-surface);
-        @include type-caption;
-        @include type-weight-bold;
+        @include typography.type-caption;
+        @include typography.type-weight-bold;
         line-height: 18px;
         text-align: center;
       }
@@ -384,7 +388,7 @@
         display: flex;
         flex-direction: column;
         padding: 14px;
-        @include border-radius(12px);
+        @include mixins.border-radius(12px);
         border: 1px solid rgba(89, 65, 57, 0.35);
         background:
           radial-gradient(ellipse 80% 50% at 20% -10%, rgba(255, 107, 44, 0.14) 0%, transparent 55%),
@@ -404,7 +408,7 @@
 
         h3 {
           margin: 0;
-          @include type-h5;
+          @include typography.type-h5;
           color: var(--mc-on-surface);
         }
       }
@@ -414,11 +418,11 @@
         height: 32px;
         padding: 0;
         border: 1px solid rgba(89, 65, 57, 0.35);
-        @include border-radius(8px);
+        @include mixins.border-radius(8px);
         background: transparent;
         color: var(--mc-on-surface-variant);
         cursor: pointer;
-        @include flex(flex, null, center, center);
+        @include mixins.flex(flex, null, center, center);
 
         .material-symbols-outlined {
           font-size: 18px;
@@ -444,13 +448,13 @@
 
         p {
           margin: 0 0 4px;
-          @include type-body;
-          @include type-weight-semibold;
+          @include typography.type-body;
+          @include typography.type-weight-semibold;
           color: var(--mc-on-surface);
         }
 
         small {
-          @include type-caption;
+          @include typography.type-caption;
           line-height: 1.4;
         }
       }
@@ -473,7 +477,7 @@
         align-items: center;
         gap: 10px;
         padding: 10px;
-        @include border-radius(10px);
+        @include mixins.border-radius(10px);
         background: rgba(31, 31, 34, 0.55);
         border: 1px solid rgba(169, 138, 127, 0.18);
       }
@@ -482,8 +486,8 @@
         width: 32px;
         height: 32px;
         flex-shrink: 0;
-        @include flex(flex, null, center, center);
-        @include border-radius(6px);
+        @include mixins.flex(flex, null, center, center);
+        @include mixins.border-radius(6px);
         background: rgba(255, 107, 44, 0.18);
         color: var(--mc-primary);
         border: 1px solid rgba(255, 107, 44, 0.25);
@@ -495,16 +499,16 @@
 
         strong {
           display: block;
-          @include type-metadata;
-          @include type-weight-medium;
+          @include typography.type-metadata;
+          @include typography.type-weight-medium;
           color: var(--mc-on-surface);
         }
 
         small {
           display: block;
           margin-top: 2px;
-          @include type-caption;
-          @include type-weight-medium;
+          @include typography.type-caption;
+          @include typography.type-weight-medium;
           color: var(--mc-on-surface-variant);
           white-space: nowrap;
           overflow: hidden;
@@ -516,7 +520,7 @@
         width: 8px;
         height: 8px;
         flex-shrink: 0;
-        @include border-radius(50%);
+        @include mixins.border-radius(50%);
         background: var(--mc-primary);
         box-shadow: 0 0 8px rgba(255, 107, 44, 0.55);
       }
@@ -529,13 +533,13 @@
         background: var(--mc-brand-gradient);
         width: 44px;
         height: 44px;
-        @include border-radius(50%);
+        @include mixins.border-radius(50%);
         border: 2px solid rgba(255, 181, 154, 0.35);
         overflow: hidden;
         flex-shrink: 0;
         cursor: pointer;
         margin: 0;
-        @include transition(all 0.2s ease);
+        @include mixins.transition(all 0.2s ease);
 
         img {
           width: 100%;
@@ -550,15 +554,15 @@
       }
 
       .profile-dropdown {
-        @include gradient();
+        @include mixins.gradient();
         width: 280px;
         position: absolute;
         right: 0;
         top: 52px;
         overflow: hidden;
-        @include border-radius(12px);
-        @include common-margin();
-        @include transition(all 0.25s ease);
+        @include mixins.border-radius(12px);
+        @include mixins.common-margin();
+        @include mixins.transition(all 0.25s ease);
         z-index: 1000;
         visibility: hidden;
         opacity: 0;
@@ -573,7 +577,7 @@
       }
 
       .profile-header {
-        @include flex(flex, null, null, center);
+        @include mixins.flex(flex, null, null, center);
         gap: 12px;
         padding: 16px;
         background: rgba(255, 255, 255, 0.08) !important;
@@ -581,7 +585,7 @@
         .dropdown-avatar {
           width: 48px;
           height: 48px;
-          @include border-radius(50%);
+          @include mixins.border-radius(50%);
           overflow: hidden;
           flex-shrink: 0;
           border: 2px solid rgba(255, 255, 255, 0.4);
@@ -600,8 +604,8 @@
 
           strong {
             display: block;
-            @include type-body;
-            @include type-weight-semibold;
+            @include typography.type-body;
+            @include typography.type-weight-semibold;
             color: var(--white);
             line-height: 1.3;
             margin-bottom: 4px;
@@ -609,11 +613,11 @@
 
           .role-badge {
             display: inline-block;
-            @include type-caption;
+            @include typography.type-caption;
             color: rgba(255, 255, 255, 0.9);
             background: rgba(255, 255, 255, 0.2);
             padding: 2px 8px;
-            @include border-radius(6px);
+            @include mixins.border-radius(6px);
             text-transform: capitalize;
           }
         }
@@ -635,14 +639,14 @@
           }
 
           .detail-label {
-            @include type-form-label;
+            @include typography.type-form-label;
             color: rgba(255, 255, 255, 0.7);
             text-transform: none;
             letter-spacing: normal;
           }
 
           .detail-value {
-            @include type-metadata;
+            @include typography.type-metadata;
             color: var(--white);
             word-break: break-all;
           }
@@ -650,18 +654,18 @@
       }
 
       .logout-btn {
-        @include flex(flex, null, center, center);
+        @include mixins.flex(flex, null, center, center);
         gap: 8px;
         width: 100%;
         padding: 12px 16px;
-        @include type-button;
-        @include type-weight-semibold;
+        @include typography.type-button;
+        @include typography.type-weight-semibold;
         color: var(--white);
         background: rgba(255, 255, 255, 0.12);
         border: none;
         border-top: 1px solid rgba(255, 255, 255, 0.1);
         cursor: pointer;
-        @include transition(all 0.2s ease);
+        @include mixins.transition(all 0.2s ease);
 
         &:hover {
           background: rgba(255, 255, 255, 0.22);
@@ -675,19 +679,19 @@
   }
 
   .btn6 {
-    @include btn(15px, 35px);
+    @include mixins.btn(15px, 35px);
     transform: scale(0.5);
     display: none;
 
     .icon {
-      @include icon(4px, 60px);
+      @include mixins.icon(4px, 60px);
 
       &:before {
-        @include icon-before(4px, 60px, -22px);
+        @include mixins.icon-before(4px, 60px, -22px);
       }
 
       &:after {
-        @include icon-after(4px, 60px, 21px);
+        @include mixins.icon-after(4px, 60px, 21px);
       }
     }
 
@@ -716,7 +720,7 @@
 
 @media screen and (max-width: 1024px) {
   .search-and-profile {
-    @include flex(flex, row, space-between, center);
+    @include mixins.flex(flex, row, space-between, center);
     padding: 0;
     margin-bottom: 0;
     border-bottom: 0;
@@ -746,14 +750,14 @@
         flex-shrink: 0;
         margin-left: auto;
         border: 1px solid rgba(255, 107, 44, 0.35);
-        @include border-radius(999px);
+        @include mixins.border-radius(999px);
         background: rgba(31, 31, 34, 0.65);
         color: var(--mc-on-surface);
-        @include type-caption;
+        @include typography.type-caption;
         letter-spacing: normal;
         text-transform: none;
         cursor: pointer;
-        @include transition(all 0.2s ease);
+        @include mixins.transition(all 0.2s ease);
 
         &.is-active {
           color: var(--white);
@@ -775,7 +779,7 @@
         .theme-holder__trigger {
           width: 40px;
           height: 40px;
-          @include border-radius(999px);
+          @include mixins.border-radius(999px);
         }
 
         .theme-holder__popup {
@@ -794,9 +798,9 @@
         padding: 0;
         border: 0;
         background: transparent;
-        @include border-radius(50%);
+        @include mixins.border-radius(50%);
         cursor: pointer;
-        @include flex(flex, null, center, center);
+        @include mixins.flex(flex, null, center, center);
       }
     }
 
@@ -810,7 +814,7 @@
 
       &.is-open .mobile-brand-header__user {
         box-shadow: 0 0 0 2px rgba(255, 107, 44, 0.45);
-        @include border-radius(50%);
+        @include mixins.border-radius(50%);
       }
 
       .sidenav-user__popup {
@@ -827,9 +831,9 @@
         justify-content: center;
         display: flex;
         flex-direction: column;
-        @include dashboard-glass-card;
-        @include mc-luminous-stroke;
-        @include border-radius(12px);
+        @include dashboard-scale.dashboard-glass-card;
+        @include dashboard-scale.mc-luminous-stroke;
+        @include mixins.border-radius(12px);
         box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
       }
 
@@ -867,7 +871,7 @@
         &__glow {
           position: absolute;
           inset: -4px;
-          @include border-radius(50%);
+          @include mixins.border-radius(50%);
           background: var(--mc-brand-gradient);
           opacity: 0.75;
           filter: blur(8px);
@@ -887,11 +891,11 @@
         width: 100%;
         height: 100%;
         margin: 0;
-        @include border-radius(50%);
+        @include mixins.border-radius(50%);
         overflow: hidden;
         border: 2px solid var(--mc-surface);
         background: radial-gradient(circle, rgba(255, 107, 44, 0.18) 0%, var(--mc-surface-container-lowest) 55%);
-        @include flex(flex, null, center, center);
+        @include mixins.flex(flex, null, center, center);
 
         img {
           width: 100%;
@@ -909,36 +913,36 @@
 
       .hologram-name {
         margin: 0;
-        @include type-body;
-        @include type-weight-semibold;
+        @include typography.type-body;
+        @include typography.type-weight-semibold;
         color: var(--mc-on-surface);
         line-height: 1.3;
       }
 
       .hologram-email {
         margin: 0;
-        @include type-metadata;
+        @include typography.type-metadata;
         color: var(--mc-on-surface-variant);
         word-break: break-all;
       }
 
       .hologram-account-type {
         display: inline-block;
-        @include type-caption;
-        @include type-weight-medium;
+        @include typography.type-caption;
+        @include typography.type-weight-medium;
         letter-spacing: normal;
         text-transform: none;
         color: var(--mc-on-surface);
         background: rgba(255, 107, 44, 0.14);
         border: 1px solid rgba(255, 107, 44, 0.28);
         padding: 2px 10px;
-        @include border-radius(999px);
+        @include mixins.border-radius(999px);
       }
 
       .hologram-label {
         margin: 0;
-        @include type-form-label;
-        @include type-weight-semibold;
+        @include typography.type-form-label;
+        @include typography.type-weight-semibold;
         letter-spacing: normal;
         text-transform: none;
         background: var(--mc-brand-text-gradient);
@@ -952,12 +956,12 @@
         width: 100%;
         padding: 8px 12px;
         border: 1px solid var(--mc-outline-variant);
-        @include border-radius(8px);
+        @include mixins.border-radius(8px);
         background: rgba(31, 31, 34, 0.75);
         color: var(--mc-on-surface);
-        @include type-button;
+        @include typography.type-button;
         cursor: pointer;
-        @include transition(all 0.2s ease);
+        @include mixins.transition(all 0.2s ease);
 
         &:hover {
           border-color: var(--mc-primary-container);
@@ -973,10 +977,10 @@
         width: 100%;
         padding: 10px 12px;
         border: 1px solid rgba(255, 107, 44, 0.35);
-        @include border-radius(8px);
+        @include mixins.border-radius(8px);
         background: rgba(255, 107, 44, 0.1);
         color: var(--mc-primary);
-        @include type-metadata;
+        @include typography.type-metadata;
         cursor: pointer;
 
         .material-symbols-outlined {

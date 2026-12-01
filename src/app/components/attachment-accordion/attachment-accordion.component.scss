@@ -1,4 +1,7 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 ::-webkit-scrollbar {
   height: 10px;
   width: 10px;
@@ -12,7 +15,7 @@
   border-radius: 10px;
 }
 .accordion {
-  @include type-weight-regular;
+  @include typography.type-weight-regular;
   font-size: 0.875rem;
   font-weight: normal;
   background: var(--bg-input);
@@ -25,7 +28,7 @@
   transition: 0.4s;  
   border: 1px solid var(--bg-border-input);
   color: rgba($color: #fff, $alpha: 0.3);
-  @include border-radius(8px);
+  @include mixins.border-radius(8px);
 }
 .accordion-content {
   position: relative;
@@ -61,7 +64,7 @@ label {
   position: absolute;
   top: 64px;
   left: 0;
-  @include border-radius(8px);
+  @include mixins.border-radius(8px);
   transition: max-height 0.2s ease-out;
   overflow-y: auto;
   .panel-content {
@@ -73,9 +76,9 @@ label {
       color: rgba($color: #fff, $alpha: 0.3);
     }
     ul {
-      @include common-margin;
+      @include mixins.common-margin;
       list-style: none;
-      @include flex(flex, null, null, null);
+      @include mixins.flex(flex, null, null, null);
       margin: 10px 0 0;
       li {
         font-size: 0.785rem;

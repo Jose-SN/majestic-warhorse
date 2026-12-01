@@ -1,5 +1,5 @@
-@import '../../../styles/typography';
-@import '../../../styles/dashboard-scale';
+@use '../../../styles/typography';
+@use '../../../styles/dashboard-scale';
 
 :host {
   display: flex;
@@ -25,7 +25,7 @@
   margin: 0;
   padding: var(--ds-space-5, 24px) var(--ds-space-6, 32px);
   color: var(--ds-text, var(--mc-on-surface));
-  @include type-body;
+  @include typography.type-body;
   line-height: 1.5;
   overflow: hidden;
   background:
@@ -75,8 +75,8 @@
 
   &__eyebrow {
     margin: 0;
-    @include type-caption;
-    @include type-weight-medium;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
     letter-spacing: normal;
     text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
@@ -84,8 +84,8 @@
 
   &__title {
     margin: var(--ds-space-2, 8px) 0 0;
-    @include type-h2;
-    @include type-weight-bold;
+    @include typography.type-h2;
+    @include typography.type-weight-bold;
     line-height: 1.2;
     color: var(--mc-on-surface);
   }
@@ -93,7 +93,7 @@
   &__lead {
     margin: var(--ds-space-2, 8px) 0 0;
     max-width: 42rem;
-    @include type-body-small;
+    @include typography.type-body-small;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
@@ -131,8 +131,8 @@
     padding: 0 24px;
     border: 1px solid transparent;
     border-radius: 999px;
-    @include type-button;
-    @include type-weight-semibold;
+    @include typography.type-button;
+    @include typography.type-weight-semibold;
     line-height: 1;
     cursor: pointer;
     transition:
@@ -223,7 +223,7 @@
   }
 
   &__card {
-    @include dashboard-glass-card;
+    @include dashboard-scale.dashboard-glass-card;
     border-radius: var(--ds-radius-card, 16px);
     padding: var(--ds-space-5, 24px);
     transition:
@@ -252,7 +252,7 @@
 
   &__card-title {
     margin: 0 0 var(--ds-space-2, 8px);
-    @include type-h5;
+    @include typography.type-h5;
     color: var(--ds-text, var(--mc-on-surface));
   }
 
@@ -263,7 +263,7 @@
 
   &__card-desc {
     margin: 0 0 var(--ds-space-5, 24px);
-    @include type-body-small;
+    @include typography.type-body-small;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
@@ -293,8 +293,8 @@
     }
 
     > span {
-      @include type-body-small;
-      @include type-weight-medium;
+      @include typography.type-body-small;
+      @include typography.type-weight-medium;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
     }
 
@@ -307,7 +307,7 @@
       background: var(--ds-surface-alt, var(--mc-surface-container));
       color: var(--ds-text, var(--mc-on-surface));
       font: inherit;
-      @include type-form-input;
+      @include typography.type-form-input;
 
       &:focus {
         outline: 2px solid var(--ds-primary, #ff6b2c);
@@ -412,16 +412,16 @@
   }
 
   &__preset-label {
-    @include type-form-label;
-    @include type-weight-semibold;
+    @include typography.type-form-label;
+    @include typography.type-weight-semibold;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   &__preset-stops {
-    @include type-caption;
-    @include type-weight-medium;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
     white-space: nowrap;
     overflow: hidden;
@@ -430,11 +430,11 @@
 
   &__hint {
     margin: var(--ds-space-1, 4px) 0 0;
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
     code {
-      @include type-weight-medium;
+      @include typography.type-weight-medium;
       font-size: 0.9em;
     }
   }
@@ -448,8 +448,8 @@
   &__color-group {
     h3 {
       margin: 0 0 var(--ds-space-2, 8px);
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       letter-spacing: normal;
       text-transform: none;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
@@ -487,7 +487,7 @@
     }
 
     span {
-      @include type-caption;
+      @include typography.type-caption;
       line-height: 1.2;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
       white-space: nowrap;
@@ -500,8 +500,8 @@
       background: transparent;
       color: var(--ds-text, var(--mc-on-surface));
       padding: 0;
-      @include type-form-input;
-      @include type-weight-medium;
+      @include typography.type-form-input;
+      @include typography.type-weight-medium;
       width: 100%;
       min-width: 0;
     }
@@ -535,8 +535,8 @@
     }
 
     span {
-      @include type-navigation;
-      @include type-weight-bold;
+      @include typography.type-navigation;
+      @include typography.type-weight-bold;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -553,21 +553,21 @@
 
     h3 {
       margin: var(--ds-space-1, 4px) 0 var(--ds-space-2, 8px);
-      @include type-h3;
+      @include typography.type-h3;
       line-height: 1.25;
     }
 
     > p {
       margin: 0 0 var(--ds-space-5, 24px);
       color: var(--preview-muted, var(--ds-text-muted));
-      @include type-body-small;
+      @include typography.type-body-small;
       line-height: 1.5;
     }
   }
 
   &__preview-eyebrow {
     margin: 0 !important;
-    @include type-form-label;
+    @include typography.type-form-label;
     letter-spacing: normal;
     text-transform: none;
   }
@@ -589,8 +589,8 @@
     background: var(--preview-gradient, var(--mc-brand-gradient));
     color: var(--mc-on-primary, #ffffff);
     font: inherit;
-    @include type-button;
-    @include type-weight-semibold;
+    @include typography.type-button;
+    @include typography.type-weight-semibold;
     cursor: default;
     box-shadow: 0 0 20px color-mix(in srgb, var(--ds-primary, #ff6b2c) 35%, transparent);
 
@@ -604,7 +604,7 @@
 
   &__note {
     margin: 0;
-    @include type-caption;
+    @include typography.type-caption;
     line-height: 1.5;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
@@ -654,7 +654,7 @@
     }
 
     &__title {
-      @include type-h3;
+      @include typography.type-h3;
     }
 
     &__editor {

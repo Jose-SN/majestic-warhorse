@@ -1,4 +1,4 @@
-@import '../styles/mixins';
+@use '../styles/mixins';
 app-login-page,
 app-forgot-password {
   display: block;
@@ -25,7 +25,7 @@ app-dashboard {
 }
 app-dashboard-sidepanel,
 app-dashboard-overview {
-  @include flex(flex, null, null, null);
+  @include mixins.flex(flex, null, null, null);
 }
 app-search-profile {
   flex-shrink: 0;

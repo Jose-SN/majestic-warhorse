@@ -1,4 +1,4 @@
-@import '../styles/typography';
+@use '../styles/typography';
 
 .d-none {
   display: none !important;
@@ -18,7 +18,7 @@
   background: var(--ds-success, #22c55e);
   border: 1px solid var(--ds-success, #22c55e);
   color: #ffffff;
-  @include type-caption;
+  @include typography.type-caption;
   font-weight: var(--font-weight-medium);
   letter-spacing: normal;
   text-transform: none;
@@ -64,7 +64,7 @@
   &__text {
     strong {
       display: block;
-      @include type-weight-semibold;
+      @include typography.type-weight-semibold;
       font-size: 0.95rem;
       font-weight: 600;
       color: #fff;
@@ -89,7 +89,7 @@
   &__btn {
     min-height: 2rem;
     padding: 0.35rem 0.85rem;
-    @include type-weight-medium;
+    @include typography.type-weight-medium;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: normal;
