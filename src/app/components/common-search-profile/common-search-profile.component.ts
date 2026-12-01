@@ -1,9 +1,11 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   HostListener,
   OnDestroy,
   OnInit,
+  signal,
   viewChild,
   output,
 } from '@angular/core';
@@ -29,24 +31,25 @@ import { AppThemeMode, ThemeOption } from 'src/app/core/theme/theme.model';
   imports: [FormsModule],
   templateUrl: './common-search-profile.component.html',
   styleUrl: './common-search-profile.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   public isMobileNav = false;
   public profileUrl: string = '';
   public searchText: string = '';
-  public isCourseDetailsRoute = false;
+  readonly isCourseDetailsRoute = signal(false);
   public userMenuOpen = false;
   public activityFeedOpen = false;
   public themeMenuOpen = false;
-  public isMobileViewport = false;
-  public activityFeedItems: ActivityFeedItem[] = [];
+  readonly isMobileViewport = signal(false);
+  readonly activityFeedItems = signal<ActivityFeedItem[]>([]);
   public themeOptions: ThemeOption[] = [];
-  public activeTheme: AppThemeMode = 'dark';
+  readonly activeTheme = signal<AppThemeMode>('dark');
   readonly mobNavchild = output<void>();
   public mobMenu: boolean = false;
-  public loginedUserInfo: UserModel = {} as UserModel;
-  brandLogo = 'assets/images/petaxai-learning-logo.svg';
-  appName = 'PetaxAI Learning';
+  readonly loginedUserInfo = signal<UserModel>({} as UserModel);
+  readonly brandLogo = signal('assets/images/petaxai-learning-logo.svg');
+  readonly appName = signal('PetaxAI Learning');
   private destroy$ = new Subject<void>();
   private readonly mobileViewportMq =
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1024px)') : null;
@@ -63,7 +66,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
     private brandingService: BrandingService,
     private themeService: ThemeService
   ) {
-    this.loginedUserInfo = this.commonService.loginedUserInfo ?? {};
+    this.loginedUserInfo.set((this.commonService.loginedUserInfo ?? {}) as UserModel);
     this.profileUrl =
       (this.commonService.loginedUserInfo?.profileImage ||
         this.commonService.loginedUserInfo?.profile_image) ??
@@ -71,10 +74,11 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.loginedUserInfo = this.commonService.loginedUserInfo ?? {};
-    this.loginedUserInfo.profileImage = this.commonService.decodeUrl(
-      (this.loginedUserInfo.profileImage || this.loginedUserInfo.profile_image) ?? ''
+    const info = (this.commonService.loginedUserInfo ?? {}) as UserModel;
+    info.profileImage = this.commonService.decodeUrl(
+      (info.profileImage || info.profile_image) ?? ''
     );
+    this.loginedUserInfo.set(info);
     this.updateRouteContext(this.router.url);
     this.router.events
       .pipe(
@@ -87,22 +91,22 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
       .getActivityFeed$()
       .pipe(takeUntil(this.destroy$))
       .subscribe((items) => {
-        this.activityFeedItems = items ?? [];
+        this.activityFeedItems.set(items ?? []);
       });
 
     this.demoModeService.demoMode$.pipe(takeUntil(this.destroy$)).subscribe((isDemo) => {
       if (isDemo) {
-        this.activityFeedItems = structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed);
-        this.commonService.setActivityFeed(this.activityFeedItems);
+        const feed = structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed);
+        this.activityFeedItems.set(feed);
+        this.commonService.setActivityFeed(feed);
       }
     });
 
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
-      this.brandLogo = this.withCacheBust(
-        this.brandingService.displayLogoUrl(branding),
-        branding.updatedAt
+      this.brandLogo.set(
+        this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt)
       );
-      this.appName = branding.appName;
+      this.appName.set(branding.appName);
     });
 
     this.commonService
@@ -112,18 +116,18 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
         if (!user) {
           return;
         }
-        this.loginedUserInfo = {
+        this.loginedUserInfo.set({
           ...user,
           profileImage: this.commonService.decodeUrl(
             (user.profileImage || user.profile_image) ?? ''
           ),
-        };
+        });
       });
 
     this.themeOptions = this.themeService.options;
-    this.activeTheme = this.themeService.mode;
+    this.activeTheme.set(this.themeService.mode);
     this.themeService.mode$.pipe(takeUntil(this.destroy$)).subscribe((mode) => {
-      this.activeTheme = mode;
+      this.activeTheme.set(mode);
     });
 
     this.syncMobileViewport();
@@ -131,7 +135,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   }
 
   get themeTriggerIcon(): string {
-    const match = this.themeOptions.find((o) => o.id === this.activeTheme);
+    const match = this.themeOptions.find((o) => o.id === this.activeTheme());
     return match?.icon || 'palette';
   }
 
@@ -147,22 +151,22 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
   private syncMobileViewport(): void {
     const next = this.mobileViewportMq?.matches ?? false;
-    if (this.isMobileViewport === next) {
+    if (this.isMobileViewport() === next) {
       return;
     }
-    this.isMobileViewport = next;
+    this.isMobileViewport.set(next);
     this.closeThemeMenu();
   }
 
   get isOrganizationAccount(): boolean {
     return (
       sessionStorage.getItem('loginType') === 'organization' ||
-      this.loginedUserInfo.role === 'organization'
+      this.loginedUserInfo().role === 'organization'
     );
   }
 
   get userDisplayName(): string {
-    const info = this.loginedUserInfo;
+    const info = this.loginedUserInfo();
     if (this.isOrganizationAccount) {
       return info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || '';
     }
@@ -173,28 +177,30 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   }
 
   get userEmail(): string {
-    return this.loginedUserInfo.email || this.loginedUserInfo.contact?.email || '';
+    const info = this.loginedUserInfo();
+    return info.email || info.contact?.email || '';
   }
 
   get userPhone(): string {
-    return this.loginedUserInfo.phone || this.loginedUserInfo.contact?.phone || '';
+    const info = this.loginedUserInfo();
+    return info.phone || info.contact?.phone || '';
   }
 
   get userRoleLabel(): string {
     return this.commonService.transformText(
-      this.commonService.loginedUserInfo?.role || this.loginedUserInfo.role || ''
+      this.commonService.loginedUserInfo?.role || this.loginedUserInfo().role || ''
     );
   }
 
   get hasProfileImage(): boolean {
-    const info = this.commonService.loginedUserInfo || this.loginedUserInfo;
+    const info = this.commonService.loginedUserInfo || this.loginedUserInfo();
     return !!(info?.profileImage || info?.profile_image)?.trim();
   }
 
   get profileImageUrl(): string {
-    const info = this.commonService.loginedUserInfo || this.loginedUserInfo;
+    const info = this.commonService.loginedUserInfo || this.loginedUserInfo();
     const url = info?.profileImage || info?.profile_image || '';
-    return url?.trim() ? this.commonService.decodeUrl(url) : this.brandLogo;
+    return url?.trim() ? this.commonService.decodeUrl(url) : this.brandLogo();
   }
 
   get organizationName(): string {
@@ -204,14 +210,14 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
     }
 
     if (this.isOrganizationAccount) {
-      return this.loginedUserInfo.name?.trim() || '';
+      return this.loginedUserInfo().name?.trim() || '';
     }
 
     return '';
   }
 
   get showSwitchOrganization(): boolean {
-    return !this.isOrganizationAccount && this.loginedUserInfo.role !== 'organization';
+    return !this.isOrganizationAccount && this.loginedUserInfo().role !== 'organization';
   }
 
   toggleUserMenu(event: Event): void {
@@ -234,9 +240,9 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
     if (
       this.activityFeedOpen &&
       this.demoModeService.isDemoMode &&
-      !this.activityFeedItems.length
+      !this.activityFeedItems().length
     ) {
-      this.activityFeedItems = structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed);
+      this.activityFeedItems.set(structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed));
     }
   }
 
@@ -301,7 +307,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   }
 
   private updateRouteContext(url: string): void {
-    this.isCourseDetailsRoute = url.includes(DASHBOARD_NAV_ROUTES.courseDetails);
+    this.isCourseDetailsRoute.set(url.includes(DASHBOARD_NAV_ROUTES.courseDetails));
   }
 
   logOut(): void {

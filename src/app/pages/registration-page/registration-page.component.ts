@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -26,6 +26,7 @@ import { OAuthService } from 'src/app/core/auth/oauth.service';
   imports: [FormsModule, ReactiveFormsModule, RouterModule],
   templateUrl: './registration-page.component.html',
   styleUrl: './registration-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegistrationPageComponent implements OnDestroy, OnInit {
   @HostBinding('class.signup-standalone')
@@ -55,11 +56,11 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
   public showPassword: boolean = false;
   public showConfirmPassword: boolean = false;
-  public isGoogleLoading: boolean = false;
-  public organizationsList: Organization[] = [];
-  public brandLogo = '';
-  public appName = '';
-  public tagline = '';
+  readonly isGoogleLoading = signal(false);
+  readonly organizationsList = signal<Organization[]>([]);
+  readonly brandLogo = signal('');
+  readonly appName = signal('');
+  readonly tagline = signal('');
   public profileUrl: string = '../../../../assets/images/img-placeholder.jpg';
   readonly profileImageInput =
     viewChild.required<ElementRef<HTMLInputElement>>('profileImageInput');
@@ -262,9 +263,10 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (organizations) => {
-          this.organizationsList = organizations ?? [];
-          if (this.organizationsList.length > 0) {
-            this.createAccountForm.get('organization_id')?.setValue(this.organizationsList[0].id);
+          this.organizationsList.set(organizations ?? []);
+          const list = this.organizationsList();
+          if (list.length > 0) {
+            this.createAccountForm.get('organization_id')?.setValue(list[0].id);
           }
         },
         error: (err) => {
@@ -274,8 +276,8 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
 
   async signInWithGoogle(): Promise<void> {
-    if (this.isGoogleLoading) return;
-    this.isGoogleLoading = true;
+    if (this.isGoogleLoading()) return;
+    this.isGoogleLoading.set(true);
     try {
       const role = this.selectedRole;
       const accountType = role === 'organization' ? 'organization' : 'user';
@@ -286,7 +288,7 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
       }
       await this.oauthService.signInWithGoogle(accountType);
     } catch (error: any) {
-      this.isGoogleLoading = false;
+      this.isGoogleLoading.set(false);
       this.commonService.openToaster({
         message: error?.message || 'Unable to start Google sign-in. Please try again.',
         messageType: TOASTER_MESSAGE_TYPE.ERROR,
@@ -299,9 +301,9 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
 
   private applyBrand(branding: AppBranding): void {
-    this.brandLogo = this.brandingService.displayLogoUrl(branding);
-    this.appName = branding.appName;
-    this.tagline = branding.tagline;
+    this.brandLogo.set(this.brandingService.displayLogoUrl(branding));
+    this.appName.set(branding.appName);
+    this.tagline.set(branding.tagline);
   }
 
   ngOnDestroy(): void {
