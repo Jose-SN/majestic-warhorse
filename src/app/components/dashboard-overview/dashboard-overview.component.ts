@@ -1,4 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -90,6 +91,7 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
   readonly futuristicDashboard = viewChild<ElementRef<HTMLElement>>('futuristicDashboard');
 
   constructor(
+    private session: SessionFacade,
     private courseUploadService: CourseUploadService,
     private authService: AuthService,
     public commonService: CommonService,
@@ -345,7 +347,7 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
 
   get isOrganizationAccount(): boolean {
     return (
-      sessionStorage.getItem('loginType') === 'organization' ||
+      this.session.loginType() === 'organization' ||
       this.loginedUserInfo.role === 'organization'
     );
   }
@@ -357,7 +359,7 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
   get userDisplayName(): string {
     const info = this.loginedUserInfo;
     if (this.isOrganizationAccount) {
-      return info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || '';
+      return info.name?.trim() || this.session.activeOrganizationName()?.trim() || '';
     }
 
     const first = (info.firstName || info.first_name || '').trim();

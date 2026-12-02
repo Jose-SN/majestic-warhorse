@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -34,6 +35,7 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   private filteredTeachers: RosterDisplayUser[] = [];
 
   constructor(
+    private session: SessionFacade,
     private authService: AuthService,
     public commonService: CommonService,
     private dashboardService: DashboardService,
@@ -121,7 +123,7 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
 
   async loadPendingTeachers(): Promise<void> {
     this.rosterLoading.set(true);
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
     if (!orgId) {
       this.teachersList.set([]);
       this.rosterLoading.set(false);

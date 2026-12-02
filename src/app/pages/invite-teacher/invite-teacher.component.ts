@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -21,6 +22,7 @@ export class InviteTeacherComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
 
   constructor(
+    private session: SessionFacade,
     private fb: FormBuilder,
     private rosterRegistration: RosterRegistrationService,
     private commonService: CommonService,
@@ -35,7 +37,7 @@ export class InviteTeacherComponent implements OnDestroy {
   }
 
   get organizationId(): string {
-    return sessionStorage.getItem('organization_id') || '';
+    return this.session.organizationId() || '';
   }
 
   isInvalid(field: string): boolean {

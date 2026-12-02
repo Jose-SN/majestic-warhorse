@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Subject, takeUntil } from 'rxjs';
 import {
   CourseStatusListParams,
@@ -24,6 +25,7 @@ export class CourseDetailsService {
   public reconfigureStatus$: Subject<any> = new Subject<true>();
   private lastStatusQuery: CourseStatusListParams = {};
   constructor(
+    private session: SessionFacade,
     private commonService: CommonService,
     private courseApiService: CoursesApiService
   ) {}
@@ -156,7 +158,7 @@ export class CourseDetailsService {
 
   getOrganizationStatusQuery(): CourseStatusListParams {
     const organizationId =
-      sessionStorage.getItem('organization_id') ||
+      this.session.organizationId() ||
       this.commonService.loginedUserInfo?.organization_id ||
       '';
     return organizationId ? { organization_id: organizationId } : {};

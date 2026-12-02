@@ -1,4 +1,5 @@
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -130,6 +131,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
     private chatApi: ChatApiService,
     private router: Router,
@@ -151,7 +153,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
 
   get isOrganizationAccount(): boolean {
     return (
-      sessionStorage.getItem('loginType') === 'organization' ||
+      this.session.loginType() === 'organization' ||
       this.loginedUserInfo.role === 'organization'
     );
   }
@@ -160,7 +162,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
     const info = this.loginedUserInfo;
     if (this.isOrganizationAccount) {
       return (
-        info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || 'there'
+        info.name?.trim() || this.session.activeOrganizationName()?.trim() || 'there'
       );
     }
 

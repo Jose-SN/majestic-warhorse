@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Router, RouterModule } from '@angular/router';
 import {
   FormBuilder,
@@ -32,6 +33,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
   readonly tagline = signal('');
   private destroy$ = new Subject<void>();
   constructor(
+    private session: SessionFacade,
     private formBuilder: FormBuilder,
     private loginService: LoginService,
     private router: Router,
@@ -50,7 +52,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
       password: ['', Validators.required],
     });
     if (this.authService.isLoggedIn()) {
-      if (sessionStorage.getItem('needsOrgPicker') === 'true') {
+      if (this.session.needsOrgPicker()) {
         this.router.navigate(['/org-picker']);
       } else {
         this.router.navigate(['/dashboard']);

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
@@ -11,6 +12,7 @@ import { IamFacade } from 'src/app/store/iam/iam.facade';
 })
 export class LoginService {
   constructor(
+    private session: SessionFacade,
     private authService: AuthService,
     private iam: IamFacade,
     private commonService: CommonService,
@@ -79,7 +81,7 @@ export class LoginService {
             : response) as Record<string, unknown> | undefined;
           if (Object.keys(userExist || {}).length) {
             const jwt = String(userExist?.['jwt'] || '');
-            const roleIntent = sessionStorage.getItem('pendingRoleIntent') as 'teacher' | 'student' | null;
+            const roleIntent = this.session.pendingRoleIntent() as 'teacher' | 'student' | null;
             await this.postLoginWorkflow.completeLogin({
               jwt,
               loginType: 'user',

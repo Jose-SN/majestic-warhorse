@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,7 +29,6 @@ import { IModelInfo } from '../common-dialog/model/popupmodel';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
-const SIDEBAR_COLLAPSED_KEY = 'mw-sidebar-collapsed';
 
 @Component({
   selector: 'app-dashboard-sidepanel',
@@ -65,6 +65,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   public assignedTo: FormControl = new FormControl([]);
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
     private router: Router,
     public appService: AppService,
@@ -114,14 +115,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
         });
       });
 
-    try {
-      const stored = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-      if (stored === 'true' || stored === 'false') {
-        this.setCollapsed(stored === 'true', false);
-      }
-    } catch {
-      // ignore
-    }
+    this.setCollapsed(this.session.sidebarCollapsed(), false);
   }
 
   ngOnDestroy(): void {
@@ -172,16 +166,12 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     if (!persist) {
       return;
     }
-    try {
-      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(value));
-    } catch {
-      // ignore
-    }
+    this.session.setSidebarCollapsed(value);
   }
 
   get isOrganizationAccount(): boolean {
     return (
-      sessionStorage.getItem('loginType') === 'organization' ||
+      this.session.loginType() === 'organization' ||
       this.loginedUserInfo().role === 'organization'
     );
   }
@@ -193,7 +183,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   get userDisplayName(): string {
     const info = this.loginedUserInfo();
     if (this.isOrganizationAccount) {
-      return info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || '';
+      return info.name?.trim() || this.session.activeOrganizationName()?.trim() || '';
     }
 
     const first = (info.firstName || info.first_name || '').trim();
@@ -233,7 +223,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   get organizationName(): string {
-    const fromSession = sessionStorage.getItem('activeOrganizationName')?.trim() || '';
+    const fromSession = this.session.activeOrganizationName()?.trim() || '';
     if (fromSession) {
       return fromSession;
     }

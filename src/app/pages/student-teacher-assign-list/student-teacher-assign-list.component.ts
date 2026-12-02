@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { UserModel } from '../login-page/model/user-model';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -30,6 +31,7 @@ export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
   readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
 
   constructor(
+    private session: SessionFacade,
     private authService: AuthService,
     public commonService: CommonService,
     private dashboardService: DashboardService,
@@ -81,7 +83,7 @@ export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
   }
 
   loadApprovedStudents() {
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
     if (!orgId) return;
     this.rosterDisplay.loadStudents(orgId, 'active').then((students) => {
       this.studentList.set(students);

@@ -7,6 +7,7 @@ import {
   ChangeDetectorRef,
   viewChild, OnDestroy,
 } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -98,6 +99,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
   readonly videoPlayerComponent = viewChild.required(VideoPlayerComponent);
   constructor(
+    private session: SessionFacade,
     private authService: AuthService,
     public commonService: CommonService,
     private fileDownloadService: FileDownloadService,
@@ -148,12 +150,12 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
 
     this.setDefaultVideo();
     this.loginedUserRole = this.commonService?.loginedUserInfo?.role ?? '';
-    this.isOrganization = sessionStorage.getItem('loginType') === 'organization';
+    this.isOrganization = this.session.loginType() === 'organization';
     this.canAccessAnswers = this.commonService.adminRoleType.includes(this.loginedUserRole);
     await this.courseDetailsService.getCourseStatusList({
       course_id: this.selectedCourseInfo.id,
       organization_id:
-        sessionStorage.getItem('organization_id') ||
+        this.session.organizationId() ||
         this.commonService.loginedUserInfo?.organization_id ||
         undefined,
     });
@@ -230,7 +232,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     this.cdr.markForCheck();
     try {
       const organizationId =
-        sessionStorage.getItem('organization_id') ||
+        this.session.organizationId() ||
         this.commonService.loginedUserInfo?.organization_id ||
         undefined;
 
@@ -270,7 +272,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
 
     this.submittingComment = true;
     const organizationId =
-      sessionStorage.getItem('organization_id') ||
+      this.session.organizationId() ||
       this.commonService.loginedUserInfo?.organization_id ||
       undefined;
 

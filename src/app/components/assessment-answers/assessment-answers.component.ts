@@ -8,6 +8,7 @@ import {
   SimpleChanges,
   input,
 } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
@@ -97,6 +98,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   constructor(
+    private session: SessionFacade,
     private questionnaireApiService: QuestionnaireApiService,
     public commonService: CommonService,
     private confirmationPopupService: ConfirmationPopupService,
@@ -722,7 +724,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
     }
 
     const organizationId =
-      sessionStorage.getItem('organization_id') ||
+      this.session.organizationId() ||
       this.commonService.loginedUserInfo?.organization_id ||
       (this.commonService.loginedUserInfo?.role === 'organization'
         ? this.commonService.loginedUserInfo?.id
@@ -907,7 +909,7 @@ export class AssessmentAnswersComponent implements OnInit, OnChanges, OnDestroy 
     if (role === 'organization') {
       const displayName =
         info?.name?.trim() ||
-        sessionStorage.getItem('activeOrganizationName')?.trim() ||
+        this.session.activeOrganizationName()?.trim() ||
         'Organization';
       return { userId, role, displayName };
     }

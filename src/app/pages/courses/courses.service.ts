@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { forkJoin, map, Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CoursesApiService } from 'src/app/services/api-service/courses-api.service';
@@ -16,6 +17,7 @@ export class CoursesService {
   } as const;
 
   constructor(
+    private session: SessionFacade,
     private coursesApi: CoursesApiService,
     private courseDetailsService: CourseDetailsService,
     private commonService: CommonService
@@ -23,9 +25,9 @@ export class CoursesService {
 
   getCourseList(): Observable<ICourseList[]> {
     const role = this.commonService.loginedUserInfo?.role || '';
-    const loginType = sessionStorage.getItem('loginType') || '';
+    const loginType = this.session.loginType() || '';
     const userId = this.commonService.loginedUserInfo?.id || '';
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
     const isOrganization =
       loginType === 'organization' || role === 'organization';
 

@@ -9,6 +9,7 @@ import {
   viewChild,
   output,
 } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 
 import { NavigationEnd, Router } from '@angular/router';
@@ -59,6 +60,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   readonly themeMenuRef = viewChild<ElementRef<HTMLElement>>('themeMenu');
 
   constructor(
+    private session: SessionFacade,
     private authService: AuthService,
     public commonService: CommonService,
     public demoModeService: DemoModeService,
@@ -160,7 +162,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
   get isOrganizationAccount(): boolean {
     return (
-      sessionStorage.getItem('loginType') === 'organization' ||
+      this.session.loginType() === 'organization' ||
       this.loginedUserInfo().role === 'organization'
     );
   }
@@ -168,7 +170,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   get userDisplayName(): string {
     const info = this.loginedUserInfo();
     if (this.isOrganizationAccount) {
-      return info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || '';
+      return info.name?.trim() || this.session.activeOrganizationName()?.trim() || '';
     }
 
     const first = (info.firstName || info.first_name || '').trim();
@@ -204,7 +206,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   }
 
   get organizationName(): string {
-    const fromSession = sessionStorage.getItem('activeOrganizationName')?.trim() || '';
+    const fromSession = this.session.activeOrganizationName()?.trim() || '';
     if (fromSession) {
       return fromSession;
     }

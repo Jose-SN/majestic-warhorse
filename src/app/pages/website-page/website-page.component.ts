@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Location } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterModule } from '@angular/router';
@@ -26,6 +27,7 @@ export class WebsitePageComponent implements OnInit, OnDestroy {
   private frameReady = false;
 
   constructor(
+    private session: SessionFacade,
     private sanitizer: DomSanitizer,
     private brandingService: BrandingService,
     private router: Router,
@@ -38,7 +40,7 @@ export class WebsitePageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isLoggedIn = sessionStorage.getItem('isAuthenticated') === 'true';
+    this.isLoggedIn = this.session.isAuthenticated();
     this.canCustomize =
       this.isLoggedIn && this.commonService.loginedUserInfo?.role === 'organization';
 

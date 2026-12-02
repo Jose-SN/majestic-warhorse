@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnChanges, OnDestroy, OnInit, SimpleChanges, input, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
@@ -51,6 +52,7 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   constructor(
+    private session: SessionFacade,
     private questionnaireApiService: QuestionnaireApiService,
     public commonService: CommonService,
     private confirmationPopupService: ConfirmationPopupService
@@ -59,7 +61,7 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit() {
     this.userRole = this.commonService?.loginedUserInfo?.role ?? '';
     this.isTeacher = ['organization', 'teacher'].includes(this.userRole);
-    this.isOrganization = sessionStorage.getItem('loginType') === 'organization';
+    this.isOrganization = this.session.loginType() === 'organization';
     this.loadQuestions();
   }
 

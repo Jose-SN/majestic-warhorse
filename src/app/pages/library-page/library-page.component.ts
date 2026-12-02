@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -104,6 +105,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   private search$ = new Subject<string>();
 
   constructor(
+    private session: SessionFacade,
     private libraryService: LibraryService,
     private commonService: CommonService,
     private demoModeService: DemoModeService,
@@ -588,7 +590,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
   private resolveUser(): void {
     const info: UserModel = this.commonService.loginedUserInfo ?? ({} as UserModel);
-    this.role = resolveLibrarySessionRole(info.role, sessionStorage.getItem('loginType'));
+    this.role = resolveLibrarySessionRole(info.role, this.session.loginType());
     this.currentUserId = String(info.id || `${this.role}-local`);
     if (this.role === 'organization') {
       this.currentUserName = info.name?.trim() || 'Organization';

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { IChapterInfo, ISaveCourse } from './model/chapter-info';
 import { IFileObjectInfo } from './model/file-object-info';
 import { IMainCourseInfo } from './model/course-info';
@@ -67,6 +68,7 @@ export class CourseUploadService {
     COVER_IMAGE: 'cover-image',
   };
   constructor(
+    private session: SessionFacade,
     private commonService: CommonService,
     private courseApi: CoursesApiService,
     private commonApiService: CommonApiService,
@@ -94,7 +96,7 @@ export class CourseUploadService {
             chapterDetails: courseDetails.chapterInfo,
             createdBy: this.commonService.loginedUserInfo.id,
             organization_id:
-              sessionStorage.getItem('organization_id') ||
+              this.session.organizationId() ||
               this.commonService.loginedUserInfo.organization_id ||
               '',
           },

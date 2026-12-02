@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -35,6 +36,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   constructor(
+    private session: SessionFacade,
     private dashboardService: DashboardService,
     private commonService: CommonService,
     private router: Router,
@@ -56,7 +58,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (sessionStorage.getItem('needsOrgPicker') === 'true') {
+    if (this.session.needsOrgPicker()) {
       this.router.navigate(['/org-picker']);
       return;
     }
@@ -77,7 +79,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       });
 
     const loginedUserData = this.commonService.loginedUserInfo;
-    const organizationId = sessionStorage.getItem('organization_id') || loginedUserData?.organization_id || '';
+    const organizationId = this.session.organizationId() || loginedUserData?.organization_id || '';
 
     if (loginedUserData?.role === 'student') {
       const studentId = loginedUserData.id;

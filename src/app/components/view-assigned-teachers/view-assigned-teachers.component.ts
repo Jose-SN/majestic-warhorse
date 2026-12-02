@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 
 import { ActivatedRoute, Router } from '@angular/router';
@@ -39,6 +40,7 @@ export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
   showAssignmentFilterPopup = false;
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
     private assignTeacherService: AssignTeacherService,
     private rosterDisplay: RosterDisplayService,
@@ -125,7 +127,7 @@ export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
   }
 
   private async loadEnrollmentData(studentId: string | null): Promise<void> {
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
 
     if (!orgId || !studentId) {
       this.isLoading = false;

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -31,6 +32,7 @@ export class TeachersListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
     private dashboardService: DashboardService,
     private rosterDisplay: RosterDisplayService,
@@ -52,7 +54,7 @@ export class TeachersListComponent implements OnInit, OnDestroy {
 
   private async loadTeachers(): Promise<void> {
     this.rosterLoading.set(true);
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
     if (!orgId) {
       this.teachersList.set([]);
       this.rosterLoading.set(false);
