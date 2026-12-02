@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
-import { QuestionnaireApiService } from 'src/app/services/api-service/questionnaire-api.service';
+import { QuestionnaireFacade } from 'src/app/store/questionnaire/questionnaire.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ConfirmationPopupService } from 'src/app/shared/confirmation-popup/confirmation-popup.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
@@ -53,7 +53,7 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor(
     private session: SessionFacade,
-    private questionnaireApiService: QuestionnaireApiService,
+    private questionnaireApiService: QuestionnaireFacade,
     public commonService: CommonService,
     private confirmationPopupService: ConfirmationPopupService
   ) {}

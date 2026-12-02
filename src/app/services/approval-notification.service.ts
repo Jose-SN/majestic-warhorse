@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
-import { MailApiService } from 'src/app/services/api-service/mail-api.service';
+import { MailFacade } from 'src/app/store/mail/mail.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 export interface StudentApprovalRecipient {
@@ -15,7 +15,7 @@ export interface StudentApprovalRecipient {
 export class ApprovalNotificationService {
   constructor(
     private session: SessionFacade,
-    private mailApi: MailApiService,
+    private mailApi: MailFacade,
     private iam: IamFacade,
     private commonService: CommonService
   ) {}

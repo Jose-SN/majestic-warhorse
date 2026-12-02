@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { forkJoin, map, Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { CoursesApiService } from 'src/app/services/api-service/courses-api.service';
+import { CoursesFacade } from 'src/app/store/courses/courses.facade';
 import { ICourseList } from './modal/course-list';
 import { CourseDetailsService } from '../course-details/course-details.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -18,7 +18,7 @@ export class CoursesService {
 
   constructor(
     private session: SessionFacade,
-    private coursesApi: CoursesApiService,
+    private coursesApi: CoursesFacade,
     private courseDetailsService: CourseDetailsService,
     private commonService: CommonService
   ) {}

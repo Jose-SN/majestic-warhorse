@@ -6,7 +6,7 @@ import { of, Subject, Subscription, takeUntil } from 'rxjs';
 import { CoursesService } from '../courses/courses.service';
 import { CourseUploadService } from '../course-upload/course-upload.service';
 import { ICourseList } from '../courses/modal/course-list';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
@@ -46,7 +46,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
   readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
   constructor(
     private courseUploadService: CourseUploadService,
-    private authService: AuthService,
+    private logoutService: LogoutService,
     private iam: IamFacade,
     public commonService: CommonService,
     public dashboardService: DashboardService,
@@ -144,7 +144,7 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
     this.courseLists.set(courseLists);
   }
   logOut() {
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
   openCourseDetailsPage(selectedCourse: ICourseList) {
     this.dashboardService.setCourseDetailsInfo({

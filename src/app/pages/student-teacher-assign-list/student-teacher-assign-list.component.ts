@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { UserModel } from '../login-page/model/user-model';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
@@ -31,7 +31,7 @@ export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
 
   constructor(
     private session: SessionFacade,
-    private authService: AuthService,
+    private logoutService: LogoutService,
     public commonService: CommonService,
     private dashboardService: DashboardService,
     private rosterDisplay: RosterDisplayService
@@ -70,7 +70,7 @@ export class StudentTeacherAssignListComponent implements OnInit, OnDestroy {
   }
 
   logOut() {
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
 
   sliderActiveRemove(): void {

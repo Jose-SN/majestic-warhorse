@@ -26,7 +26,7 @@ import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { AppService } from 'src/app/shared/services/app.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IModelInfo } from '../common-dialog/model/popupmodel';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
 
@@ -69,7 +69,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     public commonService: CommonService,
     private router: Router,
     public appService: AppService,
-    public authService: AuthService,
+    private logoutService: LogoutService,
     private brandingService: BrandingService
   ) {
     this.loginedUserPrivilege = this.commonService.loginedUserInfo?.role || '';
@@ -292,7 +292,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
 
   logOut(): void {
     this.closeUserMenu();
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
 
   onUpgradeToPro(): void {

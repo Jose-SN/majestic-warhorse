@@ -16,7 +16,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { UserModel } from '../login-page/model/user-model';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import {
-  ChatApiService,
   ChatAskResult,
   ChatCitation,
   ChatConversation,
@@ -24,6 +23,7 @@ import {
   ChatReasoning,
   ChatStreamEvent,
 } from 'src/app/services/api-service/chat-api.service';
+import { ChatFacade } from 'src/app/store/chat/chat.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import {
@@ -133,7 +133,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
   constructor(
     private session: SessionFacade,
     public commonService: CommonService,
-    private chatApi: ChatApiService,
+    private chatApi: ChatFacade,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}

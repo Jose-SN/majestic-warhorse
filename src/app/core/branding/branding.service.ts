@@ -9,7 +9,7 @@ import {
   DEFAULT_THEME_COLORS,
 } from './branding.defaults';
 import { resolveDisplayFaviconUrl, resolveDisplayLogoUrl } from './themed-logo';
-import { BrandingApiService } from 'src/app/services/api-service/branding-api.service';
+import { BrandingFacade } from 'src/app/store/branding/branding.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 const STORAGE_PREFIX = 'mw-branding';
@@ -23,7 +23,7 @@ export class BrandingService {
 
   constructor(
     private session: SessionFacade,
-    private brandingApi: BrandingApiService,
+    private brandingApi: BrandingFacade,
     private commonService: CommonService
   ) {}
 

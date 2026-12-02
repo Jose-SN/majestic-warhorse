@@ -1,8 +1,8 @@
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, firstValueFrom, timeout } from 'rxjs';
+import { BehaviorSubject, Observable, firstValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { HealthCheckFacade } from 'src/app/store/health-check/health-check.facade';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 
 export type ServiceHealthStatus = 'unknown' | 'checking' | 'up' | 'down';
@@ -31,9 +31,6 @@ export const SKIP_SPINNER_HEADER = 'X-Skip-Spinner';
   providedIn: 'root',
 })
 export class HealthCheckService {
-  private readonly pingTimeoutMs = 8000;
-  private readonly skipSpinnerHeaders = new HttpHeaders().set(SKIP_SPINNER_HEADER, '1');
-
   private readonly stateSubject = new BehaviorSubject<ServicesHealthState>(this.buildInitialState());
   readonly state$: Observable<ServicesHealthState> = this.stateSubject.asObservable();
 
@@ -42,7 +39,7 @@ export class HealthCheckService {
   private inFlight: Promise<ServicesHealthState> | null = null;
 
   constructor(
-    private http: HttpClient,
+    private healthCheckFacade: HealthCheckFacade,
     private commonService: CommonService
   ) {}
 
@@ -169,32 +166,8 @@ export class HealthCheckService {
     );
   }
 
-  /**
-   * True when the host returns any HTTP status (incl. 4xx/5xx).
-   * False on timeout, network failure, or CORS status 0.
-   */
-  private async ping(url: string): Promise<boolean> {
-    try {
-      await firstValueFrom(
-        this.http
-          .get(url, {
-            observe: 'response',
-            responseType: 'text',
-            headers: this.skipSpinnerHeaders,
-          })
-          .pipe(timeout(this.pingTimeoutMs))
-      );
-      return true;
-    } catch (err: unknown) {
-      if (err && typeof err === 'object' && 'name' in err && (err as { name: string }).name === 'TimeoutError') {
-        return false;
-      }
-      const httpErr = err as HttpErrorResponse;
-      if (httpErr?.status && httpErr.status > 0) {
-        return true;
-      }
-      return false;
-    }
+  private ping(url: string): Promise<boolean> {
+    return firstValueFrom(this.healthCheckFacade.reachable(url));
   }
 
   private notifyOutage(state: ServicesHealthState): void {

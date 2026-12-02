@@ -15,7 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subject, filter, takeUntil } from 'rxjs';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
@@ -61,7 +61,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
   constructor(
     private session: SessionFacade,
-    private authService: AuthService,
+    private logoutService: LogoutService,
     public commonService: CommonService,
     public demoModeService: DemoModeService,
     private router: Router,
@@ -314,7 +314,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
   logOut(): void {
     this.closeUserMenu();
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
 
   btnMob(): void {

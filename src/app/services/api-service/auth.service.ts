@@ -5,31 +5,23 @@ import { catchError, lastValueFrom, map, of } from 'rxjs';
 import { UserLogin, UserLoginResponse, UserModel } from 'src/app/pages/login-page/model/user-model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IPassWordUpdate } from 'src/app/pages/forgot-password/model';
-import { Router } from '@angular/router';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private isAuthenticated: boolean = false;
   private _apiUrl: string = environment.iamApi;
   constructor(
     private http: HttpClient,
-    private router: Router,
     private commonService: CommonService,
     private session: SessionFacade
   ) {
-    this.isAuthenticated = this.session.isAuthenticated();
     const loginedInfo = this.session.loginDetailsValue;
     if (loginedInfo) {
       this.commonService.loginedUserInfo = loginedInfo;
     }
   }
 
-  set setLogin(isLoggedIn: boolean) {
-    this.session.patch({ isAuthenticated: isLoggedIn });
-    this.isAuthenticated = isLoggedIn;
-  }
   getAllUsers(): Promise<UserModel[]> {
     return lastValueFrom(
       this.http.get<{ data: UserModel[] }>(`${this._apiUrl}user/get`).pipe(
@@ -107,30 +99,6 @@ export class AuthService {
     return this.http
       .post<string>(`${this._apiUrl}user/forgot-password`, updatePassword, interceptor)
       .pipe(catchError(this.commonService.handleError));
-  }
-  logout(): void {
-    this.isAuthenticated = false;
-  }
-  isLoggedIn(): boolean {
-    return this.isAuthenticated;
-  }
-  logOutApplication() {
-    this.isAuthenticated = false;
-    this.commonService.allUsersList = [];
-    this.commonService.hasAssignedTeachers = null;
-    // Keep app context so login/signup still send the correct app_id header.
-    const appId = sessionStorage.getItem('app_id');
-    const application = sessionStorage.getItem('application');
-    this.session.clear();
-    sessionStorage.clear();
-    localStorage.clear();
-    if (appId) {
-      sessionStorage.setItem('app_id', appId);
-    }
-    if (application) {
-      sessionStorage.setItem('application', application);
-    }
-    this.router.navigate(['/login']);
   }
   validateOtp(updatePassword: IPassWordUpdate) {
     const interceptor: { [key: string]: string } = { responseType: 'text' };

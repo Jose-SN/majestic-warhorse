@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ChapterDetail, CreatedBy, FileDetail, ICourseList } from '../courses/modal/course-list';
 import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { FileDownloadService } from 'src/app/shared/services/file-download.service';
 import { CourseDetailsService } from './course-details.service';
@@ -29,7 +29,7 @@ import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { QuestionnaireComponent } from '../questionnaire/questionnaire.component';
 import { AssessmentAnswersComponent } from 'src/app/components/assessment-answers/assessment-answers.component';
 import { StudentAssessmentComponent } from 'src/app/components/student-assessment/student-assessment.component';
-import { FavoritesApiService } from 'src/app/services/api-service/favorites-api.service';
+import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
 import {
   COURSE_DETAILS_DEMO,
   ChapterMaterialsGroup,
@@ -39,7 +39,7 @@ import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { UserModel } from '../login-page/model/user-model';
 import { Organization } from 'src/app/models/organization.model';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
-import { CourseDiscussionsApiService } from 'src/app/services/api-service/course-discussions-api.service';
+import { DiscussionsFacade } from 'src/app/store/discussions/discussions.facade';
 import { CourseDiscussionItem, CourseDiscussionRecord } from './model/course-discussion.model';
 import { mapOrganizationToUserShape } from 'src/app/shared/utils/user-mapper.util';
 import { firstValueFrom } from 'rxjs';
@@ -98,15 +98,15 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   readonly videoPlayerComponent = viewChild.required(VideoPlayerComponent);
   constructor(
     private session: SessionFacade,
-    private authService: AuthService,
+    private logoutService: LogoutService,
     public commonService: CommonService,
     private fileDownloadService: FileDownloadService,
     private courseDetailsService: CourseDetailsService,
     private videoDurationService: VideoDurationService,
     private dashboardService: DashboardService,
     private router: Router,
-    private favoritesApiService: FavoritesApiService,
-    private courseDiscussionsApi: CourseDiscussionsApiService,
+    private favoritesApiService: FavoritesFacade,
+    private courseDiscussionsApi: DiscussionsFacade,
     private iam: IamFacade,
     public demoModeService: DemoModeService,
     private cdr: ChangeDetectorRef,
@@ -585,7 +585,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     this.setActiveTab('assessment');
   }
   logOut() {
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
   videoDurationHandler(duration: number) {
     this.videoDuration = this.courseDetailsService.formatDuration(duration);

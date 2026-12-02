@@ -5,9 +5,8 @@ import { UserRoleOverview } from 'src/app/models/roster.model';
 import { isActiveStatus, isPendingStatus, normalizeUserStatus } from 'src/app/models/user-status.model';
 import { UserOrganizationEntry } from 'src/app/models/organization-picker.model';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
-import { AuthService } from 'src/app/services/api-service/auth.service';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
-import { UserRoleApiService } from 'src/app/services/api-service/user-role-api.service';
+import { UserRoleFacade } from 'src/app/store/user-role/user-role.facade';
 import { AssignTeacherService } from 'src/app/components/assign-teachers/assign-teacher.service';
 import { RosterRegistrationService } from 'src/app/services/api-service/roster-registration.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -31,9 +30,8 @@ export class PostLoginWorkflowService {
   constructor(
     private router: Router,
     private commonService: CommonService,
-    private authService: AuthService,
     private iam: IamFacade,
-    private userRoleApi: UserRoleApiService,
+    private userRoleApi: UserRoleFacade,
     private assignTeacherService: AssignTeacherService,
     private rosterRegistration: RosterRegistrationService,
     private brandingService: BrandingService,
@@ -437,7 +435,7 @@ export class PostLoginWorkflowService {
     authProvider: string,
     accountLoginType: LoginType = 'user'
   ): void {
-    this.authService.setLogin = true;
+    this.session.patch({ isAuthenticated: true });
     this.session.patch({
       authToken: jwt,
       isAuthenticated: true,
@@ -455,7 +453,7 @@ export class PostLoginWorkflowService {
     authProvider: string
   ): void {
     const mappedOrg = mapOrganizationToUserShape({ ...profile, jwt });
-    this.authService.setLogin = true;
+    this.session.patch({ isAuthenticated: true });
     this.session.patch({
       authToken: jwt,
       isAuthenticated: true,

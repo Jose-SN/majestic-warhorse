@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Subject, takeUntil } from 'rxjs';
-import {
-  CourseStatusListParams,
-  CoursesApiService,
-} from 'src/app/services/api-service/courses-api.service';
+import { CourseStatusListParams } from 'src/app/services/api-service/courses-api.service';
+import { CoursesFacade } from 'src/app/store/courses/courses.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { ICourseStatus } from './model/course-status';
@@ -27,7 +25,7 @@ export class CourseDetailsService {
   constructor(
     private session: SessionFacade,
     private commonService: CommonService,
-    private courseApiService: CoursesApiService
+    private courseApiService: CoursesFacade
   ) {}
   formatDuration(seconds: number): string {
     const hours = Math.floor(seconds / 3600);

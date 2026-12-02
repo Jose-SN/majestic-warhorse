@@ -13,7 +13,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PostLoginWorkflowService } from 'src/app/core/auth/post-login-workflow.service';
 import { UserOrganizationEntry } from 'src/app/models/organization-picker.model';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
@@ -68,7 +68,7 @@ export class OrgPickerComponent implements OnInit {
   constructor(
     private iam: IamFacade,
     private postLoginWorkflow: PostLoginWorkflowService,
-    private authService: AuthService,
+    private logoutService: LogoutService,
     private commonService: CommonService,
     private router: Router,
     private route: ActivatedRoute,
@@ -77,7 +77,7 @@ export class OrgPickerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    if (!this.authService.isLoggedIn()) {
+    if (!this.session.isAuthenticated()) {
       this.router.navigate(['/login']);
       return;
     }
@@ -288,7 +288,7 @@ export class OrgPickerComponent implements OnInit {
 
   backToLogin(event: Event): void {
     event.preventDefault();
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
 
   cancelSwitch(): void {

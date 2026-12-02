@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Subject, takeUntil } from 'rxjs';
-import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
 import {
@@ -36,7 +35,6 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
 
   constructor(
     private session: SessionFacade,
-    private authService: AuthService,
     public commonService: CommonService,
     private dashboardService: DashboardService,
     private approveTeacherService: ApproveTeacherService,

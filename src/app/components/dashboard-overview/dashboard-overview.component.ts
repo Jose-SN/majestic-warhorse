@@ -17,8 +17,7 @@ import { ICourseList } from 'src/app/pages/courses/modal/course-list';
 import { DashboardService } from 'src/app/pages/dashboard/dashboard.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
-import { AuthService } from 'src/app/services/api-service/auth.service';
-import { FavoritesApiService } from 'src/app/services/api-service/favorites-api.service';
+import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CourseDetailsService } from 'src/app/pages/course-details/course-details.service';
 import { StarRatingModule } from 'angular-star-rating';
@@ -93,12 +92,11 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
   constructor(
     private session: SessionFacade,
     private courseUploadService: CourseUploadService,
-    private authService: AuthService,
     public commonService: CommonService,
     public dashboardService: DashboardService,
     private datePipe: DatePipe,
     private courseDetailsService: CourseDetailsService,
-    private favoritesApiService: FavoritesApiService,
+    private favoritesApiService: FavoritesFacade,
     private router: Router,
     private demoModeService: DemoModeService,
     private brandingService: BrandingService,

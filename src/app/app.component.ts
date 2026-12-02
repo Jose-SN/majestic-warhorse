@@ -9,7 +9,7 @@ import { COMPONENT_NAME } from './constants/popup-constants';
 import { FileViwerComponent } from './components/file-viwer/file-viwer.component';
 import { AssignTeachersComponent } from './components/assign-teachers/assign-teachers.component';
 import { AppContextService } from './core/app-context.service';
-import { AuthService } from './services/api-service/auth.service';
+import { SessionFacade } from './store/session/session.facade';
 import { DashboardService } from './pages/dashboard/dashboard.service';
 import {
   HealthCheckService,
@@ -42,7 +42,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private commonService: CommonService,
     private appContext: AppContextService,
-    private authService: AuthService,
+    private session: SessionFacade,
     private dashboardService: DashboardService,
     private healthCheckService: HealthCheckService,
     private brandingService: BrandingService,
@@ -83,7 +83,7 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.closeModel();
       });
-    if (this.authService.isLoggedIn()) {
+    if (this.session.isAuthenticated()) {
       this.dashboardService.getAllUsers();
     }
   }

@@ -3,7 +3,7 @@ import { Router, RouterModule } from '@angular/router';
 import { interval, Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
-import { UserRoleApiService } from 'src/app/services/api-service/user-role-api.service';
+import { UserRoleFacade } from 'src/app/store/user-role/user-role.facade';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Component({
@@ -29,7 +29,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private commonService: CommonService,
-    private userRoleApi: UserRoleApiService,
+    private userRoleApi: UserRoleFacade,
     private session: SessionFacade
   ) {}
 

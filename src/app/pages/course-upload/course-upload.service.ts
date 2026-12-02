@@ -7,7 +7,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonApiService } from 'src/app/shared/api-service/common-api.service';
-import { CoursesApiService } from 'src/app/services/api-service/courses-api.service';
+import { CoursesFacade } from 'src/app/store/courses/courses.facade';
 import { HttpEventType } from '@angular/common/http';
 import { CoursesService } from '../courses/courses.service';
 
@@ -70,7 +70,7 @@ export class CourseUploadService {
   constructor(
     private session: SessionFacade,
     private commonService: CommonService,
-    private courseApi: CoursesApiService,
+    private courseApi: CoursesFacade,
     private commonApiService: CommonApiService,
     private coursesService: CoursesService
   ) {}

@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { CoursesService } from './courses.service';
 import { Subject, takeUntil } from 'rxjs';
 import { ICourseList } from './modal/course-list';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
@@ -33,7 +33,7 @@ export class CoursesComponent implements OnInit, OnDestroy {
   readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
   constructor(
     private coursesService: CoursesService,
-    private authService: AuthService,
+    private logoutService: LogoutService,
     private commonService: CommonService,
     private dashboardService: DashboardService,
     private courseDetailsService: CourseDetailsService,
@@ -72,7 +72,7 @@ export class CoursesComponent implements OnInit, OnDestroy {
     });
   }
   logOut() {
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
   navigateToCourseUpload(): void {
     void this.router.navigate([DASHBOARD_NAV_ROUTES.courseUpload]);

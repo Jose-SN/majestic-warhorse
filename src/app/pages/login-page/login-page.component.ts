@@ -9,7 +9,6 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { LoginService } from './login.service';
-import { AuthService } from 'src/app/services/api-service/auth.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { OAuthService } from 'src/app/core/auth/oauth.service';
@@ -37,7 +36,6 @@ export class LoginPageComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private loginService: LoginService,
     private router: Router,
-    private authService: AuthService,
     private oauthService: OAuthService,
     private commonService: CommonService,
     private brandingService: BrandingService
@@ -51,7 +49,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
       email: ['', Validators.required],
       password: ['', Validators.required],
     });
-    if (this.authService.isLoggedIn()) {
+    if (this.session.isAuthenticated()) {
       if (this.session.needsOrgPicker()) {
         this.router.navigate(['/org-picker']);
       } else {

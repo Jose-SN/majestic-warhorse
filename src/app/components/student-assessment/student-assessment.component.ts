@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, OnChanges, Simpl
 import { FormsModule } from '@angular/forms';
 
 import { Subject, takeUntil } from 'rxjs';
-import { QuestionnaireApiService } from 'src/app/services/api-service/questionnaire-api.service';
+import { QuestionnaireFacade } from 'src/app/store/questionnaire/questionnaire.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ConfirmationPopupService } from 'src/app/shared/confirmation-popup/confirmation-popup.service';
 import { IQuestion } from 'src/app/pages/questionnaire/model/question.model';
@@ -56,7 +56,7 @@ export class StudentAssessmentComponent implements OnInit, OnChanges, OnDestroy 
   readonly awaitingReviewAfterRetry = signal(false);
 
   constructor(
-    private questionnaireApiService: QuestionnaireApiService,
+    private questionnaireApiService: QuestionnaireFacade,
     public commonService: CommonService,
     private confirmationPopupService: ConfirmationPopupService
   ) {}
