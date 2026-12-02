@@ -4,7 +4,6 @@ import { UserModel } from '../login-page/model/user-model';
 import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
-import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { Subject, takeUntil } from 'rxjs';
@@ -15,7 +14,7 @@ import {
 
 @Component({
   selector: 'app-student-teacher-assign-list',
-  imports: [CommonSearchProfileComponent, SearchFilterPipe],
+  imports: [SearchFilterPipe],
   templateUrl: './student-teacher-assign-list.component.html',
   styleUrl: './student-teacher-assign-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

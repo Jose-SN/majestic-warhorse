@@ -21,7 +21,6 @@ import { ClickEvent, StarRatingModule } from 'angular-star-rating';
 import { Subject, takeUntil } from 'rxjs';
 import { ICourseStatus } from './model/course-status';
 import { IAttachmentObjectInfo } from '../course-upload/model/file-object-info';
-import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { VideoDurationService } from 'src/app/shared/services/video-duration.service';
@@ -53,7 +52,6 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
     CommonModule,
     VideoPlayerComponent,
     StarRatingModule,
-    CommonSearchProfileComponent,
     QuestionnaireComponent,
     AssessmentAnswersComponent,
     StudentAssessmentComponent,

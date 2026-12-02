@@ -14,7 +14,6 @@ import { CourseDetailsService } from '../course-details/course-details.service';
 import { Router } from '@angular/router';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { UserModel } from '../login-page/model/user-model';
-import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { StarRatingModule } from 'angular-star-rating';
 
@@ -23,7 +22,6 @@ import { StarRatingModule } from 'angular-star-rating';
   imports: [
     FormsModule,
     CommonModule,
-    CommonSearchProfileComponent,
     SearchFilterPipe,
     StarRatingModule,
   ],
