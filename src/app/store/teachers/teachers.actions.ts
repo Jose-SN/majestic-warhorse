@@ -6,7 +6,7 @@ export const TeachersActions = createActionGroup({
   source: 'Teachers',
   events: {
     'Load Teachers': props<{ params: TeacherListParams }>(),
-    'Load Teachers Success': props<{ response: PaginatedResponse<RosterRow> }>(),
+    'Load Teachers Success': props<{ key: string; response: PaginatedResponse<RosterRow> }>(),
     'Load Teachers Failure': props<{ error: string }>(),
 
     'Save Teacher': props<{ payload: TeacherSavePayload }>(),

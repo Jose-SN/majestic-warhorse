@@ -11,9 +11,11 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Subject, skip, takeUntil } from 'rxjs';
+import { Subject, combineLatest, skip, takeUntil } from 'rxjs';
 import { CourseUploadService } from 'src/app/pages/course-upload/course-upload.service';
 import { ICourseList } from 'src/app/pages/courses/modal/course-list';
+import { ICourseStatus } from 'src/app/pages/course-details/model/course-status';
+import { CoursesFacade } from 'src/app/store/courses/courses.facade';
 import { DashboardService } from 'src/app/pages/dashboard/dashboard.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
@@ -43,6 +45,8 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
   public isMobileNav = false;
   public activePanel: string = '';
   public courseLists: ICourseList[] = [];
+  /** Latest status list from the store, used to resolve per-course status. */
+  private courseStatusList: ICourseStatus[] = [];
   public favoriteCourses: ICourseList[] = [];
   public favoriteSectionExpanded = true;
   public loginedUserInfo: UserModel = {} as UserModel;
@@ -80,7 +84,6 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
   ];
 
   public dashboardOverview: any = { coursesUploaded: 0 };
-  public coursesLoading = false;
   public coursesLoaded = false;
   public coursesContentLoading = false;
   public searchText = '';
@@ -92,6 +95,7 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
   constructor(
     private session: SessionFacade,
     private courseUploadService: CourseUploadService,
+    private coursesApi: CoursesFacade,
     public commonService: CommonService,
     public dashboardService: DashboardService,
     private datePipe: DatePipe,
@@ -124,7 +128,9 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
     this.demoModeService.demoMode$.pipe(skip(1), takeUntil(this.destroy$)).subscribe((isDemo) => {
       this.refreshDashboardView();
       if (!isDemo) {
-        void this.fetchCourseList();
+        // Re-dispatch so leaving demo refreshes live data; the store
+        // subscription below re-enriches the view when it lands.
+        this.coursesApi.loadCourses();
       } else {
         this.setCoursesContentLoading(false);
       }
@@ -145,11 +151,10 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
       this.setCoursesContentLoading(true);
     }
 
+    // Course list + status are loaded into the store on app load
+    // (AppComponent); read them from the store rather than fetching here.
+    this.subscribeToStoreCourses();
     await this.fetchDashboardOverview();
-    await this.courseDetailsService.getCourseStatusList(
-      this.courseDetailsService.getOrganizationStatusQuery()
-    );
-    await this.fetchCourseList();
     this.fetchFavoriteCourses();
     this.fetchReadingFiles();
     this.loginedUserInfo = this.commonService.loginedUserInfo ?? {};
@@ -692,7 +697,8 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
       createdBy?.email?.split('@')[0] ||
       '';
     const statusLevel =
-      course.courseStatusLevel || this.courseDetailsService.resolveCourseStatusLevel(course);
+      course.courseStatusLevel ||
+      this.courseDetailsService.resolveCourseStatusLevel(course, this.courseStatusList);
 
     return {
       id: course.id,
@@ -820,57 +826,74 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
     this.readingFiles = [];
   }
 
-  async fetchCourseList() {
-    if (this.demoModeService.isDemoMode) {
-      return;
-    }
-
-    this.setCoursesContentLoading(true);
-    try {
-      this.courseLists = await this.courseUploadService.fetchUploadedCourses();
-      this.courseLists.forEach((course) => {
-        let averageRating = 0;
-        let completedLessonCount = 0;
-        course.chapterDetails?.forEach((chapterDetails, index) => {
-          const chapterCompleted = chapterDetails.fileDetails?.every((fileDetails) =>
-            this.courseDetailsService.courseStatusList.find(
-              (courseStatus) =>
-                courseStatus.parentId === fileDetails.id && +courseStatus.percentage === 100
-            )
-          );
-          const rating = chapterDetails.fileDetails?.reduce((accumulator, current) => {
-            const selectedRating = this.courseDetailsService.courseStatusList.find(
-              (courseStatus) =>
-                courseStatus.createdBy === this.commonService.loginedUserInfo.id &&
-                courseStatus.parentId === current.parentId
-            );
-            return selectedRating?.rating || accumulator;
-          }, 0);
-          if (rating) {
-            averageRating =
-              averageRating +
-              Math.round(((rating || 0) / (chapterDetails.fileDetails?.length || 1)) * 100) / 100;
-          }
-          if (chapterCompleted) {
-            completedLessonCount = (completedLessonCount || 0) + 1;
-          }
-          if (index + 1 === (course.chapterDetails?.length || 0)) {
-            course.chapterCompletedCount = completedLessonCount || 0;
-            course.completionPercent = `${(completedLessonCount / (course.chapterDetails?.length || 1)) * 100}%`;
-            course.averageRating = averageRating;
-          }
-        });
+  /**
+   * React to the courses store: re-derive the view model whenever the course
+   * list or status list changes. Replaces the former imperative fetch — loads
+   * are dispatched once on app load (AppComponent).
+   */
+  private subscribeToStoreCourses(): void {
+    combineLatest([this.coursesApi.courses$, this.coursesApi.courseStatusList$])
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(([courses, statusList]) => {
+        if (this.demoModeService.isDemoMode) {
+          return;
+        }
+        this.courseStatusList = statusList;
+        this.courseLists = this.enrichCourses(courses, statusList);
+        this.mergeLiveData();
+        this.cdr.markForCheck();
       });
-      this.mergeLiveData();
-    } catch {
-      this.courseLists = [];
-      this.mergeLiveData();
-    } finally {
-      this.coursesLoading = false;
-      this.coursesLoaded = true;
-      this.setCoursesContentLoading(false);
+
+    this.coursesApi.loadingCourses$.pipe(takeUntil(this.destroy$)).subscribe((loading) => {
+      this.setCoursesContentLoading(loading);
+      if (!loading) {
+        this.coursesLoaded = true;
+      }
       this.cdr.markForCheck();
-    }
+    });
+  }
+
+  /**
+   * Derive per-course completion and rating from the status list, returning new
+   * course objects. Course objects from the store are frozen, so this never
+   * mutates them in place.
+   */
+  private enrichCourses(courses: ICourseList[], statusList: ICourseStatus[]): ICourseList[] {
+    const userId = this.commonService.loginedUserInfo?.id;
+    return courses.map((course) => {
+      let averageRating = 0;
+      let completedLessonCount = 0;
+      course.chapterDetails?.forEach((chapterDetails) => {
+        const chapterCompleted = chapterDetails.fileDetails?.every((fileDetails) =>
+          statusList.find(
+            (courseStatus) =>
+              courseStatus.parentId === fileDetails.id && +courseStatus.percentage === 100
+          )
+        );
+        const rating = chapterDetails.fileDetails?.reduce((accumulator, current) => {
+          const selectedRating = statusList.find(
+            (courseStatus) =>
+              courseStatus.createdBy === userId && courseStatus.parentId === current.parentId
+          );
+          return selectedRating?.rating || accumulator;
+        }, 0);
+        if (rating) {
+          averageRating =
+            averageRating +
+            Math.round(((rating || 0) / (chapterDetails.fileDetails?.length || 1)) * 100) / 100;
+        }
+        if (chapterCompleted) {
+          completedLessonCount = (completedLessonCount || 0) + 1;
+        }
+      });
+      const chapterCount = course.chapterDetails?.length || 0;
+      return {
+        ...course,
+        chapterCompletedCount: completedLessonCount || 0,
+        completionPercent: `${(completedLessonCount / (chapterCount || 1)) * 100}%`,
+        averageRating,
+      };
+    });
   }
 
   private setCoursesContentLoading(loading: boolean): void {

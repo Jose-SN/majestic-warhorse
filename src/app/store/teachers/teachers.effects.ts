@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, map, of, switchMap } from 'rxjs';
+import { catchError, exhaustMap, map, mergeMap, of } from 'rxjs';
 import { TeachersApiService } from 'src/app/services/api-service/teachers-api.service';
 import { getErrorMessage } from 'src/app/store/iam/iam.utils';
+import { rosterKey } from 'src/app/store/shared/roster.util';
 import { TeachersActions } from './teachers.actions';
 
 @Injectable()
@@ -13,9 +14,14 @@ export class TeachersEffects {
   loadTeachers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TeachersActions.loadTeachers),
-      switchMap(({ params }) =>
+      mergeMap(({ params }) =>
         this.teachersApi.getTeachers(params).pipe(
-          map((response) => TeachersActions.loadTeachersSuccess({ response })),
+          map((response) =>
+            TeachersActions.loadTeachersSuccess({
+              key: rosterKey(params.organization_id, params.status),
+              response,
+            })
+          ),
           catchError((error) =>
             of(TeachersActions.loadTeachersFailure({ error: getErrorMessage(error) }))
           )

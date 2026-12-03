@@ -70,7 +70,7 @@ export class CourseDetailsService {
               message: 'Course rating saved',
               messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
             });
-            void this.getCourseStatusList();
+            void this.getCourseStatusList(undefined, true);
           },
           error: (error) => {
             resolve(error);
@@ -134,7 +134,7 @@ export class CourseDetailsService {
               messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
             });
           }
-          void this.getCourseStatusList();
+          void this.getCourseStatusList(undefined, true);
         },
         error: (error) => {
           resolve(error)
@@ -146,11 +146,18 @@ export class CourseDetailsService {
       });
     })
   }
-  async getCourseStatusList(params?: CourseStatusListParams) {
+  /**
+   * Load the course status list (cached in the store). After saving or updating
+   * a status the caller passes `forceReload` so the stale cache is refreshed.
+   */
+  async getCourseStatusList(params?: CourseStatusListParams, forceReload = false) {
     if (params) {
       this.lastStatusQuery = params;
     }
-    this.courseStatusList = await this.courseApiService.getCourseStatusList(this.lastStatusQuery);
+    this.courseStatusList = await this.courseApiService.getCourseStatusList(
+      this.lastStatusQuery,
+      forceReload
+    );
     this.reconfigureStatus$.next(true);
   }
 

@@ -44,11 +44,17 @@ export class PostLoginWorkflowService {
 
     if (loginType === 'organization') {
       this.persistOrganizationSession(jwt, profile, authProvider);
-      await this.brandingService.reloadForOrganization();
-      await this.iam.loadUsers().then((users) => {
-        this.commonService.allUsersList = users || [];
-      }).catch(() => {});
+      // Enter the dashboard immediately. Branding and the user list are not
+      // required to render it, so load them in the background — a slow or
+      // unanswered request here must not block navigation.
       this.router.navigate(['/dashboard']);
+      void this.brandingService.reloadForOrganization();
+      void this.iam
+        .loadUsers()
+        .then((users) => {
+          this.commonService.allUsersList = users || [];
+        })
+        .catch(() => {});
       return;
     }
 

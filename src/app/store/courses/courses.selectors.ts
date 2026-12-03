@@ -8,6 +8,10 @@ export const selectCourseStatusList = createSelector(
   selectCoursesState,
   (state) => state.courseStatusList
 );
+export const selectCourseStatusLoaded = createSelector(
+  selectCoursesState,
+  (state) => state.statusLoaded
+);
 export const selectLoadingCourses = createSelector(
   selectCoursesState,
   (state) => state.loadingCourses

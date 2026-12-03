@@ -7,8 +7,8 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { ICourseList } from '../courses/modal/course-list';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { AssignTeacherService } from 'src/app/components/assign-teachers/assign-teacher.service';
 import { RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
+import { TeacherStudentMapFacade } from 'src/app/store/teacher-student-map/teacher-student-map.facade';
 import { isActiveStatus } from 'src/app/models/user-status.model';
 
 @Injectable({
@@ -41,8 +41,8 @@ export class DashboardService {
     private iam: IamFacade,
     private commonService: CommonService,
     private http: HttpClient,
-    private assignTeacherService: AssignTeacherService,
-    private rosterDisplay: RosterDisplayService
+    private rosterDisplay: RosterDisplayService,
+    private teacherStudentMapFacade: TeacherStudentMapFacade
   ) {}
   async getAllUsers() {
     this.commonService.alluserList = await this.iam.loadUsers();
@@ -75,13 +75,13 @@ export class DashboardService {
         this.rosterDisplay.loadTeachers(orgId, 'active'),
         // Empty status loads full org roster so join dates include pending + active
         this.rosterDisplay.loadStudents(orgId, ''),
-        lastValueFrom(this.assignTeacherService.getAllTeacherStudentRelationships()).catch(() => ({ data: [] })),
+        // Teacher↔student mapping from the store (deduped); used to count assigned vs unassigned.
+        this.teacherStudentMapFacade.loadRelationships().catch(() => []),
       ]);
 
       const students = allStudents.filter((student) => isActiveStatus(student.status));
 
-      const relationships = (relationshipsResponse as any)?.data ?? relationshipsResponse ?? [];
-      const relList = Array.isArray(relationships) ? relationships : [];
+      const relList = Array.isArray(relationshipsResponse) ? relationshipsResponse : [];
 
       const assignedStudentIds = new Set<string>();
       const assignedTeacherIds = new Set<string>();
