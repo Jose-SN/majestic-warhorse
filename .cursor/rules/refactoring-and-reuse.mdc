@@ -1,0 +1,31 @@
+---
+description: Safe refactoring workflow and code reuse / DRY
+alwaysApply: true
+---
+
+# Refactoring and reuse
+
+## Before editing
+
+1. Discover existing behavior, callers, and tests. For a frontend feature, inspect the component, template, styles, interactions, state, services, and spec — not only the store/effects module.
+2. Add a characterization test before changing risky or poorly covered logic.
+3. Check installed dependency versions once; use version-compatible patterns.
+4. For runtime data entering the area, identify the trust boundary and its validator (see `typescript.mdc`).
+
+## During change
+
+- Incremental, focused diffs. Boy-scout fixes only when directly related. Do not combine unrelated refactors with feature or fix work.
+- Canonical replacement before removal: migrate consumers, validate, then delete the legacy path. No permanent old + new + wrapper architecture.
+- Preserve public contracts and persistent identifiers unless a migration is planned.
+- When behavior, architecture, or integrations change meaningfully, update the owning module's `README.md` / docs in the same change; remove docs that no longer match.
+
+## Reuse / DRY
+
+- Search before creating a helper, type, validator, or component.
+- Feature-specific code stays with the feature. Promote to `core/`, `shared/`, or a shared library only when genuinely cross-cutting and stable. Do not use `shared/` as a dumping ground.
+- No new generic `utils.ts` / `helpers.ts` / `common.ts` unless the file has one cohesive, descriptively named responsibility.
+- Extract on genuine third repetition or a clear cross-cutting need, not on identical-looking one-offs. Share semantics and behavior, not syntax.
+
+## Validation
+
+Validate narrowly first (`npm run lint`, a focused `ng test --include=…`, `npm run build`), then broader gates before calling it done. Report out-of-scope improvements instead of silently expanding scope.

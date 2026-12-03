@@ -1,0 +1,42 @@
+---
+description: Naming, secrets, dependency direction, errors, and dependency policy
+alwaysApply: true
+---
+
+# Core engineering
+
+Improve the codebase, not the abstraction count. Change existing code only for a concrete reason (correctness, security, data integrity, deprecation, duplication, boundary violation, testing blocker, accessibility, or explicit request). No speculative abstractions (`BaseService`, `GenericCrud`, `UniversalMapper`).
+
+## Naming
+
+- Files and folders: `kebab-case`, with Angular suffixes (`*.component.ts`, `*.service.ts`, `*.effects.ts`, `*.reducer.ts`, `*.facade.ts`, `*.guard.ts`, `*.pipe.ts`, `*.directive.ts`). A component gets its own folder when it has a template/styles/spec.
+- Identifiers: `camelCase` for functions and variables; `PascalCase` for classes, types, interfaces, enums; `SCREAMING_SNAKE` for true constants; `PascalCase` for namespace-like const objects such as NgRx action groups (`IamAuthActions`).
+
+## Dependency direction
+
+One direction only, no cycles through barrels:
+
+```
+pages / components → facade → store → effect → *-api.service → API / Supabase
+```
+
+- `core/` and `shared/` provide primitives; they do not import `pages/` or feature components.
+- `services/api-service/` is called only from effects (see the state rule).
+- When mobile is added, web and mobile never import each other.
+
+## Secrets and config
+
+- API endpoints live in `src/environments/` (`environment.ts` / `environment.prod.ts`), not in services. The Supabase anon key there is the public client key by design; it is not a secret.
+- Real secrets never go in source, logs, the client bundle, `wrangler.jsonc`, or CI output. Cloudflare secrets via `wrangler secret`; CI secrets via encrypted GitHub secrets.
+- Ask before adding a dependency, changing auth/session/PII behavior, or editing production config.
+
+## Errors and resilience
+
+- Typed domain errors at boundaries, not raw string throws. Never swallow a meaningful error.
+- User-facing messages stay safe: no stack traces, secrets, or provider internals.
+- Degrade gracefully and preserve user state on recoverable failures. Retries (where used) are bounded and honor `Retry-After`; do not retry permanent validation or auth failures.
+
+## Dependencies
+
+- Package manager is npm with a single `package-lock.json`. No competing lockfiles or formatters (Prettier via `npm run prettier` owns formatting; ESLint owns correctness).
+- No unrelated major upgrades; don't add a dependency if the stack already solves the problem; verify consumers before removing one.

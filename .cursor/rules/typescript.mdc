@@ -1,0 +1,34 @@
+---
+description: TypeScript strictness and typing conventions
+globs: src/**/*.ts
+---
+
+# TypeScript
+
+`tsconfig` runs `strict: true` with Angular strict templates and injection. Match the existing style of the file you edit; do not do repo-wide strictness migrations (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, …) during ordinary tasks.
+
+## Required practices
+
+- Precise public API types. Treat untrusted runtime values as `unknown` until validated.
+- Discriminated unions and exhaustive `switch` where they prevent invalid states.
+- Typed domain errors — no raw string throws at boundaries.
+- Type-only imports inline: `import { Store, type Action } from '@ngrx/store'`.
+
+## Control flow
+
+Prefer early returns and guard clauses over nested `if`/`else`. Exit the invalid path first so the body is the happy path at one indentation level. Single-line guards may omit braces (`if (!item) return false;`); braces required otherwise. Flatten nested RxJS `switchMap`/`exhaustMap` the same way — register the listener, keep each helper one step with an early skip (`filter`, `return EMPTY`), not a pipe nested in a pipe.
+
+## Runtime validation
+
+TypeScript is compile-time only. Validate data from untrusted sources at the trust boundary before trusting it:
+
+- **UI inputs** → Angular typed reactive forms + `Validators.*`. The server stays authoritative for API bodies.
+- **`sessionStorage` / `localStorage`, route and deep-link params, Supabase responses, imported JSON** → validate and sanitize before assigning to state; fail gracefully when cached data predates the current shape.
+
+Do not cast unverified external data with `value as SomeType`.
+
+## Avoid
+
+- `any`, unsafe/double assertions, broad `!`, `@ts-ignore`, `@ts-nocheck`, broad lint suppressions.
+- Unrelated strictness migrations during normal work.
+- Duplicate runtime validation for a contract an Angular form already owns.

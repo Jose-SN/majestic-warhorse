@@ -1,0 +1,40 @@
+---
+description: Signals, NgRx, and RxJS hygiene (the mandatory call path lives in CLAUDE.md)
+globs: src/**/*.ts
+---
+
+# Angular state & RxJS
+
+The mandatory one-direction call path (`component → facade → store → effect → *-api.service → API`) and the layer permissions are in `CLAUDE.md`. The `store/iam/` slice is the reference. This rule adds the hygiene around it.
+
+Editing a facade, reducer, effect, or service is not a complete change on its own. Also inspect the components, templates, interactions, and specs that consume the state.
+
+## Signals
+
+- Local synchronous UI state → `signal()`; derived state → `computed()`. Do not duplicate state across a signal and a field.
+- `effect()` only for genuine side effects (DOM, non-reactive interop). Never use `effect()` as state-propagation machinery — use `computed()`.
+- Don't replace working RxJS with signals just because signals are newer. Existing `@Input()`/`@Output()`/`ngOnChanges` in untouched files are fine until the file is substantially changed.
+
+## RxJS — preserve operator semantics
+
+Don't swap these by habit or because another file used a different one; they encode intent:
+
+| Operator | Semantics |
+| --- | --- |
+| `switchMap` | Cancel in-flight; latest wins (search, typeahead) |
+| `exhaustMap` | Ignore while in-flight (submit, duplicate clicks) |
+| `concatMap` | Ordered queue, no overlap |
+| `mergeMap` | Concurrent independent work (bound concurrency when needed) |
+
+Keep RxJS for HTTP orchestration, cancellation, debounce/throttle, sockets, retries/timeouts, and complex async. Use `toSignal()` / `toObservable()` at the boundary instead of manual subscribe→signal plumbing. Clean up component subscriptions with `takeUntilDestroyed()`.
+
+## NgRx
+
+- Reducers stay pure; no side effects, no derived duplication — let selectors derive.
+- Thin effect registration at the top (`createEffect(() => this.actions$.pipe(...))`); named callbacks or private methods below with early exits. Never pass an unbound method ref (`createEffect(this.loadX)` loses `this`).
+- Use `@ngrx/entity` only when entity-style state is genuinely useful.
+- Do not introduce `@ngrx/signals` / SignalStore, ComponentStore, or `@ngrx/router-store` without a concrete architectural reason and intentional dependency adoption.
+
+## One source of truth
+
+Do not keep competing copies of the same state across NgRx, signals, RxJS subjects, and services. Before putting server data into long-lived client state, decide its ownership, lifetime, freshness, invalidation, and whether multiple consumers genuinely need to share it.

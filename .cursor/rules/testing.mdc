@@ -1,0 +1,23 @@
+---
+description: Testing standards — Karma/Jasmine, colocated specs, behavior coverage
+globs: src/**/*.spec.ts
+---
+
+# Testing
+
+Runner is Karma + Jasmine via `ng test` (Chrome, karma-chrome-launcher). Run one spec by narrowing: `ng test --include='src/app/store/iam/iam.reducer.spec.ts'` (or Jasmine `fdescribe`/`fit` locally — never commit a focused spec; it silently drops the rest of the suite). Colocate `*.spec.ts` next to the file it covers.
+
+## What to cover
+
+Ship tests with non-trivial changes. Coverage is diagnostic, not the goal; focus on branches and the paths that break.
+
+- **NgRx:** test reducers as pure input → state (every `on` branch), selectors, and facade/effect behavior through public APIs. `store/iam/iam.reducer.spec.ts` is the existing example to follow.
+- **Components:** cover real behavior — user interactions (click, type, submit, focus), template bindings, and loading / error / empty states. `expect(component).toBeTruthy()` alone is not coverage.
+- **Guards, interceptors, pipes, and shared services** that hold logic get direct specs.
+
+## How
+
+- AAA structure; test names describe behavior, not implementation.
+- Deterministic: no arbitrary `setTimeout`/sleeps and no real network. Use `HttpTestingController`, fake async, or marble tests for RxJS timing.
+- Do not assert on raw secrets, tokens, or full PII payloads.
+- Prefer testing a facade's observable/promise result over reaching into `Store` internals.

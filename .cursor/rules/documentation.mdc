@@ -1,0 +1,30 @@
+---
+description: JSDoc, feature README/Markdown docs, and Last verified dates
+alwaysApply: false
+---
+
+# Documentation
+
+Types are the source of truth. Documentation adds value where types alone are not enough. Explain why and the contract, not the syntax.
+
+## JSDoc (in code)
+
+Use it for exported/public APIs and shared abstractions, non-obvious services, domain rules, and security or side-effect constraints. Do not mechanically document every property, signal, constructor, or trivial private helper. Remove stale comments when behavior changes.
+
+## Feature Markdown
+
+A feature with non-obvious business rules, architecture, data flow, or integrations gets a concise `README.md` at its module/feature root under `src/app/…`. Cross-feature architecture goes under `docs/`. Do not duplicate types or source into Markdown — link to the canonical source. Trivial CRUD surfaces and single components do not need one.
+
+Update or remove docs in the same change when meaningful behavior or architecture changes; stale docs must not sit beside the new implementation. `docs/adminplease-reference/` is read-only reference material from another project — do not treat it as this repo's docs.
+
+## Last verified date
+
+When you create or meaningfully edit a module/feature `README.md`, stamp the current date right after the title:
+
+```markdown
+# Module name
+
+Last verified: YYYY-MM-DD.
+```
+
+Add it on line 3 if missing; otherwise update only the date. Use today's date in ISO form.
