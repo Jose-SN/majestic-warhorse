@@ -169,34 +169,38 @@ export class CoursesService {
       return [];
     }
     const userId = this.commonService.loginedUserInfo?.id;
-    courseLists.forEach((course) => {
-      let completedLessonCount = 0;
+    const statusList = this.courseDetailsService.courseStatusList;
+    // Build new course objects rather than mutating in place: these come from
+    // the (frozen) courses store, so assigning onto them throws.
+    return courseLists.map((course) => {
       const chapters = course.chapterDetails ?? [];
-      chapters.forEach((chapterDetails, index) => {
-        const chapterCompleted = chapterDetails.fileDetails?.every((fileDetails) => {
-          return this.courseDetailsService.courseStatusList.find(
+      if (!chapters.length) {
+        return course;
+      }
+      let completedLessonCount = 0;
+      chapters.forEach((chapterDetails) => {
+        const chapterCompleted = chapterDetails.fileDetails?.every((fileDetails) =>
+          statusList.find(
             (courseStatus) =>
               courseStatus.parentId === fileDetails.id &&
               +courseStatus.percentage === 100 &&
               (!userId || courseStatus.createdBy === userId)
-          );
-        });
+          )
+        );
         if (chapterCompleted) {
-          completedLessonCount = (completedLessonCount || 0) + 1;
-        }
-        if (index + 1 === chapters.length) {
-          course.chapterCompletedCount = completedLessonCount || 0;
-          course.courseStatusLevel = this.courseDetailsService.resolveCourseStatusLevel(
-            course,
-            this.courseDetailsService.courseStatusList,
-            userId
-          );
-          course.completionPercent = chapters.length
-            ? `${Math.round((completedLessonCount / chapters.length) * 100)}%`
-            : '0%';
+          completedLessonCount += 1;
         }
       });
+      return {
+        ...course,
+        chapterCompletedCount: completedLessonCount,
+        courseStatusLevel: this.courseDetailsService.resolveCourseStatusLevel(
+          course,
+          statusList,
+          userId
+        ),
+        completionPercent: `${Math.round((completedLessonCount / chapters.length) * 100)}%`,
+      };
     });
-    return courseLists;
   }
 }
