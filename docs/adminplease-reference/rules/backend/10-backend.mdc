@@ -1,0 +1,67 @@
+---
+description: Encore.ts backend conventions — APIs, auth, services, jobs, and provider boundaries
+globs: backend/**/*.ts
+---
+
+# Backend (Encore.ts 1.57+)
+
+## Structure
+
+- Service root: `backend/services/<group>/<name>/encore.service.ts`.
+- Explicit Request/Response types on every API; validate at the appropriate trust boundary (see Validation below).
+- Prisma via singleton `shared/database`; schema at `shared/prisma/schema/`.
+- Local Prisma: `DATABASE_URL="$(encore db conn-uri adminplease-dev)"` when Encore is running.
+
+## Framework primitives (use Encore's)
+
+- Auth: `encore.dev/auth` handlers — endpoints declare auth; don't re-parse tokens.
+- Scheduled work: prefer GCP Cloud Scheduler (OpenTofu-owned) → OIDC-authenticated HTTP endpoint or Pub/Sub → Encore handler/subscriber. Encore `encore.dev/cron` only when concretely justified — see `backend/13-jobs-integrations.mdc`.
+- Pub/Sub: `encore.dev/pubsub` topics/subscriptions (`*.topic.ts`, `*.subscription.ts`); tolerate duplicates; DB outbox + reconciliation for must-not-lose publishes.
+- Storage: `encore.dev/storage/objects` buckets; isolate raw `@google-cloud/*` in `shared/` adapters.
+- Secrets: `encore.dev/config` / Encore secrets — never hardcode.
+- Caching/Coordination: Redis via singleton `shared/utils/redis` for hot-path coordination (session cache, auth role/permission cache, distributed leases, rate limiting, external asset cache). Do not cache relational CRUD entities (status, task, profile) in Redis; rely on PostgreSQL ACID queries + WebSocket live change events + client in-memory stores.
+
+## HTTP cross-cutting (required when adding `api()`)
+
+Colocate with the datatype; boot-import rate-limit + metrics from `services/api/resource-limits.ts`. Full gate: `backend/15-http-cross-cutting`.
+
+| Concern | File | Notes |
+| --- | --- | --- |
+| Rate limit | `*.rate-limit.ts` | `defineRateLimit` reject mode. Default 100/60s. Fail closed. |
+| Metrics | `*-encore-metrics.ts` | `createResourceOperationMetrics`; same `resource` as the limiter. |
+| Permissions | `permissions-*.ts` | Catalog on import. Do not register the denylist middleware on `encore.service.ts` unless asked. Shape responses with `permissions.shape*`. |
+| Audit log | `shared/audit` | Auth / encryption / account security events only. `bestEffortAuditWriter`. Not ordinary CRUD. |
+
+## Multi-provider integrations (mail, cloud-storage)
+
+- Provider registry — no domain `if (gmail)` outside adapters.
+- Redis for distributed lease/rate-limit/dedup — no in-memory locks across instances.
+- Webhook secrets: constant-time compare; enforce at boot.
+- Sanitize provider HTML before client render.
+
+## Validation
+
+### Encore API requests (canonical)
+
+Encore native request validation is canonical for all API request contracts:
+
+```text
+Encore API request → Encore native schema validation (encore.dev/validate) → handler/domain logic
+```
+
+- Declare parameters and payload types using TypeScript interfaces and `encore.dev/validate` branded types (e.g. `MinLen`, `MaxLen`, `Min`, `Max`).
+- Encore validates request structure and constraints automatically before the controller handler runs.
+- Do not add external validation layers or parallel validation schemas for standard Encore endpoints.
+
+### Untrusted / Third-Party Runtime Data
+
+For data entering from third-party APIs or unstructured external payloads (e.g. vendor webhooks, attestation responses):
+- Validate payload structure explicitly at the adapter boundary before mapping into trusted internal domain models.
+- Validation does not replace security controls — combine with auth, authorization, tenant isolation, size limits, rate limiting, timeouts, webhook verification, and database constraints. See `backend/12-security-authorization` for authorization vs structural validation.
+
+
+### Commands
+
+`cd backend && npm run typecheck`, `npm run validate:observability`, focused `npm run test -- <file>`, `encore test` when runtime context needed.
+
+Preserve API compatibility unless explicitly requested.

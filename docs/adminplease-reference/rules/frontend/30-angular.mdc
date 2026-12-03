@@ -1,0 +1,63 @@
+---
+description: Angular 21 application conventions — components, routing, public assets, Nx workspace
+globs: frontend/apps/**/*,frontend/libs/**/*
+---
+
+# Angular (21.2.x)
+
+Installed: `@angular/core` 21.2.19, CLI 21.2.19, Nx 22.7.x. Do not use Angular 22-only APIs until upgraded.
+
+## Workspace
+
+- Apps: `frontend/apps/web/`, `frontend/apps/mobile/`.
+- Shared: `frontend/libs/shared-services/`, `frontend/libs/shared-ui/`.
+- Standalone components only; `inject()` for DI; prefix private members with `private`.
+
+## Feature completeness
+
+Inspect the requested UI as a unit: component class, template, styles, interactions (click/type/submit/focus), and colocated spec. Follow the facade into effects when tracing data. A `.ts`-only or store-only pass is not a complete Angular review.
+
+Components call the feature facade only. The facade only selects and dispatches the store. The feature HTTP service is what calls the API, from an effect. Components do not call the backend, `Store`, or a method that loads data. Catalog loads run when the account can load; table loads run when the filter changes. See `frontend/33-angular-state-rxjs`.
+
+## New/rewritten components
+
+- Signal inputs/outputs (`input()`, `output()`, `model()`), local state in `signal()`/`computed()`.
+- `ChangeDetectionStrategy.OnPush` default for new components.
+- Control flow: `@if`/`@for`/`@switch` in new/rewritten templates.
+- Do not mechanically migrate untouched working components.
+
+## `public/` (static copy only)
+
+Paths: `frontend/apps/web/public/`, assets copied into Capacitor builds.
+
+**Allowed:** icons, manifest, robots, stable public fonts/images, `.well-known`.
+
+**Forbidden:** secrets, private runtime config, credentials, private datasets, source files.
+
+Prefer build-managed assets when hashing/optimization matters.
+
+## Styling direction
+
+Tailwind 4 canonical for layout/spacing; PrimeNG 21 for complex controls. Reuse `shared-ui` before new patterns.
+
+**Web (`apps/web`):** no new `*.component.scss`, `::ng-deep`, or `:host-context`. Overlay / PrimeNG CSS belongs in `styles.scss` or `tailwind.css`. Styling/tokens: `frontend/32-angular-tailwind-ui-accessibility`. **Any** new or updated web UI must satisfy the completion gate in `frontend/38-web-wcag-aa-accessibility` (keyboard, theme, VoiceOver-ready semantics, WCAG AA).
+
+## Form validation (canonical)
+
+Angular typed reactive forms (`FormGroup`, `FormControl`) and Angular validators (`Validators.required`, `Validators.maxLength(...)`, custom control validators) are the canonical validation mechanism for all user input and form interactions.
+
+- Integrate validators directly with form controls to manage UI states (`touched`, `dirty`, `invalid`) and accessible error messages.
+- Generated Encore client types guarantee compile-time type safety when submitting form data to backend APIs.
+- Server-side validation (`encore.dev/validate`) acts as the authoritative boundary for API requests.
+
+## Runtime validation & persisted data
+
+For data entering from local storage, native Capacitor bridges, deep links, or imported JSON files:
+- Validate and sanitize input values before assigning to component state.
+- Invalid or outdated persisted values must fail gracefully per existing UX/state-recovery policy — do not crash because old cached data differs from the current format.
+- Do not trust unsafe `value as SomeType` casts for unverified external/persisted data.
+
+
+## Commands
+
+`cd frontend && npm run test`, `npm run build:web`; mobile build when touching `apps/mobile/`.

@@ -1,0 +1,72 @@
+---
+description: Async jobs, Pub/Sub, and external integrations — mail, cloud, email, push
+globs: backend/services/core/mail/**,backend/services/core/cloud-storage/**,backend/services/core/email/**,backend/services/auth/oauth/**,backend/services/platform/jobs/**,backend/shared/mail/**,backend/shared/oauth/**,backend/services/**/*.topic.ts,backend/services/**/*.subscription.ts
+---
+
+# Jobs & Integrations
+
+All async/integration work follows project-wide idempotency, retry, timeout, observability, rate limits, and security rules.
+
+## Pub/Sub (Encore)
+
+- Consumers tolerate duplicates and retries; design idempotent handlers.
+- Publish with DB-durable outbox + cron reconciliation when loss is unacceptable.
+- Message schemas are contracts — evolve compatibly.
+
+## Provider adapters
+
+Mail (`core/mail/`), cloud-storage (`core/cloud-storage/`), transactional email (`core/email/`), OAuth, webhooks: isolate provider SDKs in adapters/registries.
+
+## Notifications
+
+Email, SMS, push: idempotency, retries, quotas, consent, abuse prevention, template ownership, structured logging. Provider accept ≠ delivery confirmation.
+
+## Jobs & crons
+
+Bounded retries → terminal `DEAD`/DLQ state → alert → admin repair. No unbounded loops or silent drops.
+
+## Scheduled work (canonical)
+
+Prefer **GCP Cloud Scheduler managed through OpenTofu** as the default scheduling owner. Schedule definitions, cron expressions, IAM/service identities for scheduler invocation, and Pub/Sub topics/subscriptions used for scheduled delivery belong in OpenTofu (`infrastructure/61-gcp-opentofu-infrastructure.mdc`). Application/business behavior stays in Encore.ts.
+
+**Simple bounded operation:**
+
+```text
+Cloud Scheduler → OIDC-authenticated internal Encore HTTP endpoint → handler/domain logic
+```
+
+**Async / retry-heavy / fan-out / decoupled:**
+
+```text
+Cloud Scheduler → Pub/Sub → Encore subscriber → handler/domain logic
+```
+
+Use Pub/Sub only when asynchronous decoupling, queue-based retry/delivery, fan-out, or processing that may outlive the scheduler HTTP invocation is an actual architectural benefit — not by default.
+
+### Direct HTTP vs Pub/Sub
+
+Prefer **direct authenticated Encore endpoint** when work is short/bounded, synchronous triggering is appropriate, no fan-out is required, and failure/retry behavior stays straightforward.
+
+Prefer **Pub/Sub** when processing should be asynchronous, may fan out, consumers should be decoupled, durable queue semantics help, or multiple consumers/events are involved.
+
+Use the simplest architecture that satisfies reliability requirements.
+
+### Encore Cron policy
+
+Encore `encore.dev/cron` is **not** the default AdminPlease scheduling mechanism. Before introducing it, determine whether Cloud Scheduler + OpenTofu should own the schedule instead. Use Encore Cron only with a concrete documented reason (e.g. a specific Encore-managed deployment requirement) after weighing centralized infrastructure ownership. Do not run the same schedule through both Encore Cron and Cloud Scheduler.
+
+Schedulers trigger application behavior — do not embed business logic in scheduler definitions or schedule payloads.
+
+### Scheduled HTTP security
+
+Cloud Scheduler → Encore endpoints require secure machine-to-machine invocation: GCP/Encore-appropriate authentication (OIDC/service identity), least-privilege IAM, server-side authorization, no publicly trusted secret URL as sole protection, no hard-coded credentials. Scheduler-supplied or client-supplied `accountId` does not establish tenant authorization or ownership.
+
+### Environment ownership
+
+Schedule enablement and expressions may differ across local, test, staging, and production. OpenTofu is the canonical source for environment-specific schedule configuration. Do not hard-code environment-specific scheduler behavior in business logic.
+
+Cross-cutting requirements: idempotency (`core/07-idempotency-rate-limiting.mdc`), retries/timeouts/partial failures (`core/08-resilience-error-handling.mdc`), observability (`core/09-observability-logging.mdc`), cost/resource guardrails (`core/05-system-design-scalability-reliability.mdc`).
+
+## Redis (existing)
+
+Distributed exclusive lease and sliding budget utilities — use for cross-instance coordination; do not add new Redis dependencies without justification.

@@ -1,0 +1,99 @@
+---
+description: Prisma schema and PostgreSQL design — identifiers, constraints, indexing
+globs: backend/shared/prisma/**,backend/shared/database*.ts
+---
+
+# Database Schema
+
+Prisma 7.7 + PostgreSQL. Schema: `backend/shared/prisma/schema/*.prisma`; client output: `shared/prisma/generated/`.
+
+## Ownership split
+
+- Prisma: schema, migrations, application ORM access.
+- PostgreSQL: relational semantics, constraints, locking, isolation, planner, indexes.
+
+Use native PG constraints for critical invariants. Short transactions; no slow external calls inside DB transactions without deliberate design. JSONB is not a relational escape hatch. Parameterized raw SQL only when justified.
+
+## Identifiers
+
+**New** persisted domain entities: UUIDv7 canonical. Storage: `@db.Uuid`; prefer DB-native UUIDv7 generation when PG version supports it, else Prisma/version-compatible generator — no custom roll-your-own.
+
+Do not introduce new CUID/CUID2/UUIDv4/sequential integer domain IDs unless legacy/external compatibility requires.
+
+**Existing** IDs (`uuid()`, `cuid()` on auth tables) — preserve; do not casually migrate production PKs.
+
+UUIDs opaque at API boundaries; UUID secrecy ≠ authorization. Tenant/account isolation is an authorization and query-scoping rule, not an identifier property: persist and filter tenant-owned rows with the authorized `accountId` (or equivalent), not with client-supplied IDs alone. See `backend/12-security-authorization`.
+
+## Models & naming
+
+- Prisma model `PascalCase`; fields `camelCase`.
+- Enums `PascalCase`; map to PG enum or string per existing patterns.
+
+### Table names (required)
+
+Every Prisma model **must** declare `@@map("snake_case_plural")` — lowercase words separated by `_`, plural. The mapped name is the PostgreSQL table name. Do not rely on the model name as the table name.
+
+```prisma
+model Passkey {
+  // ...
+  @@map("passkeys")
+}
+
+model CloudStorageFileIndex {
+  // ...
+  @@map("cloud_storage_file_indexes")
+}
+```
+
+- Required on **new and existing** models. Omitting `@@map` is a schema defect.
+- Do not map to PascalCase, camelCase, or singular names (`Object`, `passkey`, `savedFilter`).
+- Changing `@@map` is a physical table rename. Author `ALTER TABLE ... RENAME TO ...` (data-preserving). Prisma's generated `DROP TABLE` / `CREATE TABLE` for a map change **destroys rows** — never apply it. See `database/21-database-migrations`.
+- Columns: `@map("snake_case")` when the PostgreSQL column name differs from the Prisma field.
+- Implicit many-to-many join tables (`_ProfileTasks`, `_ObjectOwnership`, …) keep Prisma's `_RelationName` until the relation is modeled explicitly. Do not invent an unmapped PascalCase domain table to avoid `@@map`.
+
+### Model field order (required)
+
+Every persisted Prisma model follows this layout. `createdAt` and `updatedAt` are the **last fields** in the model, immediately before the `@@` block (`@@index` / `@@unique` / `@@map`). Field-level `@` attributes (`@id`, `@default`, `@relation`, `@map`, `@db.Timestamp()`) stay on their fields — they are not a separate section.
+
+```prisma
+model Example {
+  id          String   @id @default(uuid())
+  archived    Boolean  @default(false)
+  displayName String?
+  notes       String?
+
+  // Relations
+  accountId   String
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  vendorId    String?
+  vendor      Vendor?  @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+
+  // Inverse relations
+  documents   Document[]
+
+  createdAt   DateTime @default(now()) @db.Timestamp()
+  updatedAt   DateTime @updatedAt @db.Timestamp()
+
+  @@index([accountId])
+  @@map("examples")
+}
+```
+
+1. **Primary key** first (`id`, or the natural `@id` such as `key` / `ipAddress`).
+2. **Domain scalars**, alphabetically by field name. Include other timestamps here (`deletedAt`, `expiresAt`, `reminderDate`) — they are domain fields, not the audit pair.
+3. **Relations, kept together.** Each FK scalar sits on the line above its `@relation` field (`accountId` then `account`). Do not alphabetize `account` into a later relation list and leave `accountId` in scalars. Sort relation **groups** alphabetically by the FK / relation field name. Use a `// Relations` comment before the first owned FK pair. Inverse / collection relations (no FK on this model) follow in their own `// Inverse relations` block, also alphabetically.
+4. **`createdAt` then `updatedAt`**, always last, always both, always `@db.Timestamp()`. `createdAt` uses `@default(now())`. `updatedAt` uses `@updatedAt`.
+5. **`@@` block** last: uniques, indexes, then `@@map`.
+
+Comments: `///` on the model or a field when the grouping or invariant is not obvious from names. `// Relations` / `// Inverse relations` / `// Self-relation` are enough for structure — do not comment every column.
+
+Missing `createdAt` / `updatedAt` on an existing table is a schema defect. Add them with an additive `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration — never drop/recreate the table. Implicit `_JoinTable` models are exempt until explicitly modeled.
+
+## Indexing
+
+Index from demonstrated access patterns — not automatically on every FK/UUID/filter/sort column. Primary/unique constraints already index.
+
+Before adding: check redundancy, composite column order, selectivity, write/storage/VACUUM cost. Verify with `EXPLAIN (ANALYZE, BUFFERS)`. Do not drop indexes without production workload evidence.
+
+Avoid N+1; bound collections; no repository wrapper per model by default.

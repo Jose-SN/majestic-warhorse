@@ -1,0 +1,183 @@
+---
+description: Web main listing, split pane, and popup interaction parity — chips, edit mode, clicks, tab tables
+globs: frontend/apps/web/src/app/features/**/*,frontend/apps/web/src/app/components/table/**/*,frontend/apps/web/src/app/components/split-*/**/*,frontend/apps/web/src/app/components/popup/**/*
+alwaysApply: false
+---
+
+# Web listing, split, and popup UI
+
+Product interaction standard for `apps/web/` list pages, dashboard split layout, and pop-out overlays. Styling tokens and chip classes: `frontend/32-angular-tailwind-ui-accessibility`. Ownership and `hostMode`: `frontend/36-frontend-architecture`, `frontend/apps/web/README.md`. Accessibility: `frontend/38-web-wcag-aa-accessibility`.
+
+Implement through shared primitives (`table-frame`, `*-table`, placement chips, `empty-select-button`, `*-side-panel`, `*-popup`, `splitSelectEnabled`, `usePopupNav`) — do not fork per-feature click rules.
+
+## Rollout (mandatory)
+
+Bring files in line with this rule **only when you are already changing that file** for a product task. Do **not** run repo-wide or cross-feature bulk migrations to “finish” this spec in one pass.
+
+## Surfaces
+
+| Surface | Role |
+| ------- | ---- |
+| **Main listing** | Full-width `*-table` on the feature route (`layout="extended"`). |
+| **Split view — left** | Same **mobile list UI** as `apps/mobile`: `app-mobile-section-header`, `app-task-list-view` (tasks and task-shaped lists), and `mobile-table` (`@shared-ui/lists/mobile-table`) for compact rows — **not** a second extended `table-frame` layout. Frame with web split chrome (`side-compact-view`, `side-table-panel`, `split-feature-header`, `split-pane-search`, page `main-top-bar` / `top-table-action-bar`). Do **not** mount `app-mobile-navigation-bar` on web; keep web dashboard shell navigation. |
+| **Split view — right** | Mini **popup/detail** shell: same fields, tabs, and edits as overlay, less width. |
+| **Popup** | Expanded split-right: same component tree as split detail (`hostMode="overlay"` vs `hostMode="split"`). |
+
+Detail **tabs** on split-right and popup embed the **same** `*-table` components as main listings, not duplicate tab-only tables.
+
+**Tab strip parity:** Split-right and popup must expose the **same** linked tabs for the same host record (no extra/missing tiles between `hostMode="split"` and `hostMode="overlay"`). Tab visibility follows the product matrix below — not per-screen ad hoc lists.
+
+## Detail linked tabs (visibility matrix)
+
+**Axes:** Columns = **feature / host** (record open in split-right or popup). Rows = **tab** (`linked-panel-strip` tile). To determine the tabs for a feature, read **down that host's column**; do not read across the similarly named tab row. **Yes** = show tab; **—** = host is that domain (overview / primary panel, not a duplicate tab); **No** = hide tab.
+
+**Company** = vendor/company host (`features/vendors`). **Attachments** = mail attachment disposition / attachment feature hosts.
+
+### Product vocabulary (strip labels vs listing pills)
+
+Matrix row names (**Banks**, **Contact**, **Company**) describe **domains on the strip**; main listings and split toolbars use **user-facing pill labels** that must stay consistent everywhere:
+
+| Matrix / strip domain | Main listing / toolbar pill labels | Tables |
+| --- | --- | --- |
+| **Banks** (+ **Credit Cards** row) | **Accounts** · **Cards** (`BANKING_LIST_TABS` in `banking-list-tabs.constants.ts`; Accounts = `banks-table`, Cards = `credit-cards-table`) | Banking dashboard and Task split **Banks** group |
+| **Contact** (+ **Company** row when grouped) | **People** · **Companies** (`contacts-tab` / `app-contacts-panel` `scopeOptions`; People = contact cards / `contacts-table` People listing, Companies = `vendors-table`) | Contact book dashboard and Task split **Contacts** group |
+
+**Rules**
+
+1. **Banks ≡ Accounts:** Whenever the UI shows the banking domain with a nested toggle (main `/dashboard/banks` list, Task detail **Banks** tab, hosts that mirror `bank-page`), use the **Accounts** / **Cards** pill labels — never invent alternate copy such as “Banks” / “Credit Cards” on the pill. The strip may still say **Banks** (one tile per domain).
+2. **Contact ≡ People:** Whenever the UI shows the **Contacts** domain (strip tile **Contacts**, grouped contacts tab, or any embed described as contacts/people listing in the feature README), mount **People** · **Companies** in `panelToolbarPills` via `app-mobile-option-selector`. The **People** leaf must be available whenever the matrix **Contact** cell is **Yes** for that host (do not ship a Contacts surface with only Companies and People disabled/hidden).
+3. **Files Company tab:** Matrix **Contact** = **No** on the strip (no Contact tile), but the **Company** tab toolbar still mounts **People** · **Companies**. **People** = vendor-scoped contacts; **Companies** = linked vendor listing.
+4. **Files banking:** Strip **Banks** + toolbar **Accounts** · **Cards** (`BANKING_LIST_TABS`); leaf `disabled` per footnote `*` (`profile-banking-footnote.util.ts`).
+5. Reuse shared option arrays (`BANKING_LIST_TABS`, contacts `People` / `Companies` scope ids) when adding new hosts — do not fork labels per feature.
+
+| Tab ↓ / Host → | Profile | Task | Files | Contact | Company | Passwords | Email | Attachments | Banks | Credit Cards | Objects |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Profile | — | No | No | No | No | No | No | No | No | No | No |
+| Task | Yes | — | No | No | Yes | No | No | No | No | No | Yes |
+| Files | Yes | Yes | — | No | Yes | No | No | No | Yes | Yes | Yes |
+| Contact | Yes‡ | Yes | Yes | — | Yes | Yes | Yes†‡ | No | Yes | Yes | Yes |
+| Company | Yes‡ | Yes‡ | Yes‡ | Yes‡ | — | Yes‡ | Yes‡ | No | Yes‡ | Yes‡ | Yes‡ |
+| Passwords | Yes | No | Yes | No | Yes | — | No | No | No | No | No |
+| Email | No | Yes | Yes§ | Yes‡ | Yes‡ | No | — | Yes‡ | No | No | No |
+| Attachments | No | Yes | No | Yes‡ | Yes‡ | No | Yes‡ | — | No | No | No |
+| Banks | Yes | Yes\* | Yes\* | No | Yes¶ | No | Yes§ | No | — | No | No |
+| Credit Cards | Yes | Yes\* | Yes\* | No | Yes¶ | No | No | No | No | — | No |
+| Objects | Yes | Yes\*\* | Yes\*\* | No | No | No | No | No | No | No | — |
+
+### Conditional tab rules (footnotes)
+
+| Mark | Rule |
+| --- | --- |
+| \* | Show **Banks** / nested **Accounts**·**Cards** on **Task** or **Files** when a host-linked profile is a **bank or card owner**: directory row `isBank` / `isCreditCard`, and/or membership in a **bank** or **credit-card profile group**. **Cards** pill also enables for **bank owner** profiles (same owners as main Banks listing). See `profile-banking-footnote.util.ts`. |
+| \*\* | Show the **Objects** tab on **Task** or **Files** host only when the host record’s profile belongs to an **object profile group**. |
+| § | Show **Files** (Email host) or **Email** (Banks host) only when **“save from attachments email”** UX is available for that message/context. |
+| ¶ | Show **Banks** / **Credit Cards** on **Company** host only when the tenant has an **account or card linked to that vendor**. |
+| † | **Contact** tab on **Email** host: email-contact scope only (not full contact book). |
+| ‡ | Highlighted in the product matrix: show linked records, but do **not** offer create / add-new actions for that tab on that host. |
+
+### Read-only tab adds (pink cells in spec)
+
+Cells marked `‡` reproduce the highlighted cells in the product matrix. On these host + tab pairs, the tab may list linked records but **must not** offer **create / add new** for that entity type on the tab (no FAB, no add row, no “new …” primary action):
+
+- **Contact** tab when host is **Profile** or **Email**
+- **Company** tab when host is **Profile**, **Task**, **Files**, **Contact**, **Passwords**, **Email**, **Banks**, **Credit Cards**, or **Objects**
+- **Email** tab when host is **Contact**, **Company**, or **Attachments**
+- **Attachments** tab when host is **Contact**, **Company**, or **Email**
+
+Other tabs use normal listing add rules unless authorization denies create.
+
+### Grouped tabs (one primary tile + nested toggle)
+
+The **primary** `linked-panel-strip` shows **one tile per product domain** on that host — not separate top-level tiles for every matrix row that shares a domain.
+
+When the matrix lists **two related leaf tabs** for the same domain, implement a **group parent** with **children** and a **nested toggle** under the active parent (pill selector: `app-mobile-option-selector` via `LinkedPanelStripTile.children`, or the host toolbar when the tab table owns the search bar — same pattern as Task split).
+
+| Primary strip tile | Nested toggle (leaf panels) | Typical host |
+| --- | --- | --- |
+| **Contacts** | **People** · **Companies** (Contact ≡ People — see **Product vocabulary**) | Task, Company host, … |
+| **Contacts** (Contact **person** host) | **People** · **Companies** — one strip tile; pills in `app-panel-search-toolbar` (`showNestedRow` false). Task vocabulary: Contact ≡ People. | Contact book **People** split |
+| **Emails** | **Email** · **Attachments** | Task, Contact book **People** and **Company** rows |
+| **Contacts** | **People** · **Companies** (Company matrix **Yes‡** on Passwords host; no separate **Company** strip tile) | **Passwords** (`credential-detail-linked-tabs.util.ts`; strip **Overview** + **Contacts** only — Profile/Files matrix cells are not separate strip tiles) |
+
+**Banking:** Matrix rows **Banks** and **Credit Cards** (`*`) share one product domain (Banks ≡ **Accounts** pill — see **Product vocabulary**). Show one **Banks** strip tile; enable it when footnote `*` passes. **Task** and **Files** hosts: toolbar **Accounts** / **Cards** (`BANKING_LIST_TABS`); strip children stay visible but `disabled` when that leaf’s footnote fails. Normalize disallowed leaf panels to the other banking child or back to overview.
+
+**Rules**
+
+1. **Matrix vs strip:** Visibility still follows the matrix and footnotes; grouping is **presentation only**. Footnoted tabs remain on the strip when the matrix says **Yes** / **Yes\***, but set `disabled` on the **child** (and on the **parent** when every child is disabled).
+2. **Parent click:** Activates the group and selects the **last-used** child, or the **first eligible** child (e.g. first leaf in the group list).
+3. **One `@switch` branch per group** where toggling must not destroy heavy tab content (e.g. `contacts-group` keeps `contacts-tab` mounted while switching People / Companies).
+4. **Leaf keys** stay stable for popup restore (`taskActivePanel`, `popup-panel` state) — group keys (`*-group`) are strip-only, not persisted panel ids.
+5. **Do not** stack duplicate primary tiles for domains that use a nested toggle (e.g. People + Companies as two top-level tiles). Banking stays one **Banks** primary tile; nested **Accounts** / **Cards** live in `app-split-tab-toolbar` (`app-panel-search-toolbar` + `app-mobile-option-selector`) on **Task** and **Files** — set `linked-panel-strip` `showNestedRow` false while that tab is active so the strip does not render a second pill row.
+6. **Contact book (People row):** Use a **Contacts** group strip tile with toolbar **People** · **Companies**, and a separate **Email** group tile with **Email** · **Attachments** in the toolbar — not separate primary tiles for every matrix leaf (`contact-book-detail-linked-tabs.util.ts`).
+
+Reference: `task-detail-linked-tabs.util.ts`, `TASK_SPLIT_PANEL_GROUPS`, `task-side-panel` nested pill + `showNestedRow`.
+
+### Implementation notes
+
+- Prefer one shared builder or util per host (e.g. existing `*-tabs.util.ts`, `contact-book-detail-split.util.ts`) when touching a `*-side-panel` / `*-popup`; gate tiles with the matrix + footnotes above **and** grouped-tab rules when multiple matrix rows map to one domain.
+- **Rollout:** adjust only the host you are changing; do not bulk-rewire every `linked-panel-strip` in one change.
+- Automated tests: when adding/changing tab wiring, assert visible **primary** tile keys for at least one representative host per changed footnote; when adding a group, assert child keys and `disabled` on ineligible footnotes.
+
+## Placement chips (profile, topic, company)
+
+**Company** means the vendor/company column in product copy; bind `cell-chip--profile`, `cell-chip--topic`, vendor/company affordances from `chips.css` and shared table cells.
+
+### Chip alignment by surface
+
+| Surface | Profile / topic / vendor (company) chips |
+| ------- | ---------------------------------------- |
+| **Main listing** (`layout="extended"`) | **Center** in the placement cell (`table-placement-cell-chips.classes.ts` / extended table contract). |
+| **Split view — left** (`mobile-table` / `app-task-list-view`) | **Left-align** chips in the row (match mobile compact list; do not center like main listing). |
+| **Split / popup — tab tables** (Files, Contacts, … on split-right or popup) | **Same as main listing:** center chips and match **extended** table column/cell alignment (`layout="extended"`, same placement classes as the route listing). Do not left-align or invent tab-only column layout. |
+
+### Main listing — normal (not row edit mode)
+
+- Center profile, topic, and company chips in the cell (placement column contract).
+- Do **not** show `+` add affordances for profile, topic, or company.
+- Empty company: show **N/A** label (`cell-empty-affordance__label`), not a `+`.
+- Hide row **checkbox** and hide **star/flag** unless that row is already starred/flagged (selected state only).
+
+### Main listing — row hover
+
+- Show `+` on hover for profile, topic, company (existing `empty-select-button` hover pattern).
+- Show row **edit** affordance.
+- Show **checkbox** and **star or flag** (per feature).
+
+### Main listing — row edit mode
+
+- `+` icons remain available on hover where adds apply.
+- **Single click** on any editable column opens inline edit or the correct select/picker (full row edit without extra double-click per cell).
+
+### Main listing — click semantics
+
+| Context | Gesture | Behavior |
+| ------- | ------- | -------- |
+| Normal | Double-click row (non-chip) | Enter **row edit mode** |
+| Normal | Single-click chip | Open **detail popup** for that entity (profile/topic/company), not inline pick |
+| Normal | Double-click chip | Open **select/edit popup** for profile, topic, or company on that row |
+| Edit mode | Single-click cell/chip | Edit in place or open picker (profile/topic/company/etc.) |
+
+Do not change edit-mode single-click to navigation popups.
+
+## Split view
+
+- **Left:** Reuse mobile list building blocks (`app-mobile-section-header`, `app-task-list-view` where applicable, `mobile-table`) inside web split chrome. Left-align profile, topic, and vendor chips on compact rows. Same data and row identity as mobile; keep web split selection and status circle parity with main listing where the feature requires it. Never embed `app-mobile-navigation-bar`.
+- **Right:** Mini popup/detail: overview fields, notes, linked tabs — same behavior as `*-side-panel` in overlay with split width constraints.
+- **Right fields:** Single click edits all fields and opens profile/topic/**vendor (company)** chip pickers (inline/select), consistent with split detail patterns.
+- **Tabs (Files, Contacts, etc.):** Visibility per **Detail linked tabs** matrix (split = popup). **Every linked tab that embeds a listing table** mounts `app-panel-search-toolbar` (wraps `app-split-tab-toolbar` + `split-pane-search` + `app-panel-visibility-filters`) above the grid — **Company**, **Passwords**, **Banks**, Task **Files**, Task **Banks**, grouped **Contacts**/**Emails**, etc. Non-table tabs (Overview, attachment-email provenance) are exempt. Grouped domains put `app-mobile-option-selector` in `panelToolbarPills` using **Product vocabulary** pill labels (Task **Contacts** → People/Companies; Task **Banks** → Accounts/Cards; Task **Files** scope where applicable). Standalone **Company** on Files is vendors-only — no Contacts pill. Passwords hosts reuse `app-credentials-panel` `layout="split"`. Add filter/sort icon actions on banking and files toolbars where the main route exposes group/sort popups. Reuse main listing `*-table` with `tableLayout="extended"`, `detailTabEmbed`, `headerMode="text"`, `showBottomBar="false"` where supported: **small-text** column header row (`text-ui-sm`) with **`sort-only`** `table-header` (sort + column resize/expand via filter popup), **no** checkboxes, **no** stars/flags. Placement chips stay **centered** (`TABLE_PLACEMENT_CELL_CHIPS_CLASS`). Task **Banks**: strip + nested **Accounts** / **Cards** toggles gated by footnote `*`; Files **Banks**: single tile, **Accounts** table, bank-group profile filter only. Honor **read-only tab adds** (‡).
+- **Tab table edit mode:** Same click rules as **main listing** (including chip single vs double click).
+
+## Popup
+
+- Popup body = **expanded split-right**: embed `*-side-panel` (or equivalent) with `hostMode="overlay"`; no second interaction model.
+- **Single click** edits all overview fields and selects profile, vendor/company, and related chips — same as split-right.
+- **Linked tabs:** Identical tile set and footnote gating as split-right (**Detail linked tabs**).
+
+## Verification
+
+When changing listing, split, or popup behavior (scoped to files you touch):
+
+1. One feature table spec for normal / hover / edit / chip clicks (`table.component` or `*-table` specs).
+2. Split **left** compact path uses `mobile-table` / task list view + mobile section header patterns; split **tab** tables use shared `*-table` inputs (`headerMode`, `splitSelectEnabled`, `layout="extended"`, placement chip classes) with **listing-identical** cell alignment — no copy-paste tab markup.
+3. Popup and split-right share one side-panel template; differences are layout/`hostMode` only unless product explicitly requires overlay-only actions documented in the feature README. Tab keys match the visibility matrix for that host.
+4. Do not expand scope to unrelated features to normalize alignment or mobile parity — document gaps in the feature README when the touched flow still diverges.

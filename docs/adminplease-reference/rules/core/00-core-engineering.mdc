@@ -1,0 +1,69 @@
+---
+description: Primary project-wide engineering standard — behavior, naming, ownership, and completion gates
+alwaysApply: true
+---
+
+# Core Engineering
+
+## Philosophy
+
+Improve the codebase, not the abstraction count. Optimize for change, not theoretical purity. Prefer replacement over permanent parallel implementation. Share contracts and behavior before sharing implementation. Best practices evaluate code; they do not mandate rewriting working code.
+
+Before changing existing code: understand what exists, why it exists, compare with version-compatible guidance, preserve when still correct/secure/maintainable, change only with concrete reason (correctness, security, authorization, data integrity, deprecation, duplication, boundary violation, testing blockers, accessibility, migration safety, explicit user request).
+
+## Non-negotiables
+
+- Smallest safe diff; no unrelated refactors or formatting churn.
+- Preserve public contracts and persistent identifiers unless migration is planned.
+- Typed errors at boundaries; validate external input (Encore native validation for API contracts, Angular forms for UI inputs, explicit adapter validation for external payloads).
+- Server authoritative for business and security rules.
+
+
+- No speculative abstractions (`BaseService`, `GenericCrud`, `UniversalMapper`).
+- Ask before adding dependencies, migrations, auth/payment/PII behavior changes, or production config edits.
+- Every relevant boundary must intentionally answer: correct, secure, authenticated, authorized, validated, rate-limited, resource-bounded, idempotent where needed, concurrency-safe, timeout-defined, retry-safe, observable, migration-safe, accessible, tested.
+
+These repository Project Rules are the engineering standard. A personal skill or user-level prompt is never required to apply them.
+
+## Frontend completeness
+
+Ordinary frontend feature or refactor work is incomplete if only store, effects, or service files were inspected. Cover the requested feature as it ships: components, templates, styles, interactions, state, services, API consumers, and tests — including `frontend/libs/shared-ui` and `frontend/libs/shared-services` when they own part of the behavior. Shared web/mobile surfaces that read or write the same state must stay consistent. Components call feature facades only. Facades only select and dispatch the store. The feature HTTP service is what calls the API, from an effect. Components do not call the backend, NgRx `Store`, or methods that load data. Catalog loads are automatic; table loads follow filter changes. Canonical UI/state detail: `frontend/30-angular`, `frontend/32-angular-tailwind-ui-accessibility`, `frontend/33-angular-state-rxjs`.
+
+## Naming standards (repository-wide)
+
+| Layer | Files & folders | Identifiers |
+| ----- | --------------- | ----------- |
+| **Backend** | `kebab-case` paths under `backend/services/` and `backend/shared/`; suffix by role: `*.controller.ts`, `*.service.ts`, `*.errors.ts`, `*.util.ts`, `*.config.ts`, `*.topic.ts`, `*.subscription.ts`, `*.rate-limit.ts`, `*-encore-metrics.ts`, `permissions-*.ts`; every service has `encore.service.ts` | Functions/vars `camelCase`; classes/types/interfaces/enums `PascalCase`; true constants `SCREAMING_SNAKE`; namespace-like `const` objects `PascalCase` |
+| **Backend folders** | Group by concern inside a service: `providers/`, `adapters/`, `domain/`, `security/`, `observability/`, `config/`, `types/`, `tests/` — not per-layer `controllers/`/`models/` trees | — |
+| **Frontend** | `kebab-case` filenames; Angular suffixes `*.component.ts`, `*.service.ts`, `*.effects.ts`, `*.guard.ts`, `*.pipe.ts`, `*.directive.ts`; one component folder when it has template/styles/spec | Same TS identifier rules |
+| **Frontend layout** | `frontend/apps/{web,mobile}/`, `frontend/libs/{shared-services,shared-ui}/`, `frontend/e2e/` | Path aliases: `@shared-services`, `@shared-ui`, `@web-app/*` |
+| **APIs** | REST resources plural nouns; hierarchical ownership; stable error codes; version only on breaking external change | Request/response types explicit in Encore handlers |
+| **Prisma** | Model `PascalCase`; field `camelCase`; enum `PascalCase` values | Every model **must** `@@map("snake_case_plural")`. Field order: PK, sorted domain scalars, FK+`@relation` pairs kept together, inverse relations, then **`createdAt` / `updatedAt` last** before the `@@` block. See `database/20-database-schema`. Changing `@@map` is a table rename — `ALTER TABLE ... RENAME TO`, never Prisma `DROP`/`CREATE`. |
+| **PostgreSQL** | Tables/columns/indexes/constraints `snake_case`; index names descriptive (`idx_<table>_<columns>`) | Native constraints for invariants |
+| **Migrations** | `backend/shared/prisma/migrations/<timestamp>_<slug>/migration.sql` | Idempotent SQL; review before deploy |
+| **Config & infra** | `backend/infra-config/`, `.github/workflows/` kebab or existing names; secrets via Encore/GCP Secret Manager — never committed | Environment names: `development`, `staging`, `production` |
+| **Generated code** | `backend/encore.gen/`, `backend/shared/prisma/generated/`, `frontend/libs/shared-services/src/client/client.ts` — edit sources, regenerate; never hand-edit generated output | — |
+
+TypeScript `const` naming matches `eslint.config.shared.mjs`: `camelCase` for ordinary values, `UPPER_CASE` / `SCREAMING_SNAKE` for true constants, and `PascalCase` for namespace-like const objects such as NgRx action groups (`IndustryActions`).
+
+## Configuration & secrets
+
+- Environment validation at startup where secrets/config are required.
+- Secrets never in source, logs, `public/`, mobile bundles, Docker layers, or CI output.
+- Deterministic behavior: explicit time zones for business logic; use precise decimal/money types server-side.
+
+## Data lifecycle & privacy
+
+Collect/store/transmit only required data. Support retention, deletion, export, and account deletion where product requires. Minimize PII. Secure lifecycle of provider-held data (mail, cloud, auth). UUID opacity is not authorization.
+
+## Dependency direction
+
+`apps/*` → `libs/shared-*` → never reverse. `backend/services/*` → `backend/shared/*` → never reverse. Features may use shared; shared must not depend on features. No cycles through barrels.
+
+## Generated & shared ownership
+
+Regenerate Encore client via `npm run gen --prefix backend`. Prisma client from `shared/prisma/schema/`. Document why non-obvious generated boundaries exist.
+
+## Git ignore policy
+
+AdminPlease is a single Git monorepo. Prefer one canonical root `.gitignore` for shared repository ignore policy. Nested `.gitignore` files should exist only when there is a concrete package/tooling reason. Personal exclusions belong in `.git/info/exclude`.

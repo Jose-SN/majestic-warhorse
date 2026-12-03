@@ -1,0 +1,30 @@
+---
+description: Performance and caching — use when investigating latency/bundle size, N+1 queries, unbounded lists, provider amplification, or adding/changing caches
+---
+
+# Performance & Caching
+
+Improve only with evidence:
+
+```text
+measure → identify bottleneck → improve → bound work → index/batch → cache if justified → scale infra → distributed complexity at real scale
+```
+
+## Review areas
+
+- Frontend: bundle size, lazy routes, `@defer` for heavy below-fold subtrees, images, duplicate HTTP, expensive templates.
+- Backend: N+1 queries, unbounded queries/lists, provider call amplification, serialization cost, job batch sizes.
+
+## Caching architecture
+
+Requires explicit owner, key, TTL, invalidation, consistency expectation, failure behavior. Do not cache by default.
+
+- **Hot-Path Coordination (Redis)**: Use Redis via `shared/utils/redis` for high-frequency session tokens, encrypted role/permission lookups in auth middleware, rate limits, distributed leases, and external asset caches (e.g. vendor logos). Every key must have an explicit TTL and invalidation lifecycle.
+- **Relational CRUD (Direct PostgreSQL via Prisma)**: Do not wrap core transactional CRUD entities (Status, Tasks, Profiles, Mail) in Redis caches. Direct DB queries guarantee ACID consistency and multi-tenant isolation.
+- **Real-Time Synchronization**: Push backend state changes via WebSockets (`emitChangeEvent`) to keep connected clients up to date.
+- **Client-Side In-Memory Cache**: Use frontend in-memory entity stores (NgRx / Signals) to prevent duplicate network roundtrips during user navigation; clear/sync on auth or account switch.
+
+## Cost
+
+Telemetry volume, GCP egress, DB load, provider quotas — bound and monitor.
+

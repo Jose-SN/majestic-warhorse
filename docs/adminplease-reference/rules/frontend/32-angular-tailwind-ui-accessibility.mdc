@@ -1,0 +1,100 @@
+---
+description: Tailwind, semantic tokens, themes, PrimeNG — all frontend; web WCAG AA in 38-web-wcag-aa only
+globs: frontend/**/*.ts,frontend/**/*.html,frontend/**/*.scss,frontend/**/*.css,frontend/**/tailwind*.*
+---
+
+# Tailwind, UI, Themes & Accessibility
+
+UI and accessibility review includes the template and styles, not only the component class.
+
+## Applicability (web and mobile)
+
+This rule applies to **all frontend** work — `apps/web/`, `apps/mobile/`, and shared libs — for Tailwind, semantic tokens, the four-theme system, and PrimeNG styling (where used).
+
+**Rule layering:** Mobile follows these shared expectations **unless** a scoped rule specializes:
+
+| Scope | Rule |
+| ----- | ---- |
+| Mobile UI structure, primitives, sheets | `frontend/37-mobile-ui-architecture` |
+| Capacitor / iOS / Android | `frontend/35-capacitor-mobile` |
+| Web WCAG 2.1 Level AA gate | `frontend/38-web-wcag-aa-accessibility` (**web only**) |
+
+When 37 or 35 conflicts with a generic pattern here, the **mobile-specific** rule wins for `apps/mobile/`.
+
+Canonical styling map: `frontend/STYLING.md`. If this rule and that guide disagree, follow this rule and update the guide.
+
+## Current web chrome standard
+
+`apps/web` chrome is Tailwind utilities + semantic tokens. This is the **current standard**. Do **not** add:
+
+- application `*.component.scss`
+- `apps/web/src/styles/_*.scss` partials
+- `::ng-deep` or component `:host-context(...)` under `apps/web`
+- raw Tailwind `slate-*` / `gray-*` for `text`, `bg`, `border`, or `ring`
+- `bg-white dark:bg-dark-bg` / `black:bg-black` chrome forks (use `bg-surface` / `bg-page`)
+
+`npm run validate:web-a11y` (`frontend/scripts/validate-web-a11y.mjs`) fails on icon-only unnamed buttons, raw `slate-*`/`gray-*` palette, `::ng-deep`, and component `:host-context`. It also runs token-pair contrast (`validate-web-theme-contrast.mjs` / `SEMANTIC_PAIRS` × light, dark, black).
+
+## Where CSS lives
+
+| Owner | Use for |
+| ----- | ------- |
+| Template / `host.class` | Layout, spacing, typography, semantic colour |
+| `apps/web/src/app/styles/*.classes.ts` | Shared **complete** class strings (`@source`-scanned). Filter search: `filter-panel-chrome.classes.ts` |
+| `apps/web/src/tailwind.css` | Web-only utilities, named keyframes, `.ap-keyboard-focus`, field-focus border, reduced-motion, `forced-colors: active` |
+| `apps/web/src/styles.scss` | Document CSS; body-appended overlay / PrimeNG chrome (`appendTo="body"`). Consume `--theme-*` (or `--p-*` aliases), not hex fallbacks |
+| `frontend/styles/theme.css` | Token definitions (`--theme-*`, `@theme inline`) |
+| `frontend/styles/primeng.css` | `--p-*` aliases to `--theme-*` |
+
+Do not add overlay or third-party piercing CSS to a feature component stylesheet. Do not invent a second search-input class string for dropdown filters — bind `FILTER_PANEL_SEARCH_*`.
+
+## Tailwind usage
+
+Do not redesign. Preserve colours, typography, spacing, dimensions, radii, shadows, borders, icon sizes, layouts, breakpoints, states, transitions, and density unless the change is the requested product change.
+
+- Table/list chrome uses named spacing roles from `styles/theme.css`:
+  `pl-inset`, `gap-cluster`, `px-cell-x`, `m-inset`, `p-panel`. Do not add a
+  second gutter (`px-1.5`, `pl-2.5`, `pr-[15px]`, `mx-[10px]`) on `table-frame`.
+- Avoid `@apply` by default.
+- Do not dynamically construct partial Tailwind class strings (breaks `@source` / content detection). Use an explicit map of complete strings.
+- Prefer `host: { class: '…' }` for host layout instead of `:host` SCSS.
+- Cross-boundary child widgets (`table-frame`, PrimeNG, Luckysheet, maps): hook class on the host + template/host utilities, or overlay CSS in `styles.scss`.
+
+## Four user themes
+
+Preference: `system | light | dark | black`. Resolved: `light | dark | black`.
+
+- System follows OS light/dark; never resolves to Black.
+- Black is a distinct AdminPlease theme (`BlackModeService`, `black-mode` + `data-theme="black"`).
+- Persist user preference, not only resolved theme.
+- Single theme owner: `theme-marker.util.ts` (`applyDocumentThemeMarker`) plus `theme-bootstrap.document.js` in `index.html` (copied into web and mobile builds). Do not add a second theme system.
+- Components consume semantic tokens (`bg-page`, `bg-surface`, `bg-field`, `text-content*`, `border-divider`). Do not redefine `--theme-*` in a feature.
+- `--color-dark-bg` aliases `--theme-surface`. `--color-black-bg` stays pure black (`#000000`).
+- Check **light, dark, and black** for every foreground/background pair you introduce. Do not ship light-only polish.
+
+## PrimeNG
+
+Keep for complex UI (tables, dialogs, overlays, selects, calendars, trees, menus, pagination, virtual scroll).
+
+Styling priority: (1) public API, (2) design tokens / `@primeng/themes`, (3) official Tailwind integration, (4) PassThrough, (5) unstyled when deliberate, (6) minimal custom CSS in `styles.scss` / `primeng.css`.
+
+No private DOM selectors or new `::ng-deep`. PrimeNG follows the same resolved light/dark/black theme — no separate PrimeNG theme preference.
+
+Name native PrimeNG inputs with the component API (`[ariaLabel]`, `inputId` + `<label for>`). Host `[attr.aria-label]` on `p-checkbox` does not label the inner `<input>`.
+
+Empty-cell “N/A” uses `.cell-empty-affordance__label` and `text-content` (`chips.css`). Do not inherit parent `text-vendors` / `text-filterlabels` for that label.
+
+Product copy uses `text-content`, `text-content-secondary`, `text-content-muted`. `text-filterlabels` is the filter-label palette token — do not use it as a general muted-text class on new UI.
+
+`apps/web/src/app/styles/*.classes.ts` names describe the chrome (`table-frame-chrome`, `filter-panel-chrome`). Do not add `leftover-*` files. Table-frame host piercing belongs in `table-frame-chrome.classes.ts`.
+
+## Tokens, contrast, and accessibility
+
+- **Themes (web and mobile):** semantic tokens so contrast stays auditable across light, dark, and black.
+- **Web WCAG 2.1 Level AA gate** (`frontend/38-web-wcag-aa-accessibility`) — every **new or updated** `apps/web/` screen/component: keyboard, theme (light/dark/black), VoiceOver-ready semantics, WCAG AA. Warn on new colour/contrast pairs. Canonical how-to: `frontend/apps/web/README.md`.
+- **Focus:** `.ap-keyboard-focus` / `ap-field-focus-border` / `ring-[var(--color-focus)]`. Do not use `ring-sky-*` for keyboard focus.
+- **Mobile:** no separate WCAG rule in this repo yet; follow this file for tokens/themes and `frontend/37-mobile-ui-architecture` (+ `35-capacitor-mobile`) for mobile-specific UI.
+
+## When CSS/SCSS is still justified
+
+A stylesheet may exist only for keyframes already owned globally, complex pseudo-elements, native behaviour utilities cannot express, or third-party integration that cannot use a public API or token. Ordinary layout and theme colour do not justify a new stylesheet. Delete comment-only stubs.

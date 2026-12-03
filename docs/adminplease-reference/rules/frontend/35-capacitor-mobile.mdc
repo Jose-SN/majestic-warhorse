@@ -1,0 +1,37 @@
+---
+description: Capacitor 8 mobile — iOS/Android native projects, auth, deep links, plugins
+globs: frontend/apps/mobile/**,frontend/apps/mobile/capacitor.config.*
+---
+
+# Capacitor Mobile (8.x)
+
+Installed: `@capacitor/core` 8.3, iOS/Android 8.3, CLI 8.3; plugins include app, browser, camera, filesystem, geolocation, push-notifications, passkey (`@capgo/capacitor-passkey`), share-target, document-scanner, file-picker.
+
+## Build flow
+
+```text
+Angular build → webDir → cap sync → native build/test
+```
+
+Do not upgrade Capacitor in unrelated work.
+
+## Native projects
+
+Treat `frontend/apps/mobile/ios/` and `android/` as real projects — preserve signing, entitlements, manifests, capabilities, permissions, App/Universal Links, privacy manifests. Do not blindly regenerate.
+
+## Plugin selection
+
+1. Existing working plugin
+2. Official Capacitor plugin
+3. Maintained community plugin
+4. Custom plugin only when justified
+
+## Security
+
+No secrets in client/native bundles. Secure platform storage for sensitive credentials. Better Auth + passkey integration must follow server session rules. Prefer Universal/App Links over custom URL schemes.
+
+## Runtime
+
+Handle lifecycle, foreground/background, deep links, listener cleanup, permissions, network transitions, app resume, secure WebView settings. Request minimal permissions. Web browser testing does not validate native behavior.
+
+Maintain explicit iOS/Android/Capacitor/Node (≥24.18) toolchain compatibility.

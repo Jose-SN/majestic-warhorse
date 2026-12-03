@@ -1,0 +1,40 @@
+---
+description: README maintenance and Last verified dates — update or create READMEs and refresh date stamps whenever code is built or changed
+alwaysApply: true
+---
+
+# README & Documentation Dates
+
+When you **create** or **meaningfully update** code, update documentation in the **same change**. Full prose and JSDoc policy: `quality/55-jsdoc-documentation.mdc`.
+
+## README required
+
+| Stack | Module roots |
+| ----- | ------------ |
+| Backend | `backend/services/**`, `backend/shared/**`, `backend/services/background/**` |
+| Frontend | `frontend/apps/**`, `frontend/libs/**` |
+
+- **Update** the module-root `README.md` when behavior, APIs, authorization, data flow, testing, or operations change.
+- **Create** `README.md` at the module root when the meaningful-feature bar in `55-jsdoc-documentation` is met but none exists.
+- Update cross-cutting docs when affected: `docs/architecture/`, `docs/decisions/`, `docs/integrations/`, `docs/operations/`.
+
+## Last verified date (required)
+
+Every touched `README.md` must include a current date stamp immediately after the title:
+
+```markdown
+# Module name
+
+Last verified: YYYY-MM-DD.
+```
+
+- Set to **today's date** in ISO `YYYY-MM-DD` whenever you create or edit that README.
+- If `Last verified` is missing, add it on line 3 (title, blank line, date line).
+- If present, update only the date. Preserve any trailing context on the same line (links, parent refs).
+
+## Completion gate
+
+A change is incomplete if:
+
+- Meaningful code changed but the owning module README was not created or updated.
+- A touched README still has a stale `Last verified` date.

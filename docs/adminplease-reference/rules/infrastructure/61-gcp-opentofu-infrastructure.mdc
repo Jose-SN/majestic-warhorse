@@ -1,0 +1,52 @@
+---
+description: GCP infrastructure, Encore deploy config, and planned OpenTofu IaC
+globs: backend/infra-config/**,backend/encore.app*,**/*.tf,**/*.tofu
+---
+
+# GCP & Infrastructure
+
+AdminPlease uses GCP with Encore-managed deploy; OpenTofu planned (no `.tf` files in repo yet). Config today: `backend/infra-config/` (`staging.json`, `production.json`, `gcp/alert-policies.json`, `gcp/log-based-metrics.json`, `gcp/dashboard-backend-observability.json`, `gcp/notification-channels.json`).
+
+## Ownership
+
+Every infrastructure resource has an explicit owner: Pub/Sub topic/subscription, Secret Manager secret, bucket, service account, DB, Cloud Scheduler job, Google API enablement.
+
+Code requiring infra must fail validation if ownership is missing. Prefer one machine-readable infra-requirements contract over duplicated lists when static inference is unreliable.
+
+## Scheduling (Cloud Scheduler + OpenTofu)
+
+**Canonical scheduling owner:** GCP Cloud Scheduler resources managed through OpenTofu.
+
+- **Schedule expressions** — infrastructure configuration in OpenTofu; not duplicated in Encore Cron for the same workflow.
+- **IAM / service identities** used by Cloud Scheduler to invoke Encore — infrastructure configuration; least privilege.
+- **Pub/Sub topics/subscriptions** used for scheduled workflows — infrastructure configuration where applicable.
+- **Application handlers/subscribers** — Encore application code (`backend/13-jobs-integrations.mdc`).
+
+Avoid manually created production Cloud Scheduler jobs not represented in the canonical OpenTofu definition. Do not maintain duplicate scheduler ownership between Encore Cron declarations and OpenTofu for the same workflow. Infrastructure changes must remain reviewable, reproducible, and environment-aware (local/test/staging/production schedules may differ).
+
+Invocation paths:
+
+```text
+Cloud Scheduler → OIDC-authenticated Encore HTTP endpoint
+Cloud Scheduler → Pub/Sub → Encore subscriber
+```
+
+See `backend/13-jobs-integrations.mdc` for when to use each path.
+
+## OpenTofu (when adopted)
+
+- `tofu fmt`, `tofu validate`, reviewed `tofu plan`
+- Provider version constraints + lock file; no casual major provider upgrades
+- State in GCS: restricted IAM, locking, versioning, deletion protection, env separation — never commit state; maintain recovery procedure
+- Prefer GitHub OIDC → GCP Workload Identity Federation over long-lived SA keys
+- Least-privilege IAM; Secret Manager for secrets
+
+## Pub/Sub validation
+
+API enabled, topic, subscription, runtime identity, publisher/subscriber IAM, retry/DLQ config when required.
+
+## DR & cost
+
+PostgreSQL backups/PITR where required; restore testing; RPO/RTO; quotas, budgets, alerts. Health/readiness probes for new services.
+
+Ask before modifying production infra config or Encore deploy settings.

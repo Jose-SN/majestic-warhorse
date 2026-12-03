@@ -1,0 +1,339 @@
+---
+description: Mobile UI architecture — reusable primitives, feature composition, screen decomposition, and consistent interaction patterns
+globs: frontend/apps/mobile/src/**/*
+---
+
+# Mobile UI Architecture
+
+## Authority and intent
+
+This rule specializes `frontend/36-frontend-architecture` for the mobile Angular
+application. The general rule remains authoritative for project boundaries,
+feature ownership, dependency direction, routes, and shared libraries.
+
+For app-local Mobile UI, `shared/components/` is the canonical shared UI location.
+The general architecture rule summarizes the Mobile structure; this rule defines
+its detailed UI vocabulary and ownership decisions. Do not rename established
+Mobile shared components solely to mirror the Web tree.
+
+The mobile target is not achieved merely by moving files into `features/`. Improve
+the architecture by identifying stable UI and interaction responsibilities,
+extracting reusable primitives, and composing feature-owned components from them.
+Preserve behavior while migrating unless a behavioral change is explicitly in
+scope.
+
+## Shared frontend rules (default for mobile)
+
+Mobile follows the same cross-cutting frontend rules as web **unless this rule or another mobile-scoped rule overrides**:
+
+- `frontend/30-angular` and `frontend/31-angular-signals` for component APIs.
+- `frontend/32-angular-tailwind-ui-accessibility` for Tailwind, tokens, styling, and themes (authoritative for mobile UI styling baseline).
+- `frontend/33-angular-state-rxjs` for state ownership.
+- `frontend/35-capacitor-mobile` for native and Capacitor behavior.
+- `quality/50-testing-quality` for tests and verification.
+
+Do **not** apply `frontend/38-web-wcag-aa-accessibility` to `apps/mobile/` — that rule is web-only. Mobile accessibility standards are owned outside rule 38.
+
+When editing mobile, prefer **37** (this file) and **35** over generic web dashboard patterns from **36** where they differ.
+
+Do not treat an existing component, selector, global utility class, or legacy path
+as automatically canonical. Inspect its consumers and responsibility first.
+
+## Mobile ownership model
+
+Use the narrowest owner that serves every real consumer:
+
+```text
+app/
+  shell/                       # Persistent app frame and navigation
+    components/
+    dashboard/
+    services/
+  features/
+    <feature>/
+      <name>-page/             # Route/list orchestration, directly under the feature
+      <responsibility>/        # Feature UI, e.g. task-tabs/, task-screen/, task-table/
+      services/
+      state/
+      utils/
+      types/
+  shared/
+    components/                # Domain-neutral mobile UI used by multiple features
+      actions/
+      overlays/
+      navigation/
+      table/
+      filters/
+      forms/
+      data-display/
+      layout/
+    directives/
+    services/
+      platform/                # App-facing native/browser interaction adapters
+    utils/
+  plugins/
+    native-core/               # Low-level Capacitor/native plugin contracts
+```
+
+Create only folders backed by real code and responsibilities. Do not generate the
+whole tree as boilerplate.
+
+- Persistent bottom navigation, app headers, dashboard chrome, and app-frame layout
+  belong in `shell/components/`.
+- Route parameters, query parameters, navigation state, feature facades, and
+  screen-level composition belong in a feature page or feature-owned orchestrator.
+- Put route/list pages directly under their feature in a responsibility-suffixed
+  `*-page/` folder. Do not add an intermediate `pages/` wrapper.
+- Domain-specific tables, editors, filters, sheets, selectors, and tab content
+  belong in responsibility-named directories directly under `features/<feature>/`,
+  such as `task-tabs/`, `document-screen/`, or `profile-editor/`. Do not add a
+  catch-all `features/<feature>/components/` layer.
+- Domain-neutral mobile interaction mechanics used by multiple features belong in
+  `shared/components/`.
+- Shared components must not import a feature, feature facade, feature route, NgRx
+  feature state, or feature-private model.
+- A feature may consume shared components. Intentional cross-feature composition
+  may import the owning feature's concrete table, screen, sheet, or other stable
+  capability directly, matching the Web app's explicit embedded-feature model.
+  Keep the import narrow and deliberate; do not reach through unrelated internals.
+- Do not add app-local `public-api.ts` barrels. They hide dependency cycles and make
+  ownership harder to discover. Use explicit imports inside the Mobile app. Reserve
+  `index.ts` or package entry points for actual library/package boundaries.
+- Cross-feature types that would otherwise create a component cycle belong in a
+  small colocated `.types.ts` file. A component may re-export those types temporarily
+  for compatibility, but other code should prefer the type file when practical.
+- Mobile must not import implementation files from `apps/web`. Move genuinely
+  cross-app UI to `libs/shared-ui`, move shared data or behavior to
+  `libs/shared-services`, or provide a Mobile-owned implementation.
+
+Feature boundaries follow the Mobile product workflow and are not required to
+mirror Web feature folders one-for-one. A Mobile feature may own closely related
+domain views when they form one navigation and interaction flow—for example,
+Banking may own bank accounts and credit cards, and Contacts may own contact lists.
+Keep those decisions explicit and cohesive; do not combine unrelated domains only
+to reduce the number of folders.
+
+Code is not app-shared merely because it has a generic-sounding name. Validate that
+its inputs, outputs, dependencies, and behavior are genuinely domain-neutral.
+
+App-local utilities follow the same ownership rule: feature-only helpers live in
+`features/<feature>/utils/`, while genuinely cross-feature, domain-neutral helpers
+live in `shared/utils/`. Do not recreate a root-level `app/utils/` catch-all.
+
+Feature-owned UI may and normally will use feature/domain view models. The
+restriction on feature-specific data types applies to domain-neutral shared
+components, not to tab bodies, screens, tables, or editors inside the owning
+feature. Keep business rules and persistence in facades, services, or feature
+orchestrators; feature UI may receive typed data and emit typed user intent.
+
+## Shared mobile UI vocabulary
+
+Use responsibility-based groups rather than a growing flat root-level
+`app/components/` folder. The existing `app/components/` folder is transitional:
+do not add new components there. Move each existing component to its narrowest
+feature or shared owner when that responsibility is migrated.
+
+| Group | Owns | Does not own |
+| --- | --- | --- |
+| `actions/` | Reusable action controls and screen action layouts | Feature mutations or routing decisions |
+| `overlays/` | Bottom-sheet/dialog frame, focus, dismissal, gestures, keyboard, safe areas | Feature forms, filters, or persistence |
+| `navigation/` | Reusable screen headers, panel/tab interaction, navigation presentation | Feature route configuration or active feature state |
+| `table/` | Generic rows, selection mechanics, table layout, reusable toolbar and saved-filter strip presentation | Domain columns, feature queries, saved-filter definitions, or feature actions |
+| `filters/` | Generic filter flow, filter rows, and option lists | A feature's filter model, persistence, or data loading |
+| `forms/` | Field layout, field triggers, text inputs, selects, toggles, validation presentation | Feature form orchestration or API calls |
+| `data-display/` | Non-interactive values, tags, pills, metadata, empty-value presentation | Editing behavior |
+| `layout/` | Reusable editor/screen/carousel layout mechanics | Route orchestration or domain workflows |
+
+This vocabulary is a placement guide, not a requirement to create one component for
+every row in the table.
+
+## Fields, displayed values, and real inputs
+
+Distinguish these responsibilities explicitly:
+
+- **Field layout:** label, hint, error, required state, and consistent spacing.
+- **Field trigger:** a button-like field displaying the current value and opening a
+  picker, editor, or bottom sheet.
+- **Input control:** the actual text input, textarea, select, toggle, or other form
+  control that changes a value.
+- **Read-only value:** non-interactive data display; do not present it as a button.
+- **Tag field:** field layout composed with reusable tags/pills and add/remove
+  interactions.
+
+Task, document, profile, resource, and similar screens should compose these shared
+responsibilities rather than repeat label, border, placeholder, icon, alignment,
+and focus markup.
+
+A shared field trigger may support stable presentation variants such as single-line,
+multiline, leading/trailing content, centred/left alignment, placeholder, disabled,
+and loading states. Prefer content projection or a small typed API for genuinely
+variable content. Do not expose arbitrary styling inputs as a substitute for a
+coherent component contract.
+
+The field label and interactive control must have a programmatic accessible
+relationship. A visually adjacent paragraph is not sufficient by itself.
+
+## Bottom sheets and overlays
+
+Use one shared bottom-sheet frame as the source of truth for mechanics:
+
+- open/close lifecycle and backdrop dismissal;
+- focus entry, restoration, focus trapping, and accessible naming;
+- keyboard, viewport, safe-area, and scroll behavior;
+- drag handle and dismissal gesture;
+- standard header/footer layout and loading/disabled presentation.
+
+Title, drag handle, cancel/clear/confirm actions, and action placement are overlay
+chrome, not input components. The shared frame may provide optional slots or a small
+configuration API for them.
+
+The shared mobile bottom sheet always renders its drag handle. Feature sheets must
+not hide, replace, or recreate that handle; they only choose the appropriate header
+and action/content slots.
+
+All sheets currently use the shared standard height. Do not add caller-owned height,
+max-height, or collapsed/expanded ratio inputs. If a compact sheet is needed later,
+add a small named geometry variant to the shared frame and opt into it deliberately.
+
+Use `headerVariant="title"` for a title/close header and
+`headerVariant="actions"` with semantic `leadingAction` and `primaryAction` values
+for cancel/back and confirm/save/apply/done/add flows. Prefer the shared loading and
+disabled states. Keep `showHeader="false"` only for a genuinely different preview or
+multi-stage header; do not recreate the standard cancel/title/action row in a feature.
+
+Feature-owned sheet components retain their form state, validation, data fetching,
+facade calls, and business decisions. Compose those sheets with the shared frame;
+do not add feature-specific modes to the shared bottom sheet. Support immediate
+selection, header-action, confirmation, and content-only variants without forcing
+every sheet into Cancel/Save semantics.
+
+## Actions and buttons
+
+Prefer a small set of semantic action primitives with typed variants, accessible
+names, pressed/disabled/loading states, and consistent touch targets. Do not create
+separate generic components solely for plus, filter, sort, star, archive, or another
+icon.
+
+Create a specialized action component only when it owns a repeated behavior or
+interaction contract, such as confirmation, optimistic state, pressed state,
+haptics, or consistent loading/error behavior. Feature mutations remain outside a
+domain-neutral button.
+
+A switch/toggle is a form control, not merely a styled button. Persistent app
+navigation actions belong to `shell/`; per-screen save/cancel/archive layouts belong
+to a shared action layout or the owning feature.
+
+## Panels, tabs, and screen sections
+
+A shared panel-strip/tab component may own:
+
+- tab presentation and active/disabled states;
+- horizontal scrolling and active-item visibility;
+- keyboard interaction and accessible tab semantics;
+- icons, labels, and badges through a small item model;
+- emission of selection intent.
+
+The feature owns the tab definitions, active feature state, route effects, and tab
+content. Extract individual tab-content components when they have cohesive logic,
+state, lifecycle, reuse, or a useful testing seam. Do not extract trivial static
+markup only to make a screen file shorter.
+
+## Tables, toolbars, and saved filters
+
+Shared table components own generic presentation and interaction mechanics. A
+feature table owns its domain row model, columns, queries, filters, navigation, and
+row actions.
+
+Reusable table headers and toolbars may compose shared action controls. A
+domain-neutral saved-filter strip used as list or table chrome belongs under
+`shared/components/table/`; generic filter-construction mechanics belong under
+`shared/components/filters/`. Each feature continues to own its filter definitions,
+serialization, persistence, and application.
+
+Do not create one configurable mega-table that requires feature names, feature
+facades, or large conditional templates.
+
+## Edit/create screens and feature decomposition
+
+Do not create a shared edit/create component that knows every feature form. A shared
+editor or screen layout may arrange stable mechanics such as:
+
+- screen heading and panel strip;
+- scrollable content region;
+- validation/error summary placement;
+- cancel and primary action area;
+- loading and disabled presentation.
+
+Feature pages and feature components retain create/edit mode, route handling, form
+model, validation rules, facade calls, and persistence.
+
+Large feature screens should be decomposed by cohesive responsibility, for example
+feature table, feature editor, feature filter sheet, feature selectors, related-data
+panels, and meaningful tab content. A route target may stay in feature
+`components/` when it is also genuinely embedded elsewhere. Add a page wrapper only
+when it performs real route or screen orchestration.
+
+## Extraction decision
+
+Before creating a shared component:
+
+1. Search for an existing primitive, directive, utility class, and comparable usage.
+2. Compare the repeated behavior, accessibility, states, and visual variants—not
+   only similar markup.
+3. Define the smallest stable responsibility and public API.
+4. Keep domain data and side effects with the feature.
+5. Verify at least one real consumer before generalizing for hypothetical use.
+
+Repeated use across features is strong evidence for `shared/components/`, but it is
+not the only reason to extract. A complex accessible interaction or independent
+lifecycle may justify a primitive before a second consumer exists. Conversely, two
+visually similar blocks with different behavior do not automatically belong
+together.
+
+Do not extract:
+
+- a wrapper that only renames markup or forwards every input/output;
+- one component per icon, label, or tiny static section;
+- a universal component controlled by feature-name switches;
+- arbitrary class-string APIs that move hardcoded markup into consumers;
+- shared components that inject feature state or perform feature-specific API calls;
+- a second implementation when an existing primitive can be extended coherently.
+
+## Component API and implementation
+
+- Shared components receive data and emit user intent. Name outputs after user
+  intent rather than the feature mutation eventually performed.
+- Prefer typed inputs, outputs, models, and variants over boolean combinations that
+  create invalid states.
+- Use content projection for bounded visual regions, not as an escape hatch that
+  leaves all structure and accessibility to every consumer.
+- Preserve semantic native controls. A clickable `div` is not a button.
+- Keep minimum touch targets, visible focus, accessible names, reduced-motion
+  behavior, and Light/Dark/Black theme support in the primitive contract.
+- New or substantially rewritten components follow the signal-first and OnPush
+  guidance in the Angular rules. Do not mechanically modernize untouched consumers.
+- Colocate component templates and tests. Use semantic design tokens rather than
+  feature-specific colors in domain-neutral shared components; allow bounded
+  variants or CSS custom properties only where the design contract requires them.
+
+## Migration and verification
+
+Migrate one cohesive responsibility at a time:
+
+1. Inventory current consumers and confirm the repeated contract.
+2. Add or strengthen tests around existing behavior where risk warrants it.
+3. Establish or refine the shared primitive without feature dependencies.
+4. Migrate one feature consumer and verify it.
+5. Migrate remaining equivalent consumers incrementally.
+6. Remove duplicate markup, obsolete styles, and superseded components only after
+   references are gone.
+
+For each slice, run the narrowest relevant component/feature tests, then the mobile
+test, lint, and build gates appropriate to its blast radius. Manually verify touch,
+keyboard, focus, dismissal, scrolling, safe areas, theme variants, and native-device
+behavior where the interaction requires them.
+
+Avoid combining a broad visual redesign, state-management rewrite, route change,
+and reusable-component extraction in the same migration slice. Record intentional
+behavior or appearance changes explicitly rather than hiding them inside structural
+work.

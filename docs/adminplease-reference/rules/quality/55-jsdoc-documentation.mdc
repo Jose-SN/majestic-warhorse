@@ -1,0 +1,57 @@
+---
+description: JSDoc and feature Markdown docs — use when adding public contracts, non-obvious domain rules, integrations, or updating/creating feature documentation
+---
+
+# JSDoc & Feature Documentation
+
+TypeScript types and generated clients are sources of truth. Documentation adds enduring value where types alone are insufficient.
+
+## JSDoc (in code)
+
+Use JSDoc for:
+
+- Public/exported APIs and shared abstractions
+- Non-obvious services, integrations, domain rules
+- Security/authorization constraints and side effects
+- Idempotency, transaction boundaries, provider quotas
+
+Explain **why** and contracts — not syntax restatement.
+
+Every new source file needs a file comment. Every exported function needs a comment that says what it is for.
+
+Do not mechanically document every property, signal, constructor, or trivial private helper. Remove stale comments when behavior changes.
+
+## Feature Markdown (maintained docs)
+
+Meaningful features with non-obvious business rules, architecture, authorization, APIs, data flow, integrations, async behavior, configuration, or operational requirements need **concise maintained Markdown**.
+
+| Scope | Location |
+| ----- | -------- |
+| Feature-owned knowledge | Feature-local `README.md` at service/module/feature root |
+| Cross-feature architecture | `docs/architecture/` |
+| Decisions / ADRs | `docs/decisions/` |
+| Integrations | `docs/integrations/` |
+| Operations / runbooks | `docs/operations/` |
+
+**Not required** for every component, service helper, or trivial CRUD surface.
+
+**Do not duplicate** Prisma schemas, Encore request/response types, or source into Markdown — link to canonical sources.
+
+**Update or remove** docs when meaningful behavior or architecture changes. Stale documentation must not remain alongside the new canonical implementation.
+
+Do not create standalone Markdown files merely to restate code unless the feature meets the bar above.
+
+### README maintenance (agents)
+
+When changing code in a meaningful module, update or create its module-root `README.md` in the **same change**:
+
+| Stack | Module roots |
+| ----- | ------------ |
+| Backend | `backend/services/**`, `backend/shared/**`, `backend/services/background/**` |
+| Frontend | `frontend/apps/**`, `frontend/libs/**` |
+
+- **Update** when behavior, APIs, authorization, data flow, testing, or operational requirements change.
+- **Create** at the module root when the meaningful-feature bar above is met but no `README.md` exists yet.
+- Add a **Testing** section when the module has tests or a Vitest gate (commands, scope, links — not duplicated schemas).
+- **Gated backend features** (`services/api/features/*` with a Vitest project): document `npm run test:<feature>` / `test:coverage:<feature>` and link [backend/test/README.md](backend/test/README.md). Index: [backend/services/api/features/README.md](backend/services/api/features/README.md).
+- **Last verified date:** whenever you create or edit a README, set or refresh `Last verified: YYYY-MM-DD.` to today's date. See `quality/56-readme-and-doc-dates.mdc`.
