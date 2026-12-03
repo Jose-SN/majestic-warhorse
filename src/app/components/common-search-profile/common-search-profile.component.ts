@@ -76,10 +76,15 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const info = (this.commonService.loginedUserInfo ?? {}) as UserModel;
-    info.profileImage = this.commonService.decodeUrl(
-      (info.profileImage || info.profile_image) ?? ''
-    );
+    // Clone: loginedUserInfo comes from the (frozen) session store, so build a
+    // new object rather than mutating it in place.
+    const source = (this.commonService.loginedUserInfo ?? {}) as UserModel;
+    const info: UserModel = {
+      ...source,
+      profileImage: this.commonService.decodeUrl(
+        (source.profileImage || source.profile_image) ?? ''
+      ),
+    };
     this.loginedUserInfo.set(info);
     this.updateRouteContext(this.router.url);
     this.router.events

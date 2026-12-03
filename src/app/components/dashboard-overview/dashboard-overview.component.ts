@@ -157,10 +157,15 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
     await this.fetchDashboardOverview();
     this.fetchFavoriteCourses();
     this.fetchReadingFiles();
-    this.loginedUserInfo = this.commonService.loginedUserInfo ?? {};
-    this.loginedUserInfo.profileImage = this.commonService.decodeUrl(
-      (this.loginedUserInfo.profileImage || this.loginedUserInfo.profile_image) ?? ''
-    );
+    // Clone: loginedUserInfo comes from the (frozen) session store, so build a
+    // new object rather than mutating it in place.
+    const sourceUser = this.commonService.loginedUserInfo ?? ({} as UserModel);
+    this.loginedUserInfo = {
+      ...sourceUser,
+      profileImage: this.commonService.decodeUrl(
+        (sourceUser.profileImage || sourceUser.profile_image) ?? ''
+      ),
+    };
     this.getCurrentTime();
     this.refreshDashboardView();
     this.cdr.markForCheck();
