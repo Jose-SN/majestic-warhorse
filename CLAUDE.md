@@ -59,6 +59,13 @@ This repo is developed on Windows (PowerShell). Per `.cursor/rules/windows-shell
 
 These apply to **new and changed code**. Don't mass-migrate existing code to match — adopt per file as you touch it.
 
+**Incremental migration (when you touch a file).** When you edit a file for a task, bring the parts you are already changing up to the current patterns, in the same change:
+
+- **Styling** → Tailwind utilities + `--ds-*` semantic tokens per [`STYLING.md`](STYLING.md). Replace hardcoded hex and the touched component SCSS/inline styles; prefer utilities over new `*.component.scss`.
+- **Data access** → the `component → facade → store → effect → *-api.service` call path below. If the file you are editing still injects an `*-api.service` (or `Store`) directly, route it through the feature facade.
+
+Scope it to what the task already touches and its immediate surroundings — this does not license rewriting unrelated code in the file (see *Surgical changes*). Preserve the existing design and behavior exactly; a styling migration must not change colours, spacing, or interaction states. Keep the diff reviewable and verify the build/tests. If a full migration of the touched area would balloon the diff or risk behavior, do the task, migrate what is safe, and note what remains rather than forcing it.
+
 **NgRx call path (mandatory).** Data flows one direction only:
 
 ```

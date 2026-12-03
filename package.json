@@ -59,6 +59,7 @@
     "@angular-eslint/schematics": "^21.4.0",
     "@angular/cli": "^21.2.31",
     "@angular/compiler-cli": "^21.2.26",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/jasmine": "~4.3.0",
     "@typescript-eslint/types": "^8.67.0",
     "@typescript-eslint/utils": "^8.67.0",
@@ -73,6 +74,7 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "lint-staged": "^15.2.9",
     "prettier": "^3.3.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0",
     "wrangler": "^4.122.0"

@@ -1,0 +1,32 @@
+/*
+ * Tailwind v4 entry for majestic-warhorse.
+ *
+ * Preflight (Tailwind's base reset) is intentionally NOT imported: this app
+ * already has its own reset (src/styles/_reset.scss) and uses Angular Material,
+ * whose component styles a global reset would fight. Only the theme (design
+ * variables) and utilities layers are included.
+ *
+ * Colours map to the existing --ds-* design tokens so Tailwind utilities follow
+ * the runtime theme/branding painted by BrandingService. Define new colours in
+ * the --ds-* system (src/styles/_design-system.scss + _themes.scss), not here.
+ * Tailwind v4 applies opacity modifiers (e.g. bg-primary/50) via color-mix, so
+ * the full-value --ds-* variables work without channel-triplet refactoring.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme inline {
+  --color-background: var(--ds-background);
+  --color-surface: var(--ds-surface);
+  --color-surface-alt: var(--ds-surface-alt);
+  --color-primary: var(--ds-primary);
+  --color-secondary: var(--ds-secondary);
+  --color-border: var(--ds-border);
+  --color-border-strong: var(--ds-border-strong);
+  --color-content: var(--ds-text);
+  --color-content-muted: var(--ds-text-muted);
+
+  --radius-card: var(--ds-radius-card);
+}
