@@ -269,6 +269,39 @@
   color: var(--mc-error);
 }
 
+.forge-price-fields {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+
+  .forge-field {
+    flex: 1;
+  }
+}
+
+.forge-prereq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.forge-prereq-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mc-on-surface);
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--mc-primary);
+  }
+}
+
 .forge-draft-banner {
   display: flex;
   align-items: center;

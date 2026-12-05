@@ -35,6 +35,7 @@ import { MailEffects } from './store/mail/mail.effects';
 import { FileDownloadEffects } from './store/file-download/file-download.effects';
 import { HealthCheckEffects } from './store/health-check/health-check.effects';
 import { TeacherStudentMapEffects } from './store/teacher-student-map/teacher-student-map.effects';
+import { EnrollmentEffects } from './store/enrollment/enrollment.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -81,6 +82,7 @@ import { TeacherStudentMapEffects } from './store/teacher-student-map/teacher-st
       FileDownloadEffects,
       HealthCheckEffects,
       TeacherStudentMapEffects,
+      EnrollmentEffects,
     ]),
     ...(environment.production
       ? []

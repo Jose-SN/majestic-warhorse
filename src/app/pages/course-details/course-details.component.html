@@ -56,9 +56,25 @@
             @for (video of [activeVideoInfo]; track video.id || video.fileURL) {
               <app-video-player
                 [videoUrl]="video.fileURL"
+                [startPosition]="resumePosition"
                 (videoDuration)="videoDurationHandler($event)"
                 (videoStatusUpdate)="videoStatusUpdateHandler($event)">
               </app-video-player>
+            }
+            @if (showLockedOverlay) {
+              <div class="cd-locked-overlay">
+                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                <p class="cd-locked-overlay__title">This is a paid course</p>
+                <p class="cd-locked-overlay__price">{{ priceLabel }}</p>
+                <button
+                  type="button"
+                  class="cd-locked-overlay__buy"
+                  [disabled]="enrolling"
+                  (click)="purchase()"
+                >
+                  {{ enrolling ? 'Processing…' : 'Buy to unlock' }}
+                </button>
+              </div>
             }
           </div>
 
@@ -93,6 +109,39 @@
           </div>
         </div>
 
+        @if (showEnrolPanel) {
+          <div class="cd-enrol-panel">
+            <div class="cd-enrol-panel__info">
+              @if (isPaidCourse) {
+                <span class="cd-enrol-panel__label">Paid course</span>
+                <span class="cd-enrol-panel__price">{{ priceLabel }}</span>
+              } @else {
+                <span class="cd-enrol-panel__label">Free course</span>
+                <span class="cd-enrol-panel__hint">Enrol to track your progress.</span>
+              }
+            </div>
+            @if (isPaidCourse) {
+              <button
+                type="button"
+                class="cd-enrol-panel__btn"
+                [disabled]="enrolling"
+                (click)="purchase()"
+              >
+                {{ enrolling ? 'Processing…' : 'Buy course' }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="cd-enrol-panel__btn"
+                [disabled]="enrolling"
+                (click)="enroll()"
+              >
+                {{ enrolling ? 'Enrolling…' : 'Enrol now' }}
+              </button>
+            }
+          </div>
+        }
+
         @if (descriptionHtml) {
           <div class="cd-description">
             <p [innerHTML]="descriptionHtml"></p>
@@ -110,12 +159,17 @@
       <aside class="cd-lessons">
         <h3 class="cd-section-title">Lesson List</h3>
         <div class="cd-lesson-list">
-          @for (chapterDetails of selectedCourseInfo.chapterDetails; track chapterDetails.id; let i = $index) {
-            <div
-              class="cd-lesson-item"
-              [class.active]="chapterDetails.id === activeChapter.id"
-              [class.is-open]="isChapterExpanded(chapterDetails, i)">
-              <button type="button" class="cd-lesson-item__head" (click)="openCourseAccordian(chapterDetails, i)">
+          @for (group of lessonGroups; track group.title) {
+            @if (group.title) {
+              <h4 class="cd-lesson-module">{{ group.title }}</h4>
+            }
+            @for (chapterDetails of group.chapters; track chapterDetails.id) {
+              @let i = globalChapterIndex(chapterDetails);
+              <div
+                class="cd-lesson-item"
+                [class.active]="chapterDetails.id === activeChapter.id"
+                [class.is-open]="isChapterExpanded(chapterDetails, i)">
+                <button type="button" class="cd-lesson-item__head" (click)="openCourseAccordian(chapterDetails, i)">
                 <span class="cd-lesson-ring">
                   <svg viewBox="0 0 36 36" aria-hidden="true">
                     <circle class="cd-lesson-ring__track" cx="18" cy="18" r="15" fill="none" stroke-width="3"/>
@@ -145,7 +199,8 @@
                   }
                 </div>
               </div>
-            </div>
+              </div>
+            }
           }
         </div>
 

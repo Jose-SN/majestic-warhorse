@@ -11,4 +11,12 @@ export interface IMainCourseInfo {
   learningObjectives?: string;
   /** Optional category label */
   category?: string;
+  /** Pricing: free or paid */
+  priceModel?: 'free' | 'paid';
+  /** Price amount (0 when free) */
+  priceAmount?: number;
+  /** ISO currency code, e.g. USD */
+  priceCurrency?: string;
+  /** Course ids that must be completed before enrolment */
+  prerequisiteIds?: string[];
 }

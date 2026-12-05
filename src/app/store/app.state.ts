@@ -30,6 +30,8 @@ import { healthCheckReducer } from './health-check/health-check.reducer';
 import { HealthCheckState } from './health-check/health-check.state';
 import { teacherStudentMapReducer } from './teacher-student-map/teacher-student-map.reducer';
 import { TeacherStudentMapState } from './teacher-student-map/teacher-student-map.state';
+import { enrollmentReducer } from './enrollment/enrollment.reducer';
+import { EnrollmentState } from './enrollment/enrollment.state';
 
 /**
  * Root store. Only the `session` slice is persisted (hydrated from and mirrored
@@ -52,6 +54,7 @@ export interface AppState {
   fileDownload: FileDownloadState;
   healthCheck: HealthCheckState;
   teacherStudentMap: TeacherStudentMapState;
+  enrollment: EnrollmentState;
 }
 
 export const reducers: ActionReducerMap<AppState> = {
@@ -70,6 +73,7 @@ export const reducers: ActionReducerMap<AppState> = {
   fileDownload: fileDownloadReducer,
   healthCheck: healthCheckReducer,
   teacherStudentMap: teacherStudentMapReducer,
+  enrollment: enrollmentReducer,
 };
 
 export const metaReducers: MetaReducer<AppState>[] = [sessionPersistenceMetaReducer];

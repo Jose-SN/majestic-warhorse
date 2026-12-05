@@ -126,6 +126,76 @@
               }}
             </p>
           </div>
+
+          <div class="forge-field forge-field--access">
+            <span id="course-price-label" class="forge-field__label">Pricing</span>
+            <div class="forge-access" role="group" aria-labelledby="course-price-label">
+              <button
+                type="button"
+                class="forge-access__btn"
+                [class.is-active]="mainCourseInfo.priceModel !== 'paid'"
+                (click)="onPriceModelChange('free')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
+                <span>Free</span>
+              </button>
+              <button
+                type="button"
+                class="forge-access__btn"
+                [class.is-active]="mainCourseInfo.priceModel === 'paid'"
+                (click)="onPriceModelChange('paid')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">paid</span>
+                <span>Paid</span>
+              </button>
+            </div>
+            @if (mainCourseInfo.priceModel === 'paid') {
+              <div class="forge-price-fields">
+                <div class="forge-field forge-field--underline">
+                  <label for="course-price-amount">Price</label>
+                  <input
+                    id="course-price-amount"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    [(ngModel)]="mainCourseInfo.priceAmount"
+                  />
+                </div>
+                <div class="forge-field forge-field--underline">
+                  <label for="course-price-currency">Currency</label>
+                  <input
+                    id="course-price-currency"
+                    type="text"
+                    maxlength="3"
+                    placeholder="USD"
+                    [(ngModel)]="mainCourseInfo.priceCurrency"
+                  />
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (prerequisiteOptions.length) {
+            <div class="forge-field forge-field--access">
+              <span id="course-prereq-label" class="forge-field__label">Prerequisites</span>
+              <p class="forge-access__hint">
+                Learners must complete these courses before they can enrol.
+              </p>
+              <div class="forge-prereq-list" role="group" aria-labelledby="course-prereq-label">
+                @for (course of prerequisiteOptions; track course.id) {
+                  <label class="forge-prereq-item">
+                    <input
+                      type="checkbox"
+                      [checked]="isPrerequisiteSelected(course.id)"
+                      (change)="togglePrerequisite(course.id, $any($event.target).checked)"
+                    />
+                    <span>{{ course.courseTitle }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          }
         </div>
 
         <!-- Cover image -->
@@ -172,6 +242,12 @@
             </button>
           </div>
 
+          <datalist id="module-suggestions">
+            @for (title of existingModuleTitles; track title) {
+              <option [value]="title"></option>
+            }
+          </datalist>
+
           <div class="curriculum-chapters">
             @for (chapter of courseChapterList; track $index; let parentIndex = $index) {
               <article class="curriculum-chapter">
@@ -209,6 +285,17 @@
                     placeholder="Explain what will be covered in this video module"
                     [(ngModel)]="chapter.chapterDescription"
                   ></textarea>
+                </div>
+
+                <div class="curriculum-field curriculum-field--full">
+                  <label [for]="'chapter-module-' + parentIndex">Module (optional)</label>
+                  <input
+                    [id]="'chapter-module-' + parentIndex"
+                    type="text"
+                    placeholder="Group chapters under a module, e.g. Getting started"
+                    [(ngModel)]="chapter.moduleTitle"
+                    [attr.list]="'module-suggestions'"
+                  />
                 </div>
 
                 <div class="curriculum-videos">

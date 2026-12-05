@@ -988,3 +988,111 @@
     gap: 12px;
   }
 }
+
+.cd-locked-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  background: color-mix(in srgb, var(--ds-background, #000) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--ds-text, var(--mc-on-surface));
+
+  .material-symbols-outlined {
+    font-size: 40px;
+    color: var(--ds-primary, var(--mc-primary));
+  }
+
+  &__title {
+    margin: 0;
+    @include typography.type-h5;
+  }
+
+  &__price {
+    margin: 0;
+    @include typography.type-body;
+    color: var(--ds-text-muted, var(--mc-on-surface-variant));
+  }
+
+  &__buy {
+    margin-top: 8px;
+    padding: 10px 24px;
+    border: none;
+    @include mixins.border-radius(6px);
+    background: var(--ds-primary, var(--mc-primary));
+    color: var(--ds-on-primary, var(--mc-on-primary));
+    cursor: pointer;
+    @include typography.type-weight-medium;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+}
+
+.cd-lesson-module {
+  margin: 16px 0 8px;
+  @include typography.type-caption;
+  @include typography.type-weight-bold;
+  color: var(--ds-text-muted, var(--mc-on-surface-variant));
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.cd-enrol-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  @include mixins.border-radius(8px);
+  border: 1px solid var(--ds-border, var(--mc-outline-variant));
+  background: var(--ds-surface, var(--mc-surface-container-low));
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__label {
+    @include typography.type-caption;
+    color: var(--ds-text-muted, var(--mc-on-surface-variant));
+  }
+
+  &__price {
+    @include typography.type-h5;
+    color: var(--ds-text, var(--mc-on-surface));
+  }
+
+  &__hint {
+    @include typography.type-body;
+    color: var(--ds-text-muted, var(--mc-on-surface-variant));
+  }
+
+  &__btn {
+    flex-shrink: 0;
+    padding: 10px 24px;
+    border: none;
+    @include mixins.border-radius(6px);
+    background: var(--ds-primary, var(--mc-primary));
+    color: var(--ds-on-primary, var(--mc-on-primary));
+    cursor: pointer;
+    @include typography.type-weight-medium;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+}

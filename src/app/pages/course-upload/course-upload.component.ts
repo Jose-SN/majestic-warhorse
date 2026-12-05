@@ -391,8 +391,19 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       status: courseInfo.status ?? 'draft',
       learningObjectives: courseInfo.learningObjectives ?? '',
       category: courseInfo.category ?? '',
+      priceModel: courseInfo.priceModel === 'paid' ? 'paid' : 'free',
+      priceAmount: courseInfo.priceAmount ?? 0,
+      priceCurrency: courseInfo.priceCurrency ?? 'USD',
+      prerequisiteIds: Array.isArray(courseInfo.prerequisiteIds)
+        ? [...courseInfo.prerequisiteIds]
+        : [],
     };
     this.courseChapterList = structuredClone(courseInfo.chapterDetails as IChapterInfo[]);
+    // Backend sends the resolved module title as `module`; the editor edits `moduleTitle`.
+    this.courseChapterList.forEach((chapter) => {
+      const resolved = (chapter as unknown as { module?: string | null }).module;
+      chapter.moduleTitle = resolved ?? '';
+    });
     this.cdr.markForCheck();
   }
 
@@ -417,6 +428,38 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       this.isPublishing = false;
       this.cdr.markForCheck();
       void this.spinner.hide();
+    }
+  }
+
+  /** Distinct module names currently entered, for the editor's autocomplete. */
+  get existingModuleTitles(): string[] {
+    const titles = this.courseChapterList
+      .map((chapter) => chapter.moduleTitle?.trim())
+      .filter((title): title is string => !!title);
+    return [...new Set(titles)];
+  }
+
+  /** Other saved courses that can be set as prerequisites (excludes the one being edited). */
+  get prerequisiteOptions(): ICourseList[] {
+    return this.lastUpdatedCourse.filter((course) => course.id !== this.mainCourseInfo.id);
+  }
+
+  isPrerequisiteSelected(courseId: string): boolean {
+    return (this.mainCourseInfo.prerequisiteIds ?? []).includes(courseId);
+  }
+
+  togglePrerequisite(courseId: string, checked: boolean): void {
+    const current = this.mainCourseInfo.prerequisiteIds ?? [];
+    this.mainCourseInfo.prerequisiteIds = checked
+      ? [...new Set([...current, courseId])]
+      : current.filter((id) => id !== courseId);
+  }
+
+  /** Clears price amount when switching back to a free course. */
+  onPriceModelChange(model: 'free' | 'paid'): void {
+    this.mainCourseInfo.priceModel = model;
+    if (model === 'free') {
+      this.mainCourseInfo.priceAmount = 0;
     }
   }
 
@@ -582,11 +625,18 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
         learningObjectives:
           typeof main.learningObjectives === 'string' ? main.learningObjectives : '',
         category: typeof main.category === 'string' ? main.category : '',
+        priceModel: main.priceModel === 'paid' ? 'paid' : 'free',
+        priceAmount: typeof main.priceAmount === 'number' ? main.priceAmount : 0,
+        priceCurrency: typeof main.priceCurrency === 'string' ? main.priceCurrency : 'USD',
+        prerequisiteIds: Array.isArray(main.prerequisiteIds)
+          ? main.prerequisiteIds.filter((id: unknown): id is string => typeof id === 'string')
+          : [],
       };
       const chapterInfo: IChapterInfo[] = chapters.map((chapter: any) => ({
         chapterTitle: typeof chapter?.chapterTitle === 'string' ? chapter.chapterTitle : '',
         chapterDescription:
           typeof chapter?.chapterDescription === 'string' ? chapter.chapterDescription : '',
+        moduleTitle: typeof chapter?.moduleTitle === 'string' ? chapter.moduleTitle : '',
         attachments: Array.isArray(chapter?.attachments) ? chapter.attachments : [],
         fileDetails:
           Array.isArray(chapter?.fileDetails) && chapter.fileDetails.length

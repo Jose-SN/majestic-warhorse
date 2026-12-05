@@ -28,6 +28,10 @@ export class CourseUploadService {
     status: 'draft',
     learningObjectives: '',
     category: '',
+    priceModel: 'free',
+    priceAmount: 0,
+    priceCurrency: 'USD',
+    prerequisiteIds: [],
   };
   public CHAPTER_INFO: IChapterInfo = {
     attachments: [],

@@ -30,6 +30,8 @@ import { QuestionnaireComponent } from '../questionnaire/questionnaire.component
 import { AssessmentAnswersComponent } from 'src/app/components/assessment-answers/assessment-answers.component';
 import { StudentAssessmentComponent } from 'src/app/components/student-assessment/student-assessment.component';
 import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
+import { EnrollmentFacade } from 'src/app/store/enrollment/enrollment.facade';
+import { IEnrollmentAccess } from 'src/app/services/api-service/enrollment-api.service';
 import {
   COURSE_DETAILS_DEMO,
   ChapterMaterialsGroup,
@@ -81,6 +83,9 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   public canAccessAnswers: boolean = false;
   public isCourseFavorited: boolean = false;
   private favoriteId: string | null = null;
+  /** Enrolment + computed access for the current user on this course (students). */
+  public access: IEnrollmentAccess | null = null;
+  public enrolling = false;
   public isOrganization: boolean = false;
   public teacherDetails: UserModel | null = null;
   public discussions: CourseDiscussionItem[] = [];
@@ -107,6 +112,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     private route: ActivatedRoute,
     private coursesService: CoursesService,
     private favoritesApiService: FavoritesFacade,
+    private enrollmentFacade: EnrollmentFacade,
     private courseDiscussionsApi: DiscussionsFacade,
     private iam: IamFacade,
     public demoModeService: DemoModeService,
@@ -188,6 +194,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     });
     // this.checkAssesmentView();
     this.checkFavoriteStatus();
+    this.refreshAccess();
     await this.ensureAuthorDirectory();
     await this.loadTeacherDetails();
     await this.loadDiscussions();
@@ -527,6 +534,199 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     }
   }
 
+  /** Whether the viewer owns/manages this course and so always has access. */
+  get isCourseAuthor(): boolean {
+    if (['organization', 'teacher'].includes(this.loginedUserRole)) {
+      return true;
+    }
+    return this.resolveCreatorId() === (this.commonService.loginedUserInfo?.id ?? null);
+  }
+
+  get isPaidCourse(): boolean {
+    return this.selectedCourseInfo?.priceModel === 'paid';
+  }
+
+  get priceLabel(): string {
+    const amount = this.selectedCourseInfo?.priceAmount ?? 0;
+    const currency = this.selectedCourseInfo?.priceCurrency || 'USD';
+    return `${currency} ${amount.toFixed(2)}`;
+  }
+
+  get isEnrolled(): boolean {
+    return !!this.access?.enrolled;
+  }
+
+  /** Authors always pass; otherwise follow the backend's computed access. */
+  get hasAccess(): boolean {
+    if (this.isCourseAuthor) {
+      return true;
+    }
+    if (this.access) {
+      return this.access.access;
+    }
+    // Before the check resolves, allow free courses and lock paid ones.
+    return !this.isPaidCourse;
+  }
+
+  /** Paid course the student has not bought: content stays locked behind a CTA. */
+  get showLockedOverlay(): boolean {
+    return !this.isCourseAuthor && this.isPaidCourse && !this.hasAccess;
+  }
+
+  /** Show the enrol / buy panel to students who have not yet enrolled. */
+  get showEnrolPanel(): boolean {
+    if (this.isCourseAuthor || this.loginedUserRole !== 'student') {
+      return false;
+    }
+    return !this.isEnrolled;
+  }
+
+  /** Load enrolment + access for the current student. */
+  refreshAccess(): void {
+    const userId = this.commonService.loginedUserInfo?.id;
+    const courseId = this.selectedCourseInfo?.id;
+    if (!userId || !courseId || this.isCourseAuthor || this.loginedUserRole !== 'student') {
+      return;
+    }
+    this.enrollmentFacade
+      .checkAccess(userId, courseId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (access) => {
+          this.access = access;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.access = null;
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  /** Enrol in a free course. */
+  enroll(): void {
+    const userId = this.commonService.loginedUserInfo?.id;
+    const courseId = this.selectedCourseInfo?.id;
+    if (!userId || !courseId || this.enrolling) {
+      return;
+    }
+    this.enrolling = true;
+    const organizationId =
+      this.session.organizationId() ||
+      this.commonService.loginedUserInfo?.organization_id ||
+      undefined;
+    this.enrollmentFacade
+      .enroll(userId, courseId, organizationId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.enrolling = false;
+          this.commonService.openToaster({
+            message: 'Enrolled successfully',
+            messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+          });
+          this.refreshAccess();
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.enrolling = false;
+          this.commonService.openToaster({
+            message: err?.message || 'Could not enrol in this course',
+            messageType: TOASTER_MESSAGE_TYPE.ERROR,
+          });
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  /**
+   * Buy a paid course. Payment capture is handled by the backend; no live
+   * payment provider is wired here, so this sends the enrolment request and
+   * surfaces whatever the backend returns (e.g. payment required).
+   */
+  purchase(): void {
+    const userId = this.commonService.loginedUserInfo?.id;
+    const courseId = this.selectedCourseInfo?.id;
+    if (!userId || !courseId || this.enrolling) {
+      return;
+    }
+    this.enrolling = true;
+    const organizationId =
+      this.session.organizationId() ||
+      this.commonService.loginedUserInfo?.organization_id ||
+      undefined;
+    this.enrollmentFacade
+      .purchase(userId, courseId, undefined, organizationId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.enrolling = false;
+          this.commonService.openToaster({
+            message: 'Purchase complete. You now have access.',
+            messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+          });
+          this.refreshAccess();
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.enrolling = false;
+          this.commonService.openToaster({
+            message: err?.message || 'Could not complete the purchase',
+            messageType: TOASTER_MESSAGE_TYPE.ERROR,
+          });
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  /**
+   * Lessons grouped by module when any chapter has one; otherwise a single
+   * untitled group preserving the flat list. Ungrouped chapters come last.
+   */
+  get lessonGroups(): { title: string | null; chapters: ChapterDetail[] }[] {
+    const chapters = this.selectedCourseInfo?.chapterDetails ?? [];
+    const hasModules = chapters.some((chapter) => (chapter.module ?? '').trim());
+    if (!hasModules) {
+      return [{ title: null, chapters }];
+    }
+
+    const modules = this.selectedCourseInfo?.modules ?? [];
+    const order = modules
+      .slice()
+      .sort((a, b) => a.position - b.position)
+      .map((module) => module.title);
+
+    const byTitle = new Map<string, ChapterDetail[]>();
+    const ungrouped: ChapterDetail[] = [];
+    chapters.forEach((chapter) => {
+      const title = (chapter.module ?? '').trim();
+      if (!title) {
+        ungrouped.push(chapter);
+        return;
+      }
+      const list = byTitle.get(title) ?? [];
+      list.push(chapter);
+      byTitle.set(title, list);
+    });
+
+    // Titles present on chapters but not in the modules list still render, after the ordered ones.
+    const seen = new Set(order);
+    const extraTitles = [...byTitle.keys()].filter((title) => !seen.has(title));
+    const groups = [...order, ...extraTitles]
+      .filter((title) => byTitle.has(title))
+      .map((title) => ({ title, chapters: byTitle.get(title)! }));
+
+    if (ungrouped.length) {
+      groups.push({ title: 'Other lessons', chapters: ungrouped });
+    }
+    return groups;
+  }
+
+  /** Index of a chapter within the flat chapterDetails list (stable keys for the grouped view). */
+  globalChapterIndex(chapter: ChapterDetail): number {
+    return (this.selectedCourseInfo?.chapterDetails ?? []).findIndex((item) => item === chapter);
+  }
+
   setDefaultVideo() {
     const firstChapter = this.selectedCourseInfo?.chapterDetails?.[0];
     this.activeChapter = firstChapter ?? ({} as ChapterDetail);
@@ -664,6 +864,12 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     return this.loginedUserRole === 'student';
   }
 
+  /** Saved playback position for the active video, so it resumes where the learner left off. */
+  get resumePosition(): number {
+    const saved = this.videoStatusInfo?.positionSeconds;
+    return saved != null && saved > 0 ? saved : 0;
+  }
+
   async updateVideoStatus(event?: ClickEvent, isVideo?: boolean) {
     if (event?.rating) {
       this.videoRating = event?.rating;
@@ -678,6 +884,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
       {
         isVideo: isVideo,
         videoPercentage: videoPercentage,
+        positionSeconds: videoTimeInfo.currentTime,
         activeFile: this.activeVideoInfo,
         activeChapter: this.activeChapter,
         videoStatusInfo: this.videoStatusInfo,
