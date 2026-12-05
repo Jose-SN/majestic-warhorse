@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { ISidepanel } from './modal/dashboard-modal';
-import { Subject, catchError, lastValueFrom } from 'rxjs';
+import { catchError, lastValueFrom } from 'rxjs';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { ICourseList } from '../courses/modal/course-list';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
@@ -34,7 +33,6 @@ export class DashboardService {
     ASSESMENT:"ASSESMENT",
     AI_MODE: 'AI_MODE',
   };
-  public courseDetailsInfo: Subject<{ [key: string]: boolean | ICourseList }> = new Subject();
   private _apiUrl: string = environment.majesticWarhorseApi;
   constructor(
     private session: SessionFacade,
@@ -46,12 +44,6 @@ export class DashboardService {
   ) {}
   async getAllUsers() {
     this.commonService.alluserList = await this.iam.loadUsers();
-  }
-  setCourseDetailsInfo(courseInfo: { [key: string]: boolean | ICourseList }) {
-    this.courseDetailsInfo.next(courseInfo);
-  }
-  getCourseDetailsInfo() {
-    return this.courseDetailsInfo.asObservable();
   }
   async fetchUploadedCourseCount() {
     const role: string = this.commonService.loginedUserInfo?.role || '';

@@ -7,7 +7,7 @@ import { IModelInfo } from './components/common-dialog/model/popupmodel';
 import { CommonDialogComponent } from './components/common-dialog/common-dialog.component';
 import { COMPONENT_NAME } from './constants/popup-constants';
 import { FileViwerComponent } from './components/file-viwer/file-viwer.component';
-import { AssignTeachersComponent } from './components/assign-teachers/assign-teachers.component';
+import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { AppContextService } from './core/app-context.service';
 import { SessionFacade } from './store/session/session.facade';
 import { AppDataBootstrapService } from './shared/services/app-data-bootstrap.service';
@@ -115,8 +115,8 @@ export class AppComponent implements OnInit, OnDestroy {
       case COMPONENT_NAME.FILE_VIEWER:
         componentName = FileViwerComponent;
         break;
-      case COMPONENT_NAME.ASSIGN_TEACHER:
-        componentName = AssignTeachersComponent;
+      case COMPONENT_NAME.CONFIRM:
+        componentName = ConfirmDialogComponent;
         break;
     }
     this.commonDialogComponent().loadComponent(componentName, { popupModelInfo: modelInfo });
@@ -130,6 +130,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   closeModel() {
+    // If a confirm dialog is open and the user closed it via the header X,
+    // treat it as a cancel. No-op when nothing is pending.
+    this.commonService.settleConfirm(false);
     this.isDialogOpen.set(!this.isDialogOpen());
     this.popupModelInfo.set({} as IModelInfo);
   }

@@ -73,7 +73,7 @@ const routes: Routes = [
           import('./pages/course-upload/course-upload.component').then((m) => m.CourseUploadComponent),
       },
       {
-        path: 'course-details',
+        path: 'course-details/:id',
         loadComponent: () =>
           import('./pages/course-details/course-details.component').then((m) => m.CourseDetailsComponent),
       },
@@ -100,65 +100,31 @@ const routes: Routes = [
         loadComponent: () => import('./pages/library-page/library-page.component').then((m) => m.LibraryPageComponent),
       },
       {
-        path: 'directory/teachers/:id/manage',
-        loadComponent: () =>
-          import('./components/view-assigned-students/view-assigned-students.component').then(
-            (m) => m.ViewAssignedStudentsComponent,
-          ),
+        path: 'people',
+        loadComponent: () => import('./pages/people/people.component').then((m) => m.PeopleComponent),
       },
       {
-        path: 'directory/students/:id/manage',
-        loadComponent: () =>
-          import('./components/view-assigned-teachers/view-assigned-teachers.component').then(
-            (m) => m.ViewAssignedTeachersComponent,
-          ),
+        path: 'people/:tab',
+        loadComponent: () => import('./pages/people/people.component').then((m) => m.PeopleComponent),
       },
-      {
-        path: 'directory',
-        loadComponent: () =>
-          import('./pages/directory-page/directory-page.component').then((m) => m.DirectoryPageComponent),
-      },
-      {
-        path: 'directory/:tab',
-        loadComponent: () =>
-          import('./pages/directory-page/directory-page.component').then((m) => m.DirectoryPageComponent),
-      },
-      { path: 'teachers', redirectTo: 'directory/teachers' },
-      { path: 'students', redirectTo: 'directory/students' },
-      {
-        path: 'approval',
-        loadComponent: () => import('./pages/approval-page/approval-page.component').then((m) => m.ApprovalPageComponent),
-      },
-      {
-        path: 'approval/:tab',
-        loadComponent: () => import('./pages/approval-page/approval-page.component').then((m) => m.ApprovalPageComponent),
-      },
-      { path: 'student-approval', redirectTo: 'approval/students' },
+      // The Directory and Approvals pages merged into People; keep old links working.
+      { path: 'directory', redirectTo: 'people', pathMatch: 'full' },
+      { path: 'directory/teachers/:id/manage', redirectTo: 'people/teachers' },
+      { path: 'directory/students/:id/manage', redirectTo: 'people/students' },
+      { path: 'directory/teachers', redirectTo: 'people/teachers' },
+      { path: 'directory/students', redirectTo: 'people/students' },
+      { path: 'directory/:tab', redirectTo: 'people' },
+      { path: 'teachers', redirectTo: 'people/teachers' },
+      { path: 'students', redirectTo: 'people/students' },
+      { path: 'approval', redirectTo: 'people', pathMatch: 'full' },
+      { path: 'approval/teachers', redirectTo: 'people/teachers' },
+      { path: 'approval/students', redirectTo: 'people/students' },
+      { path: 'approval/:tab', redirectTo: 'people' },
+      { path: 'student-approval', redirectTo: 'people/students' },
       {
         path: 'approval-pending',
         loadComponent: () =>
           import('./pages/approval-pending/approval-pending.component').then((m) => m.ApprovalPendingComponent),
-      },
-      {
-        path: 'assign-teacher',
-        loadComponent: () =>
-          import('./pages/student-teacher-assign-list/student-teacher-assign-list.component').then(
-            (m) => m.StudentTeacherAssignListComponent,
-          ),
-      },
-      {
-        path: 'invite-teacher',
-        loadComponent: () =>
-          import('./pages/invite-teacher/invite-teacher.component').then((m) => m.InviteTeacherComponent),
-      },
-      {
-        path: 'invite-student',
-        loadComponent: () =>
-          import('./pages/invite-student/invite-student.component').then((m) => m.InviteStudentComponent),
-      },
-      {
-        path: 'assessment',
-        loadComponent: () => import('./pages/questionnaire/questionnaire.component').then((m) => m.QuestionnaireComponent),
       },
       {
         path: '**',

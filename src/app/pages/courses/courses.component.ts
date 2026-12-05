@@ -7,7 +7,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { ICourseList } from './modal/course-list';
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { DashboardService } from '../dashboard/dashboard.service';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { CourseDetailsService } from '../course-details/course-details.service';
 import { StarRatingModule } from 'angular-star-rating';
@@ -35,7 +34,6 @@ export class CoursesComponent implements OnInit, OnDestroy {
     private coursesService: CoursesService,
     private logoutService: LogoutService,
     private commonService: CommonService,
-    private dashboardService: DashboardService,
     private courseDetailsService: CourseDetailsService,
     private router: Router
   ) {
@@ -66,9 +64,10 @@ export class CoursesComponent implements OnInit, OnDestroy {
     this.mobMenu = !this.mobMenu;
   }
   openCourseDetailsPage(selectedCourse: ICourseList) {
-    this.dashboardService.setCourseDetailsInfo({
-      selectedCourse: selectedCourse,
-      showCourseDetail: true,
+    // Navigate by id so the details page survives refresh and deep links; the
+    // course is passed in state as a fast path to skip a re-fetch when present.
+    void this.router.navigate([DASHBOARD_NAV_ROUTES.courseDetailsFor(selectedCourse.id)], {
+      state: { selectedCourse },
     });
   }
   logOut() {

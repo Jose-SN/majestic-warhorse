@@ -10,8 +10,9 @@ import {
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ChapterDetail, CreatedBy, FileDetail, ICourseList } from '../courses/modal/course-list';
+import { CoursesService } from '../courses/courses.service';
 import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -24,7 +25,6 @@ import { IAttachmentObjectInfo } from '../course-upload/model/file-object-info';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { VideoDurationService } from 'src/app/shared/services/video-duration.service';
-import { DashboardService } from '../dashboard/dashboard.service';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { QuestionnaireComponent } from '../questionnaire/questionnaire.component';
 import { AssessmentAnswersComponent } from 'src/app/components/assessment-answers/assessment-answers.component';
@@ -103,8 +103,9 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     private fileDownloadService: FileDownloadService,
     private courseDetailsService: CourseDetailsService,
     private videoDurationService: VideoDurationService,
-    private dashboardService: DashboardService,
     private router: Router,
+    private route: ActivatedRoute,
+    private coursesService: CoursesService,
     private favoritesApiService: FavoritesFacade,
     private courseDiscussionsApi: DiscussionsFacade,
     private iam: IamFacade,
@@ -124,19 +125,26 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
       this.brandLogo = this.brandingService.displayLogoUrl(branding);
       this.cdr.markForCheck();
     });
-    // Get selected course from route state
-    const navigation = this.router.getCurrentNavigation();
-    if (navigation?.extras?.state) {
-      this.selectedCourseInfo = navigation.extras.state['selectedCourse'] || ({} as ICourseList);
-    } else {
-      // Fallback: check history state
-      const state = history.state;
-      if (state && state['selectedCourse']) {
-        this.selectedCourseInfo = state['selectedCourse'];
+    // Resolve the course for this page. The id in the URL is the source of
+    // truth, so the page survives a refresh or a shared deep link. When a list
+    // click handed the course over in router state, use it directly and skip the
+    // fetch; otherwise load it by id.
+    const courseId = this.route.snapshot.paramMap.get('id') || '';
+    const stateCourse =
+      (this.router.getCurrentNavigation()?.extras?.state ?? history.state)?.['selectedCourse'] as
+        | ICourseList
+        | undefined;
+
+    if (stateCourse?.id && stateCourse.id === courseId) {
+      this.selectedCourseInfo = stateCourse;
+    } else if (courseId) {
+      const loaded = await this.coursesService.getCourseById(courseId);
+      if (loaded) {
+        this.selectedCourseInfo = loaded;
       }
     }
 
-    // If no course info, redirect back to courses
+    // If the course could not be resolved, redirect back to courses
     if (!this.selectedCourseInfo || !this.selectedCourseInfo.id) {
       this.router.navigate([DASHBOARD_NAV_ROUTES.courses]);
       return;

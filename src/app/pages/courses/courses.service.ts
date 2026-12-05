@@ -146,6 +146,19 @@ export class CoursesService {
     });
   }
 
+  /**
+   * Resolve a single course by id using the same role-aware, enriched list the
+   * courses page reads. Used by the course-details page on refresh or a deep
+   * link, when the course was not handed over in router state.
+   */
+  async getCourseById(courseId: string): Promise<ICourseList | null> {
+    if (!courseId) {
+      return null;
+    }
+    const courses = await this.fetchCoursesForCurrentUser();
+    return courses.find((course) => course.id === courseId) ?? null;
+  }
+
   private courseCreatorId(course: ICourseList): string {
     const createdBy = course?.createdBy as unknown;
     if (!createdBy) return '';

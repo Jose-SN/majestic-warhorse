@@ -1,0 +1,69 @@
+@use '../../../styles/approval-grid';
+
+.people-page {
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-4);
+  }
+
+  &__tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--ds-border);
+      border-radius: var(--ds-radius-full);
+      color: var(--ds-text-muted);
+      cursor: pointer;
+      font-size: 0.9375rem;
+      transition: color var(--ds-motion-fast) ease, border-color var(--ds-motion-fast) ease;
+
+      &.is-active {
+        color: var(--ds-text);
+        border-color: var(--ds-primary);
+      }
+    }
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  &__filter {
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-text-muted);
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: color var(--ds-motion-fast) ease, border-color var(--ds-motion-fast) ease;
+
+    &:hover {
+      color: var(--ds-text);
+    }
+
+    &.is-active {
+      color: var(--ds-text);
+      border-color: var(--ds-primary);
+      background: var(--ds-surface-alt);
+    }
+  }
+
+  &__approve {
+    border-color: var(--ds-primary);
+  }
+
+  &__status--suspended {
+    color: var(--ds-text-muted);
+  }
+}

@@ -262,6 +262,85 @@
   }
 }
 
+.forge-field__error,
+.curriculum-field__error {
+  margin: 4px 0 0;
+  @include typography.type-caption;
+  color: var(--mc-error);
+}
+
+.forge-draft-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  @include mixins.border-radius(8px);
+  border: 1px solid rgba(255, 107, 44, 0.35);
+  background: rgba(255, 107, 44, 0.08);
+  color: var(--mc-on-surface);
+
+  .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--mc-primary);
+  }
+
+  p {
+    margin: 0;
+    flex: 1;
+    @include typography.type-body-small;
+  }
+
+  &__discard {
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    color: var(--mc-primary);
+    @include typography.type-button;
+    @include typography.type-weight-semibold;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--white);
+    }
+  }
+}
+
+.draft-save-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--mc-outline);
+  @include mixins.border-radius(8px);
+  background: transparent;
+  color: var(--mc-on-surface);
+  @include typography.type-button;
+  @include typography.type-weight-bold;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  @include mixins.transition(background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease);
+
+  .material-symbols-outlined {
+    font-size: 1.125rem;
+  }
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--mc-primary);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
 .forge-link-btn {
   display: inline-flex;
   align-items: center;

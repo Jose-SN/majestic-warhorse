@@ -1,0 +1,158 @@
+<div class="approval-grid-page people-page">
+  <div class="approval-grid-page__backdrop" aria-hidden="true">
+    <div class="approval-grid-page__technical-grid"></div>
+    <div class="approval-grid-page__glow approval-grid-page__glow--purple"></div>
+    <div class="approval-grid-page__glow approval-grid-page__glow--orange"></div>
+    <div class="approval-grid-page__scanline"></div>
+  </div>
+
+  <div class="approval-grid-page__content">
+    <header class="approval-grid-page__header">
+      <div class="approval-grid-page__header-text">
+        <h2>People</h2>
+        <div class="approval-grid-page__header-meta">
+          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          <span>Members and approvals</span>
+          <span>|</span>
+          <span class="is-muted">
+            {{ activeTab() === 'teachers' ? 'Teachers' : 'Students' }}
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <div class="approval-grid-page__header-actions people-page__controls">
+      <ul class="people-page__tabs" role="tablist" aria-label="People sections">
+        @if (showTeachersTab) {
+          <li
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'teachers'"
+            [class.is-active]="activeTab() === 'teachers'"
+            (click)="setTab('teachers')"
+          >
+            Teachers
+          </li>
+        }
+        <li
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'students'"
+          [class.is-active]="activeTab() === 'students'"
+          (click)="setTab('students')"
+        >
+          Students
+        </li>
+      </ul>
+
+      <div class="people-page__filters" role="group" aria-label="Filter by status">
+        @for (option of statusOptions; track option.value) {
+          <button
+            type="button"
+            class="people-page__filter"
+            [class.is-active]="statusFilter() === option.value"
+            (click)="setStatusFilter(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div
+        class="approval-grid-page__empty approval-grid-page__empty--loading"
+        role="status"
+        aria-live="polite"
+      >
+        <div class="approval-grid-page__spinner" aria-hidden="true"></div>
+        <h3>Loading People</h3>
+        <p>Loading the roster…</p>
+      </div>
+    } @else if (rows().length === 0) {
+      <div class="approval-grid-page__empty">
+        <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+        <h3>No people found</h3>
+        <p>No {{ activeTab() }} match this filter yet.</p>
+      </div>
+    } @else {
+      @if (rows() | searchFilter: searchText() : 'USER_LIST'; as filteredList) {
+        @if (filteredList.length > 0) {
+          <div class="approval-grid-page__list approval-grid-page__list--roster">
+            <div class="approval-grid-page__list-head" aria-hidden="true">
+              <span>Name</span>
+              <span>Email</span>
+              <span>Status</span>
+              <span>Action</span>
+            </div>
+
+            @for (person of filteredList; track getId(person) || $index) {
+              <div class="approval-grid-page__list-row approval-grid-page__list-row--roster">
+                <div class="approval-grid-page__list-user">
+                  <div class="approval-grid-page__avatar-wrap">
+                    <div class="approval-grid-page__avatar approval-grid-page__avatar--sm">
+                      <img [src]="getAvatar(person)" [alt]="getName(person)" />
+                    </div>
+                  </div>
+                  <div class="approval-grid-page__list-user-text">
+                    <h3>{{ getName(person) }}</h3>
+                    <p class="approval-grid-page__role">
+                      <span class="material-symbols-outlined" aria-hidden="true">
+                        {{ activeTab() === 'teachers' ? 'school' : 'person' }}
+                      </span>
+                      {{ activeTab() === 'teachers' ? 'Teacher' : 'Student' }}
+                    </p>
+                  </div>
+                </div>
+
+                <p class="approval-grid-page__list-email">{{ getEmail(person) || '—' }}</p>
+
+                <p
+                  class="approval-grid-page__list-status"
+                  [class.approval-grid-page__list-status--active]="getStatus(person) === 'active'"
+                  [class.approval-grid-page__list-status--pending]="getStatus(person) === 'pending'"
+                  [class.people-page__status--suspended]="getStatus(person) === 'suspended'"
+                >
+                  {{ getStatusLabel(person) }}
+                </p>
+
+                <div class="approval-grid-page__list-actions">
+                  @if (isPending(person) && canApprove) {
+                    <button
+                      type="button"
+                      class="approval-grid-page__list-manage-btn people-page__approve"
+                      [disabled]="isApproving(person)"
+                      (click)="approve(person)"
+                    >
+                      {{ isApproving(person) ? 'Approving…' : 'Approve' }}
+                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                    </button>
+                  } @else if (getStatus(person) === 'active') {
+                    <button
+                      type="button"
+                      class="approval-grid-page__list-manage-btn"
+                      (click)="openAssign(person)"
+                    >
+                      Manage
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >arrow_forward_ios</span
+                      >
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="approval-grid-page__empty">
+            <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+            <h3>No matches</h3>
+            <p>We couldn't find anyone matching your search. Try different terms.</p>
+          </div>
+        }
+      }
+    }
+  </div>
+</div>
+
+@if (drawerContext(); as context) {
+  <app-people-assign-drawer [context]="context" (closed)="onDrawerClosed($event)" />
+}

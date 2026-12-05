@@ -14,13 +14,14 @@ import {
 import { FormsModule } from '@angular/forms';
 
 import { ActivatedRoute, Router } from '@angular/router';
-import { IChapterInfo } from './model/chapter-info';
+import { IChapterInfo, ISaveCourse } from './model/chapter-info';
 import { CourseUploadService } from './course-upload.service';
 import { IMainCourseInfo } from './model/course-info';
 import { Subject } from 'rxjs';
 import { ICourseList } from '../courses/modal/course-list';
 import { IAttachmentObjectInfo, IFileObjectInfo } from './model/file-object-info';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { ProgressBarComponent } from 'src/app/shared/progress-bar/progress-bar.component';
 import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
@@ -46,6 +47,11 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   public coverImageUpload = { completedPercentage: '' };
   public isPublishing = false;
   public isDeleting = false;
+  /** Flips true on the first publish attempt so required-field errors show even for untouched fields. */
+  public submitAttempted = false;
+  /** True when the form was rehydrated from a saved draft on load. */
+  public draftRestored = false;
+  private readonly DRAFT_KEY = 'course-upload-draft';
   readonly courseData = input<ICourseList | null>(null);
   readonly courseSaved = output<void>();
 
@@ -68,6 +74,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     await this.fetchLastUpdatedCourses();
     await this.loadCourseFromRoute();
+    this.restoreDraftIfPresent();
     this.cdr.markForCheck();
   }
 
@@ -284,6 +291,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       return;
     }
 
+    this.submitAttempted = true;
     this.isPublishing = true;
     void this.spinner.show();
 
@@ -314,9 +322,13 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
     }
 
     const title = this.mainCourseInfo.courseTitle?.trim() || 'this course';
-    const confirmed = window.confirm(
-      `Delete “${title}”? This permanently removes the course and cannot be undone.`
-    );
+    const confirmed = await this.commonService.openConfirm({
+      title: 'Delete course',
+      message: `Delete “${title}”? This permanently removes the course and cannot be undone.`,
+      confirmLabel: 'Delete course',
+      cancelLabel: 'Cancel',
+      danger: true,
+    });
     if (!confirmed || !this.mainCourseInfo.id) {
       return;
     }
@@ -442,7 +454,111 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
     this.addNewChapter();
     this.mainCourseInfo = { ...this.courseUploadService.MAIN_COURSE_INFO };
     this.coverImageUpload.completedPercentage = '';
+    this.submitAttempted = false;
+    this.draftRestored = false;
+    this.clearDraft();
     this.fetchLastUpdatedCourses();
+  }
+
+  /** Persist the in-progress course so work survives navigation. Create mode only. */
+  saveDraft(): void {
+    if (this.isEditMode) {
+      return;
+    }
+    try {
+      localStorage.setItem(
+        this.DRAFT_KEY,
+        JSON.stringify({
+          mainCourseInfo: this.mainCourseInfo,
+          chapterInfo: this.courseChapterList,
+        })
+      );
+      this.draftRestored = false;
+      this.commonService.openToaster({
+        message: 'Draft saved',
+        messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+      });
+    } catch {
+      this.commonService.openToaster({
+        message: 'Could not save draft',
+        messageType: TOASTER_MESSAGE_TYPE.ERROR,
+      });
+    }
+  }
+
+  /** Discard the saved draft and reset the editor to a blank course. */
+  discardDraft(): void {
+    this.clearPage();
+    this.commonService.openToaster({
+      message: 'Draft discarded',
+      messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+    });
+  }
+
+  private clearDraft(): void {
+    try {
+      localStorage.removeItem(this.DRAFT_KEY);
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+
+  /** Rehydrate a saved draft on load, but only for a fresh create (not edit, not an input-provided course). */
+  private restoreDraftIfPresent(): void {
+    if (this.isEditMode || this.courseData()) {
+      return;
+    }
+    const draft = this.readDraft();
+    if (!draft) {
+      return;
+    }
+    this.mainCourseInfo = { ...this.courseUploadService.MAIN_COURSE_INFO, ...draft.mainCourseInfo };
+    if (draft.chapterInfo.length) {
+      this.courseChapterList = draft.chapterInfo;
+    }
+    this.draftRestored = true;
+  }
+
+  /** Read and shape-validate the stored draft; untrusted localStorage, so normalize defensively. */
+  private readDraft(): ISaveCourse | null {
+    let raw: string | null = null;
+    try {
+      raw = localStorage.getItem(this.DRAFT_KEY);
+    } catch {
+      return null;
+    }
+    if (!raw) {
+      return null;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const main = parsed?.mainCourseInfo;
+      const chapters = parsed?.chapterInfo;
+      if (!main || typeof main !== 'object' || !Array.isArray(chapters)) {
+        return null;
+      }
+      const mainCourseInfo: IMainCourseInfo = {
+        id: typeof main.id === 'string' ? main.id : undefined,
+        courseCoverImage: typeof main.courseCoverImage === 'string' ? main.courseCoverImage : '',
+        courseTitle: typeof main.courseTitle === 'string' ? main.courseTitle : '',
+        courseDescription:
+          typeof main.courseDescription === 'string' ? main.courseDescription : '',
+        access: main.access === 'private' ? 'private' : 'public',
+      };
+      const chapterInfo: IChapterInfo[] = chapters.map((chapter: any) => ({
+        chapterTitle: typeof chapter?.chapterTitle === 'string' ? chapter.chapterTitle : '',
+        chapterDescription:
+          typeof chapter?.chapterDescription === 'string' ? chapter.chapterDescription : '',
+        attachments: Array.isArray(chapter?.attachments) ? chapter.attachments : [],
+        fileDetails:
+          Array.isArray(chapter?.fileDetails) && chapter.fileDetails.length
+            ? chapter.fileDetails
+            : [{ ...this.courseUploadService.FILE_OBJECT_INFO }],
+      }));
+      return { mainCourseInfo, chapterInfo };
+    } catch {
+      return null;
+    }
   }
 
   isFormValid(): boolean {

@@ -26,6 +26,16 @@
       </header>
 
       <div class="course-forge-form">
+        @if (draftRestored) {
+          <div class="forge-draft-banner" role="status">
+            <span class="material-symbols-outlined" aria-hidden="true">history</span>
+            <p>Draft restored from your last session.</p>
+            <button type="button" class="forge-draft-banner__discard" (click)="discardDraft()">
+              Discard draft
+            </button>
+          </div>
+        }
+
         <!-- Main course info -->
         <div class="forge-section">
           <div class="forge-field forge-field--underline">
@@ -34,9 +44,14 @@
               id="course-title"
               type="text"
               placeholder="Course name"
+              required
               [(ngModel)]="mainCourseInfo.courseTitle"
+              #titleCtrl="ngModel"
             />
           </div>
+          @if (titleCtrl.invalid && (titleCtrl.touched || submitAttempted)) {
+            <p class="forge-field__error">Course title is required.</p>
+          }
 
           <div class="forge-field forge-field--underline">
             <label for="course-description">Description</label>
@@ -44,9 +59,14 @@
               id="course-description"
               rows="4"
               placeholder="Describe the course objectives and outcomes"
+              required
               [(ngModel)]="mainCourseInfo.courseDescription"
+              #descCtrl="ngModel"
             ></textarea>
           </div>
+          @if (descCtrl.invalid && (descCtrl.touched || submitAttempted)) {
+            <p class="forge-field__error">Course description is required.</p>
+          }
 
           <div class="forge-field forge-field--access">
             <span id="course-access-label" class="forge-field__label">Access</span>
@@ -106,6 +126,9 @@
               [color]="'#488aff'"
             ></progress-bar>
           }
+          @if (submitAttempted && !mainCourseInfo.courseCoverImage.trim()) {
+            <p class="forge-field__error">A cover image is required.</p>
+          }
         </div>
 
         <!-- Chapter Details -->
@@ -141,8 +164,13 @@
                     [id]="'chapter-title-' + parentIndex"
                     type="text"
                     placeholder="Introduction to Signal Analysis"
+                    required
                     [(ngModel)]="chapter.chapterTitle"
+                    #chapterTitleCtrl="ngModel"
                   />
+                  @if (chapterTitleCtrl.invalid && (chapterTitleCtrl.touched || submitAttempted)) {
+                    <p class="curriculum-field__error">Chapter title is required.</p>
+                  }
                 </div>
 
                 <div class="curriculum-field curriculum-field--full">
@@ -213,7 +241,9 @@
                                   [id]="'video-url-' + parentIndex + '-' + videoIndex"
                                   type="text"
                                   placeholder="YouTube, Vimeo, Zoom, or video URL"
+                                  required
                                   [(ngModel)]="item.fileURL"
+                                  #videoUrlCtrl="ngModel"
                                 />
                                 <input
                                   type="file"
@@ -229,6 +259,9 @@
                               </div>
                               @if (item.completedPercentage && +item.completedPercentage !== 100) {
                                 <progress-bar [progress]="item.completedPercentage || '0'" [color]="'#488aff'"></progress-bar>
+                              }
+                              @if (videoUrlCtrl.invalid && (videoUrlCtrl.touched || submitAttempted)) {
+                                <p class="curriculum-field__error">A video URL or upload is required.</p>
                               }
                             </div>
                             <div class="curriculum-field curriculum-field--full">
@@ -425,6 +458,17 @@
           <span>Preview up to date</span>
         </div>
         <div class="preview-pane__actions">
+          @if (!isEditMode) {
+            <button
+              type="button"
+              class="draft-save-btn"
+              [disabled]="isPublishing || isDeleting"
+              (click)="saveDraft()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
+              Save draft
+            </button>
+          }
           @if (isEditMode) {
             <button
               type="button"
