@@ -27,6 +27,31 @@
           </li>
         }
       </ul>
+
+      @if (isAuthor) {
+        <select
+          class="courses-select"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="setStatusFilter($event)"
+          aria-label="Filter by status"
+        >
+          <option value="all">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="archived">Archived</option>
+        </select>
+      }
+
+      <select
+        class="courses-select"
+        [ngModel]="sortBy()"
+        (ngModelChange)="setSortBy($event)"
+        aria-label="Sort courses"
+      >
+        <option value="newest">Newest</option>
+        <option value="title">Title A to Z</option>
+        <option value="progress">Progress</option>
+      </select>
     </div>
   </header>
 
@@ -49,7 +74,7 @@
         </ul>
       </div>
     } @else {
-      @if (courseList() | searchFilter: searchText() : 'COURSE' : activeFilterTab; as filteredList) {
+      @if (displayCourseList() | searchFilter: searchText() : 'COURSE' : activeFilterTab; as filteredList) {
         @if (filteredList.length > 0) {
           <div class="courses-grid">
             @for (course of filteredList; track course.id || $index) {
@@ -66,6 +91,14 @@
                   >
                     {{ course.access === 'private' ? 'Private' : 'Public' }}
                   </span>
+                  @if (isAuthor && course.status && course.status !== 'published') {
+                    <span
+                      class="course-glass-card__lifecycle"
+                      [class]="'course-glass-card__lifecycle course-glass-card__lifecycle--' + course.status"
+                    >
+                      {{ course.status }}
+                    </span>
+                  }
                 </div>
 
                 <div class="course-glass-card__body">

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, signal, viewChild, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -29,6 +29,29 @@ export class CoursesComponent implements OnInit, OnDestroy {
   public loginedUserPrivilege: string = '';
   private destroy$ = new Subject<void>();
   filterList: string[] = ['All', 'New', 'Progress', 'Completed'];
+  /** Author-facing lifecycle filter and list sort (students always see published only). */
+  readonly statusFilter = signal<'all' | 'draft' | 'published' | 'archived'>('all');
+  readonly sortBy = signal<'newest' | 'title' | 'progress'>('newest');
+
+  /** Courses after the author status filter and the chosen sort, before text/tab search. */
+  readonly displayCourseList = computed<ICourseList[]>(() => {
+    const status = this.statusFilter();
+    const sort = this.sortBy();
+    const list = this.courseList().filter((course) =>
+      status === 'all' ? true : (course.status ?? 'published') === status
+    );
+    const sorted = [...list];
+    sorted.sort((a, b) => {
+      if (sort === 'title') {
+        return (a.courseTitle || '').localeCompare(b.courseTitle || '');
+      }
+      if (sort === 'progress') {
+        return this.percentValue(b.completionPercent) - this.percentValue(a.completionPercent);
+      }
+      return new Date(b.creation_date).getTime() - new Date(a.creation_date).getTime();
+    });
+    return sorted;
+  });
   readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
   constructor(
     private coursesService: CoursesService,
@@ -86,6 +109,23 @@ export class CoursesComponent implements OnInit, OnDestroy {
   setActiveFilterTab(filter: string) {
     this.activeFilterTab = filter;
     // filter the course list
+  }
+
+  get isAuthor(): boolean {
+    return ['organization', 'teacher'].includes(this.loginedUserPrivilege);
+  }
+
+  setStatusFilter(status: 'all' | 'draft' | 'published' | 'archived'): void {
+    this.statusFilter.set(status);
+  }
+
+  setSortBy(sort: 'newest' | 'title' | 'progress'): void {
+    this.sortBy.set(sort);
+  }
+
+  private percentValue(percent?: string): number {
+    const parsed = parseInt((percent ?? '').replace('%', ''), 10);
+    return Number.isFinite(parsed) ? parsed : 0;
   }
   trackByIndex(index: number, item: any): number {
     return index;

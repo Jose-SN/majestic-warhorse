@@ -25,6 +25,9 @@ export class CourseUploadService {
     courseTitle: '',
     courseDescription: '',
     access: 'public',
+    status: 'draft',
+    learningObjectives: '',
+    category: '',
   };
   public CHAPTER_INFO: IChapterInfo = {
     attachments: [],
@@ -327,5 +330,34 @@ export class CourseUploadService {
   /** Same role rules as Courses page (org / teacher / student). */
   async fetchUploadedCourses() {
     return this.coursesService.fetchCoursesForCurrentUser();
+  }
+
+  /** Publish / unpublish / archive a saved course. */
+  setCourseLifecycle(
+    courseId: string,
+    status: 'draft' | 'published' | 'archived',
+    _destroy$: Subject<void>
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.courseApi
+        .setCourseLifecycle({ id: courseId, status })
+        .pipe(takeUntil(_destroy$))
+        .subscribe({
+          next: () => {
+            this.commonService.openToaster({
+              message: `Course ${status === 'published' ? 'published' : status === 'archived' ? 'archived' : 'moved to draft'}`,
+              messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+            });
+            resolve(true);
+          },
+          error: () => {
+            this.commonService.openToaster({
+              message: 'Could not update course status',
+              messageType: TOASTER_MESSAGE_TYPE.ERROR,
+            });
+            resolve(false);
+          },
+        });
+    });
   }
 }

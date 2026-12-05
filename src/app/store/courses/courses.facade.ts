@@ -107,6 +107,19 @@ export class CoursesFacade {
     );
   }
 
+  /** Publish / unpublish / archive a course (lifecycle status). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setCourseLifecycle(payload: { id: string; status: 'draft' | 'published' | 'archived' }): Observable<any> {
+    return runAction(
+      this.store,
+      this.actions$,
+      CoursesActions.setCourseLifecycle({ payload }),
+      CoursesActions.setCourseLifecycleSuccess.type,
+      CoursesActions.setCourseLifecycleFailure.type,
+      (action) => action['course']
+    );
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   deleteCourse(courseId: string): Observable<any> {
     return runAction(

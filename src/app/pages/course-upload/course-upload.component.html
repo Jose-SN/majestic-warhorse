@@ -12,6 +12,14 @@
             <span class="material-symbols-outlined" aria-hidden="true">{{ isEditMode ? 'edit' : 'edit_note' }}</span>
             {{ isEditMode ? 'Edit Mode' : 'Creator Mode' }}
           </div>
+          @if (isEditMode) {
+            <span
+              class="course-status-chip"
+              [class]="'course-status-chip course-status-chip--' + (mainCourseInfo.status || 'draft')"
+            >
+              {{ mainCourseInfo.status || 'draft' }}
+            </span>
+          }
         </div>
         <h1 class="course-forge-editor__title">
           {{ isEditMode ? 'Edit Course' : 'Create Course' }}
@@ -67,6 +75,26 @@
           @if (descCtrl.invalid && (descCtrl.touched || submitAttempted)) {
             <p class="forge-field__error">Course description is required.</p>
           }
+
+          <div class="forge-field forge-field--underline">
+            <label for="course-category">Category</label>
+            <input
+              id="course-category"
+              type="text"
+              placeholder="e.g. Frontend, Data science (optional)"
+              [(ngModel)]="mainCourseInfo.category"
+            />
+          </div>
+
+          <div class="forge-field forge-field--underline">
+            <label for="course-objectives">Learning objectives</label>
+            <textarea
+              id="course-objectives"
+              rows="3"
+              placeholder="What learners will be able to do. One objective per line (optional)."
+              [(ngModel)]="mainCourseInfo.learningObjectives"
+            ></textarea>
+          </div>
 
           <div class="forge-field forge-field--access">
             <span id="course-access-label" class="forge-field__label">Access</span>
@@ -458,6 +486,53 @@
           <span>Preview up to date</span>
         </div>
         <div class="preview-pane__actions">
+          @if (isEditMode) {
+            <div class="lifecycle-actions" role="group" aria-label="Course status">
+              @if (mainCourseInfo.status !== 'published') {
+                <button
+                  type="button"
+                  class="lifecycle-btn lifecycle-btn--publish"
+                  [disabled]="isPublishing || isDeleting"
+                  (click)="changeLifecycle('published')"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">publish</span>
+                  Publish
+                </button>
+              }
+              @if (mainCourseInfo.status === 'published') {
+                <button
+                  type="button"
+                  class="lifecycle-btn"
+                  [disabled]="isPublishing || isDeleting"
+                  (click)="changeLifecycle('draft')"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>
+                  Unpublish
+                </button>
+              }
+              @if (mainCourseInfo.status === 'archived') {
+                <button
+                  type="button"
+                  class="lifecycle-btn"
+                  [disabled]="isPublishing || isDeleting"
+                  (click)="changeLifecycle('draft')"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
+                  Restore to draft
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="lifecycle-btn"
+                  [disabled]="isPublishing || isDeleting"
+                  (click)="changeLifecycle('archived')"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+                  Archive
+                </button>
+              }
+            </div>
+          }
           @if (!isEditMode) {
             <button
               type="button"
@@ -466,7 +541,16 @@
               (click)="saveDraft()"
             >
               <span class="material-symbols-outlined" aria-hidden="true">save</span>
-              Save draft
+              Save locally
+            </button>
+            <button
+              type="button"
+              class="draft-save-btn"
+              [disabled]="!isFormValid() || isPublishing || isDeleting"
+              (click)="saveButtonClick('draft')"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+              Save as draft
             </button>
           }
           @if (isEditMode) {
@@ -491,12 +575,12 @@
             class="publish-btn"
             [disabled]="!isFormValid() || isPublishing || isDeleting"
             [attr.aria-busy]="isPublishing"
-            (click)="saveButtonClick()">
+            (click)="saveButtonClick(isEditMode ? undefined : 'published')">
             @if (isPublishing) {
               <span class="publish-btn__spinner" aria-hidden="true"></span>
               {{ isEditMode ? 'Saving...' : 'Publishing...' }}
             } @else if (isEditMode) {
-              Save Changes
+              Save changes
               <span class="material-symbols-outlined" aria-hidden="true">save</span>
             } @else {
               Publish course

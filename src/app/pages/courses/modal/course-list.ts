@@ -16,6 +16,9 @@ export interface ICourseList {
   chapterDetails: ChapterDetail[];
   organization_id?: string;
   access?: 'public' | 'private';
+  status?: 'draft' | 'published' | 'archived';
+  learningObjectives?: string;
+  category?: string;
 }
 
 export interface ChapterDetail {

@@ -286,9 +286,15 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  async saveButtonClick() {
+  async saveButtonClick(targetStatus?: 'draft' | 'published') {
     if (this.isPublishing || this.isDeleting) {
       return;
+    }
+
+    // Create mode: Publish sets 'published', Save as draft sets 'draft'.
+    // Edit mode: no override, the course keeps its current lifecycle status.
+    if (targetStatus) {
+      this.mainCourseInfo.status = targetStatus;
     }
 
     this.submitAttempted = true;
@@ -382,9 +388,36 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       courseTitle: courseInfo.courseTitle,
       courseDescription: courseInfo.courseDescription,
       access: courseInfo.access === 'private' ? 'private' : 'public',
+      status: courseInfo.status ?? 'draft',
+      learningObjectives: courseInfo.learningObjectives ?? '',
+      category: courseInfo.category ?? '',
     };
     this.courseChapterList = structuredClone(courseInfo.chapterDetails as IChapterInfo[]);
     this.cdr.markForCheck();
+  }
+
+  /** Publish / unpublish / archive the currently edited course. */
+  async changeLifecycle(status: 'draft' | 'published' | 'archived'): Promise<void> {
+    if (!this.mainCourseInfo.id || this.isPublishing || this.isDeleting) {
+      return;
+    }
+    this.isPublishing = true;
+    void this.spinner.show();
+    try {
+      const ok = await this.courseUploadService.setCourseLifecycle(
+        this.mainCourseInfo.id,
+        status,
+        this.destroy$
+      );
+      if (ok) {
+        this.mainCourseInfo.status = status;
+        this.courseSaved.emit();
+      }
+    } finally {
+      this.isPublishing = false;
+      this.cdr.markForCheck();
+      void this.spinner.hide();
+    }
   }
 
   previewAttachment(attachment: IAttachmentObjectInfo): void {
@@ -544,6 +577,11 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
         courseDescription:
           typeof main.courseDescription === 'string' ? main.courseDescription : '',
         access: main.access === 'private' ? 'private' : 'public',
+        status:
+          main.status === 'published' || main.status === 'archived' ? main.status : 'draft',
+        learningObjectives:
+          typeof main.learningObjectives === 'string' ? main.learningObjectives : '',
+        category: typeof main.category === 'string' ? main.category : '',
       };
       const chapterInfo: IChapterInfo[] = chapters.map((chapter: any) => ({
         chapterTitle: typeof chapter?.chapterTitle === 'string' ? chapter.chapterTitle : '',
