@@ -24,6 +24,8 @@ export interface ICourseList {
   priceCurrency?: string;
   prerequisiteIds?: string[];
   modules?: ICourseModule[];
+  completionMinPercent?: number;
+  completionRequiresAssessment?: boolean;
 }
 
 export interface ICourseModule {

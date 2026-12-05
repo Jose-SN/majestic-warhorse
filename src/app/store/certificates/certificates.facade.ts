@@ -1,0 +1,54 @@
+import { Injectable, inject } from '@angular/core';
+import { Actions } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { runAction } from 'src/app/store/shared/facade-runner';
+import {
+  ICertificate,
+  ICertificateEligibility,
+} from 'src/app/services/api-service/certificates-api.service';
+import { CertificatesActions } from './certificates.actions';
+import {
+  selectCertificatesError,
+  selectCertificatesSaving,
+  selectMyCertificates,
+} from './certificates.selectors';
+
+/** Entry point for the certificates slice. Components inject this, never the store. */
+@Injectable({ providedIn: 'root' })
+export class CertificatesFacade {
+  private readonly store = inject(Store);
+  private readonly actions$ = inject(Actions);
+
+  readonly certificates$ = this.store.select(selectMyCertificates);
+  readonly saving$ = this.store.select(selectCertificatesSaving);
+  readonly error$ = this.store.select(selectCertificatesError);
+
+  loadMine(userId: string): void {
+    this.store.dispatch(CertificatesActions.loadMine({ userId }));
+  }
+
+  /** One-shot: completion + eligibility for a course. */
+  check(userId: string, courseId: string): Observable<ICertificateEligibility> {
+    return runAction(
+      this.store,
+      this.actions$,
+      CertificatesActions.check({ userId, courseId }),
+      CertificatesActions.checkSuccess.type,
+      CertificatesActions.checkFailure.type,
+      (action) => action['eligibility'] as ICertificateEligibility
+    );
+  }
+
+  /** One-shot: issue a certificate when eligible. */
+  issue(userId: string, courseId: string): Observable<ICertificate> {
+    return runAction(
+      this.store,
+      this.actions$,
+      CertificatesActions.issue({ userId, courseId }),
+      CertificatesActions.issueSuccess.type,
+      CertificatesActions.issueFailure.type,
+      (action) => action['certificate'] as ICertificate
+    );
+  }
+}

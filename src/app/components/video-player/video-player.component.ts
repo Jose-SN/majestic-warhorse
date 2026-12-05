@@ -18,6 +18,7 @@ type YtPlayer = {
   getDuration: () => number;
   getPlayerState: () => number;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  setPlaybackRate: (rate: number) => void;
 };
 
 type YtPlayerStateChangeEvent = { data: number };
@@ -28,6 +29,7 @@ type VimeoPlayerLike = {
   getCurrentTime: () => Promise<number>;
   getDuration: () => Promise<number>;
   setCurrentTime: (seconds: number) => Promise<number> | void;
+  setPlaybackRate: (rate: number) => Promise<number> | void;
   destroy: () => Promise<void> | void;
 };
 
@@ -164,6 +166,9 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
   /** Seconds to resume playback from; applied once per loaded source. */
   private startPositionSeconds = 0;
   private seekApplied = false;
+  /** Playback speed options and the current selection. */
+  readonly playbackRates = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  playbackRate = 1;
 
   constructor(private readonly sanitizer: DomSanitizer) {}
 
@@ -215,6 +220,59 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
     this.teardownTrackedPlayer();
   }
 
+  /** Jump to a position (seconds) in the current source, e.g. a saved bookmark. */
+  seekTo(seconds: number): void {
+    if (!(seconds >= 0)) {
+      return;
+    }
+    try {
+      if (this.mode === 'file') {
+        const el = this.videoPlayer()?.nativeElement;
+        if (el) {
+          el.currentTime = seconds;
+          void el.play();
+        }
+        return;
+      }
+      if (this.mode === 'youtube' && this.ytPlayer) {
+        this.ytPlayer.seekTo(seconds, true);
+        return;
+      }
+      if (this.mode === 'vimeo' && this.vimeoPlayer) {
+        void this.vimeoPlayer.setCurrentTime(seconds);
+      }
+    } catch {
+      // Seeking is best-effort for embedded players.
+    }
+  }
+
+  /** Set playback speed on whichever player backs the current source. */
+  setPlaybackRate(rate: number): void {
+    this.playbackRate = rate;
+    this.applyPlaybackRate();
+  }
+
+  private applyPlaybackRate(): void {
+    try {
+      if (this.mode === 'file') {
+        const el = this.videoPlayer()?.nativeElement;
+        if (el) {
+          el.playbackRate = this.playbackRate;
+        }
+        return;
+      }
+      if (this.mode === 'youtube' && this.ytPlayer) {
+        this.ytPlayer.setPlaybackRate(this.playbackRate);
+        return;
+      }
+      if (this.mode === 'vimeo' && this.vimeoPlayer) {
+        void this.vimeoPlayer.setPlaybackRate(this.playbackRate);
+      }
+    } catch {
+      // Speed control is best-effort for embedded players.
+    }
+  }
+
   playVideo() {
     if (this.mode === 'file') {
       void this.videoPlayer()?.nativeElement?.play();
@@ -251,6 +309,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
       this.videoDuration.emit(video.duration);
     }
     this.applyFileSeek(video);
+    this.applyPlaybackRate();
   }
 
   /** Resume a native <video> at the saved position, once per source. */
@@ -376,6 +435,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
                 }
                 this.seekApplied = true;
               }
+              this.applyPlaybackRate();
             },
             onStateChange: (event) => this.onYouTubeStateChange(event),
           },
@@ -408,6 +468,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
           }
           this.seekApplied = true;
         }
+        this.applyPlaybackRate();
 
         player.on('play', () => {
           this.startProgressPoll();

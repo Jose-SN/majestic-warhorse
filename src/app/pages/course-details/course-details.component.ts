@@ -32,6 +32,12 @@ import { StudentAssessmentComponent } from 'src/app/components/student-assessmen
 import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
 import { EnrollmentFacade } from 'src/app/store/enrollment/enrollment.facade';
 import { IEnrollmentAccess } from 'src/app/services/api-service/enrollment-api.service';
+import { NotesFacade } from 'src/app/store/notes/notes.facade';
+import { ILessonNote } from 'src/app/services/api-service/notes-api.service';
+import { AnnouncementsFacade } from 'src/app/store/announcements/announcements.facade';
+import { IAnnouncement } from 'src/app/services/api-service/announcements-api.service';
+import { CertificatesFacade } from 'src/app/store/certificates/certificates.facade';
+import { ICertificateEligibility } from 'src/app/services/api-service/certificates-api.service';
 import {
   COURSE_DETAILS_DEMO,
   ChapterMaterialsGroup,
@@ -86,6 +92,17 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   /** Enrolment + computed access for the current user on this course (students). */
   public access: IEnrollmentAccess | null = null;
   public enrolling = false;
+  /** Notes + bookmarks for this course (all lessons), from the notes slice. */
+  private allNotes: ILessonNote[] = [];
+  public newNoteText = '';
+  public newBookmarkLabel = '';
+  /** Course announcements, newest first (from the announcements slice). */
+  public announcements: IAnnouncement[] = [];
+  public newAnnouncementTitle = '';
+  public newAnnouncementBody = '';
+  /** Certificate completion status for the current student on this course. */
+  public certificateEligibility: ICertificateEligibility | null = null;
+  public claimingCertificate = false;
   public isOrganization: boolean = false;
   public teacherDetails: UserModel | null = null;
   public discussions: CourseDiscussionItem[] = [];
@@ -113,6 +130,9 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     private coursesService: CoursesService,
     private favoritesApiService: FavoritesFacade,
     private enrollmentFacade: EnrollmentFacade,
+    private notesFacade: NotesFacade,
+    private announcementsFacade: AnnouncementsFacade,
+    private certificatesFacade: CertificatesFacade,
     private courseDiscussionsApi: DiscussionsFacade,
     private iam: IamFacade,
     public demoModeService: DemoModeService,
@@ -195,6 +215,9 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     // this.checkAssesmentView();
     this.checkFavoriteStatus();
     this.refreshAccess();
+    this.loadNotes();
+    this.loadAnnouncements();
+    this.refreshCertificate();
     await this.ensureAuthorDirectory();
     await this.loadTeacherDetails();
     await this.loadDiscussions();
@@ -798,7 +821,24 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   videoDurationHandler(duration: number) {
     this.videoDuration = this.courseDetailsService.formatDuration(duration);
   }
+  /** Downloads require access; blocks and warns when the student is not entitled. */
+  private canDownload(): boolean {
+    if (this.hasAccess) {
+      return true;
+    }
+    this.commonService.openToaster({
+      message: this.isPaidCourse
+        ? 'Buy this course to download its resources.'
+        : 'Enrol in this course to download its resources.',
+      messageType: TOASTER_MESSAGE_TYPE.ERROR,
+    });
+    return false;
+  }
+
   downloadMaterial(type: string) {
+    if (!this.canDownload()) {
+      return;
+    }
     if (type === 'VIDEO') {
       this.fileDownloadService.downloadFile(
         this.activeVideoInfo.fileURL,
@@ -870,6 +910,244 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     return saved != null && saved > 0 ? saved : 0;
   }
 
+  // --- Lesson notes & bookmarks --------------------------------------------
+
+  private loadNotes(): void {
+    const userId = this.commonService.loginedUserInfo?.id;
+    const courseId = this.selectedCourseInfo?.id;
+    if (!userId || !courseId) {
+      return;
+    }
+    this.notesFacade.all$.pipe(takeUntil(this.destroy$)).subscribe((notes) => {
+      this.allNotes = notes;
+      this.cdr.markForCheck();
+    });
+    this.notesFacade.load(userId, courseId);
+  }
+
+  /** Notes for the active lesson. */
+  get lessonNotes(): ILessonNote[] {
+    const fileId = this.activeVideoInfo?.id;
+    return this.allNotes.filter((note) => note.kind === 'note' && note.fileId === fileId);
+  }
+
+  /** Bookmarks for the active lesson, earliest position first. */
+  get lessonBookmarks(): ILessonNote[] {
+    const fileId = this.activeVideoInfo?.id;
+    return this.allNotes
+      .filter((note) => note.kind === 'bookmark' && note.fileId === fileId)
+      .sort((a, b) => (a.positionSeconds ?? 0) - (b.positionSeconds ?? 0));
+  }
+
+  addNote(): void {
+    const content = this.newNoteText.trim();
+    const userId = this.commonService.loginedUserInfo?.id;
+    const courseId = this.selectedCourseInfo?.id;
+    if (!content || !userId || !courseId) {
+      return;
+    }
+    this.notesFacade.create({
+      userId,
+      courseId,
+      fileId: this.activeVideoInfo?.id ?? null,
+      kind: 'note',
+      content,
+    });
+    this.newNoteText = '';
+  }
+
+  addBookmark(): void {
+    const userId = this.commonService.loginedUserInfo?.id;
+    const courseId = this.selectedCourseInfo?.id;
+    if (!userId || !courseId || !this.activeVideoInfo?.id) {
+      return;
+    }
+    const position = this.videoPlayerComponent()?.getVideoTimeUpdate?.currentTime ?? 0;
+    this.notesFacade.create({
+      userId,
+      courseId,
+      fileId: this.activeVideoInfo.id,
+      kind: 'bookmark',
+      content: this.newBookmarkLabel.trim() || null,
+      positionSeconds: Math.round(position * 100) / 100,
+    });
+    this.newBookmarkLabel = '';
+  }
+
+  deleteNote(id: string): void {
+    this.notesFacade.remove(id);
+  }
+
+  /** Jump the player to a bookmark's timestamp. */
+  jumpToBookmark(bookmark: ILessonNote): void {
+    if (bookmark.positionSeconds == null) {
+      return;
+    }
+    this.videoPlayerComponent()?.seekTo(bookmark.positionSeconds);
+  }
+
+  /** mm:ss label for a bookmark position. */
+  formatBookmarkTime(seconds: number | null): string {
+    const total = Math.max(0, Math.floor(seconds ?? 0));
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  // --- Announcements -------------------------------------------------------
+
+  private loadAnnouncements(): void {
+    const courseId = this.selectedCourseInfo?.id;
+    if (!courseId) {
+      return;
+    }
+    this.announcementsFacade.announcements$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((announcements) => {
+        this.announcements = announcements;
+        this.cdr.markForCheck();
+      });
+    this.announcementsFacade.load(courseId);
+  }
+
+  postAnnouncement(): void {
+    const title = this.newAnnouncementTitle.trim();
+    const body = this.newAnnouncementBody.trim();
+    const courseId = this.selectedCourseInfo?.id;
+    const createdBy = this.commonService.loginedUserInfo?.id;
+    if (!title || !body || !courseId || !createdBy || !this.isCourseAuthor) {
+      return;
+    }
+    this.announcementsFacade.create(courseId, createdBy, title, body);
+    this.newAnnouncementTitle = '';
+    this.newAnnouncementBody = '';
+  }
+
+  deleteAnnouncement(id: string): void {
+    if (!this.isCourseAuthor) {
+      return;
+    }
+    this.announcementsFacade.remove(id);
+  }
+
+  // --- Certificate ---------------------------------------------------------
+
+  /** Student-only: load completion + eligibility for the certificate card. */
+  private refreshCertificate(): void {
+    const userId = this.commonService.loginedUserInfo?.id;
+    const courseId = this.selectedCourseInfo?.id;
+    if (!userId || !courseId || this.isCourseAuthor || this.loginedUserRole !== 'student') {
+      return;
+    }
+    this.certificatesFacade
+      .check(userId, courseId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (eligibility) => {
+          this.certificateEligibility = eligibility;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.certificateEligibility = null;
+        },
+      });
+  }
+
+  claimCertificate(): void {
+    const userId = this.commonService.loginedUserInfo?.id;
+    const courseId = this.selectedCourseInfo?.id;
+    if (
+      !userId ||
+      !courseId ||
+      this.claimingCertificate ||
+      !this.certificateEligibility?.eligible
+    ) {
+      return;
+    }
+    this.claimingCertificate = true;
+    this.certificatesFacade
+      .issue(userId, courseId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (certificate) => {
+          this.claimingCertificate = false;
+          if (this.certificateEligibility) {
+            this.certificateEligibility = {
+              ...this.certificateEligibility,
+              issued: true,
+              certificate,
+            };
+          }
+          this.commonService.openToaster({
+            message: 'Certificate issued',
+            messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+          });
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.claimingCertificate = false;
+          this.commonService.openToaster({
+            message: 'Could not issue certificate',
+            messageType: TOASTER_MESSAGE_TYPE.ERROR,
+          });
+        },
+      });
+  }
+
+  /** Open a printable certificate view in a new window. */
+  printCertificate(): void {
+    const certificate = this.certificateEligibility?.certificate;
+    if (!certificate) {
+      return;
+    }
+    const learner =
+      this.commonService.loginedUserInfo?.name ||
+      this.commonService.loginedUserInfo?.email ||
+      'Learner';
+    const courseTitle = this.selectedCourseInfo?.courseTitle ?? '';
+    const issued = certificate.issuedAt
+      ? new Date(certificate.issuedAt).toLocaleDateString()
+      : new Date().toLocaleDateString();
+    const win = window.open('', '_blank', 'width=900,height=650');
+    if (!win) {
+      return;
+    }
+    const esc = (value: string): string =>
+      value.replace(/[&<>"]/g, (ch) => {
+        switch (ch) {
+          case '&':
+            return '&amp;';
+          case '<':
+            return '&lt;';
+          case '>':
+            return '&gt;';
+          default:
+            return '&quot;';
+        }
+      });
+    win.document.write(`<!DOCTYPE html><html><head><title>Certificate</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; margin: 0; padding: 48px;
+    color: #1f2937; }
+  .cert { border: 8px double #b08d57; padding: 56px 48px; text-align: center; }
+  .cert h1 { font-size: 34px; letter-spacing: 2px; margin: 0 0 8px; }
+  .cert .sub { font-size: 15px; color: #6b7280; margin-bottom: 40px; }
+  .cert .learner { font-size: 30px; margin: 24px 0 8px; }
+  .cert .course { font-size: 20px; font-weight: bold; margin: 8px 0 32px; }
+  .cert .meta { font-size: 13px; color: #6b7280; margin-top: 40px; }
+</style></head><body onload="window.print()">
+  <div class="cert">
+    <h1>Certificate of Completion</h1>
+    <div class="sub">This is to certify that</div>
+    <div class="learner">${esc(learner)}</div>
+    <div class="sub">has successfully completed</div>
+    <div class="course">${esc(courseTitle)}</div>
+    <div class="meta">Issued ${esc(issued)} &middot; Serial ${esc(certificate.serial)}</div>
+  </div>
+</body></html>`);
+    win.document.close();
+  }
+
   async updateVideoStatus(event?: ClickEvent, isVideo?: boolean) {
     if (event?.rating) {
       this.videoRating = event?.rating;
@@ -926,6 +1204,9 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     });
   }
   downloadFile(attachment: IAttachmentObjectInfo) {
+    if (!this.canDownload()) {
+      return;
+    }
     this.fileDownloadService.downloadFile(attachment.fileURL, attachment.name ?? '', this.destroy$);
   }
   ngOnDestroy(): void {
@@ -1060,6 +1341,9 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   downloadMaterialItem(
     material: CourseMaterialItem & { attachment?: IAttachmentObjectInfo }
   ): void {
+    if (!this.canDownload()) {
+      return;
+    }
     const attachment = this.resolveMaterialAttachment(material);
     if (attachment) {
       this.downloadFile(attachment);

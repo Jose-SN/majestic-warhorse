@@ -32,6 +32,8 @@ export class CourseUploadService {
     priceAmount: 0,
     priceCurrency: 'USD',
     prerequisiteIds: [],
+    completionMinPercent: 100,
+    completionRequiresAssessment: false,
   };
   public CHAPTER_INFO: IChapterInfo = {
     attachments: [],

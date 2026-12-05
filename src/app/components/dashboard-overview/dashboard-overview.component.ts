@@ -20,6 +20,7 @@ import { DashboardService } from 'src/app/pages/dashboard/dashboard.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
+import { EnrollmentFacade } from 'src/app/store/enrollment/enrollment.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CourseDetailsService } from 'src/app/pages/course-details/course-details.service';
 import { StarRatingModule } from 'angular-star-rating';
@@ -55,6 +56,8 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
   public readingFiles: any[] = [];
   private destroy$ = new Subject<void>();
   public loginedUserPrivilege: string = '';
+  /** Course ids the student is enrolled in; drives the "my courses" view. */
+  private enrolledCourseIds = new Set<string>();
 
   /** Dashboard view model — demo data only when demo mode is enabled. */
   viewModel: DashboardDemoViewModel = createEmptyDashboardViewModel();
@@ -101,6 +104,7 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
     private datePipe: DatePipe,
     private courseDetailsService: CourseDetailsService,
     private favoritesApiService: FavoritesFacade,
+    private enrollmentFacade: EnrollmentFacade,
     private router: Router,
     private demoModeService: DemoModeService,
     private brandingService: BrandingService,
@@ -154,6 +158,7 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
     // Course list + status are loaded into the store on app load
     // (AppComponent); read them from the store rather than fetching here.
     this.subscribeToStoreCourses();
+    this.subscribeToEnrollments();
     await this.fetchDashboardOverview();
     this.fetchFavoriteCourses();
     this.fetchReadingFiles();
@@ -498,7 +503,14 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
       return;
     }
 
-    this.viewModel.subscribedCourses = this.courseLists.map((course, index) =>
+    // Students see their enrolled courses here when enrolment data is available;
+    // otherwise (or for authors) fall back to the full accessible list.
+    const coursesForSubscribed =
+      this.loginedUserPrivilege === 'student' && this.enrolledCourseIds.size
+        ? this.courseLists.filter((course) => this.enrolledCourseIds.has(course.id))
+        : this.courseLists;
+
+    this.viewModel.subscribedCourses = coursesForSubscribed.map((course, index) =>
       this.mapCourseToSubscribedItemLive(course, index)
     );
 
@@ -856,6 +868,26 @@ export class DashboardOverviewComponent implements OnDestroy, OnInit {
       }
       this.cdr.markForCheck();
     });
+  }
+
+  /** Load the student's enrolments so "my courses" reflects real enrolment. */
+  private subscribeToEnrollments(): void {
+    if (this.loginedUserPrivilege !== 'student') {
+      return;
+    }
+    const userId = this.commonService.loginedUserInfo?.id;
+    if (userId) {
+      this.enrollmentFacade.loadMyEnrollments(userId);
+    }
+    this.enrollmentFacade.enrolledCourseIds$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((ids) => {
+        this.enrolledCourseIds = new Set(ids);
+        if (!this.demoModeService.isDemoMode) {
+          this.mergeLiveData();
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   /**

@@ -1,15 +1,45 @@
 @if (mode === 'file' && sourceUrl) {
-  <video
-    #videoPlayer
-    [src]="sourceUrl"
-    controls
-    (play)="onPlay()"
-    (pause)="onPause()"
-    (ended)="onEnded()"
-    (loadedmetadata)="setVideoDuration($event)"
-  ></video>
+  <div class="vp-file">
+    <video
+      #videoPlayer
+      [src]="sourceUrl"
+      controls
+      (play)="onPlay()"
+      (pause)="onPause()"
+      (ended)="onEnded()"
+      (loadedmetadata)="setVideoDuration($event)"
+    ></video>
+    <div class="vp-speed" role="group" aria-label="Playback speed">
+      <span class="vp-speed__label">Speed</span>
+      @for (rate of playbackRates; track rate) {
+        <button
+          type="button"
+          class="vp-speed__btn"
+          [class.is-active]="playbackRate === rate"
+          [attr.aria-pressed]="playbackRate === rate"
+          (click)="setPlaybackRate(rate)"
+        >
+          {{ rate }}x
+        </button>
+      }
+    </div>
+  </div>
 } @else if ((mode === 'youtube' || mode === 'vimeo') && embedUrl) {
   <div class="vp-embed">
+    <div class="vp-speed" role="group" aria-label="Playback speed">
+      <span class="vp-speed__label">Speed</span>
+      @for (rate of playbackRates; track rate) {
+        <button
+          type="button"
+          class="vp-speed__btn"
+          [class.is-active]="playbackRate === rate"
+          [attr.aria-pressed]="playbackRate === rate"
+          (click)="setPlaybackRate(rate)"
+        >
+          {{ rate }}x
+        </button>
+      }
+    </div>
     @for (frameId of [iframePlayerId]; track frameId) {
       <iframe
         #apiFrame

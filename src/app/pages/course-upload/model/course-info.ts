@@ -19,4 +19,8 @@ export interface IMainCourseInfo {
   priceCurrency?: string;
   /** Course ids that must be completed before enrolment */
   prerequisiteIds?: string[];
+  /** Minimum % of lessons completed for course completion (default 100) */
+  completionMinPercent?: number;
+  /** Whether a graded assessment is also required for completion */
+  completionRequiresAssessment?: boolean;
 }

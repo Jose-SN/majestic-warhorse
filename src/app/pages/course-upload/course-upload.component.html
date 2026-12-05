@@ -196,6 +196,33 @@
               </div>
             </div>
           }
+
+          <div class="forge-field forge-field--access">
+            <span id="course-completion-label" class="forge-field__label">Completion rule</span>
+            <p class="forge-access__hint">
+              How much of the course a learner must finish to complete it and earn a certificate.
+            </p>
+            <div class="forge-completion">
+              <div class="forge-field forge-field--underline forge-completion__percent">
+                <label for="course-completion-percent">Minimum lessons completed (%)</label>
+                <input
+                  id="course-completion-percent"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  [(ngModel)]="mainCourseInfo.completionMinPercent"
+                />
+              </div>
+              <label class="forge-completion__assessment">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="mainCourseInfo.completionRequiresAssessment"
+                />
+                <span>Also require a graded assessment</span>
+              </label>
+            </div>
+          </div>
         </div>
 
         <!-- Cover image -->

@@ -397,6 +397,9 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       prerequisiteIds: Array.isArray(courseInfo.prerequisiteIds)
         ? [...courseInfo.prerequisiteIds]
         : [],
+      completionMinPercent:
+        courseInfo.completionMinPercent != null ? courseInfo.completionMinPercent : 100,
+      completionRequiresAssessment: courseInfo.completionRequiresAssessment ?? false,
     };
     this.courseChapterList = structuredClone(courseInfo.chapterDetails as IChapterInfo[]);
     // Backend sends the resolved module title as `module`; the editor edits `moduleTitle`.
@@ -631,6 +634,9 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
         prerequisiteIds: Array.isArray(main.prerequisiteIds)
           ? main.prerequisiteIds.filter((id: unknown): id is string => typeof id === 'string')
           : [],
+        completionMinPercent:
+          typeof main.completionMinPercent === 'number' ? main.completionMinPercent : 100,
+        completionRequiresAssessment: main.completionRequiresAssessment === true,
       };
       const chapterInfo: IChapterInfo[] = chapters.map((chapter: any) => ({
         chapterTitle: typeof chapter?.chapterTitle === 'string' ? chapter.chapterTitle : '',

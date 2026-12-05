@@ -264,6 +264,83 @@
           </div>
         </div>
 
+        <div class="cd-notes">
+          <h3 class="cd-section-title">My notes</h3>
+
+          <div class="cd-notes-compose">
+            <textarea
+              rows="3"
+              placeholder="Write a note for this lesson..."
+              [(ngModel)]="newNoteText"
+              aria-label="New note"
+            ></textarea>
+            <div class="cd-notes-compose__actions">
+              <button
+                type="button"
+                class="cd-notes__btn"
+                [disabled]="!newNoteText.trim()"
+                (click)="addNote()"
+              >
+                Add note
+              </button>
+            </div>
+          </div>
+
+          <div class="cd-bookmark-compose">
+            <input
+              type="text"
+              placeholder="Bookmark label (optional)"
+              [(ngModel)]="newBookmarkLabel"
+              aria-label="Bookmark label"
+            />
+            <button type="button" class="cd-notes__btn cd-notes__btn--ghost" (click)="addBookmark()">
+              <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+              Bookmark this moment
+            </button>
+          </div>
+
+          @if (lessonBookmarks.length) {
+            <ul class="cd-bookmark-list">
+              @for (bookmark of lessonBookmarks; track bookmark.id) {
+                <li class="cd-bookmark-item">
+                  <button type="button" class="cd-bookmark-item__jump" (click)="jumpToBookmark(bookmark)">
+                    <span class="cd-bookmark-item__time">{{ formatBookmarkTime(bookmark.positionSeconds) }}</span>
+                    <span class="cd-bookmark-item__label">{{ bookmark.content || 'Bookmark' }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="cd-bookmark-item__delete"
+                    [attr.aria-label]="'Delete bookmark'"
+                    (click)="deleteNote(bookmark.id)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (lessonNotes.length) {
+            <ul class="cd-note-list">
+              @for (note of lessonNotes; track note.id) {
+                <li class="cd-note-item">
+                  <p class="cd-note-item__text">{{ note.content }}</p>
+                  <button
+                    type="button"
+                    class="cd-note-item__delete"
+                    [attr.aria-label]="'Delete note'"
+                    (click)="deleteNote(note.id)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="cd-notes-empty">No notes for this lesson yet.</p>
+          }
+        </div>
+
         <div class="cd-discussions">
           <h3 class="cd-section-title">Community Discussions</h3>
           <div class="cd-discussion-list">
