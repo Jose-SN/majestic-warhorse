@@ -264,6 +264,102 @@
           </div>
         </div>
 
+        @if (certificateEligibility) {
+          <div class="cd-certificate">
+            <h3 class="cd-section-title">Certificate</h3>
+            @if (certificateEligibility.issued && certificateEligibility.certificate) {
+              <p class="cd-certificate__status">
+                Issued &middot; Serial {{ certificateEligibility.certificate.serial }}
+              </p>
+              <button type="button" class="cd-notes__btn" (click)="printCertificate()">
+                Print certificate
+              </button>
+            } @else {
+              <p class="cd-certificate__progress-label">
+                {{ certificateEligibility.completionPercent }}% complete
+                (need {{ certificateEligibility.requiredPercent }}%)
+              </p>
+              <div
+                class="cd-certificate__bar"
+                role="progressbar"
+                [attr.aria-valuenow]="certificateEligibility.completionPercent"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <span
+                  class="cd-certificate__bar-fill"
+                  [style.width.%]="certificateEligibility.completionPercent"
+                ></span>
+              </div>
+              @if (certificateEligibility.requiresAssessment && !certificateEligibility.assessmentMet) {
+                <p class="cd-certificate__note">An assessment must be passed to qualify.</p>
+              }
+              <button
+                type="button"
+                class="cd-notes__btn"
+                [disabled]="!certificateEligibility.eligible || claimingCertificate"
+                (click)="claimCertificate()"
+              >
+                {{ claimingCertificate ? 'Issuing...' : 'Get certificate' }}
+              </button>
+            }
+          </div>
+        }
+
+        <div class="cd-announcements">
+          <h3 class="cd-section-title">Announcements</h3>
+
+          @if (isCourseAuthor) {
+            <div class="cd-notes-compose">
+              <input
+                type="text"
+                class="cd-announcements__title-input"
+                placeholder="Announcement title"
+                [(ngModel)]="newAnnouncementTitle"
+              />
+              <textarea
+                class="cd-notes-compose__input"
+                rows="2"
+                placeholder="Write an announcement for enrolled learners..."
+                [(ngModel)]="newAnnouncementBody"
+              ></textarea>
+              <div class="cd-notes-compose__actions">
+                <button
+                  type="button"
+                  class="cd-notes__btn"
+                  [disabled]="!newAnnouncementTitle.trim() || !newAnnouncementBody.trim()"
+                  (click)="postAnnouncement()"
+                >
+                  Post announcement
+                </button>
+              </div>
+            </div>
+          }
+
+          @for (announcement of announcements; track announcement.id) {
+            <article class="cd-announcement-item">
+              <div class="cd-announcement-item__head">
+                <h4 class="cd-announcement-item__title">{{ announcement.title }}</h4>
+                @if (isCourseAuthor) {
+                  <button
+                    type="button"
+                    class="cd-announcement-item__delete"
+                    (click)="deleteAnnouncement(announcement.id)"
+                    aria-label="Delete announcement"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M3 6h18M8 6V4h8v2m-1 0v14H9V6"/>
+                    </svg>
+                  </button>
+                }
+              </div>
+              <p class="cd-announcement-item__body">{{ announcement.body }}</p>
+            </article>
+          } @empty {
+            <p class="cd-notes-empty">No announcements yet.</p>
+          }
+        </div>
+
         <div class="cd-notes">
           <h3 class="cd-section-title">My notes</h3>
 

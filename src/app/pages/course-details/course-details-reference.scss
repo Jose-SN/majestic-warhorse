@@ -1038,6 +1038,101 @@
   }
 }
 
+.cd-certificate {
+  margin-top: 24px;
+
+  &__status {
+    margin: 8px 0 12px;
+    @include typography.type-body-small;
+    color: var(--ds-text, var(--mc-on-surface));
+  }
+
+  &__progress-label {
+    margin: 8px 0;
+    @include typography.type-body-small;
+    color: var(--ds-text-muted, var(--mc-on-surface-variant));
+  }
+
+  &__bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--ds-surface, var(--mc-surface-container-low));
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  &__bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ds-primary, var(--mc-primary));
+  }
+
+  &__note {
+    margin: 0 0 12px;
+    @include typography.type-caption;
+    color: var(--ds-text-muted, var(--mc-on-surface-variant));
+  }
+}
+
+.cd-announcements {
+  margin-top: 24px;
+
+  .cd-notes-compose {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__title-input,
+  .cd-notes-compose__input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--ds-border, var(--mc-outline-variant));
+    background: var(--ds-surface, var(--mc-surface-container-low));
+    color: var(--ds-text, var(--mc-on-surface));
+    @include typography.type-body-small;
+    resize: vertical;
+  }
+}
+
+.cd-announcement-item {
+  padding: 10px 12px;
+  margin-top: 10px;
+  border-radius: 6px;
+  background: var(--ds-surface, var(--mc-surface-container-low));
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__title {
+    margin: 0;
+    @include typography.type-body-small;
+    @include typography.type-weight-bold;
+    color: var(--ds-text, var(--mc-on-surface));
+  }
+
+  &__delete {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: var(--ds-text-muted, var(--mc-on-surface-variant));
+    cursor: pointer;
+  }
+
+  &__body {
+    margin: 6px 0 0;
+    @include typography.type-body-small;
+    white-space: pre-wrap;
+    color: var(--ds-text, var(--mc-on-surface));
+  }
+}
+
 .cd-notes {
   margin-top: 24px;
 
