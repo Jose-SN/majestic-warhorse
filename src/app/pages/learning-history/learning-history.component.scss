@@ -26,7 +26,7 @@
   color: var(--ds-text-muted);
 
   &--error {
-    color: var(--ds-danger);
+    color: var(--ds-error);
   }
 }
 
@@ -106,7 +106,7 @@
   text-decoration: none;
 
   &:hover {
-    background: var(--ds-surface-2);
+    background: var(--ds-surface-alt);
   }
 }
 
@@ -184,8 +184,8 @@
   }
 
   &--fail {
-    background: color-mix(in srgb, var(--ds-danger) 18%, transparent);
-    color: var(--ds-danger);
+    background: color-mix(in srgb, var(--ds-error) 18%, transparent);
+    color: var(--ds-error);
   }
 }
 

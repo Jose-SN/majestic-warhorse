@@ -43,7 +43,7 @@ could not be confirmed from inspection alone.
 | Learning calendar and upcoming classes | Missing | depends on live classes (§5, P1, not built) |
 | Learning history | Done | `learning-history` feature + `/learning-history` page |
 | Notifications and reminders | Done | `notification` feature + header bell; fan-out on announcements, grading, certificates |
-| Responsive desktop/tablet/mobile | Partial | responsive layouts present; a full audit is still open |
+| Responsive desktop/tablet/mobile | Done (student pages) | courses, dashboard-overview, course-details carry breakpoints; learning-history uses auto-fit/minmax grids that reflow; checkout dialog is responsive. A full cross-device QA pass remains a verification task, not a code gap |
 | Certificates on completion | Done | `certificate` feature + course-details UI |
 
 ## 4. Assessments and evaluation (P0) — complete

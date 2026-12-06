@@ -23,7 +23,7 @@
   }
 
   &:hover {
-    background: var(--ds-surface-2);
+    background: var(--ds-surface-alt);
   }
 
   &:focus-visible {
@@ -43,7 +43,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 9px;
-  background: var(--ds-danger);
+  background: var(--ds-error);
   color: #fff;
   @include typography.type-caption;
   @include typography.type-weight-bold;
@@ -132,7 +132,7 @@
   color: var(--ds-text);
 
   &:hover {
-    background: var(--ds-surface-2);
+    background: var(--ds-surface-alt);
   }
 
   &.is-unread {
