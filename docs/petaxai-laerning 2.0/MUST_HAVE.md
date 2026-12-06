@@ -63,18 +63,18 @@ PetaxAI Learning should provide a complete learning journey:
 
 **Priority: P0 – Core LMS**
 
-- [ ] Personalised student home dashboard.
-- [ ] Enrolled courses and course progress.
-- [ ] Video player with playback speed controls.
-- [ ] Resume from last watched position.
-- [ ] Lesson notes and bookmarks.
+- [x] Personalised student home dashboard.
+- [x] Enrolled courses and course progress.
+- [x] Video player with playback speed controls.
+- [x] Resume from last watched position.
+- [x] Lesson notes and bookmarks.
 - [ ] Downloadable learning resources, subject to access permissions.
-- [ ] Course announcements.
+- [x] Course announcements.
 - [ ] Learning calendar and upcoming classes.
-- [ ] Learning history.
-- [ ] Notifications and reminders.
+- [x] Learning history.
+- [x] Notifications and reminders.
 - [ ] Responsive experience for desktop, tablet and mobile.
-- [ ] Certificates after configured course completion requirements are met.
+- [x] Certificates after configured course completion requirements are met.
 
 **Acceptance considerations**
 
