@@ -1,0 +1,320 @@
+<section class="aq">
+  <!-- ================= LIST ================= -->
+  @if (mode() === 'list') {
+    <div class="aq-head">
+      <h3 class="aq-title">Quizzes &amp; assessments</h3>
+      @if (canManage()) {
+        <button type="button" class="aq-btn" (click)="showNewForm.set(!showNewForm())">
+          {{ showNewForm() ? 'Close' : 'New assessment' }}
+        </button>
+      }
+    </div>
+
+    <!-- ---- author: create form ---- -->
+    @if (canManage() && showNewForm()) {
+      <div class="aq-card aq-form">
+        <label class="aq-field">
+          <span>Title</span>
+          <input type="text" [(ngModel)]="newAssessment.title" placeholder="e.g. Module 1 quiz" />
+        </label>
+        <label class="aq-field">
+          <span>Description</span>
+          <textarea rows="2" [(ngModel)]="newAssessment.description"></textarea>
+        </label>
+        <div class="aq-grid">
+          <label class="aq-field">
+            <span>Pass mark (%)</span>
+            <input type="number" min="0" max="100" [(ngModel)]="newAssessment.passMarkPercent" />
+          </label>
+          <label class="aq-field">
+            <span>Time limit (min)</span>
+            <input type="number" min="1" [(ngModel)]="newAssessment.timeLimitMinutes" placeholder="None" />
+          </label>
+          <label class="aq-field">
+            <span>Max attempts</span>
+            <input type="number" min="1" [(ngModel)]="newAssessment.maxAttempts" placeholder="Unlimited" />
+          </label>
+          <label class="aq-field">
+            <span>Feedback</span>
+            <select [(ngModel)]="newAssessment.feedbackMode">
+              @for (m of feedbackModes; track m.value) {
+                <option [value]="m.value">{{ m.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <div class="aq-checks">
+          <label><input type="checkbox" [(ngModel)]="newAssessment.shuffleQuestions" /> Shuffle questions</label>
+          <label><input type="checkbox" [(ngModel)]="newAssessment.shuffleOptions" /> Shuffle options</label>
+        </div>
+        <div class="aq-actions">
+          <button type="button" class="aq-btn" [disabled]="busy()" (click)="createAssessment()">
+            Create assessment
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- ---- author view ---- -->
+    @if (canManage()) {
+      @for (a of assessments(); track a.id) {
+        <div class="aq-card">
+          <div class="aq-row">
+            <div class="aq-row__main">
+              <h4 class="aq-item-title">{{ a.title }}</h4>
+              <span class="aq-badge" [class.aq-badge--live]="a.status === 'published'">{{ a.status }}</span>
+              <p class="aq-meta">
+                Pass {{ a.passMarkPercent }}%
+                @if (a.timeLimitSeconds) { · {{ a.timeLimitSeconds / 60 }} min }
+                @if (a.maxAttempts) { · {{ a.maxAttempts }} attempts }
+              </p>
+            </div>
+            <div class="aq-row__actions">
+              <button type="button" class="aq-btn aq-btn--ghost" (click)="toggleExpand(a)">
+                {{ expandedId() === a.id ? 'Close' : 'Questions' }}
+              </button>
+              <button type="button" class="aq-btn aq-btn--ghost" (click)="togglePublish(a)">
+                {{ a.status === 'published' ? 'Unpublish' : 'Publish' }}
+              </button>
+              <button type="button" class="aq-btn aq-btn--danger" (click)="deleteAssessment(a)">
+                Delete
+              </button>
+            </div>
+          </div>
+
+          @if (expandedId() === a.id) {
+            <div class="aq-expand">
+              @if (reportFor(a.id); as r) {
+                <div class="aq-report">
+                  <span>{{ r.totalAttempts }} attempts</span>
+                  <span>{{ r.uniqueStudents }} students</span>
+                  <span>Avg {{ r.averageScorePercent }}%</span>
+                  <span>Pass rate {{ r.passRatePercent }}%</span>
+                </div>
+              }
+
+              <!-- existing questions -->
+              <ol class="aq-qlist">
+                @for (q of questionsFor(a.id); track q.id) {
+                  <li class="aq-qlist__item">
+                    <div class="aq-qlist__prompt">
+                      <strong>{{ q.prompt }}</strong>
+                      <span class="aq-chip">{{ q.type }}</span>
+                      <span class="aq-chip">{{ q.points }} pt</span>
+                      <button type="button" class="aq-link-danger" (click)="deleteQuestion(a.id, q.id)">
+                        Remove
+                      </button>
+                    </div>
+                    @if (q.type !== 'short') {
+                      <ul class="aq-qlist__opts">
+                        @for (o of q.options; track o.id) {
+                          <li [class.is-correct]="q.correct.includes(o.id)">{{ o.text }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <p class="aq-answer-note">Accepted: {{ q.correct.join(', ') }}</p>
+                    }
+                  </li>
+                } @empty {
+                  <li class="aq-empty">No questions yet.</li>
+                }
+              </ol>
+
+              <!-- add-question form -->
+              <div class="aq-qform">
+                <label class="aq-field">
+                  <span>Question</span>
+                  <input type="text" [(ngModel)]="newQuestion.prompt" placeholder="Question prompt" />
+                </label>
+                <div class="aq-grid">
+                  <label class="aq-field">
+                    <span>Type</span>
+                    <select [(ngModel)]="newQuestion.type" (ngModelChange)="onQuestionTypeChange()">
+                      @for (t of questionTypes; track t.value) {
+                        <option [value]="t.value">{{ t.label }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label class="aq-field">
+                    <span>Points</span>
+                    <input type="number" min="1" [(ngModel)]="newQuestion.points" />
+                  </label>
+                </div>
+
+                @if (newQuestion.type === 'short') {
+                  <label class="aq-field">
+                    <span>Accepted answer</span>
+                    <input
+                      type="text"
+                      [ngModel]="newQuestion.correct[0] || ''"
+                      (ngModelChange)="setShortAnswer($event)"
+                      placeholder="Exact text (case-insensitive)"
+                    />
+                  </label>
+                } @else {
+                  <div class="aq-opts-edit">
+                    @for (o of newQuestion.options; track o.id; let i = $index) {
+                      <div class="aq-opt-edit">
+                        <input
+                          type="checkbox"
+                          [checked]="isCorrectChecked(o.id)"
+                          (change)="toggleCorrect(o.id)"
+                          [attr.aria-label]="'Mark option ' + (i + 1) + ' correct'"
+                        />
+                        <input type="text" [(ngModel)]="o.text" placeholder="Option {{ i + 1 }}" />
+                        @if (newQuestion.type !== 'truefalse') {
+                          <button type="button" class="aq-link-danger" (click)="removeOption(i)">×</button>
+                        }
+                      </div>
+                    }
+                    @if (newQuestion.type !== 'truefalse') {
+                      <button type="button" class="aq-btn aq-btn--ghost" (click)="addOption()">Add option</button>
+                    }
+                  </div>
+                }
+
+                <label class="aq-field">
+                  <span>Explanation (optional)</span>
+                  <textarea rows="2" [(ngModel)]="newQuestion.explanation"></textarea>
+                </label>
+                <div class="aq-actions">
+                  <button type="button" class="aq-btn" [disabled]="busy()" (click)="addQuestion(a.id)">
+                    Add question
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @empty {
+        <p class="aq-empty">No assessments yet. Create one to get started.</p>
+      }
+    }
+
+    <!-- ---- student view ---- -->
+    @if (!canManage()) {
+      @for (a of assessments(); track a.id) {
+        <div class="aq-card">
+          <div class="aq-row">
+            <div class="aq-row__main">
+              <h4 class="aq-item-title">{{ a.title }}</h4>
+              @if (a.description) { <p class="aq-desc">{{ a.description }}</p> }
+              <p class="aq-meta">
+                Pass {{ a.passMarkPercent }}%
+                @if (a.timeLimitSeconds) { · {{ a.timeLimitSeconds / 60 }} min }
+                @if (a.maxAttempts) { · {{ attemptsUsed(a.id) }}/{{ a.maxAttempts }} attempts }
+                @if (bestScore(a.id) !== null) { · Best {{ bestScore(a.id) }}% }
+              </p>
+            </div>
+            <div class="aq-row__actions">
+              <button
+                type="button"
+                class="aq-btn"
+                [disabled]="busy() || !canStart(a)"
+                (click)="start(a)"
+              >
+                {{ attemptsUsed(a.id) > 0 ? 'Retake' : 'Start' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <p class="aq-empty">No quizzes are available for this course yet.</p>
+      }
+
+      @if (attempts().length) {
+        <h4 class="aq-subhead">Your attempts</h4>
+        <ul class="aq-history">
+          @for (at of attempts(); track at.id) {
+            <li class="aq-history__item">
+              <span class="aq-history__score" [class.is-pass]="at.passed" [class.is-fail]="at.passed === false">
+                {{ at.scorePercent !== null ? at.scorePercent + '%' : '—' }}
+              </span>
+              <span class="aq-history__meta">
+                Attempt {{ at.attemptNumber }} · {{ at.passed ? 'Passed' : 'Not passed' }}
+              </span>
+              <button type="button" class="aq-link" (click)="review(at)">Review</button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+
+  <!-- ================= TAKE ================= -->
+  @if (mode() === 'take' && session(); as s) {
+    <div class="aq-head">
+      <h3 class="aq-title">Attempt in progress</h3>
+      <button type="button" class="aq-link" (click)="backToList()">Cancel</button>
+    </div>
+    @if (s.attempt.expiresAt) {
+      <p class="aq-meta">This attempt is timed. Submit before the time limit.</p>
+    }
+    <ol class="aq-take">
+      @for (q of s.questions; track q.id; let i = $index) {
+        <li class="aq-take__q">
+          <p class="aq-take__prompt">{{ i + 1 }}. {{ q.prompt }}</p>
+          @if (q.type === 'short') {
+            <input
+              type="text"
+              class="aq-take__short"
+              [ngModel]="shortValue(q.id)"
+              (ngModelChange)="setShort(q.id, $event)"
+              placeholder="Your answer"
+            />
+          } @else {
+            <div class="aq-take__opts">
+              @for (o of q.options; track o.id) {
+                <label class="aq-take__opt" [class.is-chosen]="isSelected(q.id, o.id)">
+                  <input
+                    [type]="q.type === 'multiple' ? 'checkbox' : 'radio'"
+                    [name]="'q-' + q.id"
+                    [checked]="isSelected(q.id, o.id)"
+                    (change)="selectOption(q, o.id)"
+                  />
+                  <span>{{ o.text }}</span>
+                </label>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ol>
+    <div class="aq-actions">
+      <button type="button" class="aq-btn" [disabled]="busy()" (click)="submit()">Submit</button>
+    </div>
+  }
+
+  <!-- ================= RESULT ================= -->
+  @if (mode() === 'result' && result(); as r) {
+    <div class="aq-head">
+      <h3 class="aq-title">Result</h3>
+      <button type="button" class="aq-link" (click)="backToList()">Back</button>
+    </div>
+    <div class="aq-result-summary" [class.is-pass]="r.attempt.passed" [class.is-fail]="r.attempt.passed === false">
+      <span class="aq-result-summary__score">{{ r.attempt.scorePercent }}%</span>
+      <span class="aq-result-summary__label">
+        {{ r.attempt.passed ? 'Passed' : 'Not passed' }} ·
+        {{ r.attempt.scorePoints }}/{{ r.attempt.maxPoints }} points
+      </span>
+    </div>
+
+    @if (r.feedbackReleased) {
+      <ol class="aq-review">
+        @for (item of r.results; track item.questionId; let i = $index) {
+          <li class="aq-review__item" [class.is-correct]="item.isCorrect" [class.is-wrong]="item.isCorrect === false">
+            <p class="aq-review__prompt">
+              <span class="aq-review__mark">{{ item.isCorrect ? '✓' : '✗' }}</span>
+              {{ item.prompt || ('Question ' + (i + 1)) }}
+            </p>
+            @if (item.explanation) {
+              <p class="aq-review__explain">{{ item.explanation }}</p>
+            }
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="aq-meta">Detailed feedback is not released for this assessment.</p>
+    }
+  }
+</section>

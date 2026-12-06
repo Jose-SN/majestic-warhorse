@@ -29,6 +29,7 @@ import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { QuestionnaireComponent } from '../questionnaire/questionnaire.component';
 import { AssessmentAnswersComponent } from 'src/app/components/assessment-answers/assessment-answers.component';
 import { StudentAssessmentComponent } from 'src/app/components/student-assessment/student-assessment.component';
+import { AssessmentsComponent } from 'src/app/components/assessments/assessments.component';
 import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
 import { EnrollmentFacade } from 'src/app/store/enrollment/enrollment.facade';
 import { IEnrollmentAccess } from 'src/app/services/api-service/enrollment-api.service';
@@ -63,6 +64,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
     QuestionnaireComponent,
     AssessmentAnswersComponent,
     StudentAssessmentComponent,
+    AssessmentsComponent,
   ],
   templateUrl: './course-details.component.html',
   styleUrl: './course-details.component.scss',

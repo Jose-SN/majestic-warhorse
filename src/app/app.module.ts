@@ -39,6 +39,7 @@ import { EnrollmentEffects } from './store/enrollment/enrollment.effects';
 import { NotesEffects } from './store/notes/notes.effects';
 import { AnnouncementsEffects } from './store/announcements/announcements.effects';
 import { CertificatesEffects } from './store/certificates/certificates.effects';
+import { AssessmentsEffects } from './store/assessments/assessments.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -89,6 +90,7 @@ import { CertificatesEffects } from './store/certificates/certificates.effects';
       NotesEffects,
       AnnouncementsEffects,
       CertificatesEffects,
+      AssessmentsEffects,
     ]),
     ...(environment.production
       ? []

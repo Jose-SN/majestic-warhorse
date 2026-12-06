@@ -8,6 +8,14 @@
     >
       Course
     </li>
+    <li
+      role="tab"
+      [attr.aria-selected]="activeTab === 'quizzes'"
+      [class.is-active]="activeTab === 'quizzes'"
+      (click)="setActiveTab('quizzes')"
+    >
+      Quizzes
+    </li>
     @if (isOrganization || loginedUserRole === 'teacher') {
       <li
         role="tab"
@@ -495,6 +503,15 @@
           </div>
         </div>
       </aside>
+    </div>
+  }
+
+  @if (activeTab === 'quizzes') {
+    <div class="cd-tab-panel" role="tabpanel">
+      <app-assessments
+        [courseId]="selectedCourseInfo.id"
+        [canManage]="isCourseAuthor"
+      ></app-assessments>
     </div>
   }
 
