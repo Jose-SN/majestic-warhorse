@@ -20,7 +20,7 @@ could not be confirmed from inspection alone.
 | Upload and manage video lessons | Done | `course-upload` page; `file` feature + Cloudflare R2 |
 | Upload PDFs, documents, presentations, images | Done | `file` feature (generic file type) |
 | External learning resources and links | Done | `course-upload` URL field accepts any link; `video-player` embeds YouTube/Vimeo/Loom/Drive and opens Zoom/other links in a new tab |
-| Free and paid courses | Partial | pricing model + enrolment payment status exist; paid charge stays stubbed (no live provider) |
+| Free and paid courses | Done | pricing model + enrolment; demo payment gateway (`payment` feature + checkout dialog) runs the purchase end to end. A real provider swaps into two seams; see `features/payment/README.md` |
 | Descriptions, thumbnails, objectives, metadata | Done | course fields + `add_course_lifecycle_metadata.sql` |
 | Course prerequisites | Done | `course_prerequisites`; enforced in `enrollment.service.ts` (`assertPrerequisitesMet`) |
 | Control student enrolment and access | Done | `enrollment` feature + course access (commit 75552f9) |

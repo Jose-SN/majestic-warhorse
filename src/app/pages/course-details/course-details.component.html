@@ -532,4 +532,15 @@
       <app-assessment-answers [courseId]="selectedCourseInfo.id"></app-assessment-answers>
     </div>
   }
+
+  @if (checkoutOpen && selectedCourseInfo.id && checkoutUserId) {
+    <app-checkout-dialog
+      [courseId]="selectedCourseInfo.id"
+      [courseTitle]="selectedCourseInfo.courseTitle || ''"
+      [userId]="checkoutUserId"
+      [organizationId]="checkoutOrganizationId"
+      (paid)="onCheckoutPaid()"
+      (closed)="onCheckoutClosed()"
+    ></app-checkout-dialog>
+  }
 </div>

@@ -45,6 +45,7 @@ import { LearningHistoryEffects } from './store/learning-history/learning-histor
 import { QuestionBanksEffects } from './store/question-banks/question-banks.effects';
 import { ReportingEffects } from './store/reporting/reporting.effects';
 import { PrivacyEffects } from './store/privacy/privacy.effects';
+import { PaymentsEffects } from './store/payments/payments.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -101,6 +102,7 @@ import { PrivacyEffects } from './store/privacy/privacy.effects';
       QuestionBanksEffects,
       ReportingEffects,
       PrivacyEffects,
+      PaymentsEffects,
     ]),
     ...(environment.production
       ? []

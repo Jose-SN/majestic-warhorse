@@ -33,6 +33,7 @@ import { AssessmentsComponent } from 'src/app/components/assessments/assessments
 import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
 import { EnrollmentFacade } from 'src/app/store/enrollment/enrollment.facade';
 import { IEnrollmentAccess } from 'src/app/services/api-service/enrollment-api.service';
+import { CheckoutDialogComponent } from 'src/app/components/checkout-dialog/checkout-dialog.component';
 import { NotesFacade } from 'src/app/store/notes/notes.facade';
 import { ILessonNote } from 'src/app/services/api-service/notes-api.service';
 import { AnnouncementsFacade } from 'src/app/store/announcements/announcements.facade';
@@ -65,6 +66,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
     AssessmentAnswersComponent,
     StudentAssessmentComponent,
     AssessmentsComponent,
+    CheckoutDialogComponent,
   ],
   templateUrl: './course-details.component.html',
   styleUrl: './course-details.component.scss',
@@ -94,6 +96,8 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   /** Enrolment + computed access for the current user on this course (students). */
   public access: IEnrollmentAccess | null = null;
   public enrolling = false;
+  /** Whether the demo checkout overlay is open for a paid course. */
+  public checkoutOpen = false;
   /** Notes + bookmarks for this course (all lessons), from the notes slice. */
   private allNotes: ILessonNote[] = [];
   public newNoteText = '';
@@ -664,44 +668,44 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
       });
   }
 
-  /**
-   * Buy a paid course. Payment capture is handled by the backend; no live
-   * payment provider is wired here, so this sends the enrolment request and
-   * surfaces whatever the backend returns (e.g. payment required).
-   */
-  purchase(): void {
-    const userId = this.commonService.loginedUserInfo?.id;
-    const courseId = this.selectedCourseInfo?.id;
-    if (!userId || !courseId || this.enrolling) {
-      return;
-    }
-    this.enrolling = true;
-    const organizationId =
+  /** Acting user id for a purchase, if the current user can buy this course. */
+  get checkoutUserId(): string {
+    return this.commonService.loginedUserInfo?.id ?? '';
+  }
+
+  /** Organization id to attribute a purchase to, if any. */
+  get checkoutOrganizationId(): string | undefined {
+    return (
       this.session.organizationId() ||
       this.commonService.loginedUserInfo?.organization_id ||
-      undefined;
-    this.enrollmentFacade
-      .purchase(userId, courseId, undefined, organizationId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.enrolling = false;
-          this.commonService.openToaster({
-            message: 'Purchase complete. You now have access.',
-            messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
-          });
-          this.refreshAccess();
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          this.enrolling = false;
-          this.commonService.openToaster({
-            message: err?.message || 'Could not complete the purchase',
-            messageType: TOASTER_MESSAGE_TYPE.ERROR,
-          });
-          this.cdr.markForCheck();
-        },
-      });
+      undefined
+    );
+  }
+
+  /** Buy a paid course: open the demo checkout overlay. */
+  purchase(): void {
+    if (!this.checkoutUserId || !this.selectedCourseInfo?.id || this.enrolling) {
+      return;
+    }
+    this.checkoutOpen = true;
+    this.cdr.markForCheck();
+  }
+
+  /** Demo payment succeeded: close the overlay and refresh access. */
+  onCheckoutPaid(): void {
+    this.checkoutOpen = false;
+    this.commonService.openToaster({
+      message: 'Purchase complete. You now have access.',
+      messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+    });
+    this.refreshAccess();
+    this.cdr.markForCheck();
+  }
+
+  /** Checkout dismissed without paying. */
+  onCheckoutClosed(): void {
+    this.checkoutOpen = false;
+    this.cdr.markForCheck();
   }
 
   /**
