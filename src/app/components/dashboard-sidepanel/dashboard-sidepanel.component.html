@@ -205,6 +205,19 @@
         <span>Library</span>
       </a>
     </li>
+    <li [ngClass]="{ disabled: disableListItems() }">
+      <a
+        [routerLink]="navRoutes.learningHistory"
+        [class.active]="isNavActive(navActiveSegments.learningHistory)"
+        [attr.title]="collapsed ? 'Learning history' : null"
+        (click)="onNavClick($event)"
+      >
+        <figure>
+          <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 24px">history</span>
+        </figure>
+        <span>Learning history</span>
+      </a>
+    </li>
     @if (['organization', 'teacher'].includes(loginedUserPrivilege)) {
       <li>
         <a

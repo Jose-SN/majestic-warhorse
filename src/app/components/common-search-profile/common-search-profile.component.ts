@@ -13,6 +13,7 @@ import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 
 import { NavigationEnd, Router } from '@angular/router';
+import { NotificationBellComponent } from 'src/app/components/notification-bell/notification-bell.component';
 import { Subject, filter, takeUntil } from 'rxjs';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { LogoutService } from 'src/app/core/auth/logout.service';
@@ -29,7 +30,7 @@ import { AppThemeMode, ThemeOption } from 'src/app/core/theme/theme.model';
 
 @Component({
   selector: 'app-search-profile',
-  imports: [FormsModule],
+  imports: [FormsModule, NotificationBellComponent],
   templateUrl: './common-search-profile.component.html',
   styleUrl: './common-search-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

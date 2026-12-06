@@ -100,6 +100,11 @@ const routes: Routes = [
         loadComponent: () => import('./pages/library-page/library-page.component').then((m) => m.LibraryPageComponent),
       },
       {
+        path: 'learning-history',
+        loadComponent: () =>
+          import('./pages/learning-history/learning-history.component').then((m) => m.LearningHistoryComponent),
+      },
+      {
         path: 'people',
         loadComponent: () => import('./pages/people/people.component').then((m) => m.PeopleComponent),
       },
