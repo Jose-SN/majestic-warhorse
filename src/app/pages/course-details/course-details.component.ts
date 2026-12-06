@@ -849,14 +849,16 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
       this.fileDownloadService.downloadFile(
         this.activeVideoInfo.fileURL,
         this.activeVideoInfo.name ?? '',
-        this.destroy$
+        this.destroy$,
+        this.selectedCourseInfo?.id
       );
     } else {
       this.activeChapter.attachments.forEach((attachment) => {
         this.fileDownloadService.downloadFile(
           attachment.fileURL,
           attachment.name ?? '',
-          this.destroy$
+          this.destroy$,
+          this.selectedCourseInfo?.id
         );
       });
     }
@@ -1213,7 +1215,12 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     if (!this.canDownload()) {
       return;
     }
-    this.fileDownloadService.downloadFile(attachment.fileURL, attachment.name ?? '', this.destroy$);
+    this.fileDownloadService.downloadFile(
+      attachment.fileURL,
+      attachment.name ?? '',
+      this.destroy$,
+      this.selectedCourseInfo?.id
+    );
   }
   ngOnDestroy(): void {
     this.destroy$.next();

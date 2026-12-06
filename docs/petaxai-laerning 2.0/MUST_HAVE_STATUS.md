@@ -38,7 +38,7 @@ could not be confirmed from inspection alone.
 | Video player with speed controls | Done | `video-player` (`playbackRates`) |
 | Resume from last position | Done | `startPositionSeconds` in `video-player` |
 | Lesson notes and bookmarks | Done | `notes` feature (positions) |
-| Downloadable resources (permissioned) | Partial | `file-download`; download gating leans on the deferred auth work |
+| Downloadable resources (permissioned) | Done | `file-download`; `POST /file/get-blob` now verifies the IAM JWT and checks course access (staff/creator/enrolled) when a `course_id` is sent. Inline video *streaming* still uses a direct URL — gating that is part of secure delivery (§8) |
 | Course announcements | Done | `announcement` feature + course-details UI (commit 1ce75f9) |
 | Learning calendar and upcoming classes | Missing | depends on live classes (§5, P1, not built) |
 | Learning history | Done | `learning-history` feature + `/learning-history` page |
@@ -84,8 +84,8 @@ could not be confirmed from inspection alone.
 | --- | --- | --- |
 | Authentication and password recovery | Done | Supabase OAuth (`core/auth`), forgot-password page |
 | Role-based access control (model) | Done | roles/permissions model exists |
-| Enforcement on every relevant endpoint | Missing | auth middleware applied only to `chat`/`file`; most routes trust client-sent ids (deferred) |
-| Secure video / file delivery | Partial | R2-backed; permanent-URL and gating review pending auth work |
+| Enforcement on every relevant endpoint | Partial | IAM↔Logic JWT verification confirmed working (shared HS256 secret); first course-access gate live on `POST /file/get-blob` downloads. Most other routes still trust client-sent ids (deferred) |
+| Secure video / file delivery | Partial | R2-backed; downloads now access-checked server-side (`/file/get-blob`). Inline video streaming still serves a direct URL — a signed-URL / tokenised-stream scheme is the remaining piece |
 | API validation and rate limiting | Partial | `helmet` + `express-rate-limit` global (100 / 30s); per-route input validation uneven |
 | Audit logs for admin actions | Done | `audit` feature |
 | GDPR personal-data handling (export/delete) | Done | `privacy` feature (`/privacy/export`, `/privacy/delete`) + Settings → Privacy; identity stays in IAM |

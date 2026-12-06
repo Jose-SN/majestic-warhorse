@@ -8,9 +8,9 @@ import { FileDownloadFacade } from 'src/app/store/file-download/file-download.fa
 export class FileDownloadService {
   constructor(private fileDownloadFacade: FileDownloadFacade) {}
 
-  downloadFile(url: string, fileName: string, destroy$: Subject<void>) {
+  downloadFile(url: string, fileName: string, destroy$: Subject<void>, courseId?: string) {
     this.fileDownloadFacade
-      .downloadFile(url, fileName)
+      .downloadFile(url, fileName, courseId)
       .pipe(takeUntil(destroy$))
       .subscribe();
   }

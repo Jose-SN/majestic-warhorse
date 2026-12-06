@@ -13,8 +13,10 @@ export class FileDownloadEffects {
   downloadFile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileDownloadActions.downloadFile),
-      mergeMap(({ url, fileName }) =>
-        this.fileDownloadApi.getBlobFile({ fileUrl: url }).pipe(
+      mergeMap(({ url, fileName, courseId }) =>
+        this.fileDownloadApi
+          .getBlobFile({ fileUrl: url, ...(courseId ? { course_id: courseId } : {}) })
+          .pipe(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           map((response: any) => {
             this.saveBlob(response.body as Blob, fileName);

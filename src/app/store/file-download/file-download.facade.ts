@@ -15,11 +15,11 @@ export class FileDownloadFacade {
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
 
-  downloadFile(url: string, fileName: string): Observable<void> {
+  downloadFile(url: string, fileName: string, courseId?: string): Observable<void> {
     return runAction(
       this.store,
       this.actions$,
-      FileDownloadActions.downloadFile({ url, fileName }),
+      FileDownloadActions.downloadFile({ url, fileName, courseId }),
       FileDownloadActions.downloadFileSuccess.type,
       FileDownloadActions.downloadFileFailure.type,
       () => void 0
