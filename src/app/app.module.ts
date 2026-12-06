@@ -43,6 +43,7 @@ import { AssessmentsEffects } from './store/assessments/assessments.effects';
 import { NotificationsEffects } from './store/notifications/notifications.effects';
 import { LearningHistoryEffects } from './store/learning-history/learning-history.effects';
 import { QuestionBanksEffects } from './store/question-banks/question-banks.effects';
+import { ReportingEffects } from './store/reporting/reporting.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -97,6 +98,7 @@ import { QuestionBanksEffects } from './store/question-banks/question-banks.effe
       NotificationsEffects,
       LearningHistoryEffects,
       QuestionBanksEffects,
+      ReportingEffects,
     ]),
     ...(environment.production
       ? []

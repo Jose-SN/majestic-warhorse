@@ -244,6 +244,19 @@
           <span>People</span>
         </a>
       </li>
+      <li [ngClass]="{ disabled: disableListItems() }">
+        <a
+          [routerLink]="navRoutes.reports"
+          [class.active]="isNavActive(navActiveSegments.reports)"
+          [attr.title]="collapsed ? 'Reports' : null"
+          (click)="onNavClick($event)"
+        >
+          <figure>
+            <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 24px">monitoring</span>
+          </figure>
+          <span>Reports</span>
+        </a>
+      </li>
     }
     @if (loginedUserPrivilege !== 'organization') {
       <li>

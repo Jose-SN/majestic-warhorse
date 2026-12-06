@@ -105,6 +105,10 @@ const routes: Routes = [
           import('./pages/learning-history/learning-history.component').then((m) => m.LearningHistoryComponent),
       },
       {
+        path: 'reports',
+        loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
+      },
+      {
         path: 'people',
         loadComponent: () => import('./pages/people/people.component').then((m) => m.PeopleComponent),
       },
