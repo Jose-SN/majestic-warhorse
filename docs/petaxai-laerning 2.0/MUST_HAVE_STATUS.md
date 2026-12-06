@@ -1,0 +1,128 @@
+# MUST_HAVE status and next steps
+
+Last verified: 2026-12-06. Branch: `chore/angular-18-to-21` (frontend), `main` (backend).
+
+Status of each P0 group in [`MUST_HAVE.md`](MUST_HAVE.md) against the current code,
+with the evidence that backs each call, then a short list of what to build next.
+IAM-based permission enforcement is tracked separately and deferred by decision
+(see the last section).
+
+Legend: **Done** working end to end · **Partial** some of it exists, parts
+missing · **Missing** no meaningful implementation · **Verify** code exists but
+could not be confirmed from inspection alone.
+
+## 2. Course and content management (P0)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Create, edit, publish, unpublish, archive courses | Done | `course` feature; lifecycle status enum (`add_course_lifecycle_metadata.sql`), commit 0037e5c |
+| Modules, sections, chapters, lessons | Done | `chapter` feature; `add_course_modules.sql` groups chapters into modules |
+| Upload and manage video lessons | Done | `course-upload` page; `file` feature + Cloudflare R2 |
+| Upload PDFs, documents, presentations, images | Done | `file` feature (generic file type) |
+| External learning resources and links | Verify | file/link handling present; confirm the add-link path end to end |
+| Free and paid courses | Partial | pricing model + enrolment payment status exist; paid charge stays stubbed (no live provider) |
+| Descriptions, thumbnails, objectives, metadata | Done | course fields + `add_course_lifecycle_metadata.sql` |
+| Course prerequisites | Done | `course_prerequisites`; enforced in `enrollment.service.ts` (`assertPrerequisitesMet`) |
+| Control student enrolment and access | Done | `enrollment` feature + course access (commit 75552f9) |
+| Track lesson completion | Done | `statuses` (File status at 100%) |
+| Save/resume playback position | Done | `position_seconds` in `statuses`; `video-player` + `course-details` save and restore |
+| Search, sort, filter courses | Partial | search wired (`setCommonSearchText`); confirm sort/filter coverage |
+| Bookmark courses and lessons | Done | `favorite` feature (courses); note/bookmark positions (lessons) |
+
+## 3. Student learning experience (P0)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Personalised student dashboard | Done | `dashboard-overview` |
+| Enrolled courses and progress | Done | enrolment + `statuses`; `learning-history` aggregation |
+| Video player with speed controls | Done | `video-player` (`playbackRates`) |
+| Resume from last position | Done | `startPositionSeconds` in `video-player` |
+| Lesson notes and bookmarks | Done | `notes` feature (positions) |
+| Downloadable resources (permissioned) | Partial | `file-download`; download gating leans on the deferred auth work |
+| Course announcements | Done | `announcement` feature + course-details UI (commit 1ce75f9) |
+| Learning calendar and upcoming classes | Missing | depends on live classes (§5, P1, not built) |
+| Learning history | Done | `learning-history` feature + `/learning-history` page |
+| Notifications and reminders | Done | `notification` feature + header bell; fan-out on announcements, grading, certificates |
+| Responsive desktop/tablet/mobile | Partial | responsive layouts present; a full audit is still open |
+| Certificates on completion | Done | `certificate` feature + course-details UI |
+
+## 4. Assessments and evaluation (P0) — complete
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Multiple-choice, true/false, multiple-answer, short-answer | Done | `assessment` engine (`single`/`multiple`/`truefalse`/`short`) |
+| Descriptive assignments | Done | separate free-form `question`/`answer`/`answer_feedback` manual flow |
+| Timed assessments | Done | `time_limit_seconds`, server-enforced expiry |
+| Reusable question banks | Done | `question-bank` feature + import in the assessment builder |
+| Randomised questions and answer order | Done | `shuffle_questions` / `shuffle_options` |
+| Automatic grading | Done | server-authoritative grading; answer key never sent to takers |
+| Manual grading | Done | `answer-feedback` flow |
+| Assessment history and attempt tracking | Done | `assessment_attempts` + `/learning-history` |
+| Instant feedback and explanations | Done | `feedback_mode` (immediate / after submit / never) |
+| Configurable pass marks and retake limits | Done | `pass_mark_percent`, `max_attempts` (backend-enforced) |
+| Assessment and performance reports | Done | `GET /assessments/:id/report` + builder report row |
+
+## 6. Instructor and administrator management (P0)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| User management (create, edit, suspend) | Verify | handled in the IAM backend; confirm suspend path |
+| Roles (admin, instructor, student, configurable) | Done | `user-role` feature; RBAC model |
+| Course / module / lesson management | Done | see section 2 |
+| Enrolment (individual or group) | Partial | individual done; group/bulk assign to confirm |
+| Assign instructors to courses/classes | Done | `teacher-students`, assign-teachers |
+| Create quizzes, assignments, exams | Done | `assessment` + `question-bank` |
+| Reporting on student/course performance | Partial | assessment report + learning history; no cross-course admin dashboard yet |
+| Announcements and notifications | Done | `announcement` + `notification` |
+| Certificate templates and eligibility | Partial | issue + configurable completion rules; printable template basic, no template editor |
+| Platform settings (categories, permissions, config) | Partial | branding/settings exist; category management to confirm |
+| Administrative actions auditable | Done | `audit` feature (assessments, announcements, certificates, question banks) |
+
+## 8. Technical, security, operational (P0)
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Authentication and password recovery | Done | Supabase OAuth (`core/auth`), forgot-password page |
+| Role-based access control (model) | Done | roles/permissions model exists |
+| Enforcement on every relevant endpoint | Missing | auth middleware applied only to `chat`/`file`; most routes trust client-sent ids (deferred) |
+| Secure video / file delivery | Partial | R2-backed; permanent-URL and gating review pending auth work |
+| API validation and rate limiting | Partial | `helmet` + `express-rate-limit` global (100 / 30s); per-route input validation uneven |
+| Audit logs for admin actions | Done | `audit` feature |
+| GDPR personal-data handling (export/delete) | Missing | no self-serve export or erasure path |
+| Error monitoring and logging | Partial | server logging present; no external error monitor wired |
+| Automated tests for critical permissions/workflows | Missing | only 3 backend specs; no coverage of grading, enrolment, permissions |
+
+## First-milestone gate (MUST_HAVE §13)
+
+Steps 1 to 7 of the definition of done work end to end today: a course is
+created and published, lessons and videos are added, a student enrols, opens a
+lesson and resumes it, completes an assessment, the attempt is stored and
+graded, and both sides see progress. Step 8 (permissions prevent unauthorised
+viewing or result changes) is the remaining gate and is the deferred auth work.
+
+## What to build next (excludes IAM permission enforcement)
+
+Ordered by value against the milestone, each safe and bounded:
+
+1. **Automated tests for critical workflows (§8).** Highest value: the §13 gate
+   asks for tests, and coverage is currently 3 specs. Target server-authoritative
+   grading, retake/time-limit enforcement, enrolment and prerequisite gating, and
+   certificate eligibility. No product risk, and it locks in the engine already shipped.
+
+2. **GDPR data export and deletion (§8).** Missing P0. A learner exports their own
+   data (profile, enrolments, attempts, certificates, notes) and requests erasure.
+   Bounded and additive; composes the data the learning-history aggregation already reads.
+
+3. **Instructor / admin reporting dashboard (§6).** Reporting is partial: the
+   per-assessment report and per-learner history exist, but there is no
+   cross-course view. A read-only dashboard (enrolments, completion, average
+   scores, pass rates per course) builds on shipped data and endpoints.
+
+Deferred by decision: **backend permission enforcement (§6/§8, §13 step 8).** It
+is the single highest-impact remaining P0, but it is cross-cutting and spans the
+IAM backend. When picked up, scope it in stages (enforce ownership on
+grade-changing and content-mutating endpoints first, behind the existing token)
+rather than a blanket rollout, to avoid locking users out.
+
+Blocked for now: **learning calendar and upcoming classes (§3)** depends on live
+classes (§5, P1), which are not built.
