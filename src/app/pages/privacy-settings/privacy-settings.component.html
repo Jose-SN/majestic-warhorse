@@ -1,0 +1,49 @@
+<section class="pv">
+  <div class="pv__card">
+    <h2 class="pv__title">Export your data</h2>
+    <p class="pv__text">
+      Download a copy of the data this platform holds for your account: enrolments,
+      quiz attempts and answers, certificates, notes, bookmarks, progress and
+      notifications. Your login and profile are managed separately by your sign-in
+      provider.
+    </p>
+    <button type="button" class="pv__btn" [disabled]="busy()" (click)="exportData()">
+      Download my data
+    </button>
+  </div>
+
+  <div class="pv__card pv__card--danger">
+    <h2 class="pv__title">Delete your data</h2>
+    <p class="pv__text">
+      Permanently remove your learning data from this platform. This cannot be
+      undone. Your audit history is kept for accountability but no longer linked to
+      you.
+    </p>
+
+    @if (!confirmOpen()) {
+      <button type="button" class="pv__btn pv__btn--danger" (click)="openConfirm()">
+        Delete my data
+      </button>
+    } @else {
+      <div class="pv__confirm">
+        <label class="pv__field">
+          <span>Type <strong>DELETE</strong> to confirm</span>
+          <input type="text" [(ngModel)]="confirmText" autocomplete="off" aria-label="Type DELETE to confirm" />
+        </label>
+        <div class="pv__confirm-actions">
+          <button
+            type="button"
+            class="pv__btn pv__btn--danger"
+            [disabled]="!canConfirm || busy()"
+            (click)="confirmDelete()"
+          >
+            Permanently delete
+          </button>
+          <button type="button" class="pv__btn pv__btn--ghost" [disabled]="busy()" (click)="cancelConfirm()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>
