@@ -19,14 +19,14 @@ could not be confirmed from inspection alone.
 | Modules, sections, chapters, lessons | Done | `chapter` feature; `add_course_modules.sql` groups chapters into modules |
 | Upload and manage video lessons | Done | `course-upload` page; `file` feature + Cloudflare R2 |
 | Upload PDFs, documents, presentations, images | Done | `file` feature (generic file type) |
-| External learning resources and links | Verify | file/link handling present; confirm the add-link path end to end |
+| External learning resources and links | Done | `course-upload` URL field accepts any link; `video-player` embeds YouTube/Vimeo/Loom/Drive and opens Zoom/other links in a new tab |
 | Free and paid courses | Partial | pricing model + enrolment payment status exist; paid charge stays stubbed (no live provider) |
 | Descriptions, thumbnails, objectives, metadata | Done | course fields + `add_course_lifecycle_metadata.sql` |
 | Course prerequisites | Done | `course_prerequisites`; enforced in `enrollment.service.ts` (`assertPrerequisitesMet`) |
 | Control student enrolment and access | Done | `enrollment` feature + course access (commit 75552f9) |
 | Track lesson completion | Done | `statuses` (File status at 100%) |
 | Save/resume playback position | Done | `position_seconds` in `statuses`; `video-player` + `course-details` save and restore |
-| Search, sort, filter courses | Partial | search wired (`setCommonSearchText`); confirm sort/filter coverage |
+| Search, sort, filter courses | Done | text search (`searchFilter` pipe), sort (newest/title/progress) and lifecycle-status filter in `courses.component` |
 | Bookmark courses and lessons | Done | `favorite` feature (courses); note/bookmark positions (lessons) |
 
 ## 3. Student learning experience (P0)
@@ -90,7 +90,7 @@ could not be confirmed from inspection alone.
 | Audit logs for admin actions | Done | `audit` feature |
 | GDPR personal-data handling (export/delete) | Done | `privacy` feature (`/privacy/export`, `/privacy/delete`) + Settings → Privacy; identity stays in IAM |
 | Error monitoring and logging | Partial | server logging present; no external error monitor wired |
-| Automated tests for critical permissions/workflows | Missing | only 3 backend specs; no coverage of grading, enrolment, permissions |
+| Automated tests for critical permissions/workflows | Partial | grading (score/pass, no key leak, attempt limits, cross-user), reporting weighting, and privacy export/erase covered by Vitest; enrolment and prerequisite gating still uncovered |
 
 ## First-milestone gate (MUST_HAVE §13)
 
@@ -104,10 +104,10 @@ viewing or result changes) is the remaining gate and is the deferred auth work.
 
 Ordered by value against the milestone, each safe and bounded:
 
-1. **Automated tests for critical workflows (§8).** Highest value: the §13 gate
-   asks for tests, and coverage is currently 3 specs. Target server-authoritative
-   grading, retake/time-limit enforcement, enrolment and prerequisite gating, and
-   certificate eligibility. No product risk, and it locks in the engine already shipped.
+1. **Extend test coverage (§8).** Vitest now covers grading, reporting and
+   privacy. Still uncovered: enrolment + prerequisite gating, certificate
+   eligibility, and the notification fan-out. Adding these completes the §13
+   "appropriate tests" gate.
 
 2. **API input validation at boundaries (§8).** Partial today: `helmet` and rate
    limiting are global, but per-route body/param validation is uneven. Add
@@ -115,9 +115,9 @@ Ordered by value against the milestone, each safe and bounded:
    so malformed input is rejected before it reaches the service.
 
 Done since this document was first written: **instructor/admin reporting
-dashboard (§6)** — `/reports`, scoped by role; and **GDPR export and deletion
-(§8)** — `privacy` feature plus a Settings → Privacy tab (export JSON, erase with
-a typed confirmation).
+dashboard (§6)** — `/reports`, scoped by role; **GDPR export and deletion
+(§8)** — `privacy` feature plus a Settings → Privacy tab; and a first round of
+**automated tests (§8)** for grading, reporting and privacy (30 Vitest specs).
 
 Deferred by decision: **backend permission enforcement (§6/§8, §13 step 8).** It
 is the single highest-impact remaining P0, but it is cross-cutting and spans the
