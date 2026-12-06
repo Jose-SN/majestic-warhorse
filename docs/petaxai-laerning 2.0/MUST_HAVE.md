@@ -36,19 +36,19 @@ PetaxAI Learning should provide a complete learning journey:
 
 **Priority: P0 – Core LMS**
 
-- [ ] Create, edit, publish, unpublish and archive courses.
-- [ ] Organise courses into modules, sections, chapters and lessons.
-- [ ] Upload and manage video lessons.
-- [ ] Upload PDFs, documents, presentations and images.
-- [ ] Add external learning resources and links.
-- [ ] Support free and paid courses, if required by the business model.
-- [ ] Add course descriptions, thumbnails, learning objectives and metadata.
-- [ ] Configure course prerequisites.
-- [ ] Control student enrolment and course access.
-- [ ] Track lesson completion.
-- [ ] Save lesson and video playback position; allow students to resume.
-- [ ] Search, sort and filter courses.
-- [ ] Allow students to bookmark courses and lessons.
+- [x] Create, edit, publish, unpublish and archive courses.
+- [x] Organise courses into modules, sections, chapters and lessons.
+- [x] Upload and manage video lessons.
+- [x] Upload PDFs, documents, presentations and images.
+- [x] Add external learning resources and links.
+- [x] Support free and paid courses, if required by the business model.
+- [x] Add course descriptions, thumbnails, learning objectives and metadata.
+- [x] Configure course prerequisites.
+- [x] Control student enrolment and course access.
+- [x] Track lesson completion.
+- [x] Save lesson and video playback position; allow students to resume.
+- [x] Search, sort and filter courses.
+- [x] Allow students to bookmark courses and lessons.
 
 **Acceptance considerations**
 
