@@ -72,7 +72,7 @@ could not be confirmed from inspection alone.
 | Enrolment (individual or group) | Partial | individual done; group/bulk assign to confirm |
 | Assign instructors to courses/classes | Done | `teacher-students`, assign-teachers |
 | Create quizzes, assignments, exams | Done | `assessment` + `question-bank` |
-| Reporting on student/course performance | Partial | assessment report + learning history; no cross-course admin dashboard yet |
+| Reporting on student/course performance | Done | `reporting` feature (`/reports/courses`) + `/reports` dashboard; per-assessment report; per-learner history |
 | Announcements and notifications | Done | `announcement` + `notification` |
 | Certificate templates and eligibility | Partial | issue + configurable completion rules; printable template basic, no template editor |
 | Platform settings (categories, permissions, config) | Partial | branding/settings exist; category management to confirm |
@@ -113,10 +113,9 @@ Ordered by value against the milestone, each safe and bounded:
    data (profile, enrolments, attempts, certificates, notes) and requests erasure.
    Bounded and additive; composes the data the learning-history aggregation already reads.
 
-3. **Instructor / admin reporting dashboard (§6).** Reporting is partial: the
-   per-assessment report and per-learner history exist, but there is no
-   cross-course view. A read-only dashboard (enrolments, completion, average
-   scores, pass rates per course) builds on shipped data and endpoints.
+Done since this document was first written: **instructor/admin reporting
+dashboard (§6)** — `/reports` with per-course enrolments, certificates, attempts,
+average score and pass rate, scoped by role.
 
 Deferred by decision: **backend permission enforcement (§6/§8, §13 step 8).** It
 is the single highest-impact remaining P0, but it is cross-cutting and spans the
