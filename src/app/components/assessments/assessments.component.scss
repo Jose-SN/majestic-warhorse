@@ -437,3 +437,67 @@
   @include typography.type-body-small;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
+
+.aq-bank {
+  margin: 10px 0;
+}
+
+.aq-bank__panel {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--ds-border, var(--mc-outline-variant));
+  border-radius: 8px;
+  background: var(--ds-surface-2, var(--mc-surface-container));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aq-bank__new {
+  display: flex;
+  gap: 8px;
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.aq-bank__picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aq-chip--btn {
+  border: 1px solid var(--ds-border, var(--mc-outline-variant));
+  cursor: pointer;
+
+  &.is-active {
+    background: var(--ds-primary, var(--mc-primary));
+    color: var(--ds-on-primary, var(--mc-on-primary));
+  }
+}
+
+.aq-bank__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aq-bank__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.aq-bank__item-prompt {
+  flex: 1 1 auto;
+  min-width: 0;
+  @include typography.type-body-small;
+  color: var(--ds-text, var(--mc-on-surface));
+}

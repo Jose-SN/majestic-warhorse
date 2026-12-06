@@ -44,6 +44,8 @@ import { notificationsReducer } from './notifications/notifications.reducer';
 import { NotificationsState } from './notifications/notifications.state';
 import { learningHistoryReducer } from './learning-history/learning-history.reducer';
 import { LearningHistoryState } from './learning-history/learning-history.state';
+import { questionBanksReducer } from './question-banks/question-banks.reducer';
+import { QuestionBanksState } from './question-banks/question-banks.state';
 
 /**
  * Root store. Only the `session` slice is persisted (hydrated from and mirrored
@@ -73,6 +75,7 @@ export interface AppState {
   assessments: AssessmentsState;
   notifications: NotificationsState;
   learningHistory: LearningHistoryState;
+  questionBanks: QuestionBanksState;
 }
 
 export const reducers: ActionReducerMap<AppState> = {
@@ -98,6 +101,7 @@ export const reducers: ActionReducerMap<AppState> = {
   assessments: assessmentsReducer,
   notifications: notificationsReducer,
   learningHistory: learningHistoryReducer,
+  questionBanks: questionBanksReducer,
 };
 
 export const metaReducers: MetaReducer<AppState>[] = [sessionPersistenceMetaReducer];

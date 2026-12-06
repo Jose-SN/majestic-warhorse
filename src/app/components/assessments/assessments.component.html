@@ -120,6 +120,79 @@
                 }
               </ol>
 
+              <!-- import from a reusable question bank -->
+              <div class="aq-bank">
+                <button type="button" class="aq-btn aq-btn--ghost" (click)="toggleBankPanel(a.id)">
+                  {{ bankPanelFor() === a.id ? 'Close question banks' : 'Import from bank' }}
+                </button>
+
+                @if (bankPanelFor() === a.id) {
+                  <div class="aq-bank__panel">
+                    <div class="aq-bank__new">
+                      <input
+                        type="text"
+                        [(ngModel)]="newBankTitle"
+                        placeholder="New bank name"
+                        aria-label="New question bank name"
+                      />
+                      <button type="button" class="aq-btn aq-btn--ghost" (click)="createBank()">
+                        Create bank
+                      </button>
+                    </div>
+
+                    @if (banks().length) {
+                      <div class="aq-bank__picker">
+                        @for (bank of banks(); track bank.id) {
+                          <button
+                            type="button"
+                            class="aq-chip aq-chip--btn"
+                            [class.is-active]="selectedBank()?.id === bank.id"
+                            (click)="selectBank(bank.id)"
+                          >
+                            {{ bank.title }}
+                          </button>
+                        }
+                      </div>
+                    } @else {
+                      <p class="aq-empty">No banks yet. Create one above, then save questions to it.</p>
+                    }
+
+                    @if (selectedBank(); as bank) {
+                      @if (bank.items?.length) {
+                        <ul class="aq-bank__items">
+                          @for (item of bank.items; track item.id) {
+                            <li>
+                              <label class="aq-bank__item">
+                                <input
+                                  type="checkbox"
+                                  [checked]="isBankItemSelected(item.id)"
+                                  (change)="toggleBankItem(item.id)"
+                                />
+                                <span class="aq-bank__item-prompt">{{ item.prompt }}</span>
+                                <span class="aq-chip">{{ item.type }}</span>
+                                <span class="aq-chip">{{ item.points }} pt</span>
+                              </label>
+                            </li>
+                          }
+                        </ul>
+                        <div class="aq-actions">
+                          <button
+                            type="button"
+                            class="aq-btn"
+                            [disabled]="busy() || selectedBankItemCount === 0"
+                            (click)="importSelected(a.id)"
+                          >
+                            Add selected ({{ selectedBankItemCount }})
+                          </button>
+                        </div>
+                      } @else {
+                        <p class="aq-empty">This bank has no questions yet.</p>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+
               <!-- add-question form -->
               <div class="aq-qform">
                 <label class="aq-field">
@@ -181,6 +254,15 @@
                   <button type="button" class="aq-btn" [disabled]="busy()" (click)="addQuestion(a.id)">
                     Add question
                   </button>
+                  @if (selectedBank(); as bank) {
+                    <button
+                      type="button"
+                      class="aq-btn aq-btn--ghost"
+                      (click)="saveDraftToBank(bank.id)"
+                    >
+                      Save to "{{ bank.title }}"
+                    </button>
+                  }
                 </div>
               </div>
             </div>

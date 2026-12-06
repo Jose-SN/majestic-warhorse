@@ -10,10 +10,15 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, forkJoin, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { AssessmentsFacade } from 'src/app/store/assessments/assessments.facade';
+import { QuestionBanksFacade } from 'src/app/store/question-banks/question-banks.facade';
+import {
+  IQuestionBank,
+  IQuestionBankItem,
+} from 'src/app/services/api-service/question-banks-api.service';
 import {
   AssessmentFeedbackMode,
   AssessmentQuestionType,
@@ -55,6 +60,7 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
   readonly canManage = input<boolean>(false);
 
   private readonly facade = inject(AssessmentsFacade);
+  private readonly banksFacade = inject(QuestionBanksFacade);
   private readonly commonService = inject(CommonService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
@@ -79,6 +85,14 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
   newAssessment = this.blankAssessment();
   newQuestion = this.blankQuestion();
 
+  // -- question banks (reuse) -----------------------------------------------
+  readonly banks = signal<IQuestionBank[]>([]);
+  /** Assessment id whose import-from-bank panel is open, or null. */
+  readonly bankPanelFor = signal<string | null>(null);
+  readonly selectedBank = signal<IQuestionBank | null>(null);
+  private bankItemSelection = new Set<string>();
+  newBankTitle = '';
+
   readonly feedbackModes: { value: AssessmentFeedbackMode; label: string }[] = [
     { value: 'after_submit', label: 'After submit' },
     { value: 'immediate', label: 'Immediately' },
@@ -102,6 +116,10 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
     });
     this.facade.attempts$.pipe(takeUntil(this.destroy$)).subscribe((list) => {
       this.attempts.set(list);
+      this.cdr.markForCheck();
+    });
+    this.banksFacade.banks$.pipe(takeUntil(this.destroy$)).subscribe((list) => {
+      this.banks.set(list);
       this.cdr.markForCheck();
     });
     this.reload();
@@ -466,6 +484,149 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
           this.toast('Question removed', TOASTER_MESSAGE_TYPE.SUCCESS);
         },
         error: () => this.toast('Could not remove question', TOASTER_MESSAGE_TYPE.ERROR),
+      });
+  }
+
+  // =========================================================================
+  // Author — question banks (reuse questions across assessments)
+  // =========================================================================
+
+  private get organizationId(): string | undefined {
+    return this.commonService.loginedUserInfo?.organization_id ?? undefined;
+  }
+
+  /** Open (or close) the import-from-bank panel for an assessment. */
+  toggleBankPanel(assessmentId: string): void {
+    if (this.bankPanelFor() === assessmentId) {
+      this.bankPanelFor.set(null);
+      return;
+    }
+    this.bankPanelFor.set(assessmentId);
+    this.selectedBank.set(null);
+    this.bankItemSelection.clear();
+    this.banksFacade.loadBanks(this.organizationId, this.courseId());
+  }
+
+  selectBank(bankId: string): void {
+    this.bankItemSelection.clear();
+    this.banksFacade
+      .detail(bankId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (bank) => {
+          this.selectedBank.set(bank);
+          this.cdr.markForCheck();
+        },
+        error: () => this.toast('Could not load the bank', TOASTER_MESSAGE_TYPE.ERROR),
+      });
+  }
+
+  toggleBankItem(itemId: string): void {
+    if (this.bankItemSelection.has(itemId)) this.bankItemSelection.delete(itemId);
+    else this.bankItemSelection.add(itemId);
+  }
+
+  isBankItemSelected(itemId: string): boolean {
+    return this.bankItemSelection.has(itemId);
+  }
+
+  get selectedBankItemCount(): number {
+    return this.bankItemSelection.size;
+  }
+
+  /** Copy the chosen bank items into the assessment via the assessment engine. */
+  importSelected(assessmentId: string): void {
+    const bank = this.selectedBank();
+    if (!bank?.items?.length) return;
+    const chosen = bank.items.filter((it) => this.bankItemSelection.has(it.id));
+    if (!chosen.length) {
+      this.toast('Select at least one question', TOASTER_MESSAGE_TYPE.ERROR);
+      return;
+    }
+    const base = this.questionsFor(assessmentId).length;
+    this.busy.set(true);
+    forkJoin(
+      chosen.map((it, index) =>
+        this.facade.addQuestion(assessmentId, {
+          prompt: it.prompt,
+          type: it.type as AssessmentQuestionType,
+          options: it.options,
+          correct: it.correct,
+          explanation: it.explanation ?? null,
+          points: it.points,
+          position: base + index,
+        })
+      )
+    )
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.bankPanelFor.set(null);
+          this.bankItemSelection.clear();
+          this.loadQuestions(assessmentId);
+          this.toast(`Imported ${chosen.length} question(s)`, TOASTER_MESSAGE_TYPE.SUCCESS);
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.busy.set(false);
+          this.toast(err?.message ?? 'Could not import questions', TOASTER_MESSAGE_TYPE.ERROR);
+        },
+      });
+  }
+
+  createBank(): void {
+    const title = this.newBankTitle.trim();
+    if (!title) {
+      this.toast('Enter a bank name', TOASTER_MESSAGE_TYPE.ERROR);
+      return;
+    }
+    this.banksFacade
+      .create({ title, organizationId: this.organizationId, courseId: this.courseId() })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (bank) => {
+          this.newBankTitle = '';
+          this.selectBank(bank.id);
+          this.toast('Bank created', TOASTER_MESSAGE_TYPE.SUCCESS);
+          this.cdr.markForCheck();
+        },
+        error: (err) =>
+          this.toast(err?.message ?? 'Could not create bank', TOASTER_MESSAGE_TYPE.ERROR),
+      });
+  }
+
+  /** Save the current new-question draft into a bank, to reuse later. */
+  saveDraftToBank(bankId: string): void {
+    const q = this.newQuestion;
+    if (!q.prompt.trim()) {
+      this.toast('Enter a question prompt first', TOASTER_MESSAGE_TYPE.ERROR);
+      return;
+    }
+    const correct =
+      q.type === 'short' ? q.correct.map((s) => s.trim()).filter(Boolean) : q.correct;
+    if (correct.length === 0) {
+      this.toast('Mark at least one correct answer', TOASTER_MESSAGE_TYPE.ERROR);
+      return;
+    }
+    const item: Partial<IQuestionBankItem> = {
+      prompt: q.prompt.trim(),
+      type: q.type,
+      options: q.type === 'short' ? [] : q.options,
+      correct,
+      explanation: q.explanation.trim() || null,
+      points: Number(q.points) || 1,
+    };
+    this.banksFacade
+      .addItem(bankId, item)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          if (this.selectedBank()?.id === bankId) this.selectBank(bankId);
+          this.toast('Saved to bank', TOASTER_MESSAGE_TYPE.SUCCESS);
+        },
+        error: (err) =>
+          this.toast(err?.message ?? 'Could not save to bank', TOASTER_MESSAGE_TYPE.ERROR),
       });
   }
 
