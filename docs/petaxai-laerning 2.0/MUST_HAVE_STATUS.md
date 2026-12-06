@@ -88,7 +88,7 @@ could not be confirmed from inspection alone.
 | Secure video / file delivery | Partial | R2-backed; permanent-URL and gating review pending auth work |
 | API validation and rate limiting | Partial | `helmet` + `express-rate-limit` global (100 / 30s); per-route input validation uneven |
 | Audit logs for admin actions | Done | `audit` feature |
-| GDPR personal-data handling (export/delete) | Missing | no self-serve export or erasure path |
+| GDPR personal-data handling (export/delete) | Done | `privacy` feature (`/privacy/export`, `/privacy/delete`) + Settings → Privacy; identity stays in IAM |
 | Error monitoring and logging | Partial | server logging present; no external error monitor wired |
 | Automated tests for critical permissions/workflows | Missing | only 3 backend specs; no coverage of grading, enrolment, permissions |
 
@@ -109,13 +109,15 @@ Ordered by value against the milestone, each safe and bounded:
    grading, retake/time-limit enforcement, enrolment and prerequisite gating, and
    certificate eligibility. No product risk, and it locks in the engine already shipped.
 
-2. **GDPR data export and deletion (§8).** Missing P0. A learner exports their own
-   data (profile, enrolments, attempts, certificates, notes) and requests erasure.
-   Bounded and additive; composes the data the learning-history aggregation already reads.
+2. **API input validation at boundaries (§8).** Partial today: `helmet` and rate
+   limiting are global, but per-route body/param validation is uneven. Add
+   validation at the write endpoints (assessments, enrolment, question banks)
+   so malformed input is rejected before it reaches the service.
 
 Done since this document was first written: **instructor/admin reporting
-dashboard (§6)** — `/reports` with per-course enrolments, certificates, attempts,
-average score and pass rate, scoped by role.
+dashboard (§6)** — `/reports`, scoped by role; and **GDPR export and deletion
+(§8)** — `privacy` feature plus a Settings → Privacy tab (export JSON, erase with
+a typed confirmation).
 
 Deferred by decision: **backend permission enforcement (§6/§8, §13 step 8).** It
 is the single highest-impact remaining P0, but it is cross-cutting and spans the
