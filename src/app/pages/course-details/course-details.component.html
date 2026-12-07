@@ -314,6 +314,11 @@
           </div>
         }
 
+        <app-course-live-classes
+          [courseId]="selectedCourseInfo.id"
+          [canManage]="isCourseAuthor"
+        ></app-course-live-classes>
+
         <div class="cd-announcements">
           <h3 class="cd-section-title">Announcements</h3>
 

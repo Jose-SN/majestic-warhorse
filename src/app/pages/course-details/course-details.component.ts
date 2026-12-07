@@ -34,6 +34,7 @@ import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
 import { EnrollmentFacade } from 'src/app/store/enrollment/enrollment.facade';
 import { IEnrollmentAccess } from 'src/app/services/api-service/enrollment-api.service';
 import { CheckoutDialogComponent } from 'src/app/components/checkout-dialog/checkout-dialog.component';
+import { CourseLiveClassesComponent } from 'src/app/components/course-live-classes/course-live-classes.component';
 import { NotesFacade } from 'src/app/store/notes/notes.facade';
 import { ILessonNote } from 'src/app/services/api-service/notes-api.service';
 import { AnnouncementsFacade } from 'src/app/store/announcements/announcements.facade';
@@ -67,6 +68,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
     StudentAssessmentComponent,
     AssessmentsComponent,
     CheckoutDialogComponent,
+    CourseLiveClassesComponent,
   ],
   templateUrl: './course-details.component.html',
   styleUrl: './course-details.component.scss',

@@ -46,6 +46,7 @@ import { QuestionBanksEffects } from './store/question-banks/question-banks.effe
 import { ReportingEffects } from './store/reporting/reporting.effects';
 import { PrivacyEffects } from './store/privacy/privacy.effects';
 import { PaymentsEffects } from './store/payments/payments.effects';
+import { LiveClassesEffects } from './store/live-classes/live-classes.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -103,6 +104,7 @@ import { PaymentsEffects } from './store/payments/payments.effects';
       ReportingEffects,
       PrivacyEffects,
       PaymentsEffects,
+      LiveClassesEffects,
     ]),
     ...(environment.production
       ? []

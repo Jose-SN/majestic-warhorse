@@ -40,7 +40,7 @@ could not be confirmed from inspection alone.
 | Lesson notes and bookmarks | Done | `notes` feature (positions) |
 | Downloadable resources (permissioned) | Done | `file-download`; `POST /file/get-blob` now verifies the IAM JWT and checks course access (staff/creator/enrolled) when a `course_id` is sent. Inline video *streaming* still uses a direct URL — gating that is part of secure delivery (§8) |
 | Course announcements | Done | `announcement` feature + course-details UI (commit 1ce75f9) |
-| Learning calendar and upcoming classes | Missing | depends on live classes (§5, P1, not built) |
+| Learning calendar and upcoming classes | Done | `/learning-calendar` lists upcoming/live classes from the new `live-class` feature, with join authorization; sidepanel entry added |
 | Learning history | Done | `learning-history` feature + `/learning-history` page |
 | Notifications and reminders | Done | `notification` feature + header bell; fan-out on announcements, grading, certificates |
 | Responsive desktop/tablet/mobile | Done (student pages) | courses, dashboard-overview, course-details carry breakpoints; learning-history uses auto-fit/minmax grids that reflow; checkout dialog is responsive. A full cross-device QA pass remains a verification task, not a code gap |
@@ -61,6 +61,28 @@ could not be confirmed from inspection alone.
 | Instant feedback and explanations | Done | `feedback_mode` (immediate / after submit / never) |
 | Configurable pass marks and retake limits | Done | `pass_mark_percent`, `max_attempts` (backend-enforced) |
 | Assessment and performance reports | Done | `GET /assessments/:id/report` + builder report row |
+
+## 5. Live classes and communication (P1) — Phase 5a shipped
+
+Built link-based and demo-first (Jitsi), behind a provider adapter. A real WebRTC
+provider (Daily/LiveKit/100ms/Zoom SDK) implements `LiveClassProvider` later for
+native in-app controls, without touching scheduling/auth/attendance/calendar.
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Schedule live classes | Done | `live-class` feature; instructor panel in course-details |
+| Instructor and student roles | Done | manage = staff/creator; join = staff/creator/enrolled |
+| Embed a virtual classroom | Done (demo) | Jitsi room opened on join; swap provider for embedded SDK |
+| Track attendance and session duration | Done | `live_class_attendance` interval rows; summary endpoint |
+| Class announcements | Done | reuses `announcement` + scheduling notification |
+| Post-class resources and materials | Partial | reuses `file` attachments on the course; per-class linkage TBD |
+| Screen share / mic-cam / chat / raise-hand | Provider (demo) | delivered by Jitsi today; native UI is Phase 5b |
+| Speaker control, live polls | Missing | Phase 5b (needs embedded provider) |
+| Class recordings (consent/retention) | Missing | `recording_url` field exists; Phase 5b |
+
+Acceptance: students join only sessions they're authorised to attend (enforced).
+Native default permissions, server+provider-enforced host control, webhook-driven
+attendance, and recording consent/retention are Phase 5b with a real provider.
 
 ## 6. Instructor and administrator management (P0)
 
