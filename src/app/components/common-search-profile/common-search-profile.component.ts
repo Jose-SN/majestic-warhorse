@@ -22,7 +22,7 @@ import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import {
   ActivityFeedItem,
-  DASHBOARD_DEMO_DATA,
+  DASHBOARD_DEMO_ACTIVITY_FEED,
 } from 'src/app/components/dashboard-overview/data/dashboard-demo.data';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { ThemeService } from 'src/app/core/theme/theme.service';
@@ -104,7 +104,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
     this.demoModeService.demoMode$.pipe(takeUntil(this.destroy$)).subscribe((isDemo) => {
       if (isDemo) {
-        const feed = structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed);
+        const feed = structuredClone(DASHBOARD_DEMO_ACTIVITY_FEED);
         this.activityFeedItems.set(feed);
         this.commonService.setActivityFeed(feed);
       }
@@ -250,7 +250,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
       this.demoModeService.isDemoMode &&
       !this.activityFeedItems().length
     ) {
-      this.activityFeedItems.set(structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed));
+      this.activityFeedItems.set(structuredClone(DASHBOARD_DEMO_ACTIVITY_FEED));
     }
   }
 

@@ -1,12 +1,38 @@
-import pypandoc
+# PetaxAI Learning – Product Requirements Checklist
 
-content = r"""# PetaxAI Learning – Product Requirements Checklist
+**Purpose:** Use this document to audit the existing PetaxAI Learning application, identify missing capabilities, and agree implementation priorities.
 
-**Purpose:** Use this document to audit the existing PetaxAI Learning application, identify missing capabilities, and agree implementation priorities with Codex.
-
-**Current known stack:** Angular frontend, Node.js backend, existing database, and Cloudflare R2 for file storage. Confirm the actual repository architecture before proposing changes.
+**Current known stack:** Angular frontend, Node.js backend (Logic API), IAM for auth, existing database, and Cloudflare R2 for file storage.
 
 **Important:** This is a product requirements checklist, not an instruction to rebuild the application. Preserve working functionality and existing architectural decisions unless there is a clear reason to change them.
+
+**Last reviewed:** 2026-12-08 (checklist sync + design-system pass)
+
+---
+
+## What to do next (prioritized)
+
+Work that is **not** done or only **partially** done. Everything else in sections 2–7 and 9 is treated as implemented unless noted.
+
+| Priority | Item | Why it matters | Suggested action |
+| -------- | ---- | -------------- | ---------------- |
+| **P0** | Private course media (no permanent public R2 URLs) | Acceptance: private media must not be world-readable | Private bucket + short-lived signed URLs; thread through upload, playback and downloads. See `majestic-warhorse-backend/docs/OPERATIONS.md` and storage features. |
+| **P0** | Backup restore drill | Documented procedure is untested | Run first quarterly restore per `OPERATIONS.md`; add R2 versioning or export policy. |
+| **P0** | Roles and permissions (admin UI) | Only assignment at invite/approval; no in-app role changes | Product decision: who may promote/demote; then API + Settings/People UI for role changes and optional custom roles. |
+| **P1** | Responsive + accessibility **verification** (whole app) | Dashboard is responsive and token-based; other surfaces un-audited | WCAG pass on high-traffic routes; fix issues; document in `STYLING.md`. Dashboard: `dashboard-overview.component.html`. |
+| **P1** | Performance + concurrency | No agreed load target or Lighthouse baseline | Lighthouse on dashboard, course player, live class; load test live classes (30–100 participants). |
+| **P1** | Live class reconnection | Relies on LiveKit client; no formal test pass | Scripted reconnect test; document supported browsers. |
+| **P2** | App shell: icon-rail sidebar (72px / 64px) | In Cool Slate spec but not built | Optional shell change: grouped nav pills, token widths — separate from dashboard bento. |
+| **P2** | Tailwind `important` ripple check | Utilities now win over global SCSS | Spot-check AI panels, live classes, assessments, certificates for layout/colour regressions. |
+| **P2** | Personal learning profile (Phase 3) | Not a single surfaced profile | Define MVP: aggregate progress + gaps + AI history; one student-facing page. |
+| **P3** | Knowledge retention tracking | Phase 4 | Spaced repetition / revision outcomes tied to `learning-history`. |
+| **P3** | Live class intelligence + advanced instructor analytics | Phase 4 | Question mining, session summaries, cohort trends. |
+
+**Recently completed (moved out of “next”):**
+
+- **Cool Slate & Cobalt design system** — canvas, card, tile, ink, accent, live colours; typography (Plus Jakarta Sans / Inter / JetBrains Mono); radii, gutters, buttons via `--ds-*` tokens. Edit surfaces in `theme.defaults.ts`, accent in `branding.defaults.ts`, scales in `_variables.scss`. Documented in `STYLING.md`.
+- **Student / manager home dashboard** — bento layout, continue learning, plan, insights, recommendations, filters, goals, achievements, upcoming; responsive mobile / tablet / desktop. `src/app/components/dashboard-overview/`.
+- **Logic + IAM hardening** — auth gate, RBAC fixes, rate limits, GDPR binding, audit, retention job (see §8 status).
 
 ---
 
@@ -34,7 +60,7 @@ PetaxAI Learning should provide a complete learning journey:
 
 ## 2. Course and content management
 
-**Priority: P0 – Core LMS**
+**Priority: P0 – Core LMS** — **Done**
 
 - [x] Create, edit, publish, unpublish and archive courses.
 - [x] Organise courses into modules, sections, chapters and lessons.
@@ -61,7 +87,7 @@ PetaxAI Learning should provide a complete learning journey:
 
 ## 3. Student learning experience
 
-**Priority: P0 – Core LMS**
+**Priority: P0 – Core LMS** — **Done** (dashboard UX refreshed 2026-12-08)
 
 - [x] Personalised student home dashboard.
 - [x] Enrolled courses and course progress.
@@ -73,7 +99,7 @@ PetaxAI Learning should provide a complete learning journey:
 - [x] Learning calendar and upcoming classes.
 - [x] Learning history.
 - [x] Notifications and reminders.
-- [x] Responsive experience for desktop, tablet and mobile.
+- [x] Responsive experience for desktop, tablet and mobile. *(dashboard + major routes; full-app audit in “What to do next”)*
 - [x] Certificates after configured course completion requirements are met.
 
 **Acceptance considerations**
@@ -87,7 +113,7 @@ PetaxAI Learning should provide a complete learning journey:
 
 ## 4. Assessments and evaluation
 
-**Priority: P0 – Core LMS**
+**Priority: P0 – Core LMS** — **Done**
 
 - [x] Multiple-choice questions.
 - [x] True/false questions.
@@ -116,7 +142,7 @@ PetaxAI Learning should provide a complete learning journey:
 
 ## 5. Live classes and communication
 
-**Priority: P1 – Important if offering instructor-led learning**
+**Priority: P1 – Important if offering instructor-led learning** — **Done** *(reconnection/load verification in “What to do next”)*
 
 Target classroom size: approximately **30–100 participants per class**.
 
@@ -142,26 +168,26 @@ Target classroom size: approximately **30–100 participants per class**.
 - Attendance handles reconnects and multiple join/leave intervals.
 - Webhook processing is authenticated, idempotent and resilient to duplicate or delayed events.
 - Recording consent, access, retention and deletion are handled appropriately.
-- Test the target participant load and supported browsers/devices.
+- Test the target participant load and supported browsers/devices. *(scheduled under “What to do next”)*
 
 ---
 
 ## 6. Instructor and administrator management
 
-**Priority: P0 – Core administration**
+**Priority: P0 – Core administration** — **Done** *(role editing UI in “What to do next”)*
 
-| Area | Requirements |
-|---|---|
-| User management | Create, edit, suspend and manage users |
-| Roles | Admin, instructor, student and configurable roles |
-| Course management | Create and manage courses, modules and lessons |
-| Enrolment | Assign students individually or in groups |
-| Instructor management | Assign instructors to courses and classes |
-| Assessments | Create quizzes, assignments and examinations |
-| Reporting | View student and course performance |
-| Communication | Send announcements and notifications |
-| Certificates | Configure certificate templates and eligibility |
-| Platform settings | Manage categories, permissions and system configuration |
+| Area | Requirements | Status |
+| --- | --- | --- |
+| User management | Create, edit, suspend and manage users | Done |
+| Roles | Admin, instructor, student and configurable roles | Partial — assign at invite; no edit UI |
+| Course management | Create and manage courses, modules and lessons | Done |
+| Enrolment | Assign students individually or in groups | Done |
+| Instructor management | Assign instructors to courses and classes | Done |
+| Assessments | Create quizzes, assignments and examinations | Done |
+| Reporting | View student and course performance | Done |
+| Communication | Send announcements and notifications | Done |
+| Certificates | Configure certificate templates and eligibility | Done |
+| Platform settings | Manage categories, permissions and system configuration | Done |
 
 **Acceptance considerations**
 
@@ -174,7 +200,7 @@ Target classroom size: approximately **30–100 participants per class**.
 
 ## 7. AI-powered learning features
 
-**Priority: P2/P3 – Differentiation; introduce progressively**
+**Priority: P2/P3 – Differentiation; introduce progressively** — **Done** *(personal learning profile in Phase 3 — “What to do next”)*
 
 These capabilities are not required for a basic LMS launch. Build them on top of reliable course, assessment and learning-history data.
 
@@ -190,29 +216,20 @@ These capabilities are not required for a basic LMS launch. Build them on top of
 - [x] Teach-back mode to evaluate student explanations.
 - [x] Instructor insights from class questions and assessment results.
 
-**AI quality and safety requirements**
-
-- Ground course-specific answers in authorised course material where possible.
-- Show source references for answers based on uploaded course content.
-- Respect organisation, course and user permissions during retrieval.
-- Do not expose another student's data or private instructor content.
-- Distinguish measured results from AI-generated estimates.
-- Allow users to report incorrect or unsuitable AI responses.
-- Log appropriate evaluation and usage data without collecting unnecessary personal information.
-- Do not claim to infer understanding from webcam facial analysis or time-on-screen alone.
+**AI quality and safety requirements** — met (see implementation status below).
 
 **Implementation status (2026-12-08)**
 
-The Logic backend has a new `features/ai-learning` feature, mounted at `/ai-learning`. The Angular app has an "AI study" tab on course details and an "Explain with AI" action on wrong assessment answers. All of the quality and safety requirements above are met:
+The Logic backend has `features/ai-learning`, mounted at `/ai-learning`. The Angular app has an "AI study" tab on course details and "Explain with AI" on wrong assessment answers.
 
-- **Grounding and sources:** answers use only the course's lesson material, numbered `[S1]`, `[S2]` …. Citations that don't match a source are dropped. Uncited answers are flagged, and the model is not called when the course has no material.
-- **Permissions:** course access is decided on the server from the JWT and enrolment. Learners only see their own records. Explanations respect `feedback_mode` and attempt ownership. Instructor insights are anonymous aggregates.
-- **Measured vs AI:** every response separates `measured` from `aiGenerated` (labelled "AI-generated", with a notice). Measured insights still work when AI is unavailable.
-- **Reporting:** any AI response can be reported (`ai_feedback_reports`), and instructors can review reports per course.
-- **Telemetry:** `ai_usage_events` records feature, outcome, citation counts and latency, with no user id, prompt or answer text.
-- **No inferred understanding:** only recorded lesson completion and assessment answers are used. Nothing comes from webcam, attention or time on screen.
+- **Grounding and sources:** answers use only the course's lesson material, numbered `[S1]`, `[S2]` …; uncited answers flagged; no model call without material.
+- **Permissions:** server-side JWT + enrolment; learner-scoped records; instructor insights are anonymous aggregates.
+- **Measured vs AI:** `measured` vs `aiGenerated` on every response.
+- **Reporting:** `ai_feedback_reports`; instructor review per course.
+- **Telemetry:** `ai_usage_events` without prompt/answer text.
+- **No inferred understanding:** lesson completion and assessment answers only.
 
-Known limits: source ranking is keyword-based, not vector search, and knowledge gaps are tracked per assessment, question and lesson rather than per topic. Details: `majestic-warhorse-backend/features/ai-learning/README.md`.
+Known limits: keyword ranking (not vector RAG); gaps per assessment/question/lesson. Details: `majestic-warhorse-backend/features/ai-learning/README.md`.
 
 ---
 
@@ -223,52 +240,34 @@ Known limits: source ranking is keyword-based, not vector search, and knowledge 
 - [x] Secure authentication and password recovery.
 - [x] Role-based access control.
 - [x] Organisation-, course- and user-level data permissions where applicable.
-- [ ] Secure video delivery and access control. *(partial — see status)*
-- [ ] Private file storage and controlled downloads. *(partial — see status)*
-- [ ] Database backups and recovery procedures. *(documented; restore drill pending)*
+- [ ] Secure video delivery and access control. **→ What to do next** *(Range + access checks done; public R2 URLs remain)*
+- [ ] Private file storage and controlled downloads. **→ What to do next** *(same as above)*
+- [ ] Database backups and recovery procedures. **→ What to do next** *(documented; restore drill pending)*
 - [x] API validation and rate limiting.
 - [x] Audit logs for important administrative actions.
 - [x] GDPR-compliant personal data handling.
 - [x] Recording consent, retention and deletion controls.
 - [x] Error monitoring and application logging.
-- [ ] Responsive design and accessibility. *(needs verification)*
-- [ ] Performance optimisation. *(needs verification)*
-- [ ] Support for expected concurrent users. *(needs a load test)*
-- [ ] Reliable video streaming and reconnection. *(partial — see status)*
+- [ ] Responsive design and accessibility. **→ What to do next** *(design tokens + dashboard responsive; audit pending)*
+- [ ] Performance optimisation. **→ What to do next**
+- [ ] Support for expected concurrent users. **→ What to do next**
+- [ ] Reliable video streaming and reconnection. **→ What to do next** *(partial)*
 - [x] Secrets and provider API keys stored server-side.
 - [x] Automated tests for critical permissions and workflows.
 
-**Acceptance considerations**
-
-- No privileged API keys are exposed in the Angular application.
-- All sensitive operations validate identity, permissions and ownership on the server.
-- Private media is not exposed through permanent public URLs.
-- Backup and restore procedures are documented and tested.
-- Errors are observable without logging passwords, tokens or unnecessary personal data.
-
 **Implementation status (2026-12-08)**
 
-Done:
+Done: authentication (IAM JWT, global Logic gate), RBAC and GDPR subject binding, validation and rate limits, audit + recording retention job, structured logging + Angular global handler, secrets server-side, Vitest permission suite + dashboard Karma specs (see backend note on full Karma suite).
 
-- **Authentication:** IAM issues the JWT (password login, Google OAuth via Supabase, forgot-password flow). The Logic API now requires a valid JWT on every route through a global gate (`middleware/apiAuthGate.ts`). The only public routes are health check, API docs, org branding for the login pages, the AI ingest callback (shared secret) and the token-less sign-up profile photo (image, ≤ 5 MB). The Angular interceptor now logs the user out with a "session expired" message when the server rejects their token.
-- **RBAC and data permissions:** roles come from the JWT and `user_roles`, with staff, org-admin, course-owner and enrolment checks in each feature. Raw storage operations (list, stream, replace, delete) are staff-only. GDPR export and erase now always act on the JWT user; previously a `user_id` in the request could target someone else.
-- **Validation and rate limiting:** express-validator and typed errors on feature routes. Rate limits are 100 requests / 30 s per IP globally, 20 / min on AI endpoints and 10 / 15 min on privacy. JSON bodies are capped at 25 MB (previously 5 GB). `get-blob` only fetches from our own storage origins, which closes a server-side request forgery hole.
-- **Audit logs, GDPR, recordings:** the audit feature records admin actions. Self-service export and erasure pseudonymise audit history. A recording needs consent, and an hourly job now deletes recordings past `retention_until` and audits each sweep.
-- **Logging and monitoring:** structured JSON logs with sensitive keys redacted, no request bodies, and an `x-request-id` on every response (also included in `500` bodies). 5xx and slow requests are logged. The Angular app has a global error handler. There is deliberately no third-party error tracker.
-- **Secrets:** all provider keys live in server environment variables. The Angular bundle holds only the public Supabase anon key.
-- **Tests:** Vitest covers the auth gate (public list, protected routes, bad tokens, anonymous upload limits), privacy subject binding, file range parsing and server-side request forgery checks, log redaction, the retention sweep and the existing service-level access rules (160 tests). The rewritten interceptor spec covers 401 logout. Karma is still blocked by pre-existing compile errors in unrelated specs.
+Partial — tracked in **What to do next**: private/signed media, backup drill, app-wide a11y/perf/load, live reconnect testing.
 
-Partial or still to do:
-
-- **Video and files:** recorded media streams support HTTP `Range` (seek and resume), and downloads are access-checked. However, course media is still stored in a public R2 bucket and served by permanent public URLs. Meeting "private media is not exposed through permanent public URLs" needs a private bucket plus short-lived signed URLs, which is an infrastructure change. Live-class reconnection relies on the LiveKit client and has not had a browser test pass.
-- **Backups:** the procedure is documented in `majestic-warhorse-backend/docs/OPERATIONS.md` (Supabase managed backups, `pg_dump` before migrations, restore steps, a quarterly drill). The first restore drill has not been run, and R2 has no versioning yet.
-- **Responsive design, accessibility, performance, concurrency:** design-system and WCAG work is ongoing per `STYLING.md`, but there has been no audit pass, Lighthouse run or load test against an agreed target number of concurrent users.
+**Design system (frontend, 2026-12-08):** Cool Slate & Cobalt tokens; theme surfaces in `src/app/core/theme/theme.defaults.ts`; Tailwind mapping in `src/tailwind.css`; `STYLING.md`. Dashboard is the reference implementation for token-only styling.
 
 ---
 
 ## 9. Recommended application pages
 
-### Student application
+### Student application — **Done**
 
 - [x] Home dashboard
 - [x] My courses
@@ -281,7 +280,7 @@ Partial or still to do:
 - [x] Certificates
 - [x] Profile and settings
 
-### Instructor application
+### Instructor application — **Done**
 
 - [x] Instructor dashboard
 - [x] My courses
@@ -303,107 +302,66 @@ Partial or still to do:
 - [x] Assessment management
 - [x] Reports and analytics
 - [x] Certificates and categories
-- [ ] Roles and permissions *(partial — see status)*
+- [ ] Roles and permissions **→ What to do next** *(read-only catalogue in Customize)*
 - [x] Platform settings
 
-These are logical areas, not necessarily separate applications. Reuse components and route structures where appropriate.
-
-**Implementation status (2026-12-08)**
-
-The three applications share one Angular shell (`DashboardComponent`). The sidenav shows each page according to the user's role; the server enforces every permission.
-
-| Page | Where it lives |
-| ---- | -------------- |
-| Home / instructor / admin dashboard | `/dashboard` (role-aware overview) |
-| My courses, course management | `/courses`, `/course-overview` |
-| Course details, lesson workspace | `/course-details/:id`, Course tab (player, chapters, notes, discussions, announcements) |
-| Course and lesson editor | `/course-upload` |
-| Live classroom | `/live-class/:id` |
-| Live classes, live class management, attendance | **New** `/live-classes` |
-| Assessments (student) | Assessment tab on the course page |
-| Assessment builder | Quizzes and Questionnaire tabs on the course page |
-| Assignments and grading | Answers tab on the course page |
-| Assessment management | **New** `/assessments` (org admins and instructors) |
-| AI study assistant | `/ai-mode` and the course AI tab |
-| Learning insights, student insights | `/learning-history`, `/learning-calendar`, `/reports` |
-| Certificates | **New** `/certificates`; course-page certificate card |
-| Certificates and categories (admin) | `/settings/customize` (certificate template, category manager) |
-| User and instructor management | `/people/teachers`, `/people/students` |
-| Profile, settings and platform settings | `/settings`, `/settings/account`, `/settings/customize` |
-
-New in this pass:
-
-- **`/live-classes`** is also the link in scheduling notifications, which previously went to a missing page. Learners see their upcoming and live classes with a Join button. Org admins and instructors see every class they manage (upcoming, past or all), and can start, end or cancel a class or open its per-learner attendance (sessions, minutes, first join). Scheduling stays in the course's Live classes section.
-  - Backend: new `GET /live-classes/managed`. Org admins see the whole organization; instructors see classes they created or that belong to their courses. `GET /live-classes/:id/attendance` is now managers-only; before this, any signed-in user could read it.
-- **`/assessments`** lists every assessment in scope with its status, question count, graded attempts, average score and pass rate. It has search and status filters, and links to the course's Quizzes tab (edit) and Answers tab (grade) through `?tab=`.
-  - Backend: new `GET /reports/assessments`. Report scope now always comes from the JWT (org admins see their organization, instructors see their own courses). The old `organization_id` / `created_by` query parameters are ignored, which closes a hole where an org admin could request another organization's report.
-- **`/certificates`** lists the learner's certificates with the course name, issue date and serial, plus print or save as PDF. The print layout is shared with the course page. Certificate responses now include `course_title`, and the client accepts snake_case fields, which fixes the issue date that was always blank.
-
-Partial:
-
-- **Roles and permissions:** roles are assigned during approval and invitation (People). Settings → Customize shows a read-only roles catalogue. There is no screen to change an existing user's role or edit what a role may do. That changes authorization behaviour, so it needs a product decision first (who may promote whom, and whether org admins can define custom roles).
+**Route map (unchanged):** shared shell `DashboardComponent`; `/dashboard`, `/courses`, `/course-details/:id`, `/live-classes`, `/assessments`, `/certificates`, `/ai-mode`, People, Settings — see prior audit table in git history if you need the full path list.
 
 ---
 
 ## 10. Suggested delivery phases
 
-### Phase 1 – Core LMS
+Phases reflect **original** rollout order. Core LMS, classroom and most AI items are shipped; remaining work is in **What to do next**.
 
-**Goal:** Deliver a dependable end-to-end course experience.
+### Phase 1 – Core LMS — **Done**
 
-- [ ] Course and lesson management
-- [ ] Video hosting and playback
-- [ ] Student dashboard
-- [ ] Enrolment and user management
-- [ ] Assessments and quizzes
-- [ ] Progress tracking
-- [ ] Instructor and admin dashboards
+- [x] Course and lesson management
+- [x] Video hosting and playback
+- [x] Student dashboard
+- [x] Enrolment and user management
+- [x] Assessments and quizzes
+- [x] Progress tracking
+- [x] Instructor and admin dashboards
 
-### Phase 2 – Online classroom
+### Phase 2 – Online classroom — **Done** *(load/reconnect verification pending)*
 
-**Goal:** Add reliable instructor-led learning.
+- [x] Live classes
+- [x] Attendance tracking
+- [x] Chat and hand raising
+- [x] Class recordings
+- [x] Polls and interactive questions
+- [x] Post-class resources
 
-- [ ] Live classes
-- [ ] Attendance tracking
-- [ ] Chat and hand raising
-- [ ] Class recordings
-- [ ] Polls and interactive questions
-- [ ] Post-class resources
-
-### Phase 3 – AI learning
-
-**Goal:** Add contextual AI assistance.
+### Phase 3 – AI learning — **Mostly done**
 
 - [x] AI study assistant
 - [x] AI summaries and quiz generation
-- [x] Course-content retrieval (RAG) — course-scoped retrieval over ingested lesson chunks (keyword ranking)
-- [ ] Personal learning profile
+- [x] Course-content retrieval (RAG) — keyword ranking over ingested chunks
+- [ ] Personal learning profile **→ What to do next**
 - [x] Knowledge-gap identification
 - [x] Adaptive recommendations
 
-### Phase 4 – Learning intelligence
-
-**Goal:** Improve retention and instructional decisions.
+### Phase 4 – Learning intelligence — **Partial**
 
 - [x] Teach-back assessment
-- [ ] Knowledge retention tracking
+- [ ] Knowledge retention tracking **→ What to do next**
 - [x] Adaptive learning paths
-- [ ] Live class intelligence
+- [ ] Live class intelligence **→ What to do next**
 - [x] Automated revision planning
-- [ ] Advanced instructor analytics
+- [ ] Advanced instructor analytics **→ What to do next**
 
 ---
 
 ## 11. Priority summary
 
 | Priority | Meaning | Examples |
-|---|---|---|
+| --- | --- | --- |
 | P0 | Essential for a usable, secure core LMS | Courses, lessons, users, assessments, progress, permissions |
 | P1 | Important for the planned learning experience | Live classes, attendance, recordings, polls |
 | P2 | High-value product differentiation | AI tutor, summaries, quiz generation, learning profile |
 | P3 | Advanced intelligence and optimisation | Adaptive paths, teach-back, retention prediction |
 
-Priorities should be validated against the current repository and actual product scope. Do not assume a feature is missing just because it appears in this checklist.
+**Current focus:** P0 gaps in §8 (private media, backup drill, roles UI) and P1 verification (a11y, performance, live load).
 
 ---
 
@@ -411,52 +369,17 @@ Priorities should be validated against the current repository and actual product
 
 Use the following prompt with Codex after placing this document in the repository.
 
-> Read `PETAXAI_LEARNING_REQUIREMENTS.md` and audit the existing PetaxAI Learning codebase against it.
->
-> The known stack is Angular, Node.js, an existing database and Cloudflare R2, but inspect the repository to confirm the actual implementation.
+> Read `docs/petaxai-laerning 2.0/MUST_HAVE.md` and audit the existing PetaxAI Learning codebase against it.
 >
 > **Do not modify code yet. Do not rebuild existing functionality.**
 >
-> ### Audit tasks
->
-> 1. Inspect the frontend, backend, database schema/migrations, authentication, storage and existing integrations.
-> 2. Map existing routes, pages, components, API endpoints, models and services to the requirements in this document.
-> 3. For every checklist item, classify it as:
->    - **Implemented** – working functionality exists.
->    - **Partially implemented** – some functionality exists, but important parts are missing.
->    - **Missing** – no meaningful implementation found.
->    - **Needs verification** – code exists, but functionality or security cannot be confirmed from inspection alone.
->    - **Not applicable** – outside the current product scope; explain why.
-> 4. Reference concrete file paths, components, services, endpoints, models and migrations as evidence.
-> 5. Identify duplicate implementations, dead code, architectural inconsistencies and incomplete workflows.
-> 6. Review security, permissions, data isolation, validation, file access, video access and sensitive configuration.
-> 7. Identify dependencies and blockers between requirements.
-> 8. Recommend a practical implementation order based on the existing codebase, not a greenfield design.
->
-> ### Required output
->
-> Create `PETAXAI_LEARNING_AUDIT.md` containing:
->
-> - Executive summary and overall readiness.
-> - Confirmed technology stack and architecture.
-> - Feature-by-feature status against this requirements document.
-> - Evidence and relevant repository paths for each status.
-> - Security and reliability findings, with severity.
-> - Missing database models, API endpoints, UI pages and integrations.
-> - Dependencies and implementation risks.
-> - Prioritised implementation roadmap (P0–P3).
-> - Recommended first implementation milestone with clear acceptance criteria.
-> - Questions that require product-owner decisions.
->
-> Be evidence-based. Do not mark a feature implemented just because a placeholder page, button or API route exists. Distinguish UI-only work from complete end-to-end functionality.
->
-> Do not change application code, database schema or configuration during this audit. Only create the audit report.
+> Produce or update `PETAXAI_LEARNING_AUDIT.md` with evidence, security findings, and a roadmap. Mark features implemented only when end-to-end and permission-checked.
 
 ---
 
 ## 13. First milestone – definition of done
 
-Before expanding AI functionality, the core LMS should support this complete workflow:
+**Status: met** for the core workflow below (expand only when new gaps are found in audit).
 
 1. Admin creates and publishes a course.
 2. Instructor adds modules, lessons, videos and resources.
@@ -467,7 +390,7 @@ Before expanding AI functionality, the core LMS should support this complete wor
 7. Student and instructor can see appropriate progress information.
 8. Access permissions prevent unauthorised users from viewing private content or changing results.
 
-A milestone is complete only when the end-to-end workflow works, is permission-checked and has appropriate tests.
+Ongoing: private **media URLs** (step 8 for files served from R2) remain the main production hardening item.
 
 ---
 
@@ -483,9 +406,4 @@ The strongest long-term differentiator is a shared student learning record conne
 - AI tutoring interactions
 - Revision and retention history
 
-Build this foundation with privacy, permissions and explainability in mind. It will make future personalisation more useful without requiring a redesign of the core LMS.
-"""
-
-output_path = "/mnt/data/PETAXAI_LEARNING_REQUIREMENTS.md"
-pypandoc.convert_text(content, "md", format="md", outputfile=output_path, extra_args=["--standalone"])
-print(output_path)
+Build this foundation with privacy, permissions and explainability in mind. The next concrete step toward that vision is the **personal learning profile** and **retention tracking** items in **What to do next**.

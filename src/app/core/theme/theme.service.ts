@@ -10,6 +10,9 @@ import {
 } from './theme.defaults';
 import { AppThemeMode, ThemeOption, ThemeSurfacePalette } from './theme.model';
 
+/** Inline vars only the dark/light palettes write; branding does not repaint them. */
+const PALETTE_ONLY_VARS = ['--ds-ink', '--ds-on-ink', '--ds-live', '--shadow-card'] as const;
+
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   readonly options: ThemeOption[] = THEME_OPTIONS;
@@ -66,6 +69,9 @@ export class ThemeService {
     document.documentElement.style.colorScheme = mode === 'light' ? 'light' : 'dark';
 
     if (mode === 'default') {
+      for (const name of PALETTE_ONLY_VARS) {
+        document.documentElement.style.removeProperty(name);
+      }
       this.brandingService.reapplyDom();
       return;
     }
@@ -116,10 +122,7 @@ export class ThemeService {
       set('--mc-secondary', brand.secondaryContainer || accent);
       set('--mc-on-surface', LIGHT_THEME_SURFACES.onSurface);
       set('--mc-on-surface-variant', LIGHT_THEME_SURFACES.onSurfaceVariant);
-      set('--shadow-card', '0 4px 16px rgba(15, 23, 42, 0.08)');
       set('--dashboard-glass', LIGHT_THEME_SURFACES.surface);
-    } else {
-      set('--shadow-card', '0 4px 16px rgba(0, 0, 0, 0.35)');
     }
   }
 
@@ -140,6 +143,10 @@ export class ThemeService {
     set('--ds-border', s.outline);
     set('--ds-text', s.onSurface);
     set('--ds-text-muted', s.onSurfaceVariant);
+    set('--ds-ink', s.ink);
+    set('--ds-on-ink', s.onInk);
+    set('--ds-live', s.live);
+    set('--shadow-card', s.shadowCard);
 
     set('--mc-surface', s.surface);
     set('--mc-surface-container', s.surfaceContainer);

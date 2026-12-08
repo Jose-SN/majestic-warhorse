@@ -31,21 +31,27 @@ $titilliumWeb-regular: typography.$font-family-primary;
  * and legacy --bg-* at runtime so white-label stays PRD-compliant.
  */
 :root {
-  /* ─── Package tokens — neutral-slate design system (uploaded reference) ─── */
-  --color-background: #f8fbfe;
+  /* ─── Package tokens — "Cool Slate & Cobalt" light palette ───
+     Pre-boot values only: at runtime ThemeService repaints surfaces from
+     LIGHT_THEME_SURFACES (src/app/core/theme/theme.defaults.ts) and the accent
+     from BrandingService, so change colours there to retheme the app. */
+  --color-background: #f1f4f9;
   --color-surface: #ffffff;
-  --color-surface-elevated: #ffffff;
-  --color-primary: #47586c;
-  --color-secondary: #2c3c4e;
+  --color-surface-elevated: #f6f8fb;
+  --color-primary: #2563eb;
+  --color-secondary: #1e40af;
   --color-gold: #94a3b8;
-  --color-text: #3a3a3a;
-  --color-muted: #747474;
+  --color-text: #0f172a;
+  --color-muted: #475569;
   --color-disabled: #64748b;
   --color-success: #22c55e;
   --color-warning: #d97706;
   --color-error: #fe0000;
   --color-info: #38bdf8;
   --color-border: #e2e8f0;
+  --color-ink: #0f172a;
+  --color-on-ink: #ffffff;
+  --color-live: #e11d48;
 
   --spacing-xs: 4px;
   --spacing-sm: 8px;
@@ -56,15 +62,21 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --spacing-3xl: 64px;
 
   /* ─── Typography (learning-web-app-typography.md) ─── */
+  /* Body & controls */
   --font-family:
-    'DM Sans',
     Inter,
     -apple-system,
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
   --font-family-primary: var(--font-family);
+  /* Display & card headings */
+  --font-family-display:
+    'Plus Jakarta Sans',
+    var(--font-family);
+  /* Timers & numeric metrics */
   --font-family-mono:
+    'JetBrains Mono',
     'SFMono-Regular',
     Consolas,
     'Liberation Mono',
@@ -90,7 +102,9 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --text-ui-sm: 12px;
   --text-ui-base: 14px;
   --text-ui-md: 16px;
+  --text-ui-title: 18px;
   --text-ui-lg: 20px;
+  --text-ui-xl: 24px;
 
   /* ─── Named spacing roles (uploaded reference) ─── */
   --spacing-inset: 0.5rem;
@@ -131,10 +145,16 @@ $titilliumWeb-regular: typography.$font-family-primary;
 
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-card: 16px;
+  /* Main (bento) cards */
+  --radius-card: 24px;
+  /* Nested tiles, video frames, stacked list cards */
+  --radius-tile: 16px;
+  /* Icon squares, small thumbnails */
+  --radius-icon: 12px;
   --radius-xl: 24px;
   --radius-nav: 10px;
-  --radius-button: 999px;
+  /* Nav rails, search, filter chips, badges, buttons */
+  --radius-button: 9999px;
 
   --motion-instant: 100ms;
   --motion-fast: 150ms;
@@ -146,7 +166,14 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --sidebar-collapsed: 72px;
   --button-height: 48px;
   --input-height: 48px;
-  --page-max-width: 1280px;
+  --page-max-width: 1440px;
+
+  /* Layout grid: outer page padding, bento gutters, card / tile padding */
+  --page-padding: 16px;
+  --gutter: 20px;
+  --gutter-tile: 12px;
+  --card-padding: 20px;
+  --tile-padding: 12px;
 
   --shadow-orange: 0 0 24px rgba(255, 107, 44, 0.5);
   --shadow-gold: 0 0 24px rgba(171, 0, 99, 0.35);
@@ -166,12 +193,28 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-warning: var(--color-warning);
   --ds-error: var(--color-error);
   --ds-info: var(--color-info);
-  --ds-gradient-orange: linear-gradient(135deg, #47586c 0%, #2c3c4e 100%);
-  --ds-gradient-gold: linear-gradient(135deg, #2c3c4e 0%, #1f2b3a 100%);
-  --ds-gradient-brand: linear-gradient(135deg, #47586c 0%, #2c3c4e 100%);
+  --ds-ink: var(--color-ink);
+  --ds-on-ink: var(--color-on-ink);
+  --ds-live: var(--color-live);
+  /* Soft accent tint for tags / highlights; follows the (brandable) accent. */
+  --ds-primary-soft: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface));
+  --ds-gradient-orange: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  --ds-gradient-gold: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-ink) 100%);
+  --ds-gradient-brand: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+
+  /* Buttons: primary = ink pill + accent icon; secondary = tile fill. */
+  --ds-btn-primary-bg: var(--ds-ink);
+  --ds-btn-primary-fg: var(--ds-on-ink);
+  --ds-btn-primary-icon: var(--ds-primary);
+  --ds-btn-secondary-bg: var(--ds-surface-alt);
+  --ds-btn-secondary-fg: var(--ds-text);
+  --ds-btn-secondary-border: var(--ds-border);
+
   --ds-radius-sm: var(--radius-sm);
   --ds-radius-md: var(--radius-md);
   --ds-radius-card: var(--radius-card);
+  --ds-radius-tile: var(--radius-tile);
+  --ds-radius-icon: var(--radius-icon);
   --ds-radius-nav: var(--radius-nav);
   --ds-radius-full: var(--radius-button);
   --ds-space-1: 4px;
@@ -186,6 +229,11 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-space-10: 80px;
   --ds-space-11: 96px;
   --ds-page-max: var(--page-max-width);
+  --ds-page-padding: var(--page-padding);
+  --ds-gutter: var(--gutter);
+  --ds-gutter-tile: var(--gutter-tile);
+  --ds-card-padding: var(--card-padding);
+  --ds-tile-padding: var(--tile-padding);
   --ds-sidebar: var(--sidebar-width);
   --ds-header: var(--header-height);
   --ds-input-height: var(--input-height);
@@ -278,4 +326,13 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --dashboard-scale: 0.6705882353;
   --login-scale: 0.8;
   --signup-scale: 0.5;
+}
+
+/* Desktop layout grid */
+@media (min-width: 1024px) {
+  :root {
+    --page-padding: 24px;
+    --card-padding: 24px;
+    --tile-padding: 16px;
+  }
 }

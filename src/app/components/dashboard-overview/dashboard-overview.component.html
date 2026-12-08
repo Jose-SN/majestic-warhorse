@@ -1,660 +1,601 @@
-<div class="content-area dashboard-futuristic">
-  <div class="content-left futuristic-main">
-    <div class="futuristic-dashboard" #futuristicDashboard>
-      <!-- Top stat widgets -->
-      <div class="stats-widget-row">
-        @for (widget of viewModel.statWidgets; track widget.id) {
-          <div class="stat-widget" [class]="'stat-widget--' + widget.variant">
-            <div class="stat-widget__header">
-              <p class="stat-widget__title">{{ widget.title }}</p>
-              @if (widget.headerRight) {
-                <span class="stat-widget__badge" [class.accent]="widget.headerRightAccent">{{ widget.headerRight }}</span>
-              }
-            </div>
-            <div class="stat-widget__body">
-              @switch (widget.variant) {
-                @case ('bar-chart') {
-                  <div class="mini-bar-chart">
-                    @for (bar of widget.bars; track $index) {
-                      <span class="mini-bar" [style.height.%]="barHeight(bar)"></span>
-                    }
-                  </div>
-                }
-                @case ('dual-rings') {
-                  <div class="dual-rings">
-                    @for (ring of widget.rings; track $index) {
-                      @if (ring.style === 'concentric') {
-                        <div class="progress-ring-wrap concentric">
-                          <svg viewBox="0 0 36 36" class="progress-ring">
-                            <circle cx="18" cy="18" r="14" fill="none" class="progress-ring__track" stroke-width="2"/>
-                            <circle cx="18" cy="18" r="10.5" fill="none" class="progress-ring__track" stroke-width="2"/>
-                            <circle cx="18" cy="18" r="7" fill="none" class="progress-ring__track progress-ring__track--soft" stroke-width="1.5"/>
-                            <circle cx="18" cy="18" r="14" fill="none" class="progress-ring__fill" stroke-width="2.5" stroke-linecap="round"
-                              [attr.stroke-dasharray]="ringCircumferenceFor(14)"
-                              [attr.stroke-dashoffset]="ringOffset(ring.value, 14)"
-                              transform="rotate(-90 18 18)"/>
-                            <circle cx="18" cy="18" r="10.5" fill="none" class="progress-ring__fill--alt" stroke-width="2" stroke-linecap="round"
-                              [attr.stroke-dasharray]="ringCircumferenceFor(10.5)"
-                              [attr.stroke-dashoffset]="ringOffset(ring.value * 0.75, 10.5)"
-                              transform="rotate(-90 18 18)" opacity="0.85"/>
-                          </svg>
-                          <strong>{{ ring.displayValue ?? ring.value }}</strong>
-                        </div>
-                      } @else {
-                        <div class="progress-ring-wrap">
-                          <svg viewBox="0 0 36 36" class="progress-ring">
-                            <circle cx="18" cy="18" r="15" fill="none" class="progress-ring__track" stroke-width="3"/>
-                            <circle cx="18" cy="18" r="15" fill="none" class="progress-ring__fill"
-                              stroke-width="3" stroke-linecap="round"
-                              [attr.stroke-dasharray]="ringCircumference"
-                              [attr.stroke-dashoffset]="ringOffset(ring.value)"
-                              transform="rotate(-90 18 18)"/>
-                          </svg>
-                          <strong>{{ ring.displayValue ?? ring.value }}</strong>
-                        </div>
-                      }
-                    }
-                  </div>
-                }
-                @case ('ring-bars') {
-                  <div class="ring-bars-mix">
-                    <div class="progress-ring-wrap large gold">
-                      <svg viewBox="0 0 36 36" class="progress-ring">
-                        <circle cx="18" cy="18" r="15" fill="none" class="progress-ring__track" stroke-width="3"/>
-                        <circle cx="18" cy="18" r="15" fill="none" class="progress-ring__fill" stroke-width="3" stroke-linecap="round"
-                          [attr.stroke-dasharray]="ringCircumference"
-                          [attr.stroke-dashoffset]="ringOffset(widget.ringValue || 0)"
-                          transform="rotate(-90 18 18)"/>
-                      </svg>
-                      <strong>{{ widget.ringDisplayValue ?? widget.ringValue }}</strong>
-                    </div>
-                    <div class="mini-bar-chart compact alternating">
-                      @for (bar of widget.miniBars; track $index) {
-                        <span class="mini-bar" [class.mini-bar--gold]="$index % 2 === 1" [style.height.%]="barHeight(bar)"></span>
-                      }
-                    </div>
-                  </div>
-                }
-                @case ('goal-rings') {
-                  <div class="dual-rings">
-                    @for (ring of widget.rings; track $index) {
-                      @if (ring.style === 'concentric') {
-                        <div class="progress-ring-wrap concentric radar">
-                          <svg viewBox="0 0 36 36" class="progress-ring">
-                            <circle cx="18" cy="18" r="14" fill="none" class="progress-ring__track" stroke-width="2"/>
-                            <circle cx="18" cy="18" r="10.5" fill="none" class="progress-ring__track" stroke-width="2"/>
-                            <circle cx="18" cy="18" r="7" fill="none" class="progress-ring__track progress-ring__track--soft" stroke-width="1.5"/>
-                            <circle cx="18" cy="18" r="14" fill="none" class="progress-ring__fill" stroke-width="2.5" stroke-linecap="round"
-                              [attr.stroke-dasharray]="ringCircumferenceFor(14)"
-                              [attr.stroke-dashoffset]="ringOffset(ring.value, 14)"
-                              transform="rotate(-90 18 18)"/>
-                            <circle cx="18" cy="18" r="10.5" fill="none" class="progress-ring__fill--alt" stroke-width="2" stroke-linecap="round"
-                              [attr.stroke-dasharray]="ringCircumferenceFor(10.5)"
-                              [attr.stroke-dashoffset]="ringOffset(ring.value * 0.6, 10.5)"
-                              transform="rotate(-90 18 18)" opacity="0.9"/>
-                            <circle cx="18" cy="18" r="7" fill="none" class="progress-ring__track progress-ring__track--strong" stroke-width="1.5" stroke-linecap="round"
-                              [attr.stroke-dasharray]="ringCircumferenceFor(7)"
-                              [attr.stroke-dashoffset]="ringOffset(ring.value * 0.4, 7)"
-                              transform="rotate(-90 18 18)"/>
-                          </svg>
-                          <strong>{{ ring.displayValue ?? ring.value }}</strong>
-                        </div>
-                      } @else {
-                        <div class="progress-ring-wrap gold">
-                          <svg viewBox="0 0 36 36" class="progress-ring">
-                            <circle cx="18" cy="18" r="15" fill="none" class="progress-ring__track" stroke-width="3"/>
-                            <circle cx="18" cy="18" r="15" fill="none" class="progress-ring__fill"
-                              stroke-width="3" stroke-linecap="round"
-                              [attr.stroke-dasharray]="ringCircumference"
-                              [attr.stroke-dashoffset]="ringOffset(ring.value)"
-                              transform="rotate(-90 18 18)"/>
-                          </svg>
-                          <strong>{{ ring.displayValue ?? ring.value }}</strong>
-                        </div>
-                      }
-                    }
-                  </div>
-                }
-              }
-            </div>
-          </div>
-        }
-      </div>
-
-      <div class="mobile-stats-rings">
-        @for (widget of mobileStatRingWidgets; track widget.id) {
-          <div class="mobile-stat-ring-card">
-            @if (widget.variant === 'dual-rings') {
-              @if (widget.rings?.[0]; as primaryRing) {
-              <div class="progress-ring-wrap">
-                <svg viewBox="0 0 80 80" class="progress-ring">
-                  <defs>
-                    <linearGradient [attr.id]="'mobile-ring-' + widget.id" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="var(--ds-primary, #ff6b2c)"></stop>
-                      <stop offset="100%" stop-color="var(--ds-primary-dark, #ab0063)"></stop>
-                    </linearGradient>
-                  </defs>
-                  <circle cx="40" cy="40" r="34" fill="none" class="progress-ring__track" stroke-width="4"/>
-                  <circle cx="40" cy="40" r="34" fill="none" [attr.stroke]="'url(#mobile-ring-' + widget.id + ')'"
-                    stroke-width="6" stroke-linecap="round"
-                    [attr.stroke-dasharray]="ringCircumferenceFor(34)"
-                    [attr.stroke-dashoffset]="ringOffset(primaryRing.value, 34)"
-                    transform="rotate(-90 40 40)"/>
-                </svg>
-                <strong>{{ primaryRing.displayValue ?? primaryRing.value }}</strong>
-              </div>
-              }
-            }
-            @if (widget.variant === 'ring-bars') {
-              <div class="progress-ring-wrap">
-                <svg viewBox="0 0 80 80" class="progress-ring">
-                  <defs>
-                    <linearGradient [attr.id]="'mobile-ring-' + widget.id" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="var(--ds-primary-dark, #ab0063)"></stop>
-                      <stop offset="100%" stop-color="var(--ds-gold, #ffb0cc)"></stop>
-                    </linearGradient>
-                  </defs>
-                  <circle cx="40" cy="40" r="34" fill="none" class="progress-ring__track" stroke-width="4"/>
-                  <circle cx="40" cy="40" r="34" fill="none" [attr.stroke]="'url(#mobile-ring-' + widget.id + ')'"
-                    stroke-width="6" stroke-linecap="round"
-                    [attr.stroke-dasharray]="ringCircumferenceFor(34)"
-                    [attr.stroke-dashoffset]="ringOffset(widget.ringValue || 0, 34)"
-                    transform="rotate(-90 40 40)"/>
-                </svg>
-                <strong>{{ widget.ringDisplayValue ?? widget.ringValue }}</strong>
-              </div>
-            }
-            <p>{{ widget.title }}</p>
-          </div>
-        }
-      </div>
-
-      <!-- AI Recommendations carousel -->
-      <section class="panel-block recommendations-panel">
-        <div class="panel-block__header">
-          <h2>
-            <span class="panel-block__title-desktop">AI-Personalized Recommendations</span>
-            <span class="panel-block__title-mobile">AI Recommendations</span>
-          </h2>
-          <a class="panel-block__view-all" [routerLink]="coursesRoute">View All</a>
-        </div>
-        @if (isCoursesContentLoading) {
-          <div class="panel-state panel-state--loading" role="status" aria-live="polite">
-            <div class="panel-state__spinner" aria-hidden="true"></div>
-            <p class="panel-state__eyebrow">{{ isDemoTransitionLoading ? 'Preparing' : 'Loading' }}</p>
-            @if (isDemoTransitionLoading) {
-              <p class="panel-state__message">Loading demo recommendations…</p>
-              <p class="panel-state__hint">Preparing sample course recommendations for preview.</p>
-            } @else {
-              <p class="panel-state__message">Loading AI recommendations…</p>
-              <p class="panel-state__hint">Finding courses that match your learning progress.</p>
-            }
-          </div>
-        } @else if (isRecommendationsEmpty) {
-          <div class="panel-state panel-state--empty">
-            <span class="panel-state__icon material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-            <p class="panel-state__eyebrow">No data</p>
-            <p class="panel-state__message">No AI recommendations found</p>
-            <p class="panel-state__hint">Recommendations will appear when courses are available for your account.</p>
-          </div>
-        } @else if (!recommendationsDisplay.length) {
-          <div class="panel-state panel-state--empty">
-            <span class="panel-state__icon material-symbols-outlined" aria-hidden="true">search_off</span>
-            <p class="panel-state__eyebrow">No matches</p>
-            <p class="panel-state__message">No matching AI recommendations</p>
-            <p class="panel-state__hint">Try a different search term to find recommended courses.</p>
-          </div>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <!-- Welcome + today's goal -->
+  <section
+    class="ds-card grid gap-gutter md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]"
+    aria-labelledby="dashboard-greeting"
+  >
+    <div class="flex min-w-0 flex-col gap-2">
+      <p class="m-0 text-ui-sm font-medium text-content-muted">{{ today | date: 'EEEE, MMMM d' }}</p>
+      <h1 id="dashboard-greeting" class="m-0 break-words font-display text-ui-xl font-bold leading-tight tracking-tight">
+        {{ greeting }}{{ firstName ? ', ' + firstName : '' }}
+      </h1>
+      <p class="m-0 text-ui-base text-content-muted">
+        @if (isManager) {
+          Here's what's happening across your courses today.
+        } @else if (view().focusCourse) {
+          Pick up where you left off and keep your progress moving.
         } @else {
-        <div class="recommendations-carousel">
-          <button type="button" class="carousel-nav prev" (click)="slideRecommendations(-1)" [disabled]="!canSlideRecommendationsPrev" aria-label="Previous recommendations">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
-          </button>
-          <div class="carousel-track">
-            @for (item of visibleRecommendations; track item.id; let i = $index) {
-              <article
-                class="course-glass-card recommendation-card"
-                [class.active]="carouselOffset + i === recommendationIndex"
-              >
-                <div class="course-glass-card__media">
-                  @if (item.imageUrl) {
-                    <img [src]="item.imageUrl" alt="" />
-                  } @else {
-                    <div
-                      class="course-glass-card__media-fallback"
-                      [style.background]="item.coverStyle"
-                      aria-hidden="true"
-                    >
-                      <img [src]="brandLogo" alt="" />
-                    </div>
-                  }
-                  <div class="recommendation-card__overlay">
-                    <h3>{{ item.title }}</h3>
-                    <p>{{ item.subtitle }}</p>
-                    <button
-                      type="button"
-                      class="recommendation-card__cta"
-                      [attr.aria-label]="'Open ' + item.title"
-                      (click)="openRecommendedCourse(item, $event)"
-                    >
-                      <span>{{ item.ctaLabel || 'Open' }}</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            }
-          </div>
-          <button type="button" class="carousel-nav next" (click)="slideRecommendations(1)" [disabled]="!canSlideRecommendationsNext" aria-label="Next recommendations">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
+          Find a course and start learning today.
+        }
+      </p>
+      @if (isManager) {
+        <div class="mt-2 flex flex-col gap-gutter-tile sm:flex-row sm:flex-wrap">
+          <a class="ds-btn-primary w-full gap-2 sm:w-auto" [routerLink]="routes.courseUpload">
+            <span class="material-symbols-outlined text-ui-lg" aria-hidden="true">upload</span>
+            Upload course
+          </a>
+          <a class="ds-btn-secondary w-full sm:w-auto" [routerLink]="routes.liveClasses">Live classes</a>
         </div>
-        <div class="carousel-dots">
-          @for (item of recommendationsDisplay; track item.id; let i = $index) {
-            <button
-              type="button"
-              [class.active]="i === recommendationIndex"
-              [attr.aria-label]="'Show recommendation ' + (i + 1) + ' of ' + recommendationsDisplay.length"
-              [attr.title]="'Show recommendation ' + (i + 1)"
-              [attr.aria-current]="i === recommendationIndex ? 'true' : null"
-              (click)="goToRecommendation(i)"
-            ></button>
-          }
-        </div>
+      }
+    </div>
 
-        <div class="recommendations-stack">
-          @for (item of recommendationsDisplay; track item.id; let i = $index) {
-            <article class="course-glass-card recommendation-card">
-              <div class="course-glass-card__media">
-                @if (item.imageUrl) {
-                  <img [src]="item.imageUrl" alt="" />
-                } @else {
-                  <div
-                    class="course-glass-card__media-fallback"
-                    [style.background]="item.coverStyle"
-                    aria-hidden="true"
-                  >
-                    <img [src]="brandLogo" alt="" />
-                  </div>
-                }
-                <div class="recommendation-card__overlay">
-                  <h3>{{ item.title }}</h3>
-                  <p>{{ item.subtitle }}</p>
-                  <button
-                    type="button"
-                    class="recommendation-card__cta"
-                    [attr.aria-label]="'Open ' + item.title"
-                    (click)="openRecommendedCourse(item, $event)"
-                  >
-                    <span>{{ item.ctaLabel || 'Open' }}</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                  </button>
-                </div>
-              </div>
-            </article>
+    @if (!isManager) {
+      <div class="flex min-w-0 flex-col gap-gutter-tile rounded-tile border border-border bg-surface-alt p-tile">
+        <div class="flex items-center gap-2">
+          <span
+            class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-icon bg-primary-soft text-ui-title text-primary"
+            aria-hidden="true"
+          >flag</span>
+          <h2 class="m-0 font-display text-ui-md font-bold">Today's goal</h2>
+        </div>
+        @if (loading()) {
+          <p class="m-0 text-ui-sm text-content-muted" role="status">Loading your progress…</p>
+        } @else if (view().focusCourse; as focus) {
+          <p class="m-0 text-ui-base text-content-muted">
+            Finish your next lesson in <span class="font-semibold text-content">{{ focus.title }}</span>
+          </p>
+          <div
+            class="h-2 overflow-hidden rounded-pill bg-border"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="focus.percent"
+            [attr.aria-label]="focus.title + ' progress'"
+          >
+            <div class="h-full rounded-pill bg-live" [style.width.%]="focus.percent"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2 font-mono text-ui-sm tabular-nums">
+            <span>{{ focus.lessonsCompleted }} / {{ focus.lessonsTotal }} lessons</span>
+            <span class="text-content-muted">{{ focus.lessonsTotal - focus.lessonsCompleted }} left</span>
+          </div>
+          <a class="ds-btn-primary w-full gap-2" [routerLink]="routes.courseDetailsFor(focus.id)">
+            <span class="material-symbols-outlined text-ui-lg" aria-hidden="true">play_arrow</span>
+            Resume lesson
+          </a>
+        } @else {
+          <p class="m-0 text-ui-base text-content-muted">You have no courses in progress.</p>
+          <a class="ds-btn-primary w-full" [routerLink]="routes.courses">Browse courses</a>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Overview metrics -->
+  <section aria-labelledby="dashboard-overview-heading">
+    <h2 id="dashboard-overview-heading" class="sr-only">
+      {{ isManager ? 'Workspace overview' : 'Learning overview' }}
+    </h2>
+    <ul class="m-0 grid list-none grid-cols-2 gap-gutter-tile p-0 sm:gap-gutter lg:grid-cols-4">
+      @for (metric of view().metrics; track metric.id) {
+        <li class="ds-card flex min-w-0 flex-col gap-1.5 p-tile sm:gap-2 sm:p-card">
+          <div class="flex items-start justify-between gap-2">
+            <p class="m-0 text-ui-2xs font-medium text-content-muted sm:text-ui-sm">{{ metric.label }}</p>
+            <span
+              class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-icon bg-primary-soft text-ui-title text-primary"
+              aria-hidden="true"
+            >{{ metric.icon }}</span>
+          </div>
+          <p class="m-0 font-display text-ui-lg font-bold leading-tight tabular-nums sm:text-ui-xl">
+            {{ loading() ? '–' : metric.value }}
+          </p>
+          @if (metric.percent !== undefined) {
+            <div
+              class="h-1.5 overflow-hidden rounded-pill bg-border"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="metric.percent"
+              [attr.aria-label]="metric.label"
+            >
+              <div class="h-full rounded-pill bg-live" [style.width.%]="metric.percent"></div>
+            </div>
+          }
+          <p class="m-0 text-ui-2xs text-content-muted sm:text-ui-sm">{{ metric.hint }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Continue learning (learners) -->
+  @if (!isManager) {
+    <section class="flex flex-col gap-gutter-tile" aria-labelledby="dashboard-continue-heading">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="dashboard-continue-heading" class="m-0 font-display text-ui-title font-bold">Continue learning</h2>
+        <a class="py-2 text-ui-sm font-semibold text-content underline-offset-4 hover:underline" [routerLink]="routes.courses">
+          View all
+        </a>
+      </div>
+
+      @if (loading()) {
+        <ul class="m-0 grid list-none gap-gutter p-0 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+          @for (placeholder of [1, 2, 3]; track placeholder) {
+            <li class="ds-card h-32 motion-safe:animate-pulse sm:h-72"></li>
+          }
+        </ul>
+        <p class="sr-only" role="status">Loading courses…</p>
+      } @else if (!view().courses.length) {
+        <div class="ds-card flex flex-col items-start gap-gutter-tile">
+          <p class="m-0 text-ui-base">You are not enrolled in any courses yet.</p>
+          <a class="ds-btn-secondary w-full sm:w-auto" [routerLink]="routes.courses">Browse courses</a>
+        </div>
+      } @else {
+        <ul class="m-0 grid list-none gap-gutter p-0 sm:grid-cols-2 xl:grid-cols-3">
+          @for (course of view().courses; track course.id) {
+            <ng-container *ngTemplateOutlet="courseCard; context: { $implicit: course }" />
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- Today's plan + AI insights -->
+    <div class="grid gap-gutter lg:grid-cols-3">
+      <section class="ds-card flex min-w-0 flex-col gap-gutter-tile lg:col-span-2" aria-labelledby="dashboard-plan-heading">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="dashboard-plan-heading" class="m-0 font-display text-ui-title font-bold">Today's learning plan</h2>
+          @if (view().plan.length) {
+            <span class="shrink-0 font-mono text-ui-sm tabular-nums text-content-muted">{{ view().plan.length }} steps</span>
           }
         </div>
+        @if (loading()) {
+          <p class="m-0 text-ui-sm text-content-muted" role="status">Building your plan…</p>
+        } @else if (!view().plan.length) {
+          <p class="m-0 text-ui-base text-content-muted">
+            Nothing planned yet. Enrol in a course and your next steps will appear here.
+          </p>
+        } @else {
+          <ol class="m-0 flex list-none flex-col gap-gutter-tile p-0">
+            @for (item of view().plan; track item.id; let first = $first) {
+              <li class="flex flex-col gap-3 rounded-tile border border-border bg-surface-alt p-tile sm:flex-row sm:items-center">
+                <div class="flex min-w-0 flex-1 items-start gap-3">
+                  <span
+                    class="material-symbols-outlined flex h-10 w-10 shrink-0 items-center justify-center rounded-icon bg-surface text-primary"
+                    aria-hidden="true"
+                  >{{ item.icon }}</span>
+                  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="m-0 break-words font-display text-ui-base font-semibold">{{ item.title }}</h3>
+                      @if (first) {
+                        <span class="rounded-pill bg-primary-soft px-2 py-0.5 text-ui-2xs font-semibold">Next up</span>
+                      }
+                    </div>
+                    <p class="m-0 break-words text-ui-sm text-content-muted">{{ item.detail }}</p>
+                  </div>
+                </div>
+                <a
+                  class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-pill border border-border bg-surface px-4 text-ui-sm font-semibold text-content hover:border-primary"
+                  [routerLink]="item.route"
+                  [attr.aria-label]="item.actionLabel + ': ' + item.title"
+                >{{ item.actionLabel }}</a>
+              </li>
+            }
+          </ol>
         }
       </section>
 
-      <!-- Subscribed courses grid -->
-      <section class="panel-block subscribed-panel">
-        <div class="panel-block__header">
-          <h2>Subscribed Courses</h2>
-          <div class="filter-tabs" role="group" aria-label="Filter subscribed courses">
-            @for (filter of filterList; track filter) {
-              <button
-                type="button"
-                [class.active]="activeFilterTab === filter"
-                [attr.aria-pressed]="activeFilterTab === filter"
-                (click)="setActiveFilterTab(filter)"
-              >
-                {{ filter }}
-              </button>
-            }
+      <section class="ds-card flex min-w-0 flex-col gap-gutter-tile" aria-labelledby="dashboard-insights-heading">
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">auto_awesome</span>
+            <h2 id="dashboard-insights-heading" class="m-0 font-display text-ui-title font-bold">AI learning insights</h2>
           </div>
-        </div>
-        @if (isCoursesContentLoading) {
-          <div class="panel-state panel-state--loading" role="status" aria-live="polite">
-            <div class="panel-state__spinner" aria-hidden="true"></div>
-            <p class="panel-state__eyebrow">{{ isDemoTransitionLoading ? 'Preparing' : 'Loading' }}</p>
-            @if (isDemoTransitionLoading) {
-              <p class="panel-state__message">Loading demo courses…</p>
-              <p class="panel-state__hint">Preparing sample subscribed courses for preview.</p>
-            } @else {
-              <p class="panel-state__message">Loading subscribed courses…</p>
-              <p class="panel-state__hint">Loading your enrolled courses.</p>
-            }
-          </div>
-        } @else if (isSubscribedCoursesEmpty) {
-          <div class="panel-state panel-state--empty panel-state--subscribed">
-            <span class="panel-state__icon material-symbols-outlined" aria-hidden="true">menu_book</span>
-            <p class="panel-state__eyebrow">No data</p>
-            <p class="panel-state__message">No subscribed courses found</p>
-            <p class="panel-state__hint">Courses you subscribe to will appear here once they are available.</p>
-          </div>
-        } @else if (!subscribedCoursesDisplay.length) {
-          <div class="panel-state panel-state--empty panel-state--subscribed">
-            <span class="panel-state__icon material-symbols-outlined" aria-hidden="true">{{ hasActiveCourseSearch ? 'search_off' : 'filter_alt_off' }}</span>
-            <p class="panel-state__eyebrow">No matches</p>
-            <p class="panel-state__message">
-              @if (hasActiveCourseSearch) {
-                No subscribed courses match “{{ searchText.trim() }}”
-              } @else {
-                No {{ activeFilterTab }} courses
-              }
-            </p>
-            <p class="panel-state__hint">
-              @if (hasActiveCourseSearch) {
-                Try adjusting your search or clear the search field.
-              } @else {
-                Try another filter tab to see your subscribed courses.
-              }
-            </p>
-          </div>
-        } @else {
-        <div class="subscribed-grid-viewport" #subscribedGridViewport>
-          <div class="subscribed-grid">
-          @for (course of subscribedCoursesDisplay; track course.id) {
-            <article class="course-glass-card">
-              <button
-                type="button"
-                class="course-glass-card__media"
-                [attr.aria-label]="'Open course ' + course.title"
-                (click)="openSubscribedCourse(course)"
-              >
-                @if (course.imageUrl) {
-                  <img [src]="course.imageUrl" alt="" />
-                } @else {
-                  <div
-                    class="course-glass-card__media-fallback"
-                    [style.background]="course.coverStyle"
-                    aria-hidden="true"
-                  >
-                    <img [src]="brandLogo" alt="" />
-                  </div>
-                }
-                <div class="course-glass-card__media-fade" aria-hidden="true"></div>
-                @if (getSubscribedStatus(course); as status) {
-                  <span class="course-glass-card__badge">{{ status }}</span>
-                }
-                <span
-                  class="course-glass-card__access"
-                  [class.is-private]="course.access === 'private'"
-                >
-                  {{ course.access === 'private' ? 'Private' : 'Public' }}
-                </span>
-              </button>
-
-              <div class="course-glass-card__body">
-                <div class="course-glass-card__head">
-                  <h3>
-                    <button type="button" class="course-glass-card__title-btn" (click)="openSubscribedCourse(course)">
-                      {{ course.title }}
-                    </button>
-                  </h3>
-                  @if (course.averageRating || course.ratingStars) {
-                    <div class="course-glass-card__rating">
-                      <span class="material-symbols-outlined" aria-hidden="true">star</span>
-                      <span>{{ course.averageRating || course.ratingStars }}</span>
-                    </div>
-                  }
-                </div>
-
-                <div class="course-glass-card__author-row">
-                  <p class="course-glass-card__author">
-                    Course by
-                    <span class="course-glass-card__author-name">{{ getSubscribedAuthor(course) }}</span>
-                  </p>
-                  @if (getSubscribedStatus(course); as status) {
-                    <span
-                      class="course-glass-card__status"
-                      [ngClass]="'course-glass-card__status--' + status.toLowerCase()"
-                    >
-                      {{ status }}
-                    </span>
-                  }
-                </div>
-
-                <div class="course-glass-card__progress">
-                  <div class="course-glass-card__progress-labels">
-                    <span>Progress</span>
-                    <span>{{ course.completePercent || 0 }}%</span>
-                  </div>
-                  <div class="course-glass-card__progress-track">
-                    <span [style.width.%]="course.completePercent || 0"></span>
-                  </div>
-                  @if (getSubscribedLessons(course); as lessons) {
-                    <p class="course-glass-card__lessons">
-                      Lessons {{ lessons.completed }}/{{ lessons.total }}
-                    </p>
-                  }
-                </div>
-
-                <div class="course-glass-card__actions">
-                  <button type="button" class="course-glass-card__cta" (click)="openSubscribedCourse(course)">
-                    Open Course
-                  </button>
-                </div>
-              </div>
-            </article>
+          @if (view().insight; as insight) {
+            <p class="m-0 text-ui-sm text-content-muted">Based on {{ insight.courseTitle }}</p>
           }
-          </div>
         </div>
+
+        @if (view().insight; as insight) {
+          <dl class="m-0 grid gap-gutter-tile sm:grid-cols-2 lg:grid-cols-1">
+            @if (insight.struggling; as struggling) {
+              <div class="flex flex-col gap-0.5 rounded-tile bg-surface-alt p-tile">
+                <dt class="text-ui-2xs font-semibold text-content-muted">Needs practice</dt>
+                <dd class="m-0 text-ui-base font-semibold">{{ struggling.label }}</dd>
+                <dd class="m-0 text-ui-sm text-content-muted">{{ struggling.detail }}</dd>
+              </div>
+            }
+            @if (insight.recommended; as recommended) {
+              <div class="flex flex-col gap-0.5 rounded-tile bg-surface-alt p-tile">
+                <dt class="text-ui-2xs font-semibold text-content-muted">Recommended next</dt>
+                <dd class="m-0 text-ui-base font-semibold">{{ recommended.label }}</dd>
+                <dd class="m-0 text-ui-sm text-content-muted">{{ recommended.reason }}</dd>
+              </div>
+            }
+            @if (insight.revisionCount) {
+              <div class="flex flex-col gap-0.5 rounded-tile bg-surface-alt p-tile">
+                <dt class="text-ui-2xs font-semibold text-content-muted">Ready for revision</dt>
+                <dd class="m-0 text-ui-base font-semibold">
+                  {{ insight.revisionCount }} missed {{ insight.revisionCount === 1 ? 'question' : 'questions' }} to review
+                </dd>
+              </div>
+            }
+            @if (!insight.struggling && !insight.recommended && !insight.revisionCount) {
+              <p class="m-0 text-ui-sm text-content-muted">You're on track. Keep going to unlock more insights.</p>
+            }
+          </dl>
+          <a class="ds-btn-secondary mt-auto w-full" [routerLink]="routes.courseDetailsFor(insight.courseId)">
+            Practice weak topics with AI
+          </a>
+        } @else {
+          <p class="m-0 text-ui-sm text-content-muted">
+            Complete a lesson or an assessment and personalised insights will appear here.
+          </p>
         }
       </section>
     </div>
-  </div>
-
-  <button
-    type="button"
-    class="insights-fab"
-    [class.is-open]="insightsPanelOpen"
-    [attr.aria-expanded]="insightsPanelOpen"
-    aria-controls="dashboard-insights-panel"
-    [attr.aria-label]="insightsPanelOpen ? 'Close activity panel' : 'Open activity panel'"
-    (click)="toggleInsightsPanel()"
-  >
-    <span class="insights-fab__chevrons" aria-hidden="true">{{ insightsPanelOpen ? '»' : '«' }}</span>
-  </button>
-
-  @if (insightsPanelOpen) {
-    <div class="insights-backdrop" (click)="closeInsightsPanel()" aria-hidden="true"></div>
   }
 
-  <aside
-    id="dashboard-insights-panel"
-    class="content-right right-insights-panel"
-    [class.is-open]="insightsPanelOpen"
-    [attr.aria-hidden]="!insightsPanelOpen"
-    [attr.inert]="insightsPanelOpen ? null : ''"
-  >
-    <div class="insights-panel__header">
-      <h2>Activity</h2>
-      <button type="button" class="insights-panel__close" aria-label="Close activity panel" (click)="closeInsightsPanel()">
-        <span class="material-symbols-outlined" aria-hidden="true">close</span>
-      </button>
+  <!-- AI-personalised recommendations -->
+  <section class="flex min-w-0 flex-col gap-gutter-tile" aria-labelledby="dashboard-recommendations-heading">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="dashboard-recommendations-heading" class="m-0 font-display text-ui-title font-bold">
+        <span class="sm:hidden">AI recommendations</span>
+        <span class="hidden sm:inline">AI-personalised recommendations</span>
+      </h2>
+      <a class="py-2 text-ui-sm font-semibold text-content underline-offset-4 hover:underline" [routerLink]="routes.courses">
+        View all
+      </a>
     </div>
-
-    <!-- <div class="insight-card hologram-card">
-      <div class="hologram-ring">
-        <div class="hologram-ring__glow" aria-hidden="true"></div>
-        <figure class="hologram-figure">
-          <img
-            [src]="hologramImage"
-            [alt]="userDisplayName || userAccountTypeLabel"
-            [class.is-brand-fallback]="!hasProfileImage"
-          />
-        </figure>
-        <span class="hologram-ai-tag">AI</span>
+    @if (loading()) {
+      <p class="m-0 text-ui-sm text-content-muted" role="status">Finding courses that match your progress…</p>
+    } @else if (!recommendations().length) {
+      <div class="ds-card">
+        <p class="m-0 text-ui-base text-content-muted">
+          {{ hasSearch() ? 'No recommendations match your search.' : 'Recommendations will appear when courses are available for your account.' }}
+        </p>
       </div>
-      @if (userDisplayName) {
-        <h3 class="hologram-name">{{ userDisplayName }}</h3>
-      }
-      <p class="hologram-email">{{ userEmail }}</p>
-      <span class="hologram-account-type">{{ userAccountTypeLabel }}</span>
-      <p class="hologram-label">{{ viewModel.insights.hologramLabel }}</p>
-      <button type="button" class="hologram-profile-btn">View Public Profile</button>
-    </div> -->
-
-    <div class="insight-card">
-      <div class="insight-title-row">
-        <h3 class="insight-title">Badge Awards</h3>
-      </div>
-      <div class="badge-row" [class.is-empty]="!hasBadgeAwards">
-        <span class="badge-icon ribbon" [class.is-empty]="!hasBadgeAwards">
-          <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <circle cx="12" cy="9" r="5"/><path d="M8.5 15.5L7 22l5-3 5 3-1.5-6.5"/>
-          </svg>
-        </span>
-        <span class="badge-center">
-          <strong [class.is-empty]="!hasBadgeAwards">{{ badgeTitleDisplay }}</strong>
-          <span class="badge-stars">
-            @for (star of [1,2,3,4,5]; track star) {
-              <svg
-                width="25"
-                height="25"
-                viewBox="0 0 17 16"
-                [class.is-filled]="star <= badgeStarsCount"
-                [class.is-empty]="star > badgeStarsCount"
-                aria-hidden="true"
-              >
-                <path
-                  d="M7.6534 0.556158L5.72614 4.69366L1.41416 5.35928C0.640899 5.47803 0.331004 6.48741 0.891767 7.06553L4.01138 10.2843L3.27354 14.8312C3.14073 15.653 3.95826 16.2687 4.64298 15.8843L8.50045 13.7374L12.3579 15.8843C13.0426 16.2655 13.8602 15.653 13.7274 14.8312L12.9895 10.2843L16.1091 7.06553C16.6699 6.48741 16.36 5.47803 15.5867 5.35928L11.2748 4.69366L9.3475 0.556158C9.00218 -0.181342 8.00166 -0.190717 7.6534 0.556158Z"
-                  [attr.fill]="star <= badgeStarsCount ? '#ff6b2c' : 'transparent'"
-                  stroke="rgba(255, 181, 154, 0.45)"
-                  stroke-width="1"
+    } @else {
+      <div
+        class="-mx-1 overflow-x-auto px-1 pb-2 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0"
+        role="region"
+        aria-labelledby="dashboard-recommendations-heading"
+        tabindex="0"
+      >
+        <ul class="m-0 flex list-none snap-x snap-mandatory gap-gutter p-0 lg:grid lg:grid-cols-4">
+          @for (item of recommendations(); track item.id) {
+            <li class="ds-card flex w-64 shrink-0 snap-start flex-col gap-gutter-tile p-tile sm:w-72 lg:w-auto">
+              <div class="aspect-video overflow-hidden rounded-tile bg-surface-alt">
+                <img
+                  [src]="item.imageUrl || brandLogo()"
+                  alt=""
+                  aria-hidden="true"
+                  class="h-full w-full"
+                  [class]="item.imageUrl ? 'object-cover' : 'object-contain p-10 opacity-60'"
                 />
-              </svg>
-            }
-          </span>
-        </span>
-        <span class="badge-icon gold" [class.is-empty]="!hasBadgeAwards">
-          <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <circle cx="12" cy="10" r="6"/><path d="M9 16.5L8 22l4-2.5L16 22l-1-5.5"/>
-            <path d="M12 7.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 9.6l2-.3z" fill="currentColor" stroke="none"/>
-          </svg>
-        </span>
-      </div>
-    </div>
-
-    <div class="insight-card">
-      <h3 class="insight-title">AI-suggested Daily Goals</h3>
-      @if (isDailyGoalsLoading) {
-        <div class="panel-state panel-state--compact panel-state--loading" role="status" aria-live="polite">
-          <div class="panel-state__spinner" aria-hidden="true"></div>
-          <p class="panel-state__eyebrow">{{ isDemoTransitionLoading ? 'Preparing' : 'Loading' }}</p>
-          @if (isDemoTransitionLoading) {
-            <p class="panel-state__message">Loading demo goals…</p>
-            <p class="panel-state__hint">Preparing sample daily goals for preview.</p>
-          } @else {
-            <p class="panel-state__message">Loading daily goals…</p>
-            <p class="panel-state__hint">Loading suggested goals for today.</p>
-          }
-        </div>
-      } @else if (isDailyGoalsEmpty) {
-        <div class="panel-state panel-state--compact panel-state--empty">
-          <span class="panel-state__icon material-symbols-outlined" aria-hidden="true">flag</span>
-          <p class="panel-state__eyebrow">No data</p>
-          <p class="panel-state__message">No daily goals found</p>
-          <p class="panel-state__hint">AI-suggested goals will appear when learning activity is available.</p>
-        </div>
-      } @else {
-        <ul class="daily-goals">
-          @for (goal of dailyGoals; track $index) {
-            <li class="goal-item">
-              <span class="goal-icon" [class.trophy]="goal.icon === 'trophy'" [class.check]="goal.icon === 'check'">
-                @if (goal.icon === 'trophy') {
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
-                } @else {
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              </div>
+              <div class="flex flex-1 flex-col gap-2 px-1 pb-1">
+                <h3 class="m-0 font-display text-ui-base font-semibold">{{ item.title }}</h3>
+                @if (item.subtitle) {
+                  <p class="m-0 line-clamp-2 text-ui-sm text-content-muted">{{ item.subtitle }}</p>
                 }
-              </span>
-              <span class="goal-body">
-                <strong>{{ goal.title }}</strong>
-                <small>{{ goal.subtitle }}</small>
-                <span class="goal-bar"><span [style.width.%]="goal.percent"></span></span>
-              </span>
-              <span class="goal-percent">{{ goal.percent }}%</span>
+                <a
+                  class="mt-auto inline-flex min-h-10 items-center gap-1 self-start rounded-pill border border-border bg-surface-alt px-4 text-ui-sm font-semibold text-content hover:border-primary"
+                  [routerLink]="routes.courseDetailsFor(item.id)"
+                  [attr.aria-label]="'View course: ' + item.title"
+                >
+                  View course
+                  <span class="material-symbols-outlined text-ui-title text-primary" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
             </li>
           }
         </ul>
-      }
+      </div>
+    }
+  </section>
+
+  <!-- My courses / your courses, filterable -->
+  <section class="flex min-w-0 flex-col gap-gutter-tile" aria-labelledby="dashboard-courses-heading">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h2 id="dashboard-courses-heading" class="m-0 font-display text-ui-title font-bold">
+        {{ isManager ? 'Your courses' : 'My courses' }}
+      </h2>
+      <div
+        class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:px-0 sm:pb-0"
+        role="group"
+        aria-label="Filter courses by status"
+      >
+        @for (filter of courseFilters; track filter.id) {
+          <button
+            type="button"
+            class="min-h-9 shrink-0 rounded-pill border px-3 text-ui-sm font-medium"
+            [class]="courseFilter() === filter.id ? 'border-ink bg-ink font-semibold text-on-ink' : 'border-border bg-surface-alt text-content'"
+            [attr.aria-pressed]="courseFilter() === filter.id"
+            (click)="setCourseFilter(filter.id)"
+          >{{ filter.label }}</button>
+        }
+      </div>
     </div>
 
-    <div class="insight-card">
-      <h3 class="insight-title">Activity Feed &amp; Goals</h3>
-      @if (isActivityFeedLoading) {
-        <div class="panel-state panel-state--compact panel-state--loading" role="status" aria-live="polite">
-          <div class="panel-state__spinner" aria-hidden="true"></div>
-          <p class="panel-state__eyebrow">{{ isDemoTransitionLoading ? 'Preparing' : 'Loading' }}</p>
-          @if (isDemoTransitionLoading) {
-            <p class="panel-state__message">Loading demo activity…</p>
-            <p class="panel-state__hint">Preparing sample activity feed for preview.</p>
+    @if (loading()) {
+      <p class="m-0 text-ui-sm text-content-muted" role="status">Loading courses…</p>
+    } @else if (!visibleCourses().length) {
+      <div class="ds-card flex flex-col items-start gap-gutter-tile">
+        <p class="m-0 text-ui-base">
+          @if (hasSearch()) {
+            No courses match your search.
+          } @else if (courseFilter() !== 'all') {
+            No courses under “{{ activeFilterLabel() }}” yet.
           } @else {
-            <p class="panel-state__message">Loading activity feed…</p>
-            <p class="panel-state__hint">Loading your recent learning activity.</p>
+            {{ isManager ? 'No courses in your workspace yet.' : 'You are not enrolled in any courses yet.' }}
           }
-        </div>
-      } @else if (isActivityFeedEmpty) {
-        <div class="panel-state panel-state--compact panel-state--empty">
-          <span class="panel-state__icon material-symbols-outlined" aria-hidden="true">timeline</span>
-          <p class="panel-state__eyebrow">No data</p>
-          <p class="panel-state__message">No activity found</p>
-          <p class="panel-state__hint">Recent completions and milestones will show up here.</p>
-        </div>
-      } @else {
-        <ul class="activity-feed">
-          @for (item of activityFeedItems; track $index) {
-            <li class="activity-item">
-              <span class="activity-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="activity-text">
-                <strong>{{ item.title }}</strong>
-                <small>{{ item.subtitle }}</small>
-              </span>
-              <span class="activity-dot"></span>
-            </li>
-          }
-        </ul>
+        </p>
+        @if (!hasSearch() && courseFilter() === 'all') {
+          <a class="ds-btn-secondary w-full sm:w-auto" [routerLink]="isManager ? routes.courseUpload : routes.courses">
+            {{ isManager ? 'Upload a course' : 'Browse courses' }}
+          </a>
+        }
+      </div>
+    } @else {
+      <ul class="m-0 grid list-none gap-gutter p-0 sm:grid-cols-2 xl:grid-cols-3">
+        @for (course of visibleCourses(); track course.id) {
+          <ng-container *ngTemplateOutlet="courseCard; context: { $implicit: course }" />
+        }
+      </ul>
+      @if (hiddenCourseCount() > 0) {
+        <button type="button" class="ds-btn-secondary w-full self-center sm:w-auto" (click)="showMoreCourses()">
+          Show more ({{ hiddenCourseCount() }})
+        </button>
       }
-    </div>
+    }
+  </section>
 
-    <!-- <div class="insight-card analytics-card">
-      <h3 class="insight-title">Learning Analytics</h3>
-      <p class="analytics-subtitle">{{ viewModel.insights.analyticsSubtitle }}</p>
-      <div class="analytics-chart">
-        <svg viewBox="0 0 280 120" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="chartGlow" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="rgba(255, 107, 44,0.35)"/>
-              <stop offset="100%" stop-color="rgba(74, 0, 132,0)"/>
-            </linearGradient>
-            <linearGradient id="chartLineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ff6b2c"/>
-              <stop offset="50%" stop-color="#ab0063"/>
-              <stop offset="100%" stop-color="#4a0084"/>
-            </linearGradient>
-          </defs>
-          <line x1="30" y1="10" x2="30" y2="95" class="progress-ring__track" stroke-width="1"/>
-          <line x1="30" y1="95" x2="270" y2="95" class="progress-ring__track" stroke-width="1"/>
-          @for (label of chartYLabels; track label.text) {
-            <text x="22" [attr.y]="label.y" fill="rgba(168,180,199,0.7)" font-size="8" text-anchor="end">{{ label.text }}</text>
-          }
-          <path [attr.d]="chartAreaPath" fill="url(#chartGlow)"/>
-          <path [attr.d]="chartLinePath" fill="none" stroke="url(#chartLineGradient)" stroke-width="2.5" stroke-linecap="round"/>
-          <path [attr.d]="chartSuggestedLinePath" fill="none" stroke="#ab0063" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" opacity="0.85"/>
-          @for (point of chartDayLabels; track point.label) {
-            <text [attr.x]="point.x" y="110" fill="rgba(168,180,199,0.7)" font-size="8" text-anchor="middle">{{ point.label }}</text>
-          }
-        </svg>
+  <!-- Upcoming activities -->
+  <section class="flex flex-col gap-gutter-tile" aria-labelledby="dashboard-upcoming-heading">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="dashboard-upcoming-heading" class="m-0 font-display text-ui-title font-bold">Upcoming activities</h2>
+      <a class="py-2 text-ui-sm font-semibold text-content underline-offset-4 hover:underline" [routerLink]="routes.liveClasses">
+        View all
+      </a>
+    </div>
+    @if (!view().upcoming.length) {
+      <div class="ds-card">
+        <p class="m-0 text-ui-base text-content-muted">No upcoming live classes or assessments.</p>
       </div>
-      <div class="chart-legend">
-        <span><i class="dot cyan"></i> Week Av</span>
-        <span><i class="dot green"></i> Suggested</span>
+    } @else {
+      <ul class="m-0 grid list-none gap-gutter p-0 sm:grid-cols-2 xl:grid-cols-3">
+        @for (item of view().upcoming; track item.id) {
+          <li class="ds-card flex min-w-0 flex-col gap-gutter-tile">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="flex items-center gap-2 text-ui-sm font-medium text-content-muted">
+                <span
+                  class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-icon bg-primary-soft text-ui-title text-primary"
+                  aria-hidden="true"
+                >{{ item.kind === 'live-class' ? 'videocam' : 'quiz' }}</span>
+                {{ item.kind === 'live-class' ? 'Live class' : 'Assessment' }}
+              </span>
+              @if (item.isLive) {
+                <span class="inline-flex items-center gap-1 rounded-pill bg-live px-2 py-0.5 text-ui-2xs font-semibold text-on-ink">
+                  <span class="h-1.5 w-1.5 rounded-pill bg-on-ink" aria-hidden="true"></span>
+                  Live now
+                </span>
+              } @else if (item.startsAt) {
+                <span class="rounded-pill bg-surface-alt px-2 py-0.5 font-mono text-ui-sm tabular-nums">{{ startsIn(item.startsAt) }}</span>
+              }
+            </div>
+            <div class="flex flex-1 flex-col gap-1">
+              <h3 class="m-0 break-words font-display text-ui-base font-semibold">{{ item.title }}</h3>
+              <p class="m-0 text-ui-sm text-content-muted">
+                @if (item.startsAt) {
+                  {{ item.startsAt | date: 'EEE, MMM d · h:mm a' }} ·
+                }
+                {{ item.detail }}
+              </p>
+            </div>
+            <a
+              class="ds-btn-secondary w-full"
+              [routerLink]="item.route"
+              [attr.aria-label]="item.actionLabel + ': ' + item.title"
+            >{{ item.actionLabel }}</a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <!-- Progress & activity -->
+  <section aria-labelledby="dashboard-progress-heading" class="flex flex-col gap-gutter-tile">
+    <h2 id="dashboard-progress-heading" class="m-0 font-display text-ui-title font-bold">
+      {{ isManager ? 'Workspace activity' : 'Goals & achievements' }}
+    </h2>
+    <div class="grid gap-gutter sm:grid-cols-2 xl:grid-cols-3">
+      @if (isManager) {
+        @if (view().courseActivity; as activity) {
+          <div class="ds-card flex min-w-0 flex-col gap-gutter-tile">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="m-0 font-display text-ui-base font-semibold">Course activity</h3>
+              <span class="text-ui-sm text-content-muted">Last 7 days</span>
+            </div>
+            <ul class="m-0 flex h-28 list-none items-end gap-2 p-0">
+              @for (day of activity.days; track $index) {
+                <li class="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                  <span class="font-mono text-ui-2xs tabular-nums text-content-muted">{{ day.count }}</span>
+                  <span
+                    class="w-full rounded-pill bg-primary"
+                    [style.height.%]="day.count ? (day.count / activityPeak()) * 70 : 2"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="text-ui-2xs text-content-muted">
+                    <span class="sr-only">{{ day.count }} courses created on </span>{{ day.label }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="ds-card flex min-w-0 flex-col gap-gutter-tile">
+            <h3 class="m-0 font-display text-ui-base font-semibold">Course completion</h3>
+            <p class="m-0 font-display text-ui-xl font-bold leading-tight tabular-nums">{{ activity.completed }}/{{ activity.total }}</p>
+            <div
+              class="h-2 overflow-hidden rounded-pill bg-border"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="activity.completionPercent"
+              aria-label="Course completion"
+            >
+              <div class="h-full rounded-pill bg-live" [style.width.%]="activity.completionPercent"></div>
+            </div>
+            <p class="m-0 text-ui-sm text-content-muted">
+              <span class="font-mono tabular-nums">{{ activity.completionPercent }}%</span> of courses completed
+            </p>
+          </div>
+        }
+      } @else {
+        <div class="ds-card flex min-w-0 flex-col gap-gutter-tile">
+          <h3 class="m-0 font-display text-ui-base font-semibold">AI-suggested daily goals</h3>
+          @if (!view().dailyGoals.length) {
+            <p class="m-0 text-ui-sm text-content-muted">Goals will appear once you start a course.</p>
+          } @else {
+            <ul class="m-0 flex list-none flex-col gap-gutter-tile p-0">
+              @for (goal of view().dailyGoals; track goal.id; let first = $first) {
+                <li class="flex items-start gap-3 rounded-tile bg-surface-alt p-tile">
+                  <span class="material-symbols-outlined text-primary" aria-hidden="true">
+                    {{ first ? 'emoji_events' : 'check_circle' }}
+                  </span>
+                  <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <a
+                        class="truncate text-ui-base font-semibold text-content hover:underline"
+                        [routerLink]="routes.courseDetailsFor(goal.id)"
+                      >{{ goal.title }}</a>
+                      <span class="shrink-0 font-mono text-ui-sm tabular-nums">{{ goal.percent }}%</span>
+                    </div>
+                    <p class="m-0 text-ui-sm text-content-muted">{{ goal.detail }}</p>
+                    <div
+                      class="h-1.5 overflow-hidden rounded-pill bg-border"
+                      role="progressbar"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      [attr.aria-valuenow]="goal.percent"
+                      [attr.aria-label]="goal.title + ' goal progress'"
+                    >
+                      <div class="h-full rounded-pill bg-live" [style.width.%]="goal.percent"></div>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        @if (view().achievements; as achievements) {
+          <div class="ds-card flex min-w-0 flex-col gap-gutter-tile">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="m-0 font-display text-ui-base font-semibold">Achievements</h3>
+              <a class="py-1 text-ui-sm font-semibold text-content underline-offset-4 hover:underline" [routerLink]="routes.certificates">
+                Certificates
+              </a>
+            </div>
+            <dl class="m-0 grid grid-cols-3 gap-gutter-tile text-center">
+              <div class="flex flex-col gap-1 rounded-tile bg-surface-alt p-tile">
+                <dt class="order-2 text-ui-2xs font-medium text-content-muted">Certificates</dt>
+                <dd class="order-1 m-0 font-display text-ui-lg font-bold tabular-nums">{{ achievements.certificates }}</dd>
+              </div>
+              <div class="flex flex-col gap-1 rounded-tile bg-surface-alt p-tile">
+                <dt class="order-2 text-ui-2xs font-medium text-content-muted">Courses done</dt>
+                <dd class="order-1 m-0 font-display text-ui-lg font-bold tabular-nums">{{ achievements.coursesCompleted }}</dd>
+              </div>
+              <div class="flex flex-col gap-1 rounded-tile bg-surface-alt p-tile">
+                <dt class="order-2 text-ui-2xs font-medium text-content-muted">Tests passed</dt>
+                <dd class="order-1 m-0 font-display text-ui-lg font-bold tabular-nums">{{ achievements.assessmentsPassed }}</dd>
+              </div>
+            </dl>
+          </div>
+        }
+      }
+
+      <div class="ds-card flex min-w-0 flex-col gap-gutter-tile sm:col-span-2 xl:col-span-1">
+        <h3 class="m-0 font-display text-ui-base font-semibold">Recent activity</h3>
+        @if (!view().activity.length) {
+          <p class="m-0 text-ui-sm text-content-muted">Recent completions and milestones will show up here.</p>
+        } @else {
+          <ul class="m-0 flex list-none flex-col gap-gutter-tile p-0">
+            @for (item of view().activity; track $index) {
+              <li class="flex items-start gap-3">
+                <span
+                  class="material-symbols-outlined flex h-8 w-8 shrink-0 items-center justify-center rounded-icon bg-surface-alt text-ui-title text-primary"
+                  aria-hidden="true"
+                >history</span>
+                <div class="flex min-w-0 flex-col">
+                  <span class="text-ui-sm font-semibold">{{ item.title }}</span>
+                  <span class="truncate text-ui-sm text-content-muted">{{ item.subtitle }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
       </div>
-    </div> -->
-  </aside>
+    </div>
+  </section>
 </div>
+
+<!-- Course card: compact row on phones, stacked card from tablet up. -->
+<ng-template #courseCard let-course>
+  <li class="ds-card flex min-w-0 gap-gutter-tile p-tile sm:flex-col">
+    <div class="relative aspect-square w-24 shrink-0 overflow-hidden rounded-icon bg-surface-alt sm:aspect-video sm:w-full sm:rounded-tile">
+      <img
+        [src]="course.imageUrl || brandLogo()"
+        alt=""
+        aria-hidden="true"
+        class="h-full w-full"
+        [class]="course.imageUrl ? 'object-cover' : 'object-contain p-4 opacity-60 sm:p-10'"
+      />
+      <span class="absolute left-2 top-2 hidden rounded-pill border border-border bg-surface px-2 py-0.5 text-ui-2xs font-semibold sm:inline-block">
+        {{ stateLabel(course.state) }}
+      </span>
+    </div>
+    <div class="flex min-w-0 flex-1 flex-col gap-3 sm:px-1 sm:pb-1">
+      <div class="flex flex-1 flex-col gap-1">
+        <span class="text-ui-2xs font-semibold text-content-muted sm:hidden">{{ stateLabel(course.state) }}</span>
+        <h3 class="m-0 break-words font-display text-ui-base font-semibold">{{ course.title }}</h3>
+        <p class="m-0 truncate text-ui-sm text-content-muted">
+          @if (course.state === 'completed') {
+            All {{ course.lessonsTotal }} lessons complete
+          } @else if (course.nextLessonTitle) {
+            Next: {{ course.nextLessonTitle }}
+          } @else {
+            {{ course.lessonsTotal }} lessons
+          }
+        </p>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between font-mono text-ui-sm tabular-nums">
+          <span class="text-content-muted">{{ course.lessonsCompleted }}/{{ course.lessonsTotal }} lessons</span>
+          <span class="font-medium">{{ course.percent }}%</span>
+        </div>
+        <div
+          class="h-1.5 overflow-hidden rounded-pill bg-border"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="course.percent"
+          [attr.aria-label]="course.title + ' progress'"
+        >
+          <div class="h-full rounded-pill bg-live" [style.width.%]="course.percent"></div>
+        </div>
+      </div>
+      <a
+        class="ds-btn-secondary w-full"
+        [routerLink]="routes.courseDetailsFor(course.id)"
+        [attr.aria-label]="(isManager || course.state === 'completed' ? 'Open ' : course.state === 'new' ? 'Start ' : 'Continue ') + course.title"
+      >
+        @if (isManager || course.state === 'completed') {
+          Open course
+        } @else if (course.state === 'new') {
+          Start course
+        } @else {
+          Continue lesson
+        }
+      </a>
+    </div>
+  </li>
+</ng-template>

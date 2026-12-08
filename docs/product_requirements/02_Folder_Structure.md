@@ -721,7 +721,7 @@ Web app manifest referenced from `index.html` / assets list. Service worker regi
 
 | Folder | Classification | Purpose | Important files / notes |
 |--------|----------------|---------|-------------------------|
-| `dashboard-overview/` | **ACTIVE** | Home dashboard widgets, stats, recommendations, badges | `dashboard-overview.component.*`, `data/` demo fixtures, mobile/reference SCSS |
+| `dashboard-overview/` | **ACTIVE** | Home dashboard (mobile-first): today's goal, metrics, continue learning, plan, AI insights, AI recommendations, filterable courses, upcoming activities, daily goals, achievements, recent activity; manager course activity + completion | `dashboard-overview.component.*`, `dashboard-overview.view-model.ts`, `data/` demo fixtures |
 | `dashboard-sidepanel/` | **ACTIVE** | Left/bottom nav; role `*ngIf` gates | Role checks; commented Assign/Invite links |
 | `common-search-profile/` | **ACTIVE** | Header search + profile/notifications | Activity feed via `CommonService` |
 | `common-slider/` | **ACTIVE** | Carousel/slider for overview recommendations | |

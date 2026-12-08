@@ -11,11 +11,15 @@
  * the --ds-* system (src/styles/_design-system.scss + _themes.scss), not here.
  * Tailwind v4 applies opacity modifiers (e.g. bg-primary/50) via color-mix, so
  * the full-value --ds-* variables work without channel-triplet refactoring.
+ *
+ * Utilities are `important`: the global SCSS (element rules in _reset.scss,
+ * light-theme `span, p, li { color: inherit }` in _themes.scss) is unlayered and
+ * would otherwise beat every layered utility regardless of specificity.
  */
 @layer theme, base, components, utilities;
 
 @import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tailwindcss/utilities.css' layer(utilities) important;
 
 @theme inline {
   --color-background: var(--ds-background);
@@ -27,15 +31,32 @@
   --color-border-strong: var(--ds-border-strong);
   --color-content: var(--ds-text);
   --color-content-muted: var(--ds-text-muted);
+  /* Ink = active pills / selected filters / dark CTAs; on-ink = text on it. */
+  --color-ink: var(--ds-ink);
+  --color-on-ink: var(--ds-on-ink);
+  --color-live: var(--ds-live);
+  --color-primary-soft: var(--ds-primary-soft);
 
+  /* rounded-card (bento cards) · rounded-tile (nested tiles, video, list cards)
+     · rounded-icon (icon squares, thumbnails) · rounded-pill (chips, buttons). */
   --radius-card: var(--ds-radius-card);
+  --radius-tile: var(--ds-radius-tile);
+  --radius-icon: var(--ds-radius-icon);
+  --radius-pill: var(--ds-radius-full);
 
-  /* Dashboard UI type scale → text-ui-2xs … text-ui-lg utilities. */
+  /* font-display (headings) · font-body (body & controls) · font-mono (timers, metrics). */
+  --font-display: var(--font-family-display);
+  --font-body: var(--font-family);
+  --font-mono: var(--font-family-mono);
+
+  /* Dashboard UI type scale → text-ui-2xs … text-ui-xl utilities. */
   --text-ui-2xs: var(--text-ui-2xs);
   --text-ui-sm: var(--text-ui-sm);
   --text-ui-base: var(--text-ui-base);
   --text-ui-md: var(--text-ui-md);
+  --text-ui-title: var(--text-ui-title);
   --text-ui-lg: var(--text-ui-lg);
+  --text-ui-xl: var(--text-ui-xl);
 
   /* Named spacing roles → pl-inset, gap-cluster, px-cell-x, p-section, p-panel. */
   --spacing-inset: var(--spacing-inset);
@@ -43,4 +64,14 @@
   --spacing-cell-x: var(--spacing-cell-x);
   --spacing-section: var(--spacing-section);
   --spacing-panel: var(--spacing-panel);
+
+  /* Layout grid → p-page, gap-gutter, gap-gutter-tile, p-card, p-tile. */
+  --spacing-page: var(--ds-page-padding);
+  --spacing-gutter: var(--ds-gutter);
+  --spacing-gutter-tile: var(--ds-gutter-tile);
+  --spacing-card: var(--ds-card-padding);
+  --spacing-tile: var(--ds-tile-padding);
+
+  /* max-w-page-max (not `page`: max-w-* resolves --spacing-page first) */
+  --container-page-max: var(--ds-page-max);
 }

@@ -494,7 +494,7 @@ All dashboard child components are **statically imported** at the top of `app-ro
 | Technique | Where | Notes |
 |-----------|-------|-------|
 | `ChangeDetectionStrategy.OnPush` | `CommonDialogComponent` only | Almost all screens use default CD |
-| `trackBy` | `courses.component.ts`, `dashboard-overview.component.ts` | `trackByIndex` — weak (index-based) |
+| `trackBy` | `courses.component.ts` | `trackByIndex` — weak (index-based) |
 | `takeUntil(destroy$)` | Many components | Subscription cleanup |
 | Service worker **disabled** | `angular.json`, `AppModule` | Avoids stale shell; no offline asset cache |
 | Legacy SW cleanup | `main.ts`, `index.html` | Clears Cache Storage once |

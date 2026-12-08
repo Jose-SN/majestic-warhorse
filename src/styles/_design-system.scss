@@ -25,7 +25,7 @@
   background: var(--ds-surface, var(--color-surface));
   border: 1px solid var(--ds-border, rgba(255, 255, 255, 0.1));
   border-radius: var(--ds-radius-card, var(--radius-card));
-  padding: var(--ds-space-5, 24px);
+  padding: var(--ds-card-padding, 24px);
   color: var(--ds-text, var(--mc-on-surface));
   box-shadow: var(--shadow-card);
   transition: border-color var(--ds-motion-fast, 150ms) ease-out;
@@ -45,14 +45,19 @@
   padding: 0 var(--ds-space-5, 24px);
   border: none;
   border-radius: var(--ds-radius-full, 999px);
-  background: var(--mc-brand-gradient, var(--ds-gradient-orange));
-  color: #fff;
+  background: var(--ds-btn-primary-bg, var(--mc-brand-gradient, var(--ds-gradient-orange)));
+  color: var(--ds-btn-primary-fg, #fff);
   @include typography.type-button;
   cursor: pointer;
   transition:
     filter var(--ds-motion-fast, 150ms) ease-out,
     transform var(--ds-motion-fast, 150ms) ease-out,
     opacity var(--ds-motion-fast, 150ms) ease-out;
+
+  .material-symbols-outlined,
+  .mat-icon {
+    color: var(--ds-btn-primary-icon, currentColor);
+  }
 
   &:hover:not(:disabled) {
     filter: brightness(1.05);
@@ -78,10 +83,10 @@
   justify-content: center;
   min-height: var(--ds-btn-height, 48px);
   padding: 0 var(--ds-space-5, 24px);
-  border: 1px solid #334155;
+  border: 1px solid var(--ds-btn-secondary-border, var(--ds-border));
   border-radius: var(--ds-radius-full, 999px);
-  background: var(--ds-surface, var(--color-surface));
-  color: var(--ds-text, #fff);
+  background: var(--ds-btn-secondary-bg, var(--ds-surface-alt));
+  color: var(--ds-btn-secondary-fg, var(--ds-text));
   @include typography.type-button;
   cursor: pointer;
   transition:
@@ -89,7 +94,6 @@
     border-color var(--ds-motion-fast, 150ms) ease-out;
 
   &:hover:not(:disabled) {
-    background: var(--ds-surface-alt);
     border-color: var(--ds-primary);
   }
 

@@ -8,16 +8,28 @@ export const DARK_THEME_SURFACES: ThemeSurfacePalette = {
   onSurface: '#F1F5F9',
   onSurfaceVariant: '#94A3B8',
   outline: '#334155',
+  ink: '#F1F5F9',
+  onInk: '#0F172A',
+  live: '#FB7185',
+  shadowCard: '0 4px 16px rgba(0, 0, 0, 0.35)',
 };
 
-/** Light — neutral-slate surfaces (uploaded reference); accents flattened. */
+/**
+ * Light — "Cool Slate & Cobalt". Edit here to retheme the app; the accent
+ * (#2563EB) comes from `DEFAULT_THEME_COLORS.primaryContainer` so org branding
+ * can still override it.
+ */
 export const LIGHT_THEME_SURFACES: ThemeSurfacePalette = {
-  surfaceContainerLow: '#F8FBFE',
+  surfaceContainerLow: '#F1F4F9',
   surface: '#FFFFFF',
-  surfaceContainer: '#ECEEF1',
-  onSurface: '#3A3A3A',
-  onSurfaceVariant: '#747474',
+  surfaceContainer: '#F6F8FB',
+  onSurface: '#0F172A',
+  onSurfaceVariant: '#475569',
   outline: '#E2E8F0',
+  ink: '#0F172A',
+  onInk: '#FFFFFF',
+  live: '#E11D48',
+  shadowCard: 'none',
 };
 
 export const THEME_OPTIONS: ThemeOption[] = [
