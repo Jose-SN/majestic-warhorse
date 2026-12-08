@@ -9,14 +9,19 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  computed,
+  inject,
   input,
   signal,
   viewChild,
   output,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { Subject, filter, takeUntil } from 'rxjs';
+import { Subject, catchError, filter, of, take, takeUntil } from 'rxjs';
+import { isUpcomingLiveClass } from 'src/app/components/dashboard-overview/dashboard-overview.view-model';
+import { LiveClassesFacade } from 'src/app/store/live-classes/live-classes.facade';
 import {
   DASHBOARD_NAV_ACTIVE_SEGMENTS,
   DASHBOARD_NAV_ROUTES,
@@ -29,6 +34,59 @@ import { IModelInfo } from '../common-dialog/model/popupmodel';
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
+const MORE_STORAGE_KEY = 'mw-sidebar-more';
+
+interface SideNavItem {
+  id: string;
+  label: string;
+  icon: string;
+  route: string;
+  segments: readonly string[];
+  /** Disabled while the shell has navigation locked (e.g. approval pending). */
+  lockable: boolean;
+}
+
+function sideNavItem(
+  id: string,
+  label: string,
+  icon: string,
+  route: string,
+  segments: readonly string[],
+  lockable = true
+): SideNavItem {
+  return { id, label, icon, route, segments, lockable };
+}
+
+function buildMainItems(role: string): SideNavItem[] {
+  const routes = DASHBOARD_NAV_ROUTES;
+  const active = DASHBOARD_NAV_ACTIVE_SEGMENTS;
+  const staff =
+    role === 'organization' || role === 'teacher'
+      ? [
+          sideNavItem('people', 'People', 'group', role === 'organization' ? routes.teachers : routes.students, active.people, false),
+          sideNavItem('reports', 'Reports', 'monitoring', routes.reports, active.reports),
+          sideNavItem('assessments', 'Assessments', 'quiz', routes.assessments, active.assessments),
+        ]
+      : [];
+  return [
+    sideNavItem('home', 'Home', 'home', routes.overview, active.overview),
+    sideNavItem('courses', 'My courses', 'menu_book', routes.courses, active.courses),
+    sideNavItem('live-classes', 'Live classes', 'videocam', routes.liveClasses, active.liveClasses),
+    sideNavItem('ai-mode', 'AI study assistant', 'auto_awesome', routes.aiMode, active.aiMode),
+    sideNavItem('insights', 'Learning insights', 'insights', routes.learningHistory, active.learningHistory),
+    sideNavItem('certificates', 'Certificates', 'workspace_premium', routes.certificates, active.certificates),
+    ...staff,
+    sideNavItem('settings', 'Settings', 'settings', routes.settings, active.settings),
+  ];
+}
+
+const MORE_ITEMS: SideNavItem[] = [
+  sideNavItem('library', 'Library', 'grid_view', DASHBOARD_NAV_ROUTES.library, DASHBOARD_NAV_ACTIVE_SEGMENTS.library),
+  sideNavItem('calendar', 'Learning calendar', 'calendar_month', DASHBOARD_NAV_ROUTES.learningCalendar, DASHBOARD_NAV_ACTIVE_SEGMENTS.learningCalendar),
+  sideNavItem('pricing', 'Pricing', 'payments', DASHBOARD_NAV_ROUTES.pricing, DASHBOARD_NAV_ACTIVE_SEGMENTS.pricing),
+  sideNavItem('how-it-works', 'How it works', 'route', DASHBOARD_NAV_ROUTES.howItWorks, DASHBOARD_NAV_ACTIVE_SEGMENTS.howItWorks, false),
+  sideNavItem('website', 'Website', 'language', DASHBOARD_NAV_ROUTES.website, DASHBOARD_NAV_ACTIVE_SEGMENTS.website, false),
+];
 
 @Component({
   selector: 'app-dashboard-sidepanel',
@@ -53,8 +111,16 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   readonly appName = signal('PetaxAI Learning');
   /** Tracks the active URL so nav highlighting recomputes under OnPush. */
   private readonly currentUrl = signal('');
-  readonly navRoutes = DASHBOARD_NAV_ROUTES;
-  readonly navActiveSegments = DASHBOARD_NAV_ACTIVE_SEGMENTS;
+  private readonly liveClassesFacade = inject(LiveClassesFacade);
+  private readonly upcomingClasses = toSignal(this.liveClassesFacade.upcoming$, { initialValue: null });
+  readonly upcomingCount = computed(() => {
+    const now = Date.now();
+    return (this.upcomingClasses() ?? []).filter((liveClass) => isUpcomingLiveClass(liveClass, now)).length;
+  });
+  mainItems: SideNavItem[] = [];
+  readonly moreItems = MORE_ITEMS;
+  /** Anything other than the exact stored value 'open' reads as closed. */
+  readonly moreOpen = signal(localStorage.getItem(MORE_STORAGE_KEY) === 'open');
 
   readonly userMenuRef = viewChild<ElementRef<HTMLElement>>('userMenu');
   public popupModelInfo: IModelInfo = {
@@ -73,6 +139,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     private brandingService: BrandingService
   ) {
     this.loginedUserPrivilege = this.commonService.loginedUserInfo?.role || '';
+    this.mainItems = buildMainItems(this.loginedUserPrivilege);
   }
 
   ngOnInit(): void {
@@ -121,6 +188,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       });
 
     this.setCollapsed(this.session.sidebarCollapsed(), false);
+    this.loadUpcomingClassesOnce();
   }
 
   ngOnDestroy(): void {
@@ -137,6 +205,23 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       event.preventDefault();
       event.stopPropagation();
     }
+  }
+
+  toggleMore(): void {
+    this.moreOpen.update((open) => !open);
+    localStorage.setItem(MORE_STORAGE_KEY, this.moreOpen() ? 'open' : 'closed');
+  }
+
+  /** Fills the Live classes badge when no page has loaded the classes yet. */
+  private loadUpcomingClassesOnce(): void {
+    const userId = this.commonService.loginedUserInfo?.id;
+    if (!userId || this.upcomingClasses() !== null) {
+      return;
+    }
+    this.liveClassesFacade
+      .loadUpcoming(userId)
+      .pipe(take(1), catchError(() => of([])), takeUntil(this.destroy$))
+      .subscribe();
   }
 
   navigateToHome(): void {

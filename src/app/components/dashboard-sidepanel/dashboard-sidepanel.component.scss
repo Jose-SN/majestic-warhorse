@@ -16,8 +16,8 @@
 
   &.sidepanel--nav-disabled {
     header,
-    .left-navigation,
-    .sidebar-upgrade-pro,
+    .side-nav,
+    .upgrade-card,
     footer {
       pointer-events: none;
       user-select: none;
@@ -88,116 +88,12 @@
   }
 }
 
-.left-navigation {
-  flex-grow: 1;
-  min-height: 0;
-  overflow-y: auto;
-
-  ul li a {
-    @include typography.type-navigation;
-  }
-}
-
 .sidebar-bottom {
   flex-shrink: 0;
   margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.sidebar-upgrade-pro {
-  position: relative;
-  padding: 16px;
-  @include mixins.border-radius(12px);
-  overflow: hidden;
-  background: rgba(27, 27, 30, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  @include mixins.transition(box-shadow 0.3s ease, border-color 0.3s ease);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 107, 44, 0.3),
-      rgba(171, 0, 99, 0.1),
-      rgba(72, 0, 129, 0.3)
-    );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  &:hover {
-    box-shadow: 0 0 40px -10px rgba(255, 107, 44, 0.15);
-    border-color: rgba(255, 181, 154, 0.35);
-  }
-
-  &__content {
-    position: relative;
-    z-index: 1;
-  }
-
-  &__eyebrow {
-    margin: 0 0 4px;
-    @include typography.type-caption;
-    @include typography.type-weight-medium;
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--color-primary, #ff6b2c);
-  }
-
-  &__message {
-    margin: 0 0 16px;
-    @include typography.type-body-small;
-    @include typography.type-weight-semibold;
-    line-height: 1.35;
-    color: var(--mc-on-surface);
-  }
-
-  &__cta {
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 16px;
-    border: 0;
-    @include mixins.border-radius(var(--ds-radius-full, 999px));
-    background: var(--mc-brand-gradient);
-    color: #fff;
-    @include typography.type-button;
-    letter-spacing: normal;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    box-shadow: 0 0 16px color-mix(in srgb, var(--ds-primary) 35%, transparent);
-    @include mixins.transition(transform var(--ds-motion-fast) ease-out, box-shadow var(--ds-motion-fast) ease-out);
-
-    &:hover {
-      transform: scale(1.02);
-      box-shadow: var(--shadow-orange);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--ds-primary);
-      outline-offset: 2px;
-    }
-  }
-
-  &__cta-icon {
-    display: none;
-    font-family: 'Material Symbols Outlined';
-    font-size: 22px;
-    font-weight: normal;
-    line-height: 1;
-    letter-spacing: normal;
-  }
 }
 
 .sidenav-user {
@@ -484,94 +380,6 @@ header {
   }
 }
 
-ul {
-  @include mixins.common-margin;
-  list-style: none;
-
-  .disabled {
-    cursor: not-allowed;
-    pointer-events: none;
-    opacity: 0.45;
-  }
-
-  li {
-    @include typography.type-body-large;
-    position: relative;
-    margin-bottom: 4px;
-
-    figure {
-      width: 24px;
-      height: 24px;
-      margin-right: 0;
-      flex-shrink: 0;
-      @include mixins.flex(flex, column, center, center);
-    }
-
-    a {
-      min-height: 44px;
-      gap: var(--ds-space-3, 12px);
-      padding: 12px 16px;
-      color: var(--ds-text-muted, var(--mc-on-surface-variant));
-      @include typography.type-body-small;
-      @include mixins.flex(flex, null, null, center);
-      @include mixins.border-radius(var(--ds-radius-nav, 10px));
-      @include mixins.transition(background var(--ds-motion-fast, 150ms) ease-out, color var(--ds-motion-fast, 150ms) ease-out);
-      position: relative;
-      overflow: hidden;
-
-      svg path {
-        fill: currentColor;
-      }
-
-      &::before {
-        content: '';
-        @include dashboard-scale.dashboard-nav-active;
-        width: 100%;
-        height: 100%;
-        @include mixins.border-radius(var(--ds-radius-nav, 10px));
-        @include mixins.transition(opacity var(--ds-motion-fast, 150ms) ease-out);
-        position: absolute;
-        top: 0;
-        left: 0;
-        opacity: 0;
-        z-index: 0;
-      }
-
-      &:hover {
-        color: var(--ds-text, var(--white));
-        background: rgba(255, 255, 255, 0.05);
-
-        &::before {
-          opacity: 0;
-        }
-      }
-
-      &.active {
-        color: var(--ds-text, var(--white));
-
-        svg path {
-          fill: var(--ds-primary, var(--mc-primary));
-        }
-
-        &::before {
-          opacity: 1;
-        }
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--ds-primary);
-        outline-offset: 2px;
-      }
-    }
-
-    figure,
-    span {
-      position: relative;
-      z-index: 1;
-    }
-  }
-}
-
 footer {
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
   line-height: 1.4;
@@ -616,65 +424,6 @@ footer {
     margin-top: 0;
   }
 
-  .left-navigation ul li a {
-    justify-content: center;
-    gap: 0;
-    padding: 12px 8px;
-
-    > span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-  }
-
-  .sidebar-upgrade-pro {
-    padding: 0;
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-
-    &::before {
-      display: none;
-    }
-
-    &__content {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    &:hover {
-      box-shadow: none;
-      border-color: transparent;
-    }
-
-    &__eyebrow,
-    &__message,
-    &__cta-label {
-      display: none;
-    }
-
-    &__cta {
-      min-height: 40px;
-      width: 40px;
-      padding: 0;
-      margin: 0 auto;
-      border-radius: 999px;
-      gap: 0;
-    }
-
-    &__cta-icon {
-      display: block;
-    }
-  }
-
   .sidenav-user {
     &__meta,
     &__chevron {
@@ -698,46 +447,3 @@ footer {
     display: none;
   }
 }
-
-@media screen and (max-width: 768px) {
-  .sidebar-upgrade-pro {
-    padding: 14px;
-
-    &__message {
-      @include typography.type-metadata;
-      margin-bottom: 12px;
-    }
-  }
-
-  .left-navigation {
-    ul {
-      li {
-        @include typography.type-body;
-
-        a {
-          padding: 10px 15px;
-          @include mixins.border-radius(8px);
-
-          figure {
-            width: 20px;
-            height: 25px;
-          }
-        }
-
-        figure {
-          margin-right: 12px;
-        }
-      }
-    }
-  }
-
-  :host.sidepanel--collapsed .left-navigation ul li a {
-    padding: 10px 8px;
-
-    figure {
-      margin-right: 0;
-    }
-  }
-}
-
-

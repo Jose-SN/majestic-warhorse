@@ -1,0 +1,32 @@
+import { ILiveClass } from 'src/app/services/api-service/live-classes-api.service';
+import { LiveClassesActions } from './live-classes.actions';
+import { liveClassesReducer } from './live-classes.reducer';
+import { initialLiveClassesState } from './live-classes.state';
+
+describe('liveClassesReducer upcoming list', () => {
+  const classes = [{ id: 'a' }, { id: 'b' }] as unknown as ILiveClass[];
+
+  it('starts as never loaded', () => {
+    expect(initialLiveClassesState.upcoming).toBeNull();
+  });
+
+  it('keeps the loaded upcoming classes', () => {
+    const state = liveClassesReducer(
+      initialLiveClassesState,
+      LiveClassesActions.loadUpcomingSuccess({ classes })
+    );
+
+    expect(state.upcoming).toEqual(classes);
+    expect(state.busy).toBeFalse();
+  });
+
+  it('leaves the list alone on other successes', () => {
+    const loaded = liveClassesReducer(
+      initialLiveClassesState,
+      LiveClassesActions.loadUpcomingSuccess({ classes })
+    );
+    const state = liveClassesReducer(loaded, LiveClassesActions.loadManagedSuccess({ classes: [] }));
+
+    expect(state.upcoming).toEqual(classes);
+  });
+});

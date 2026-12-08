@@ -15,8 +15,12 @@ export const liveClassesReducer = createReducer(
     LiveClassesActions.leave,
     (state) => ({ ...state, busy: true, error: null })
   ),
+  on(LiveClassesActions.loadUpcomingSuccess, (state, { classes }) => ({
+    ...state,
+    busy: false,
+    upcoming: classes,
+  })),
   on(
-    LiveClassesActions.loadUpcomingSuccess,
     LiveClassesActions.loadByCourseSuccess,
     LiveClassesActions.loadManagedSuccess,
     LiveClassesActions.scheduleSuccess,

@@ -351,17 +351,10 @@ html[data-theme='light'] {
   }
 
   .activity-item,
-  .sidebar-upgrade-pro,
   .notification-holder__popup,
   .hologram-profile-btn,
   .course-glass-card__badge {
     background: var(--ds-background) !important;
-  }
-
-  .sidepanel--collapsed .sidebar-upgrade-pro {
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
   }
 
   /* Inputs / fields */
@@ -423,7 +416,6 @@ html[data-theme='light'] {
   .pricing-card__name,
   .pricing-card__amount,
   .pricing-trial__title,
-  .left-navigation a span,
   .dashboard-mobile-nav__item span {
     color: var(--ds-text, #0f172a) !important;
     -webkit-text-fill-color: unset;
@@ -431,7 +423,6 @@ html[data-theme='light'] {
 
   /* Sidepanel / nav — replace glass wash with solid light surfaces */
   .dashboard-left,
-  .left-navigation li a,
   .theme-holder__trigger,
   .notification-holder__trigger,
   .demo-mode-btn,
@@ -445,14 +436,11 @@ html[data-theme='light'] {
     border-color: var(--ds-border, #e2e8f0) !important;
   }
 
-  .left-navigation li a .material-symbols-outlined,
   .theme-holder__trigger .material-symbols-outlined,
   .theme-holder__option-icon {
     color: var(--ds-primary, #ff6b2c) !important;
   }
 
-  .left-navigation li a.active,
-  .left-navigation li a:hover,
   .theme-holder__option.is-active,
   .customize-app__preset--active,
   .role-btn.is-active,
@@ -544,15 +532,6 @@ html[data-theme='light'] {
   .approval-grid-page__stat p:first-child,
   .approval-grid-page__stat small {
     color: var(--ds-text-muted, #64748b) !important;
-  }
-
-  /* SVG paths that inherit fill from white */
-  .left-navigation a:not(.active) path {
-    fill: var(--ds-text-muted, #64748b);
-  }
-
-  .left-navigation a.active path {
-    fill: var(--ds-primary, #ff6b2c);
   }
 
   /* Soft borders that were white@10% (invisible on light) */
