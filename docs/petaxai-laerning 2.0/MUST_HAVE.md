@@ -68,12 +68,12 @@ PetaxAI Learning should provide a complete learning journey:
 - [x] Video player with playback speed controls.
 - [x] Resume from last watched position.
 - [x] Lesson notes and bookmarks.
-- [ ] Downloadable learning resources, subject to access permissions.
+- [x] Downloadable learning resources, subject to access permissions.
 - [x] Course announcements.
-- [ ] Learning calendar and upcoming classes.
+- [x] Learning calendar and upcoming classes.
 - [x] Learning history.
 - [x] Notifications and reminders.
-- [ ] Responsive experience for desktop, tablet and mobile.
+- [x] Responsive experience for desktop, tablet and mobile.
 - [x] Certificates after configured course completion requirements are met.
 
 **Acceptance considerations**
@@ -89,20 +89,20 @@ PetaxAI Learning should provide a complete learning journey:
 
 **Priority: P0 – Core LMS**
 
-- [ ] Multiple-choice questions.
-- [ ] True/false questions.
-- [ ] Multiple-answer questions.
-- [ ] Short-answer questions.
-- [ ] Descriptive assignments.
-- [ ] Timed assessments.
-- [ ] Reusable question banks.
-- [ ] Randomised questions and answer order where appropriate.
-- [ ] Automatic grading for supported question types.
-- [ ] Manual grading for assignments and descriptive responses.
-- [ ] Assessment history and attempt tracking.
-- [ ] Instant feedback and answer explanations.
-- [ ] Configurable pass marks and retake limits.
-- [ ] Assessment and performance reports.
+- [x] Multiple-choice questions.
+- [x] True/false questions.
+- [x] Multiple-answer questions.
+- [x] Short-answer questions.
+- [x] Descriptive assignments.
+- [x] Timed assessments.
+- [x] Reusable question banks.
+- [x] Randomised questions and answer order where appropriate.
+- [x] Automatic grading for supported question types.
+- [x] Manual grading for assignments and descriptive responses.
+- [x] Assessment history and attempt tracking.
+- [x] Instant feedback and answer explanations.
+- [x] Configurable pass marks and retake limits.
+- [x] Assessment and performance reports.
 
 **Acceptance considerations**
 
@@ -120,18 +120,18 @@ PetaxAI Learning should provide a complete learning journey:
 
 Target classroom size: approximately **30–100 participants per class**.
 
-- [ ] Schedule live classes.
-- [ ] Support instructor and student roles.
-- [ ] Embed a virtual classroom in the application.
-- [ ] Support screen sharing.
-- [ ] Provide microphone and camera controls.
-- [ ] Provide student chat.
-- [ ] Support raise-hand functionality.
+- [x] Schedule live classes.
+- [x] Support instructor and student roles.
+- [x] Embed a virtual classroom in the application.
+- [x] Support screen sharing.
+- [x] Provide microphone and camera controls.
+- [x] Provide student chat.
+- [x] Support raise-hand functionality.
 - [ ] Allow instructors to control who can speak or share.
 - [ ] Support live polls and questions.
-- [ ] Track attendance and session duration.
+- [x] Track attendance and session duration.
 - [ ] Support class recordings, subject to consent and retention rules.
-- [ ] Provide class announcements.
+- [x] Provide class announcements.
 - [ ] Make post-class resources and materials available.
 
 **Acceptance considerations**

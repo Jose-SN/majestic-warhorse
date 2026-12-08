@@ -62,27 +62,31 @@ could not be confirmed from inspection alone.
 | Configurable pass marks and retake limits | Done | `pass_mark_percent`, `max_attempts` (backend-enforced) |
 | Assessment and performance reports | Done | `GET /assessments/:id/report` + builder report row |
 
-## 5. Live classes and communication (P1) — Phase 5a shipped
+## 5. Live classes and communication (P1) — Phase 5a shipped; LiveKit 5b scaffold in
 
-Built link-based and demo-first (Jitsi), behind a provider adapter. A real WebRTC
-provider (Daily/LiveKit/100ms/Zoom SDK) implements `LiveClassProvider` later for
-native in-app controls, without touching scheduling/auth/attendance/calendar.
+Built behind a `LiveClassProvider` adapter. Two providers exist: `demo` (Jitsi,
+link-based, the default) and `livekit` (WebRTC, token-based). LiveKit mints a
+per-participant access token at join (host gets `roomAdmin`) and renders in an
+in-app classroom (`/live-class/:id`) with mic/camera/screen-share and leave.
+Scheduling, join authorization, attendance and the calendar are provider-agnostic
+and unchanged.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Schedule live classes | Done | `live-class` feature; instructor panel in course-details |
-| Instructor and student roles | Done | manage = staff/creator; join = staff/creator/enrolled |
-| Embed a virtual classroom | Done (demo) | Jitsi room opened on join; swap provider for embedded SDK |
-| Track attendance and session duration | Done | `live_class_attendance` interval rows; summary endpoint |
+| Instructor and student roles | Done | manage = staff/creator; join = staff/creator/enrolled; LiveKit host = `roomAdmin` in the token |
+| Embed a virtual classroom | Done | Jitsi room on join (demo); in-app LiveKit classroom scaffold (`live-classroom` page) |
+| Screen share / mic-cam / chat / raise-hand | Done (provider) | Jitsi delivers all today; the LiveKit classroom has mic/camera/screen-share controls |
+| Track attendance and session duration | Done | `live_class_attendance` interval rows; summary endpoint; leave closes the interval |
 | Class announcements | Done | reuses `announcement` + scheduling notification |
 | Post-class resources and materials | Partial | reuses `file` attachments on the course; per-class linkage TBD |
-| Screen share / mic-cam / chat / raise-hand | Provider (demo) | delivered by Jitsi today; native UI is Phase 5b |
-| Speaker control, live polls | Missing | Phase 5b (needs embedded provider) |
-| Class recordings (consent/retention) | Missing | `recording_url` field exists; Phase 5b |
+| Instructor speaker/share control | Missing | LiveKit host holds `roomAdmin`, but no mute/remove UI yet (5b) |
+| Live polls and questions | Missing | 5b |
+| Class recordings (consent/retention) | Missing | `recording_url` field exists; 5b (needs LiveKit egress + consent/retention) |
 
 Acceptance: students join only sessions they're authorised to attend (enforced).
-Native default permissions, server+provider-enforced host control, webhook-driven
-attendance, and recording consent/retention are Phase 5b with a real provider.
+Remaining for 5b with LiveKit: host moderation UI, webhook-driven attendance
+(idempotent), recording consent/retention, and a target-load / browser test pass.
 
 ## 6. Instructor and administrator management (P0)
 
@@ -147,5 +151,6 @@ IAM backend. When picked up, scope it in stages (enforce ownership on
 grade-changing and content-mutating endpoints first, behind the existing token)
 rather than a blanket rollout, to avoid locking users out.
 
-Blocked for now: **learning calendar and upcoming classes (§3)** depends on live
-classes (§5, P1), which are not built.
+Shipped since: **live classes §5 Phase 5a** (scheduling, join authorization,
+attendance, calendar) and a **LiveKit 5b scaffold** (provider + token mint +
+in-app classroom); the §3 learning calendar it had blocked is live.
