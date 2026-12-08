@@ -117,7 +117,7 @@ webhook-driven attendance, and a target-load / browser test pass.
 | Audit logs for admin actions | Done | `audit` feature |
 | GDPR personal-data handling (export/delete) | Done | `privacy` feature (`/privacy/export`, `/privacy/delete`) + Settings → Privacy; identity stays in IAM |
 | Error monitoring and logging | Partial | server logging present; no external error monitor wired |
-| Automated tests for critical permissions/workflows | Partial | grading (score/pass, no key leak, attempt limits, cross-user), reporting weighting, and privacy export/erase covered by Vitest; enrolment and prerequisite gating still uncovered |
+| Automated tests for critical permissions/workflows | Partial | grading (score/pass, no key leak, attempt limits, cross-user), reporting weighting, privacy export/erase, and enrolment (individual + bulk + prerequisite gating) covered by Vitest; certificate eligibility and notification fan-out still uncovered |
 
 ## First-milestone gate (MUST_HAVE §13)
 
@@ -131,10 +131,10 @@ viewing or result changes) is the remaining gate and is the deferred auth work.
 
 Ordered by value against the milestone, each safe and bounded:
 
-1. **Extend test coverage (§8).** Vitest now covers grading, reporting and
-   privacy. Still uncovered: enrolment + prerequisite gating, certificate
-   eligibility, and the notification fan-out. Adding these completes the §13
-   "appropriate tests" gate.
+1. **Extend test coverage (§8).** Vitest now covers grading, reporting,
+   privacy, and enrolment (individual + bulk + prerequisite gating). Still
+   uncovered: certificate eligibility and the notification fan-out. Adding
+   these completes the §13 "appropriate tests" gate.
 
 2. **API input validation at boundaries (§8).** Partial today: `helmet` and rate
    limiting are global, but per-route body/param validation is uneven. Add
