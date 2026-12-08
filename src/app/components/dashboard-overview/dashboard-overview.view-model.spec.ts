@@ -3,10 +3,19 @@ import { ICourseStatus } from 'src/app/pages/course-details/model/course-status'
 import { IAiLearnerInsights } from 'src/app/services/api-service/ai-learning-api.service';
 import { ILiveClass } from 'src/app/services/api-service/live-classes-api.service';
 import {
+  ILearningAssessmentAttempt,
+  ILearningCourseProgress,
+  ILearningHistory,
+} from 'src/app/services/api-service/learning-history-api.service';
+import {
   DashboardCourseCard,
   buildCourseActivity,
   buildDailyGoals,
   buildInsightSummary,
+  buildLearnerStatTiles,
+  buildTopicsToPractice,
+  buildWeeklyProgress,
+  formatActivityTime,
   buildLearnerMetrics,
   buildPlan,
   buildRecommendations,
@@ -284,5 +293,193 @@ describe('dashboard overview view model', () => {
     expect(formatStartsIn('2026-12-08T12:15:00Z', now)).toBe('in 2h 15m');
     expect(formatStartsIn('2026-12-10T10:00:00Z', now)).toBe('in 2 days');
     expect(formatStartsIn('2026-12-08T09:00:00Z', now)).toBe('Starting now');
+  });
+});
+
+describe('dashboard redesign builders', () => {
+  /** Tuesday 8 Dec 2026, 09:00 local. */
+  const now = new Date(2026, 11, 8, 9, 0).getTime();
+  const daysAgo = (days: number) => new Date(now - days * 86_400_000).toISOString();
+
+  function history(overrides: Partial<ILearningHistory> = {}): ILearningHistory {
+    return {
+      courses: [],
+      assessments: [],
+      certificates: [],
+      timeline: [],
+      stats: {
+        coursesEnrolled: 0,
+        coursesCompleted: 0,
+        assessmentsTaken: 0,
+        assessmentsPassed: 0,
+        averageScorePercent: 0,
+        certificatesEarned: 0,
+      },
+      ...overrides,
+    };
+  }
+
+  function enrolledCourse(id: string, enrolledAt?: string): ILearningCourseProgress {
+    return { courseId: id, courseTitle: id, enrolledAt, totalLessons: 4, completedLessons: 0, completionPercent: 0, completed: false };
+  }
+
+  function attempt(id: string, scorePercent: number | null, submittedAt: string | null): ILearningAssessmentAttempt {
+    return { attemptId: id, assessmentTitle: id, courseId: null, courseTitle: null, status: 'submitted', scorePercent, passed: null, submittedAt };
+  }
+
+  describe('buildLearnerStatTiles', () => {
+    const tile = (tiles: ReturnType<typeof buildLearnerStatTiles>, id: string) => tiles.find((t) => t.id === id)!;
+
+    it('returns the four tiles in mockup order', () => {
+      expect(buildLearnerStatTiles(history(), now).map((t) => t.id)).toEqual(['enrolled', 'hours', 'score', 'streak']);
+    });
+
+    it('counts enrolments this calendar month', () => {
+      const tiles = buildLearnerStatTiles(
+        history({ courses: [enrolledCourse('a', daysAgo(2)), enrolledCourse('b', daysAgo(6)), enrolledCourse('c', daysAgo(20))] }),
+        now
+      );
+      expect(tile(tiles, 'enrolled').value).toBe('3');
+      expect(tile(tiles, 'enrolled').delta).toEqual({ text: '+2 this month', positive: true });
+    });
+
+    it('omits the enrolment delta when nothing was enrolled this month or dates are bad', () => {
+      const tiles = buildLearnerStatTiles(
+        history({ courses: [enrolledCourse('a', daysAgo(20)), enrolledCourse('b', 'not-a-date'), enrolledCourse('c')] }),
+        now
+      );
+      expect(tile(tiles, 'enrolled').delta).toBeNull();
+    });
+
+    it('marks learning hours and day streak as not tracked', () => {
+      const tiles = buildLearnerStatTiles(history(), now);
+      expect(tile(tiles, 'hours').value).toBeNull();
+      expect(tile(tiles, 'streak').value).toBeNull();
+    });
+
+    it('shows the rounded average score and its change against the previous 30 days', () => {
+      const tiles = buildLearnerStatTiles(
+        history({
+          stats: { ...history().stats, averageScorePercent: 81.6 },
+          assessments: [
+            attempt('a', 78, daysAgo(5)),
+            attempt('b', 82, daysAgo(10)),
+            attempt('c', 75, daysAgo(40)),
+            attempt('d', null, daysAgo(3)),
+            attempt('e', 10, 'bad-date'),
+          ],
+        }),
+        now
+      );
+      expect(tile(tiles, 'score').value).toBe('82%');
+      expect(tile(tiles, 'score').delta).toEqual({ text: '+5%', positive: true });
+    });
+
+    it('reports a drop as a negative delta', () => {
+      const tiles = buildLearnerStatTiles(
+        history({ assessments: [attempt('a', 60, daysAgo(5)), attempt('b', 70, daysAgo(45))] }),
+        now
+      );
+      expect(tile(tiles, 'score').delta).toEqual({ text: '-10%', positive: false });
+    });
+
+    it('omits the score delta unless both windows have attempts', () => {
+      const tiles = buildLearnerStatTiles(history({ assessments: [attempt('a', 78, daysAgo(5))] }), now);
+      expect(tile(tiles, 'score').delta).toBeNull();
+    });
+
+    it('handles a missing history', () => {
+      const tiles = buildLearnerStatTiles(null, now);
+      expect(tile(tiles, 'enrolled').value).toBe('0');
+      expect(tile(tiles, 'score').value).toBe('0%');
+      expect(tiles.every((t) => t.delta === null)).toBeTrue();
+    });
+  });
+
+  describe('buildWeeklyProgress', () => {
+    const course = {
+      id: 'course-1',
+      chapterDetails: [
+        chapter('ch1', 'One', 1, ['f1']),
+        chapter('ch2', 'Two', 2, ['f2']),
+        chapter('ch3', 'Three', 3, ['f3']),
+        chapter('ch4', 'Four', 4, ['f4']),
+      ],
+    } as unknown as ICourseList;
+    const at = (fileId: string, percentage: number, when?: Date): ICourseStatus => ({
+      ...done(fileId),
+      percentage,
+      modification_date: when?.toISOString(),
+    });
+
+    it('returns seven days ending today', () => {
+      expect(buildWeeklyProgress([], [course], now).map((p) => p.dayLabel)).toEqual([
+        'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue',
+      ]);
+    });
+
+    it('accumulates completed lessons by the day they were finished', () => {
+      const statuses = [
+        at('f1', 100, new Date(2026, 11, 3, 10)),
+        at('f2', 100, new Date(2026, 11, 8, 8)),
+        at('f3', 60, new Date(2026, 11, 4, 10)),
+        at('f4', 100),
+      ];
+      expect(buildWeeklyProgress(statuses, [course], now).map((p) => p.percent)).toEqual([0, 25, 25, 25, 25, 25, 50]);
+    });
+
+    it('returns zeros when there are no lessons', () => {
+      expect(buildWeeklyProgress([], [], now).map((p) => p.percent)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    });
+  });
+
+  describe('buildTopicsToPractice', () => {
+    const assessment = (id: string, latestPercent: number | null) => ({
+      assessmentId: id,
+      title: `Topic ${id}`,
+      passMarkPercent: 70,
+      attempts: latestPercent == null ? 0 : 1,
+      bestPercent: latestPercent,
+      latestPercent,
+      passed: (latestPercent ?? 0) >= 70,
+    });
+
+    it('lists the three weakest attempted assessments with cycling colours', () => {
+      const topics = buildTopicsToPractice(
+        insights({
+          assessments: [assessment('a', 55), assessment('b', 40), assessment('c', null), assessment('d', 90), assessment('e', 70)],
+        })
+      );
+      expect(topics).toEqual([
+        { id: 'b', label: 'Topic b', percent: 40, color: 'violet' },
+        { id: 'a', label: 'Topic a', percent: 55, color: 'blue' },
+        { id: 'e', label: 'Topic e', percent: 70, color: 'green' },
+      ]);
+    });
+
+    it('returns nothing without insights', () => {
+      expect(buildTopicsToPractice(null)).toEqual([]);
+    });
+  });
+
+  describe('formatActivityTime', () => {
+    const local = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
+
+    it('labels today with a time range', () => {
+      expect(formatActivityTime(local(8, 19), local(8, 20), now)).toBe('Today • 7:00 PM – 8:00 PM');
+    });
+
+    it('labels tomorrow without an end time', () => {
+      expect(formatActivityTime(local(9, 10), null, now)).toBe('Tomorrow • 10:00 AM');
+    });
+
+    it('uses weekday and date further out', () => {
+      expect(formatActivityTime(local(12, 10), null, now)).toBe('Sat, Dec 12 • 10:00 AM');
+    });
+
+    it('returns an empty string for missing or bad dates', () => {
+      expect(formatActivityTime(null, null, now)).toBe('');
+      expect(formatActivityTime('nope', null, now)).toBe('');
+    });
   });
 });
