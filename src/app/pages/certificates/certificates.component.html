@@ -1,0 +1,59 @@
+<section class="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 text-content md:p-6">
+  <header class="flex flex-col gap-1">
+    <h1 class="m-0 text-ui-lg font-semibold">Certificates</h1>
+    <p class="m-0 text-ui-base text-content-muted">
+      @if (isOrganization) {
+        Learners earn certificates when they meet a course's completion rules.
+      } @else {
+        Certificates you have earned by completing courses.
+      }
+    </p>
+  </header>
+
+  @if (isOrganization) {
+    <div class="ds-card flex flex-col gap-3 p-4">
+      <p class="m-0 text-ui-base">
+        Set the certificate title, signatory and footer for your organization in settings.
+      </p>
+      <a class="ds-btn-primary self-start" [routerLink]="routes.customizeApp">Edit certificate template</a>
+    </div>
+  } @else if (loading() && !count()) {
+    <p class="m-0 text-ui-base text-content-muted" role="status">Loading certificates…</p>
+  } @else if (error()) {
+    <p class="m-0 text-ui-base text-[var(--ds-error)]" role="alert">{{ error() }}</p>
+  } @else if (!count()) {
+    <div class="ds-card flex flex-col gap-3 p-4">
+      <p class="m-0 text-ui-base">You haven't earned a certificate yet.</p>
+      <p class="m-0 text-ui-sm text-content-muted">
+        Finish a course's lessons (and its assessment, if required), then claim the certificate from the course page.
+      </p>
+      <a class="ds-btn-secondary self-start" [routerLink]="routes.courses">Go to my courses</a>
+    </div>
+  } @else {
+    <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2">
+      @for (cert of certificates(); track cert.id) {
+        <li class="ds-card flex flex-col gap-2 p-4">
+          <h2 class="m-0 text-ui-md font-semibold">
+            <a class="text-content" [routerLink]="routes.courseDetailsFor(cert.courseId)">
+              {{ cert.courseTitle || 'Course' }}
+            </a>
+          </h2>
+          <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-ui-sm">
+            <dt class="text-content-muted">Issued</dt>
+            <dd class="m-0">{{ cert.issuedAt ? (cert.issuedAt | date: 'mediumDate') : '—' }}</dd>
+            <dt class="text-content-muted">Serial</dt>
+            <dd class="m-0 font-mono">{{ cert.serial }}</dd>
+          </dl>
+          <button
+            type="button"
+            class="ds-btn-primary self-start"
+            [attr.aria-label]="'Print or download certificate for ' + (cert.courseTitle || 'this course')"
+            (click)="print(cert)"
+          >
+            Print / save as PDF
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

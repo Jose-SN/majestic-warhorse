@@ -270,43 +270,78 @@ Partial or still to do:
 
 ### Student application
 
-- [ ] Home dashboard
-- [ ] My courses
-- [ ] Course details
-- [ ] Lesson workspace
-- [ ] Live classroom
-- [ ] Assessments
+- [x] Home dashboard
+- [x] My courses
+- [x] Course details
+- [x] Lesson workspace
+- [x] Live classroom
+- [x] Assessments
 - [x] AI study assistant
 - [x] Learning insights
-- [ ] Certificates
-- [ ] Profile and settings
+- [x] Certificates
+- [x] Profile and settings
 
 ### Instructor application
 
-- [ ] Instructor dashboard
-- [ ] My courses
-- [ ] Course and lesson editor
-- [ ] Live classroom
-- [ ] Assessment builder
-- [ ] Assignments and grading
-- [ ] Student insights
-- [ ] Attendance
-- [ ] Profile and settings
+- [x] Instructor dashboard
+- [x] My courses
+- [x] Course and lesson editor
+- [x] Live classroom
+- [x] Assessment builder
+- [x] Assignments and grading
+- [x] Student insights
+- [x] Attendance
+- [x] Profile and settings
 
 ### Administrator application
 
-- [ ] Admin dashboard
-- [ ] Course management
-- [ ] User management
-- [ ] Instructor management
-- [ ] Live class management
-- [ ] Assessment management
-- [ ] Reports and analytics
-- [ ] Certificates and categories
-- [ ] Roles and permissions
-- [ ] Platform settings
+- [x] Admin dashboard
+- [x] Course management
+- [x] User management
+- [x] Instructor management
+- [x] Live class management
+- [x] Assessment management
+- [x] Reports and analytics
+- [x] Certificates and categories
+- [ ] Roles and permissions *(partial — see status)*
+- [x] Platform settings
 
 These are logical areas, not necessarily separate applications. Reuse components and route structures where appropriate.
+
+**Implementation status (2026-12-08)**
+
+The three applications share one Angular shell (`DashboardComponent`). The sidenav shows each page according to the user's role; the server enforces every permission.
+
+| Page | Where it lives |
+| ---- | -------------- |
+| Home / instructor / admin dashboard | `/dashboard` (role-aware overview) |
+| My courses, course management | `/courses`, `/course-overview` |
+| Course details, lesson workspace | `/course-details/:id`, Course tab (player, chapters, notes, discussions, announcements) |
+| Course and lesson editor | `/course-upload` |
+| Live classroom | `/live-class/:id` |
+| Live classes, live class management, attendance | **New** `/live-classes` |
+| Assessments (student) | Assessment tab on the course page |
+| Assessment builder | Quizzes and Questionnaire tabs on the course page |
+| Assignments and grading | Answers tab on the course page |
+| Assessment management | **New** `/assessments` (org admins and instructors) |
+| AI study assistant | `/ai-mode` and the course AI tab |
+| Learning insights, student insights | `/learning-history`, `/learning-calendar`, `/reports` |
+| Certificates | **New** `/certificates`; course-page certificate card |
+| Certificates and categories (admin) | `/settings/customize` (certificate template, category manager) |
+| User and instructor management | `/people/teachers`, `/people/students` |
+| Profile, settings and platform settings | `/settings`, `/settings/account`, `/settings/customize` |
+
+New in this pass:
+
+- **`/live-classes`** is also the link in scheduling notifications, which previously went to a missing page. Learners see their upcoming and live classes with a Join button. Org admins and instructors see every class they manage (upcoming, past or all), and can start, end or cancel a class or open its per-learner attendance (sessions, minutes, first join). Scheduling stays in the course's Live classes section.
+  - Backend: new `GET /live-classes/managed`. Org admins see the whole organization; instructors see classes they created or that belong to their courses. `GET /live-classes/:id/attendance` is now managers-only; before this, any signed-in user could read it.
+- **`/assessments`** lists every assessment in scope with its status, question count, graded attempts, average score and pass rate. It has search and status filters, and links to the course's Quizzes tab (edit) and Answers tab (grade) through `?tab=`.
+  - Backend: new `GET /reports/assessments`. Report scope now always comes from the JWT (org admins see their organization, instructors see their own courses). The old `organization_id` / `created_by` query parameters are ignored, which closes a hole where an org admin could request another organization's report.
+- **`/certificates`** lists the learner's certificates with the course name, issue date and serial, plus print or save as PDF. The print layout is shared with the course page. Certificate responses now include `course_title`, and the client accepts snake_case fields, which fixes the issue date that was always blank.
+
+Partial:
+
+- **Roles and permissions:** roles are assigned during approval and invitation (People). Settings → Customize shows a read-only roles catalogue. There is no screen to change an existing user's role or edit what a role may do. That changes authorization behaviour, so it needs a product decision first (who may promote whom, and whether org admins can define custom roles).
 
 ---
 

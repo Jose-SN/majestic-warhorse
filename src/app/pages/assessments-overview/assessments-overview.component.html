@@ -1,0 +1,117 @@
+<section class="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 text-content md:p-6">
+  <header class="flex flex-col gap-1">
+    <h1 class="m-0 text-ui-lg font-semibold">Assessments</h1>
+    <p class="m-0 text-ui-base text-content-muted">
+      Every quiz and exam across your courses. Open a course to build questions or grade submissions.
+    </p>
+  </header>
+
+  @if (loading() && !rows()) {
+    <p class="m-0 text-ui-base text-content-muted" role="status">Loading assessments…</p>
+  } @else if (error()) {
+    <p class="m-0 text-ui-base text-[var(--ds-error)]" role="alert">{{ error() }}</p>
+  } @else if (rows(); as all) {
+    <dl class="m-0 grid grid-cols-3 gap-3">
+      <div class="ds-card flex flex-col p-4">
+        <dt class="order-2 text-ui-sm text-content-muted">Assessments</dt>
+        <dd class="m-0 text-ui-lg font-semibold">{{ totals().total }}</dd>
+      </div>
+      <div class="ds-card flex flex-col p-4">
+        <dt class="order-2 text-ui-sm text-content-muted">Published</dt>
+        <dd class="m-0 text-ui-lg font-semibold">{{ totals().published }}</dd>
+      </div>
+      <div class="ds-card flex flex-col p-4">
+        <dt class="order-2 text-ui-sm text-content-muted">Graded attempts</dt>
+        <dd class="m-0 text-ui-lg font-semibold">{{ totals().attempts }}</dd>
+      </div>
+    </dl>
+
+    @if (!all.length) {
+      <div class="ds-card flex flex-col gap-3 p-4">
+        <p class="m-0 text-ui-base">No assessments yet.</p>
+        <p class="m-0 text-ui-sm text-content-muted">Create one from a course's Quizzes tab.</p>
+      </div>
+    } @else {
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="flex flex-col gap-1 text-ui-sm">
+          Search
+          <input
+            type="search"
+            class="rounded-card border border-border bg-surface px-3 py-2 text-ui-base text-content"
+            placeholder="Assessment or course"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-ui-sm">
+          Status
+          <select
+            class="rounded-card border border-border bg-surface px-3 py-2 text-ui-base text-content"
+            [value]="statusFilter()"
+            (change)="setStatusFilter($any($event.target).value)"
+          >
+            <option value="all">All</option>
+            <option value="published">Published</option>
+            <option value="draft">Not published</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="overflow-x-auto rounded-card border border-border">
+        <table class="w-full border-collapse text-ui-sm">
+          <caption class="sr-only">Assessments across your courses</caption>
+          <thead>
+            <tr class="border-b border-border bg-surface-alt text-left">
+              <th scope="col" class="px-3 py-2">Assessment</th>
+              <th scope="col" class="px-3 py-2">Course</th>
+              <th scope="col" class="px-3 py-2">Status</th>
+              <th scope="col" class="px-3 py-2 text-right">Questions</th>
+              <th scope="col" class="px-3 py-2 text-right">Attempts</th>
+              <th scope="col" class="px-3 py-2 text-right">Avg score</th>
+              <th scope="col" class="px-3 py-2 text-right">Pass rate</th>
+              <th scope="col" class="px-3 py-2"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filtered(); track row.assessmentId) {
+              <tr class="border-b border-border">
+                <td class="px-3 py-2 font-semibold">{{ row.title }}</td>
+                <td class="px-3 py-2">{{ row.courseTitle || 'Untitled course' }}</td>
+                <td class="px-3 py-2">
+                  <span class="rounded-full border border-border px-2 py-0.5 text-ui-2xs">
+                    {{ row.status === 'published' ? 'Published' : 'Not published' }}
+                  </span>
+                </td>
+                <td class="px-3 py-2 text-right">{{ row.questionCount }}</td>
+                <td class="px-3 py-2 text-right">{{ row.gradedAttempts }}</td>
+                <td class="px-3 py-2 text-right">
+                  @if (row.gradedAttempts > 0) { {{ row.avgScorePercent }}% } @else { — }
+                </td>
+                <td class="px-3 py-2 text-right">
+                  @if (row.gradedAttempts > 0) { {{ row.passRatePercent }}% } @else { — }
+                </td>
+                <td class="whitespace-nowrap px-3 py-2">
+                  <a
+                    class="mr-3"
+                    [routerLink]="courseLink(row.courseId)"
+                    [queryParams]="{ tab: 'quizzes' }"
+                    [attr.aria-label]="'Edit ' + row.title"
+                  >Edit</a>
+                  <a
+                    [routerLink]="courseLink(row.courseId)"
+                    [queryParams]="{ tab: 'answers' }"
+                    [attr.aria-label]="'Grade submissions for ' + (row.courseTitle || 'this course')"
+                  >Grade</a>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="px-3 py-4 text-center text-content-muted">No assessments match these filters.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

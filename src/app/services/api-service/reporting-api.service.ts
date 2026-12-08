@@ -33,6 +33,19 @@ export interface ICourseReport {
   courses: IReportCourseRow[];
 }
 
+export interface IReportAssessmentRow {
+  assessmentId: string;
+  title: string;
+  status: string;
+  courseId: string;
+  courseTitle: string | null;
+  questionCount: number;
+  gradedAttempts: number;
+  avgScorePercent: number;
+  passRatePercent: number;
+  createdAt: string;
+}
+
 interface IReportResponse<T> {
   success: boolean;
   data: T;
@@ -61,6 +74,16 @@ export class ReportingApiService {
       .get<IReportResponse<ICourseReport>>(`${this.apiUrl}reports/courses${qs ? `?${qs}` : ''}`)
       .pipe(
         map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  /** Every assessment in the caller's scope (org admin: their org; instructor: own courses). */
+  getAssessmentReport(): Observable<IReportAssessmentRow[]> {
+    return this.http
+      .get<IReportResponse<IReportAssessmentRow[]>>(`${this.apiUrl}reports/assessments`)
+      .pipe(
+        map((res) => res.data ?? []),
         catchError(this.commonService.handleError)
       );
   }

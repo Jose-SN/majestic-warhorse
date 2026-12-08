@@ -10,6 +10,31 @@ export interface ICertificate {
   courseId: string;
   serial: string;
   issuedAt?: string;
+  /** Present on the learner's list (`getMine`). */
+  courseTitle?: string | null;
+}
+
+/** The API returns snake_case certificate rows; accept either casing. */
+function toCertificate(raw: Record<string, unknown> | null | undefined): ICertificate | null {
+  if (!raw) {
+    return null;
+  }
+  const str = (...keys: string[]): string | undefined => {
+    for (const key of keys) {
+      if (typeof raw[key] === 'string') {
+        return raw[key] as string;
+      }
+    }
+    return undefined;
+  };
+  return {
+    id: str('id') ?? '',
+    userId: str('userId', 'user_id') ?? '',
+    courseId: str('courseId', 'course_id') ?? '',
+    serial: str('serial') ?? '',
+    issuedAt: str('issuedAt', 'issued_at'),
+    courseTitle: str('courseTitle', 'course_title') ?? null,
+  };
 }
 
 export interface ICertificateTemplate {
@@ -52,9 +77,9 @@ export class CertificatesApiService {
 
   getMine(userId: string): Observable<ICertificate[]> {
     return this.http
-      .get<ICertResponse<ICertificate[]>>(`${this.apiUrl}certificates/mine?user_id=${userId}`)
+      .get<ICertResponse<Record<string, unknown>[]>>(`${this.apiUrl}certificates/mine?user_id=${userId}`)
       .pipe(
-        map((res) => res.data ?? []),
+        map((res) => (res.data ?? []).map(toCertificate).filter((c): c is ICertificate => c !== null)),
         catchError(this.commonService.handleError)
       );
   }
@@ -65,7 +90,10 @@ export class CertificatesApiService {
         `${this.apiUrl}certificates/check?user_id=${userId}&course_id=${courseId}`
       )
       .pipe(
-        map((res) => res.data),
+        map((res) => ({
+          ...res.data,
+          certificate: toCertificate(res.data?.certificate as unknown as Record<string, unknown>),
+        })),
         catchError(this.commonService.handleError)
       );
   }
@@ -90,12 +118,12 @@ export class CertificatesApiService {
 
   issue(userId: string, courseId: string): Observable<ICertificate> {
     return this.http
-      .post<ICertResponse<ICertificate>>(`${this.apiUrl}certificates/issue`, {
+      .post<ICertResponse<Record<string, unknown>>>(`${this.apiUrl}certificates/issue`, {
         user_id: userId,
         course_id: courseId,
       })
       .pipe(
-        map((res) => res.data),
+        map((res) => toCertificate(res.data) as ICertificate),
         catchError(this.commonService.handleError)
       );
   }

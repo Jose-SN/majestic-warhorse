@@ -23,4 +23,18 @@ export class ReportingEffects {
       )
     )
   );
+
+  loadAssessments$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ReportingActions.loadAssessments),
+      switchMap(() =>
+        this.api.getAssessmentReport().pipe(
+          map((assessments) => ReportingActions.loadAssessmentsSuccess({ assessments })),
+          catchError((error) =>
+            of(ReportingActions.loadAssessmentsFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
 }

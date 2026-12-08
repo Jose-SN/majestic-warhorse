@@ -39,6 +39,20 @@ export interface ILiveClass {
   grant?: IJoinGrant;
 }
 
+/** A class in the instructor/org-wide list (`GET live-classes/managed`). */
+export interface IManagedLiveClass extends ILiveClass {
+  courseTitle?: string | null;
+}
+
+/** Per-learner attendance for one class (managers only). */
+export interface ILiveClassAttendance {
+  userId: string;
+  sessions: number;
+  totalSeconds: number;
+  firstJoinedAt: string;
+  lastLeftAt: string | null;
+}
+
 export interface ILiveClassInput {
   courseId: string;
   title: string;
@@ -136,6 +150,26 @@ export class LiveClassesApiService {
   getByCourse(courseId: string): Observable<ILiveClass[]> {
     return this.http
       .get<ILiveClassResponse<ILiveClass[]>>(`${this.apiUrl}live-classes/course/${courseId}`)
+      .pipe(
+        map((res) => res.data ?? []),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  /** Every class the caller manages (org admin: the org; instructor: own classes/courses). */
+  getManaged(): Observable<IManagedLiveClass[]> {
+    return this.http
+      .get<ILiveClassResponse<IManagedLiveClass[]>>(`${this.apiUrl}live-classes/managed`)
+      .pipe(
+        map((res) => res.data ?? []),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  /** Per-learner attendance summary for a class (managers only). */
+  getAttendance(id: string): Observable<ILiveClassAttendance[]> {
+    return this.http
+      .get<ILiveClassResponse<ILiveClassAttendance[]>>(`${this.apiUrl}live-classes/${id}/attendance`)
       .pipe(
         map((res) => res.data ?? []),
         catchError(this.commonService.handleError)

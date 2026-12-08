@@ -118,7 +118,17 @@ webhook-driven attendance, and a target-load / browser test pass.
 | Recording consent, retention, deletion | Done | consent required to start; hourly retention sweep deletes expired recordings and audits it |
 | Backups and recovery | Partial | runbook in backend `docs/OPERATIONS.md`; first restore drill not yet run; R2 not versioned |
 | Error monitoring and logging | Done | structured JSON logs with redaction, `x-request-id`, 5xx / slow-request events; Angular `GlobalErrorHandler`. No third-party tracker by decision |
-| Automated tests for critical permissions/workflows | Done | grading, reporting, privacy (service + JWT subject binding), enrolment, certificates, notifications, AI learning access, auth gate allowlist, file range / SSRF checks, retention sweep — 160 Vitest specs |
+| Automated tests for critical permissions/workflows | Done | grading, reporting (incl. JWT-derived scope), privacy (service + JWT subject binding), enrolment, certificates, notifications, AI learning access, live-class managed list + attendance access, auth gate allowlist, file range / SSRF checks, retention sweep — 169 Vitest specs |
+
+## 9. Recommended application pages
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Student, instructor and admin pages | Done | One role-aware shell; page-to-route map in `MUST_HAVE.md` §9 |
+| Live classes hub, live class management, attendance | Done | New `/live-classes` (learner: upcoming + join; staff: managed list, start / end / cancel, per-class attendance). Backend `GET /live-classes/managed`; attendance now managers-only |
+| Assessment management | Done | New `/assessments` (org admins and instructors) backed by `GET /reports/assessments`; links into the course Quizzes / Answers tabs via `?tab=` |
+| Certificates (learner) | Done | New `/certificates` with print / save as PDF (shared `printCertificate`); certificate rows carry `course_title` |
+| Roles and permissions | Partial | Roles assigned at approval and invitation; read-only catalogue in Settings → Customize. No screen to change a user's role or edit role permissions (needs a decision) |
 
 ## First-milestone gate (MUST_HAVE §13)
 

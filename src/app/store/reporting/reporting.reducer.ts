@@ -16,5 +16,21 @@ export const reportingReducer = createReducer(
     ...state,
     loading: false,
     error,
+  })),
+
+  on(ReportingActions.loadAssessments, (state) => ({
+    ...state,
+    assessmentsLoading: true,
+    assessmentsError: null,
+  })),
+  on(ReportingActions.loadAssessmentsSuccess, (state, { assessments }) => ({
+    ...state,
+    assessments,
+    assessmentsLoading: false,
+  })),
+  on(ReportingActions.loadAssessmentsFailure, (state, { error }) => ({
+    ...state,
+    assessmentsLoading: false,
+    assessmentsError: error,
   }))
 );

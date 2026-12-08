@@ -231,6 +231,32 @@
         <span>Learning calendar</span>
       </a>
     </li>
+    <li [ngClass]="{ disabled: disableListItems() }">
+      <a
+        [routerLink]="navRoutes.liveClasses"
+        [class.active]="isNavActive(navActiveSegments.liveClasses)"
+        [attr.title]="collapsed ? 'Live classes' : null"
+        (click)="onNavClick($event)"
+      >
+        <figure>
+          <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 24px">videocam</span>
+        </figure>
+        <span>Live classes</span>
+      </a>
+    </li>
+    <li [ngClass]="{ disabled: disableListItems() }">
+      <a
+        [routerLink]="navRoutes.certificates"
+        [class.active]="isNavActive(navActiveSegments.certificates)"
+        [attr.title]="collapsed ? 'Certificates' : null"
+        (click)="onNavClick($event)"
+      >
+        <figure>
+          <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 24px">workspace_premium</span>
+        </figure>
+        <span>Certificates</span>
+      </a>
+    </li>
     @if (['organization', 'teacher'].includes(loginedUserPrivilege)) {
       <li>
         <a
@@ -268,6 +294,19 @@
             <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 24px">monitoring</span>
           </figure>
           <span>Reports</span>
+        </a>
+      </li>
+      <li [ngClass]="{ disabled: disableListItems() }">
+        <a
+          [routerLink]="navRoutes.assessments"
+          [class.active]="isNavActive(navActiveSegments.assessments)"
+          [attr.title]="collapsed ? 'Assessments' : null"
+          (click)="onNavClick($event)"
+        >
+          <figure>
+            <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 24px">quiz</span>
+          </figure>
+          <span>Assessments</span>
         </a>
       </li>
     }

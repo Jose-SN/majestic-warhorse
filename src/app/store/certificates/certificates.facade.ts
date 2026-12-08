@@ -10,6 +10,7 @@ import {
 import { CertificatesActions } from './certificates.actions';
 import {
   selectCertificatesError,
+  selectCertificatesLoading,
   selectCertificatesSaving,
   selectMyCertificates,
 } from './certificates.selectors';
@@ -21,6 +22,7 @@ export class CertificatesFacade {
   private readonly actions$ = inject(Actions);
 
   readonly certificates$ = this.store.select(selectMyCertificates);
+  readonly loading$ = this.store.select(selectCertificatesLoading);
   readonly saving$ = this.store.select(selectCertificatesSaving);
   readonly error$ = this.store.select(selectCertificatesError);
 

@@ -46,6 +46,7 @@ import { AnnouncementsFacade } from 'src/app/store/announcements/announcements.f
 import { IAnnouncement } from 'src/app/services/api-service/announcements-api.service';
 import { CertificatesFacade } from 'src/app/store/certificates/certificates.facade';
 import { ICertificateEligibility } from 'src/app/services/api-service/certificates-api.service';
+import { printCertificate as openCertificatePrint } from 'src/app/shared/certificates/print-certificate';
 import {
   COURSE_DETAILS_DEMO,
   ChapterMaterialsGroup,
@@ -202,6 +203,11 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     this.loginedUserRole = this.commonService?.loginedUserInfo?.role ?? '';
     this.isOrganization = this.session.loginType() === 'organization';
     this.canAccessAnswers = this.commonService.adminRoleType.includes(this.loginedUserRole);
+    // Deep link (e.g. from the Assessments page): only tabs every visitor may open.
+    const requestedTab = this.route.snapshot.queryParamMap.get('tab') ?? '';
+    if (['course', 'quizzes', 'ai'].includes(requestedTab) || (requestedTab === 'answers' && this.canAccessAnswers)) {
+      this.setActiveTab(requestedTab);
+    }
     await this.courseDetailsService.getCourseStatusList({
       course_id: this.selectedCourseInfo.id,
       organization_id:
@@ -1137,48 +1143,12 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
       this.commonService.loginedUserInfo?.name ||
       this.commonService.loginedUserInfo?.email ||
       'Learner';
-    const courseTitle = this.selectedCourseInfo?.courseTitle ?? '';
-    const issued = certificate.issuedAt
-      ? new Date(certificate.issuedAt).toLocaleDateString()
-      : new Date().toLocaleDateString();
-    const win = window.open('', '_blank', 'width=900,height=650');
-    if (!win) {
-      return;
-    }
-    const esc = (value: string): string =>
-      value.replace(/[&<>"]/g, (ch) => {
-        switch (ch) {
-          case '&':
-            return '&amp;';
-          case '<':
-            return '&lt;';
-          case '>':
-            return '&gt;';
-          default:
-            return '&quot;';
-        }
-      });
-    win.document.write(`<!DOCTYPE html><html><head><title>Certificate</title>
-<style>
-  body { font-family: Georgia, 'Times New Roman', serif; margin: 0; padding: 48px;
-    color: #1f2937; }
-  .cert { border: 8px double #b08d57; padding: 56px 48px; text-align: center; }
-  .cert h1 { font-size: 34px; letter-spacing: 2px; margin: 0 0 8px; }
-  .cert .sub { font-size: 15px; color: #6b7280; margin-bottom: 40px; }
-  .cert .learner { font-size: 30px; margin: 24px 0 8px; }
-  .cert .course { font-size: 20px; font-weight: bold; margin: 8px 0 32px; }
-  .cert .meta { font-size: 13px; color: #6b7280; margin-top: 40px; }
-</style></head><body onload="window.print()">
-  <div class="cert">
-    <h1>Certificate of Completion</h1>
-    <div class="sub">This is to certify that</div>
-    <div class="learner">${esc(learner)}</div>
-    <div class="sub">has successfully completed</div>
-    <div class="course">${esc(courseTitle)}</div>
-    <div class="meta">Issued ${esc(issued)} &middot; Serial ${esc(certificate.serial)}</div>
-  </div>
-</body></html>`);
-    win.document.close();
+    openCertificatePrint({
+      learner,
+      courseTitle: this.selectedCourseInfo?.courseTitle ?? '',
+      serial: certificate.serial,
+      issuedAt: certificate.issuedAt,
+    });
   }
 
   async updateVideoStatus(event?: ClickEvent, isVideo?: boolean) {

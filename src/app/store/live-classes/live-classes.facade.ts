@@ -5,7 +5,9 @@ import { Observable } from 'rxjs';
 import { runAction } from 'src/app/store/shared/facade-runner';
 import {
   ILiveClass,
+  ILiveClassAttendance,
   ILiveClassInput,
+  IManagedLiveClass,
   ILiveClassPoll,
   ILiveClassRecording,
   ILiveClassResource,
@@ -46,6 +48,30 @@ export class LiveClassesFacade {
       LiveClassesActions.loadByCourseSuccess.type,
       LiveClassesActions.loadByCourseFailure.type,
       (action) => action['classes'] as ILiveClass[]
+    );
+  }
+
+  /** Every class the caller manages (org admin: the org; instructor: own classes/courses). */
+  loadManaged(): Observable<IManagedLiveClass[]> {
+    return runAction(
+      this.store,
+      this.actions$,
+      LiveClassesActions.loadManaged(),
+      LiveClassesActions.loadManagedSuccess.type,
+      LiveClassesActions.loadManagedFailure.type,
+      (action) => action['classes'] as IManagedLiveClass[]
+    );
+  }
+
+  /** Per-learner attendance for a class (managers only). */
+  loadAttendance(id: string): Observable<ILiveClassAttendance[]> {
+    return runAction(
+      this.store,
+      this.actions$,
+      LiveClassesActions.loadAttendance({ id }),
+      LiveClassesActions.loadAttendanceSuccess.type,
+      LiveClassesActions.loadAttendanceFailure.type,
+      (action) => action['attendance'] as ILiveClassAttendance[]
     );
   }
 

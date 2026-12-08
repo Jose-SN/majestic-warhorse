@@ -1,6 +1,8 @@
-import { createActionGroup, props } from '@ngrx/store';
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import {
   ILiveClass,
+  ILiveClassAttendance,
+  IManagedLiveClass,
   ILiveClassInput,
   ILiveClassPoll,
   ILiveClassRecording,
@@ -21,6 +23,14 @@ export const LiveClassesActions = createActionGroup({
     'Load By Course': props<{ courseId: string }>(),
     'Load By Course Success': props<{ classes: ILiveClass[] }>(),
     'Load By Course Failure': props<{ error: string }>(),
+
+    'Load Managed': emptyProps(),
+    'Load Managed Success': props<{ classes: IManagedLiveClass[] }>(),
+    'Load Managed Failure': props<{ error: string }>(),
+
+    'Load Attendance': props<{ id: string }>(),
+    'Load Attendance Success': props<{ attendance: ILiveClassAttendance[] }>(),
+    'Load Attendance Failure': props<{ error: string }>(),
 
     'Schedule': props<{ input: ILiveClassInput }>(),
     'Schedule Success': props<{ liveClass: ILiveClass }>(),

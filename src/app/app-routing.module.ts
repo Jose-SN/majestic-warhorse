@@ -117,6 +117,23 @@ const routes: Routes = [
           import('./pages/live-classroom/live-classroom.component').then((m) => m.LiveClassroomComponent),
       },
       {
+        path: 'live-classes',
+        loadComponent: () =>
+          import('./pages/live-classes/live-classes.component').then((m) => m.LiveClassesComponent),
+      },
+      {
+        path: 'certificates',
+        loadComponent: () =>
+          import('./pages/certificates/certificates.component').then((m) => m.CertificatesComponent),
+      },
+      {
+        path: 'assessments',
+        loadComponent: () =>
+          import('./pages/assessments-overview/assessments-overview.component').then(
+            (m) => m.AssessmentsOverviewComponent
+          ),
+      },
+      {
         path: 'reports',
         loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
       },

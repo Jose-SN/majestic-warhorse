@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, map, mergeMap, of } from 'rxjs';
+import { catchError, exhaustMap, map, mergeMap, of, switchMap } from 'rxjs';
 import { LiveClassesApiService } from 'src/app/services/api-service/live-classes-api.service';
 import { getErrorMessage } from 'src/app/store/iam/iam.utils';
 import { LiveClassesActions } from './live-classes.actions';
@@ -32,6 +32,34 @@ export class LiveClassesEffects {
           map((classes) => LiveClassesActions.loadByCourseSuccess({ classes })),
           catchError((error) =>
             of(LiveClassesActions.loadByCourseFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  loadManaged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LiveClassesActions.loadManaged),
+      exhaustMap(() =>
+        this.api.getManaged().pipe(
+          map((classes) => LiveClassesActions.loadManagedSuccess({ classes })),
+          catchError((error) =>
+            of(LiveClassesActions.loadManagedFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  loadAttendance$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LiveClassesActions.loadAttendance),
+      switchMap(({ id }) =>
+        this.api.getAttendance(id).pipe(
+          map((attendance) => LiveClassesActions.loadAttendanceSuccess({ attendance })),
+          catchError((error) =>
+            of(LiveClassesActions.loadAttendanceFailure({ error: getErrorMessage(error) }))
           )
         )
       )
