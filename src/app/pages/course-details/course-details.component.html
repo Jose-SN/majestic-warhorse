@@ -71,10 +71,11 @@
             <img class="cd-video-block__logo" [src]="brandLogo" alt="" />
             @for (video of [activeVideoInfo]; track video.id || video.fileURL) {
               <app-video-player
-                [videoUrl]="video.fileURL"
+                [videoUrl]="playbackUrl"
                 [startPosition]="resumePosition"
                 (videoDuration)="videoDurationHandler($event)"
-                (videoStatusUpdate)="videoStatusUpdateHandler($event)">
+                (videoStatusUpdate)="videoStatusUpdateHandler($event)"
+                (mediaError)="onPlaybackError()">
               </app-video-player>
             }
             @if (showLockedOverlay) {

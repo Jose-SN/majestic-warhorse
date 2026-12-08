@@ -150,6 +150,8 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
 
   readonly videoDuration = output<number>();
   readonly videoStatusUpdate = output<string>();
+  /** Emitted when the native video source fails to load (e.g. an expired URL). */
+  readonly mediaError = output<void>();
   readonly videoPlayer = viewChild<ElementRef<HTMLVideoElement>>('videoPlayer');
   readonly apiFrame = viewChild<ElementRef<HTMLIFrameElement>>('apiFrame');
 
@@ -301,6 +303,10 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
   onEnded() {
     this.forceComplete = true;
     this.videoStatusUpdate.emit('ENDED');
+  }
+
+  onError() {
+    this.mediaError.emit();
   }
 
   setVideoDuration(event: Event): void {
