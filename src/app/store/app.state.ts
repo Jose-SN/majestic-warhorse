@@ -54,6 +54,8 @@ import { paymentsReducer } from './payments/payments.reducer';
 import { PaymentsState } from './payments/payments.state';
 import { liveClassesReducer } from './live-classes/live-classes.reducer';
 import { LiveClassesState } from './live-classes/live-classes.state';
+import { categoryReducer } from './category/category.reducer';
+import { CategoryState } from './category/category.state';
 
 /**
  * Root store. Only the `session` slice is persisted (hydrated from and mirrored
@@ -88,6 +90,7 @@ export interface AppState {
   privacy: PrivacyState;
   payments: PaymentsState;
   liveClasses: LiveClassesState;
+  category: CategoryState;
 }
 
 export const reducers: ActionReducerMap<AppState> = {
@@ -118,6 +121,7 @@ export const reducers: ActionReducerMap<AppState> = {
   privacy: privacyReducer,
   payments: paymentsReducer,
   liveClasses: liveClassesReducer,
+  category: categoryReducer,
 };
 
 export const metaReducers: MetaReducer<AppState>[] = [sessionPersistenceMetaReducer];

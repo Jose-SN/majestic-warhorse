@@ -8,9 +8,11 @@ import {
   OnInit,
   OnDestroy,
   input,
+  inject,
   viewChild,
   output,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,6 +29,8 @@ import { ProgressBarComponent } from 'src/app/shared/progress-bar/progress-bar.c
 import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { NgxSpinnerService } from 'ngx-spinner';
+import { CategoryFacade } from 'src/app/store/category/category.facade';
+import { ICategory } from 'src/app/services/api-service/category-api.service';
 
 type RightPaneTab = 'preview' | 'recent';
 
@@ -55,6 +59,12 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   readonly courseData = input<ICourseList | null>(null);
   readonly courseSaved = output<void>();
 
+  private readonly categoryFacade = inject(CategoryFacade);
+  /** Managed categories, offered as suggestions on the free-text category field. */
+  readonly categoryOptions = toSignal(this.categoryFacade.categories$, {
+    initialValue: [] as ICategory[],
+  });
+
   constructor(
     private courseUploadService: CourseUploadService,
     private commonService: CommonService,
@@ -72,6 +82,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
+    this.categoryFacade.load();
     await this.fetchLastUpdatedCourses();
     await this.loadCourseFromRoute();
     this.restoreDraftIfPresent();

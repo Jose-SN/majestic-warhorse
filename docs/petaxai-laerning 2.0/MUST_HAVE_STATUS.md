@@ -102,7 +102,7 @@ webhook-driven attendance, and a target-load / browser test pass.
 | Reporting on student/course performance | Done | `reporting` feature (`/reports/courses`) + `/reports` dashboard; per-assessment report; per-learner history |
 | Announcements and notifications | Done | `announcement` + `notification` |
 | Certificate templates and eligibility | Partial | issue + configurable completion rules; printable template basic, no template editor |
-| Platform settings (categories, permissions, config) | Partial | branding/settings exist; category management to confirm |
+| Platform settings (categories, permissions, config) | Partial | branding/settings exist; course-category catalog added (`category` feature + `/categories` CRUD, manager under Settings → Customize, course-upload picker). Permissions config still deferred (auth) |
 | Administrative actions auditable | Done | `audit` feature (assessments, announcements, certificates, question banks) |
 
 ## 8. Technical, security, operational (P0)

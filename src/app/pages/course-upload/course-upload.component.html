@@ -81,9 +81,15 @@
             <input
               id="course-category"
               type="text"
+              list="course-category-options"
               placeholder="e.g. Frontend, Data science (optional)"
               [(ngModel)]="mainCourseInfo.category"
             />
+            <datalist id="course-category-options">
+              @for (option of categoryOptions(); track option.id) {
+                <option [value]="option.name"></option>
+              }
+            </datalist>
           </div>
 
           <div class="forge-field forge-field--underline">

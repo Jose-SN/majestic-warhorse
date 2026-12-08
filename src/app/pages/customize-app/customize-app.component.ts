@@ -12,10 +12,11 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
+import { CategoryManagerComponent } from 'src/app/components/category-manager/category-manager.component';
 
 @Component({
   selector: 'app-customize-app',
-  imports: [FormsModule],
+  imports: [FormsModule, CategoryManagerComponent],
   templateUrl: './customize-app.component.html',
   styleUrl: './customize-app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
