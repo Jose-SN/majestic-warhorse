@@ -38,6 +38,8 @@ import { announcementsReducer } from './announcements/announcements.reducer';
 import { AnnouncementsState } from './announcements/announcements.state';
 import { certificatesReducer } from './certificates/certificates.reducer';
 import { CertificatesState } from './certificates/certificates.state';
+import { aiLearningReducer } from './ai-learning/ai-learning.reducer';
+import { AiLearningState } from './ai-learning/ai-learning.state';
 import { assessmentsReducer } from './assessments/assessments.reducer';
 import { AssessmentsState } from './assessments/assessments.state';
 import { notificationsReducer } from './notifications/notifications.reducer';
@@ -82,6 +84,7 @@ export interface AppState {
   notes: NotesState;
   announcements: AnnouncementsState;
   certificates: CertificatesState;
+  aiLearning: AiLearningState;
   assessments: AssessmentsState;
   notifications: NotificationsState;
   learningHistory: LearningHistoryState;
@@ -113,6 +116,7 @@ export const reducers: ActionReducerMap<AppState> = {
   notes: notesReducer,
   announcements: announcementsReducer,
   certificates: certificatesReducer,
+  aiLearning: aiLearningReducer,
   assessments: assessmentsReducer,
   notifications: notificationsReducer,
   learningHistory: learningHistoryReducer,

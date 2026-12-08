@@ -46,6 +46,14 @@
         Answers
       </li>
     }
+    <li
+      role="tab"
+      [attr.aria-selected]="activeTab === 'ai'"
+      [class.is-active]="activeTab === 'ai'"
+      (click)="setActiveTab('ai')"
+    >
+      AI study
+    </li>
   </ul>
 
   @if (activeTab === 'course') {
@@ -544,6 +552,16 @@
   @if (activeTab === 'answers' && canAccessAnswers) {
     <div class="cd-tab-panel" role="tabpanel">
       <app-assessment-answers [courseId]="selectedCourseInfo.id"></app-assessment-answers>
+    </div>
+  }
+
+  @if (activeTab === 'ai' && selectedCourseInfo.id) {
+    <div class="cd-tab-panel" role="tabpanel">
+      <app-ai-study-panel
+        [courseId]="selectedCourseInfo.id"
+        [lessons]="aiLessons"
+        [isStaff]="isCourseAuthor"
+      ></app-ai-study-panel>
     </div>
   }
 

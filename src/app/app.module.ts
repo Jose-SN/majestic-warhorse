@@ -48,6 +48,7 @@ import { PrivacyEffects } from './store/privacy/privacy.effects';
 import { PaymentsEffects } from './store/payments/payments.effects';
 import { LiveClassesEffects } from './store/live-classes/live-classes.effects';
 import { CategoryEffects } from './store/category/category.effects';
+import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -107,6 +108,7 @@ import { CategoryEffects } from './store/category/category.effects';
       PaymentsEffects,
       LiveClassesEffects,
       CategoryEffects,
+      AiLearningEffects,
     ]),
     ...(environment.production
       ? []

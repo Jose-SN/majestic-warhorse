@@ -15,6 +15,9 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { AssessmentsFacade } from 'src/app/store/assessments/assessments.facade';
 import { QuestionBanksFacade } from 'src/app/store/question-banks/question-banks.facade';
+import { AiLearningFacade } from 'src/app/store/ai-learning/ai-learning.facade';
+import { IAiGroundedAnswer } from 'src/app/services/api-service/ai-learning-api.service';
+import { AiAnswerComponent } from '../ai-answer/ai-answer.component';
 import {
   IQuestionBank,
   IQuestionBankItem,
@@ -49,7 +52,7 @@ interface QuestionDraft {
  */
 @Component({
   selector: 'app-assessments',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AiAnswerComponent],
   templateUrl: './assessments.component.html',
   styleUrl: './assessments.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,6 +64,7 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
 
   private readonly facade = inject(AssessmentsFacade);
   private readonly banksFacade = inject(QuestionBanksFacade);
+  private readonly aiFacade = inject(AiLearningFacade);
   private readonly commonService = inject(CommonService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
@@ -73,6 +77,10 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
   // -- taking ---------------------------------------------------------------
   readonly session = signal<IAttemptSession | null>(null);
   readonly result = signal<IAttemptResult | null>(null);
+  /** AI explanations of incorrect answers, keyed by `attemptId:questionId`. */
+  readonly aiExplanations = signal<Record<string, IAiGroundedAnswer>>({});
+  readonly explainingId = signal<string | null>(null);
+  readonly explainError = signal<Record<string, string>>({});
   /** questionId -> selected option ids (choice) or [text] (short). */
   private responses = new Map<string, string[]>();
   /** Remaining seconds for a timed attempt, or null when untimed. */
@@ -324,6 +332,29 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
     this.mode.set('list');
     this.session.set(null);
     this.result.set(null);
+  }
+
+  explainKey(attemptId: string, questionId: string): string {
+    return `${attemptId}:${questionId}`;
+  }
+
+  explainWithAi(attemptId: string, questionId: string): void {
+    const key = this.explainKey(attemptId, questionId);
+    this.explainingId.set(key);
+    this.explainError.update((m) => ({ ...m, [key]: '' }));
+    this.aiFacade.explainAnswer(attemptId, questionId).subscribe({
+      next: (answer) => {
+        this.explainingId.set(null);
+        this.aiExplanations.update((m) => ({ ...m, [key]: answer }));
+      },
+      error: (err: { message?: string }) => {
+        this.explainingId.set(null);
+        this.explainError.update((m) => ({
+          ...m,
+          [key]: err?.message || 'Could not get an explanation right now.',
+        }));
+      },
+    });
   }
 
   /** Human label for a stored response on the result screen. */

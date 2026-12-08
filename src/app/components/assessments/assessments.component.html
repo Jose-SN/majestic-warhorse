@@ -400,6 +400,32 @@
             @if (item.explanation) {
               <p class="aq-review__explain">{{ item.explanation }}</p>
             }
+            @if (item.isCorrect === false) {
+              @let key = explainKey(r.attempt.id, item.questionId);
+              @if (aiExplanations()[key]; as ai) {
+                <app-ai-answer
+                  class="mt-2 block"
+                  feature="explanation"
+                  [courseId]="courseId() || null"
+                  [text]="ai.text"
+                  [citations]="ai.citations"
+                  [notice]="ai.notice"
+                  [grounded]="ai.grounded"
+                />
+              } @else {
+                <button
+                  type="button"
+                  class="ds-btn-secondary mt-2"
+                  [disabled]="explainingId() !== null"
+                  (click)="explainWithAi(r.attempt.id, item.questionId)"
+                >
+                  {{ explainingId() === key ? 'Explaining…' : 'Explain with AI' }}
+                </button>
+                @if (explainError()[key]; as msg) {
+                  <p class="mt-1 text-ui-sm text-[var(--ds-error)]" role="alert">{{ msg }}</p>
+                }
+              }
+            }
           </li>
         }
       </ol>

@@ -36,6 +36,10 @@ import { IEnrollmentAccess } from 'src/app/services/api-service/enrollment-api.s
 import { CheckoutDialogComponent } from 'src/app/components/checkout-dialog/checkout-dialog.component';
 import { CourseBulkEnrollDrawerComponent } from 'src/app/components/course-bulk-enroll-drawer/course-bulk-enroll-drawer.component';
 import { CourseLiveClassesComponent } from 'src/app/components/course-live-classes/course-live-classes.component';
+import {
+  AiLessonOption,
+  AiStudyPanelComponent,
+} from 'src/app/components/ai-study-panel/ai-study-panel.component';
 import { NotesFacade } from 'src/app/store/notes/notes.facade';
 import { ILessonNote } from 'src/app/services/api-service/notes-api.service';
 import { AnnouncementsFacade } from 'src/app/store/announcements/announcements.facade';
@@ -71,6 +75,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
     CheckoutDialogComponent,
     CourseLiveClassesComponent,
     CourseBulkEnrollDrawerComponent,
+    AiStudyPanelComponent,
   ],
   templateUrl: './course-details.component.html',
   styleUrl: './course-details.component.scss',
@@ -95,6 +100,8 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   public showQuestionAnswer: boolean = false;
   public activeTab: string = 'course';
   public canAccessAnswers: boolean = false;
+  /** Lesson choices for the AI study panel, built when that tab opens. */
+  public aiLessons: AiLessonOption[] = [];
   public isCourseFavorited: boolean = false;
   private favoriteId: string | null = null;
   /** Enrolment + computed access for the current user on this course (students). */
@@ -1275,6 +1282,14 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     });
   }
   setActiveTab(tab: string) {
+    if (tab === 'ai') {
+      this.aiLessons = (this.selectedCourseInfo?.chapterDetails ?? []).flatMap((chapter) =>
+        (chapter.fileDetails ?? []).map((file) => ({
+          id: file.id,
+          label: `${chapter.chapterTitle} › ${file.name || file.description || 'Lesson'}`,
+        }))
+      );
+    }
     this.activeTab = tab;
   }
 

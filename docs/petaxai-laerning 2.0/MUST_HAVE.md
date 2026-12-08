@@ -178,17 +178,17 @@ Target classroom size: approximately **30–100 participants per class**.
 
 These capabilities are not required for a basic LMS launch. Build them on top of reliable course, assessment and learning-history data.
 
-- [ ] AI tutor that answers questions using authorised course materials.
-- [ ] AI-generated lesson summaries.
-- [ ] AI quiz generation from uploaded content.
-- [ ] AI flashcard generation.
-- [ ] AI explanations for incorrect answers.
-- [ ] Personalised learning recommendations.
-- [ ] Knowledge-gap identification.
-- [ ] Adaptive learning paths.
-- [ ] AI-powered revision planner.
-- [ ] Teach-back mode to evaluate student explanations.
-- [ ] Instructor insights from class questions and assessment results.
+- [x] AI tutor that answers questions using authorised course materials.
+- [x] AI-generated lesson summaries.
+- [x] AI quiz generation from uploaded content.
+- [x] AI flashcard generation.
+- [x] AI explanations for incorrect answers.
+- [x] Personalised learning recommendations.
+- [x] Knowledge-gap identification.
+- [x] Adaptive learning paths.
+- [x] AI-powered revision planner.
+- [x] Teach-back mode to evaluate student explanations.
+- [x] Instructor insights from class questions and assessment results.
 
 **AI quality and safety requirements**
 
@@ -200,6 +200,19 @@ These capabilities are not required for a basic LMS launch. Build them on top of
 - Allow users to report incorrect or unsuitable AI responses.
 - Log appropriate evaluation and usage data without collecting unnecessary personal information.
 - Do not claim to infer understanding from webcam facial analysis or time-on-screen alone.
+
+**Implementation status (2026-12-08)**
+
+The Logic backend has a new `features/ai-learning` feature, mounted at `/ai-learning`. The Angular app has an "AI study" tab on course details and an "Explain with AI" action on wrong assessment answers. All of the quality and safety requirements above are met:
+
+- **Grounding and sources:** answers use only the course's lesson material, numbered `[S1]`, `[S2]` …. Citations that don't match a source are dropped. Uncited answers are flagged, and the model is not called when the course has no material.
+- **Permissions:** course access is decided on the server from the JWT and enrolment. Learners only see their own records. Explanations respect `feedback_mode` and attempt ownership. Instructor insights are anonymous aggregates.
+- **Measured vs AI:** every response separates `measured` from `aiGenerated` (labelled "AI-generated", with a notice). Measured insights still work when AI is unavailable.
+- **Reporting:** any AI response can be reported (`ai_feedback_reports`), and instructors can review reports per course.
+- **Telemetry:** `ai_usage_events` records feature, outcome, citation counts and latency, with no user id, prompt or answer text.
+- **No inferred understanding:** only recorded lesson completion and assessment answers are used. Nothing comes from webcam, attention or time on screen.
+
+Known limits: source ranking is keyword-based, not vector search, and knowledge gaps are tracked per assessment, question and lesson rather than per topic. Details: `majestic-warhorse-backend/features/ai-learning/README.md`.
 
 ---
 
@@ -245,8 +258,8 @@ These capabilities are not required for a basic LMS launch. Build them on top of
 - [ ] Lesson workspace
 - [ ] Live classroom
 - [ ] Assessments
-- [ ] AI study assistant
-- [ ] Learning insights
+- [x] AI study assistant
+- [x] Learning insights
 - [ ] Certificates
 - [ ] Profile and settings
 
@@ -308,22 +321,22 @@ These are logical areas, not necessarily separate applications. Reuse components
 
 **Goal:** Add contextual AI assistance.
 
-- [ ] AI study assistant
-- [ ] AI summaries and quiz generation
-- [ ] Course-content retrieval (RAG)
+- [x] AI study assistant
+- [x] AI summaries and quiz generation
+- [x] Course-content retrieval (RAG) — course-scoped retrieval over ingested lesson chunks (keyword ranking)
 - [ ] Personal learning profile
-- [ ] Knowledge-gap identification
-- [ ] Adaptive recommendations
+- [x] Knowledge-gap identification
+- [x] Adaptive recommendations
 
 ### Phase 4 – Learning intelligence
 
 **Goal:** Improve retention and instructional decisions.
 
-- [ ] Teach-back assessment
+- [x] Teach-back assessment
 - [ ] Knowledge retention tracking
-- [ ] Adaptive learning paths
+- [x] Adaptive learning paths
 - [ ] Live class intelligence
-- [ ] Automated revision planning
+- [x] Automated revision planning
 - [ ] Advanced instructor analytics
 
 ---
