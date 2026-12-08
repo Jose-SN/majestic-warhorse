@@ -1,5 +1,6 @@
 import { createActionGroup, props } from '@ngrx/store';
 import {
+  IBulkEnrollResult,
   IEnrollment,
   IEnrollmentAccess,
 } from 'src/app/services/api-service/enrollment-api.service';
@@ -27,6 +28,10 @@ export const EnrollmentActions = createActionGroup({
     }>(),
     'Purchase Success': props<{ enrollment: IEnrollment }>(),
     'Purchase Failure': props<{ error: string }>(),
+
+    'Bulk Enroll': props<{ courseId: string; userIds: string[]; organizationId?: string }>(),
+    'Bulk Enroll Success': props<{ result: IBulkEnrollResult }>(),
+    'Bulk Enroll Failure': props<{ error: string }>(),
 
     'Unenroll': props<{ userId: string; courseId: string }>(),
     'Unenroll Success': props<{ courseId: string }>(),

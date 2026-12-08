@@ -34,6 +34,7 @@ import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
 import { EnrollmentFacade } from 'src/app/store/enrollment/enrollment.facade';
 import { IEnrollmentAccess } from 'src/app/services/api-service/enrollment-api.service';
 import { CheckoutDialogComponent } from 'src/app/components/checkout-dialog/checkout-dialog.component';
+import { CourseBulkEnrollDrawerComponent } from 'src/app/components/course-bulk-enroll-drawer/course-bulk-enroll-drawer.component';
 import { CourseLiveClassesComponent } from 'src/app/components/course-live-classes/course-live-classes.component';
 import { NotesFacade } from 'src/app/store/notes/notes.facade';
 import { ILessonNote } from 'src/app/services/api-service/notes-api.service';
@@ -69,6 +70,7 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
     AssessmentsComponent,
     CheckoutDialogComponent,
     CourseLiveClassesComponent,
+    CourseBulkEnrollDrawerComponent,
   ],
   templateUrl: './course-details.component.html',
   styleUrl: './course-details.component.scss',
@@ -98,6 +100,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   /** Enrolment + computed access for the current user on this course (students). */
   public access: IEnrollmentAccess | null = null;
   public enrolling = false;
+  public showBulkEnroll = false;
   /** Whether the demo checkout overlay is open for a paid course. */
   public checkoutOpen = false;
   /** Notes + bookmarks for this course (all lessons), from the notes slice. */
@@ -632,6 +635,19 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
           this.cdr.markForCheck();
         },
       });
+  }
+
+  /** Open the group-assignment drawer (instructor/admin). */
+  openBulkEnroll(): void {
+    if (!this.selectedCourseInfo?.id) {
+      return;
+    }
+    this.showBulkEnroll = true;
+  }
+
+  /** Close the group-assignment drawer. */
+  closeBulkEnroll(): void {
+    this.showBulkEnroll = false;
   }
 
   /** Enrol in a free course. */

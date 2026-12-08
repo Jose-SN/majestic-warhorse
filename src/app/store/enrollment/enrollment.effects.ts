@@ -66,6 +66,20 @@ export class EnrollmentEffects {
     )
   );
 
+  bulkEnroll$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EnrollmentActions.bulkEnroll),
+      exhaustMap(({ courseId, userIds, organizationId }) =>
+        this.enrollmentApi.bulkEnroll(courseId, userIds, organizationId).pipe(
+          map((result) => EnrollmentActions.bulkEnrollSuccess({ result })),
+          catchError((error) =>
+            of(EnrollmentActions.bulkEnrollFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
   unenroll$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EnrollmentActions.unenroll),

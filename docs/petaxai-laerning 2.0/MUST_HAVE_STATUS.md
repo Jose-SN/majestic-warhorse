@@ -96,7 +96,7 @@ webhook-driven attendance, and a target-load / browser test pass.
 | User management (create, edit, suspend) | Verify | handled in the IAM backend; confirm suspend path |
 | Roles (admin, instructor, student, configurable) | Done | `user-role` feature; RBAC model |
 | Course / module / lesson management | Done | see section 2 |
-| Enrolment (individual or group) | Partial | individual done; group/bulk assign to confirm |
+| Enrolment (individual or group) | Done | individual via `enrollment/enroll`; group via `POST enrollment/bulk` (per-row enrolled/skipped/failed), assign-students drawer on course details |
 | Assign instructors to courses/classes | Done | `teacher-students`, assign-teachers |
 | Create quizzes, assignments, exams | Done | `assessment` + `question-bank` |
 | Reporting on student/course performance | Done | `reporting` feature (`/reports/courses`) + `/reports` dashboard; per-assessment report; per-learner history |

@@ -1,0 +1,149 @@
+<div class="bulk-enroll" role="dialog" aria-modal="true" aria-label="Assign students to this course">
+  <div class="bulk-enroll__scrim" (click)="close()"></div>
+
+  <aside class="bulk-enroll__panel">
+    <header class="bulk-enroll__head">
+      <div>
+        <h2 class="bulk-enroll__title">Assign students</h2>
+        <p class="bulk-enroll__subtitle">{{ courseTitle() || 'to this course' }}</p>
+      </div>
+      <button type="button" class="bulk-enroll__close" (click)="close()" aria-label="Close">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    @if (result(); as summary) {
+      <div class="bulk-enroll__body">
+        <div class="bulk-enroll__summary">
+          <div class="bulk-enroll__stat">
+            <span class="bulk-enroll__stat-value">{{ summary.enrolled.length }}</span>
+            <span class="bulk-enroll__stat-label">Enrolled</span>
+          </div>
+          <div class="bulk-enroll__stat">
+            <span class="bulk-enroll__stat-value">{{ summary.skipped.length }}</span>
+            <span class="bulk-enroll__stat-label">Skipped</span>
+          </div>
+          <div class="bulk-enroll__stat">
+            <span class="bulk-enroll__stat-value">{{ summary.failed.length }}</span>
+            <span class="bulk-enroll__stat-label">Failed</span>
+          </div>
+        </div>
+
+        @if (summary.enrolled.length) {
+          <section class="bulk-enroll__group">
+            <h3 class="bulk-enroll__group-title">Enrolled</h3>
+            <ul class="bulk-enroll__result-list">
+              @for (id of summary.enrolled; track id) {
+                <li class="bulk-enroll__result-row">
+                  <span><span class="bulk-enroll__dot bulk-enroll__dot--ok" aria-hidden="true"></span>{{ nameForId(id) }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (summary.skipped.length) {
+          <section class="bulk-enroll__group">
+            <h3 class="bulk-enroll__group-title">Skipped</h3>
+            <ul class="bulk-enroll__result-list">
+              @for (row of summary.skipped; track row.userId) {
+                <li class="bulk-enroll__result-row">
+                  <span><span class="bulk-enroll__dot bulk-enroll__dot--skip" aria-hidden="true"></span>{{ nameForId(row.userId) }}</span>
+                  <span class="bulk-enroll__result-reason">{{ row.reason }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (summary.failed.length) {
+          <section class="bulk-enroll__group">
+            <h3 class="bulk-enroll__group-title">Failed</h3>
+            <ul class="bulk-enroll__result-list">
+              @for (row of summary.failed; track row.userId) {
+                <li class="bulk-enroll__result-row">
+                  <span><span class="bulk-enroll__dot bulk-enroll__dot--fail" aria-hidden="true"></span>{{ nameForId(row.userId) }}</span>
+                  <span class="bulk-enroll__result-reason">{{ row.error }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+
+      <footer class="bulk-enroll__foot">
+        <span class="bulk-enroll__count">{{ summary.total }} processed</span>
+        <div class="bulk-enroll__actions">
+          <button type="button" class="bulk-enroll__btn bulk-enroll__btn--ghost" (click)="reset()">
+            Assign more
+          </button>
+          <button type="button" class="bulk-enroll__btn bulk-enroll__btn--primary" (click)="close()">
+            Done
+          </button>
+        </div>
+      </footer>
+    } @else {
+      <div class="bulk-enroll__search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          type="text"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+          placeholder="Search by name or email"
+          aria-label="Search the student roster"
+        />
+      </div>
+
+      <div class="bulk-enroll__body">
+        @if (loading()) {
+          <div class="bulk-enroll__empty" role="status" aria-live="polite">
+            <div class="bulk-enroll__spinner" aria-hidden="true"></div>
+            <p>Loading roster…</p>
+          </div>
+        } @else if (filteredCandidates().length === 0) {
+          <div class="bulk-enroll__empty">
+            <span class="material-symbols-outlined" aria-hidden="true">group_off</span>
+            <p>No students to assign.</p>
+          </div>
+        } @else {
+          <ul class="bulk-enroll__list">
+            @for (user of filteredCandidates(); track getId(user) || $index) {
+              <li class="bulk-enroll__row" [class.is-selected]="isSelected(user)">
+                <label class="bulk-enroll__row-label">
+                  <input
+                    type="checkbox"
+                    [checked]="isSelected(user)"
+                    (change)="toggle(user)"
+                    [attr.aria-label]="'Assign ' + getName(user)"
+                  />
+                  <img class="bulk-enroll__avatar" [src]="getAvatar(user)" [alt]="getName(user)" />
+                  <span class="bulk-enroll__row-text">
+                    <span class="bulk-enroll__row-name">{{ getName(user) }}</span>
+                    <span class="bulk-enroll__row-email">{{ getEmail(user) || '—' }}</span>
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <footer class="bulk-enroll__foot">
+        <span class="bulk-enroll__count">{{ selectedIds().length }} selected</span>
+        <div class="bulk-enroll__actions">
+          <button type="button" class="bulk-enroll__btn bulk-enroll__btn--ghost" (click)="close()">
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="bulk-enroll__btn bulk-enroll__btn--primary"
+            [disabled]="selectedIds().length === 0 || saving()"
+            (click)="enroll()"
+          >
+            {{ saving() ? 'Enrolling…' : 'Enrol ' + selectedIds().length + ' student' + (selectedIds().length === 1 ? '' : 's') }}
+          </button>
+        </div>
+      </footer>
+    }
+  </aside>
+</div>

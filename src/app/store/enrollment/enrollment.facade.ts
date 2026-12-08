@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { runAction } from 'src/app/store/shared/facade-runner';
 import {
+  IBulkEnrollResult,
   IEnrollment,
   IEnrollmentAccess,
 } from 'src/app/services/api-service/enrollment-api.service';
@@ -71,6 +72,22 @@ export class EnrollmentFacade {
       EnrollmentActions.purchaseSuccess.type,
       EnrollmentActions.purchaseFailure.type,
       (action) => action['enrollment'] as IEnrollment
+    );
+  }
+
+  /** One-shot: enrol a group of students into a course (instructor/admin). */
+  bulkEnroll(
+    courseId: string,
+    userIds: string[],
+    organizationId?: string
+  ): Observable<IBulkEnrollResult> {
+    return runAction(
+      this.store,
+      this.actions$,
+      EnrollmentActions.bulkEnroll({ courseId, userIds, organizationId }),
+      EnrollmentActions.bulkEnrollSuccess.type,
+      EnrollmentActions.bulkEnrollFailure.type,
+      (action) => action['result'] as IBulkEnrollResult
     );
   }
 

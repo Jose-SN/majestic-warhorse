@@ -314,6 +314,15 @@
           </div>
         }
 
+        @if (isCourseAuthor) {
+          <div class="cd-instructor-bar">
+            <button type="button" class="cd-notes__btn" (click)="openBulkEnroll()">
+              <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+              Assign students
+            </button>
+          </div>
+        }
+
         <app-course-live-classes
           [courseId]="selectedCourseInfo.id"
           [canManage]="isCourseAuthor"
@@ -547,5 +556,13 @@
       (paid)="onCheckoutPaid()"
       (closed)="onCheckoutClosed()"
     ></app-checkout-dialog>
+  }
+
+  @if (showBulkEnroll && selectedCourseInfo.id) {
+    <app-course-bulk-enroll-drawer
+      [courseId]="selectedCourseInfo.id"
+      [courseTitle]="selectedCourseInfo.courseTitle || ''"
+      (closed)="closeBulkEnroll()"
+    ></app-course-bulk-enroll-drawer>
   }
 </div>

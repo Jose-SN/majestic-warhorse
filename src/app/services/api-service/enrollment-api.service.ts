@@ -27,6 +27,15 @@ export interface IEnrollmentAccess {
   enrollment: IEnrollment | null;
 }
 
+/** Per-row outcome of a group assignment: every input id lands in one list. */
+export interface IBulkEnrollResult {
+  courseId: string;
+  total: number;
+  enrolled: string[];
+  skipped: { userId: string; reason: string }[];
+  failed: { userId: string; error: string }[];
+}
+
 interface IEnrollmentResponse<T> {
   success: boolean;
   data: T;
@@ -96,6 +105,24 @@ export class EnrollmentApiService {
         course_id: courseId,
         organization_id: organizationId,
         payment_reference: paymentReference,
+      })
+      .pipe(
+        map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  /** Instructor/admin group assignment: enrol a set of students into a course. */
+  bulkEnroll(
+    courseId: string,
+    userIds: string[],
+    organizationId?: string
+  ): Observable<IBulkEnrollResult> {
+    return this.http
+      .post<IEnrollmentResponse<IBulkEnrollResult>>(`${this.apiUrl}enrollment/bulk`, {
+        course_id: courseId,
+        user_ids: userIds,
+        organization_id: organizationId,
       })
       .pipe(
         map((res) => res.data),
