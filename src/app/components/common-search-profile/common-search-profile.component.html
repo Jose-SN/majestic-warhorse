@@ -77,10 +77,81 @@
       </div>
     }
 
-    <div #userMenu class="sidenav-user sidenav-user--mobile-header" [class.is-open]="userMenuOpen">
-      @if (userMenuOpen) {
-        <div class="sidenav-user__popup insight-card hologram-card" role="menu">
-          <div class="hologram-ring hologram-ring--popup">
+    @if (isMobileViewport()) {
+      <div #userMenu class="sidenav-user sidenav-user--mobile-header" [class.is-open]="userMenuOpen">
+        @if (userMenuOpen) {
+          <div class="sidenav-user__popup insight-card hologram-card" role="menu">
+            <div class="hologram-ring hologram-ring--popup">
+              <div class="hologram-ring__glow" aria-hidden="true"></div>
+              <figure class="hologram-figure">
+                <img
+                  [src]="profileImageUrl"
+                  [alt]="userDisplayName || 'Profile'"
+                  [class.is-brand-fallback]="!hasProfileImage"
+                />
+              </figure>
+            </div>
+
+            @if (userDisplayName) {
+              <h3 class="hologram-name">{{ userDisplayName }}</h3>
+            }
+            @if (userRoleLabel) {
+              <span class="hologram-account-type">{{ userRoleLabel }}</span>
+            }
+            @if (userEmail) {
+              <p class="hologram-email">{{ userEmail }}</p>
+            }
+            @if (userPhone) {
+              <p class="hologram-email">{{ userPhone }}</p>
+            }
+            @if (organizationName) {
+              <p class="hologram-label">{{ organizationName }}</p>
+            }
+
+            <div class="sidenav-user__actions">
+              <button
+                type="button"
+                class="hologram-profile-btn"
+                role="menuitem"
+                (click)="goToAccount()"
+              >
+                Account
+              </button>
+              @if (showSwitchOrganization) {
+                <button
+                  type="button"
+                  class="hologram-profile-btn"
+                  role="menuitem"
+                  (click)="goToSwitchOrganization()"
+                >
+                  Switch Organization
+                </button>
+              }
+            </div>
+
+            <div class="sidenav-user__logout-wrap">
+              <button
+                type="button"
+                class="account-profile__logout"
+                role="menuitem"
+                (click)="logOut()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                Log Out
+              </button>
+            </div>
+          </div>
+        }
+
+        <button
+          type="button"
+          class="sidenav-user__trigger mobile-brand-header__user"
+          [attr.aria-expanded]="userMenuOpen"
+          aria-haspopup="menu"
+          aria-label="Open account menu"
+          (click)="toggleUserMenu($event)"
+        >
+          <div class="hologram-ring hologram-ring--compact">
             <div class="hologram-ring__glow" aria-hidden="true"></div>
             <figure class="hologram-figure">
               <img
@@ -90,78 +161,9 @@
               />
             </figure>
           </div>
-
-          @if (userDisplayName) {
-            <h3 class="hologram-name">{{ userDisplayName }}</h3>
-          }
-          @if (userRoleLabel) {
-            <span class="hologram-account-type">{{ userRoleLabel }}</span>
-          }
-          @if (userEmail) {
-            <p class="hologram-email">{{ userEmail }}</p>
-          }
-          @if (userPhone) {
-            <p class="hologram-email">{{ userPhone }}</p>
-          }
-          @if (organizationName) {
-            <p class="hologram-label">{{ organizationName }}</p>
-          }
-
-          <div class="sidenav-user__actions">
-            <button
-              type="button"
-              class="hologram-profile-btn"
-              role="menuitem"
-              (click)="goToAccount()"
-            >
-              Account
-            </button>
-            @if (showSwitchOrganization) {
-              <button
-                type="button"
-                class="hologram-profile-btn"
-                role="menuitem"
-                (click)="goToSwitchOrganization()"
-              >
-                Switch Organization
-              </button>
-            }
-          </div>
-
-          <div class="sidenav-user__logout-wrap">
-            <button
-              type="button"
-              class="account-profile__logout"
-              role="menuitem"
-              (click)="logOut()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-              Log Out
-            </button>
-          </div>
-        </div>
-      }
-
-      <button
-        type="button"
-        class="sidenav-user__trigger mobile-brand-header__user"
-        [attr.aria-expanded]="userMenuOpen"
-        aria-haspopup="menu"
-        aria-label="Open account menu"
-        (click)="toggleUserMenu($event)"
-      >
-        <div class="hologram-ring hologram-ring--compact">
-          <div class="hologram-ring__glow" aria-hidden="true"></div>
-          <figure class="hologram-figure">
-            <img
-              [src]="profileImageUrl"
-              [alt]="userDisplayName || 'Profile'"
-              [class.is-brand-fallback]="!hasProfileImage"
-            />
-          </figure>
-        </div>
-      </button>
-    </div>
+        </button>
+      </div>
+    }
   </div>
 
   @if (isCourseDetailsRoute()) {
@@ -191,7 +193,8 @@
       <div class="input-holder">
         <input
           type="text"
-          placeholder="Search courses, AI recommendations"
+          class="rounded-pill border border-border bg-surface-alt text-content"
+          placeholder="Search courses, lessons and topics…"
           [(ngModel)]="searchText"
           (input)="setInputSearch()"
           aria-label="Search courses"
@@ -292,7 +295,7 @@
             <img src="../../../assets/images/icon-notification.svg" alt="" />
           </figure>
           @if (activityFeedItems().length) {
-            <span class="notification-holder__badge" aria-hidden="true">{{ activityFeedItems().length }}</span>
+            <span class="notification-holder__badge bg-badge" aria-hidden="true">{{ activityFeedItems().length }}</span>
           }
         </button>
 
@@ -337,6 +340,62 @@
           </div>
         }
       </div>
+
+      <a
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill border border-border bg-surface text-content-muted no-underline hover:text-primary"
+        [routerLink]="routes.howItWorks"
+        aria-label="Help"
+        title="Help"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">help</span>
+      </a>
+
+      @if (!isMobileViewport()) {
+        <div #userMenu class="relative">
+          <button
+            type="button"
+            class="flex cursor-pointer items-center gap-1 rounded-pill border-0 bg-transparent p-0 text-content-muted"
+            [attr.aria-expanded]="userMenuOpen"
+            aria-haspopup="menu"
+            aria-label="Open account menu"
+            (click)="toggleUserMenu($event)"
+          >
+            <img
+              [src]="profileImageUrl"
+              alt=""
+              class="h-10 w-10 rounded-pill border border-border bg-surface-alt"
+              [class]="hasProfileImage ? 'object-cover' : 'object-contain p-1.5'"
+            />
+            <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+          </button>
+
+          @if (userMenuOpen) {
+            <div
+              class="absolute right-0 top-full z-50 mt-2 flex w-56 flex-col gap-1 rounded-tile border border-border bg-surface p-2 shadow-lg"
+              role="menu"
+            >
+              <div class="flex min-w-0 flex-col px-2 py-1">
+                <span class="truncate text-ui-base font-semibold text-content">{{ userDisplayName || 'Account' }}</span>
+                @if (userRoleLabel) {
+                  <span class="text-ui-sm text-content-muted">{{ userRoleLabel }}</span>
+                }
+              </div>
+              <button type="button" role="menuitem" class="min-h-10 cursor-pointer rounded-icon border-0 bg-transparent px-2 text-left text-ui-base text-content hover:bg-surface-alt" (click)="goToAccount()">
+                Account
+              </button>
+              @if (showSwitchOrganization) {
+                <button type="button" role="menuitem" class="min-h-10 cursor-pointer rounded-icon border-0 bg-transparent px-2 text-left text-ui-base text-content hover:bg-surface-alt" (click)="goToSwitchOrganization()">
+                  Switch Organization
+                </button>
+              }
+              <button type="button" role="menuitem" class="flex min-h-10 cursor-pointer items-center gap-2 rounded-icon border-0 bg-transparent px-2 text-left text-ui-base text-content hover:bg-surface-alt" (click)="logOut()">
+                <span class="material-symbols-outlined text-ui-lg" aria-hidden="true">logout</span>
+                Log Out
+              </button>
+            </div>
+          }
+        </div>
+      }
     </div>
   </div>
   <div class="menu btn6" data-menu="6" [class.open]="isMobileNav" (click)="btnMob()">

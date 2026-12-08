@@ -12,7 +12,7 @@ import {
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { NotificationBellComponent } from 'src/app/components/notification-bell/notification-bell.component';
 import { Subject, filter, takeUntil } from 'rxjs';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
@@ -30,13 +30,14 @@ import { AppThemeMode, ThemeOption } from 'src/app/core/theme/theme.model';
 
 @Component({
   selector: 'app-search-profile',
-  imports: [FormsModule, NotificationBellComponent],
+  imports: [FormsModule, NotificationBellComponent, RouterLink],
   templateUrl: './common-search-profile.component.html',
   styleUrl: './common-search-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   public isMobileNav = false;
+  readonly routes = DASHBOARD_NAV_ROUTES;
   public profileUrl: string = '';
   public searchText: string = '';
   readonly isCourseDetailsRoute = signal(false);
