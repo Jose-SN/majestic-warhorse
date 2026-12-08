@@ -53,7 +53,7 @@ Use the simplest architecture that satisfies reliability requirements.
 
 ### Encore Cron policy
 
-Encore `encore.dev/cron` is **not** the default AdminPlease scheduling mechanism. Before introducing it, determine whether Cloud Scheduler + OpenTofu should own the schedule instead. Use Encore Cron only with a concrete documented reason (e.g. a specific Encore-managed deployment requirement) after weighing centralized infrastructure ownership. Do not run the same schedule through both Encore Cron and Cloud Scheduler.
+Encore `encore.dev/cron` is **not** the default Project X scheduling mechanism. Before introducing it, determine whether Cloud Scheduler + OpenTofu should own the schedule instead. Use Encore Cron only with a concrete documented reason (e.g. a specific Encore-managed deployment requirement) after weighing centralized infrastructure ownership. Do not run the same schedule through both Encore Cron and Cloud Scheduler.
 
 Schedulers trigger application behavior — do not embed business logic in scheduler definitions or schedule payloads.
 

@@ -1,4 +1,4 @@
-# AdminPlease repository structure
+# Project X repository structure
 
 Last verified: 2026-12-01.
 
@@ -9,7 +9,7 @@ Last verified: 2026-12-01.
 ## 1. Top-level layout
 
 ```text
-AdminPlease/                          # Git monorepo root
+Project X/                          # Git monorepo root
 ├── README.md                         # Quick start, branch flow
 ├── AGENTS.md                         # Engineering policy entry (Cursor/Codex)
 ├── package.json                      # Root orchestration (install:all, dev:*, gen:client)

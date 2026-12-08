@@ -1,8 +1,8 @@
-# Backend adoption guide (AdminPlease patterns)
+# Backend adoption guide (Project X patterns)
 
 Last verified: 2026-12-01.
 
-**Self-contained reference.** Everything needed to adopt AdminPlease backend patterns is in **this file**, plus optional **`frontend-adoption-guide.md`** in the same folder for the Angular client. You do not need other repo READMEs or Cursor rules to apply this guide. Version numbers match `backend/package.json` when this document was last verified.
+**Self-contained reference.** Everything needed to adopt Project X backend patterns is in **this file**, plus optional **`frontend-adoption-guide.md`** in the same folder for the Angular client. You do not need other repo READMEs or Cursor rules to apply this guide. Version numbers match `backend/package.json` when this document was last verified.
 
 ---
 
@@ -207,7 +207,7 @@ Colocate with the feature; register limits via `resource-limits.ts` import chain
 **Access:** Singleton `shared/database.ts` — Prisma client with `$extends`; local URL:
 
 ```bash
-DATABASE_URL="$(encore db conn-uri adminplease-dev)"
+DATABASE_URL="$(encore db conn-uri Project X-dev)"
 ```
 
 **Naming:**
@@ -539,7 +539,7 @@ npm run test:features
 
 ## 23. Greenfield scaling
 
-| Full AdminPlease | Start smaller |
+| Full Project X | Start smaller |
 | ---------------- | ------------- |
 | `api` + `background` | Single Encore service until mail/AV/cron need isolation |
 | Full middleware tags | Session auth + write-access gate |

@@ -66,4 +66,4 @@ Regenerate Encore client via `npm run gen --prefix backend`. Prisma client from 
 
 ## Git ignore policy
 
-AdminPlease is a single Git monorepo. Prefer one canonical root `.gitignore` for shared repository ignore policy. Nested `.gitignore` files should exist only when there is a concrete package/tooling reason. Personal exclusions belong in `.git/info/exclude`.
+Project X is a single Git monorepo. Prefer one canonical root `.gitignore` for shared repository ignore policy. Nested `.gitignore` files should exist only when there is a concrete package/tooling reason. Personal exclusions belong in `.git/info/exclude`.

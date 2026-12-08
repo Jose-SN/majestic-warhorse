@@ -65,7 +65,7 @@ Do not redesign. Preserve colours, typography, spacing, dimensions, radii, shado
 Preference: `system | light | dark | black`. Resolved: `light | dark | black`.
 
 - System follows OS light/dark; never resolves to Black.
-- Black is a distinct AdminPlease theme (`BlackModeService`, `black-mode` + `data-theme="black"`).
+- Black is a distinct Project X theme (`BlackModeService`, `black-mode` + `data-theme="black"`).
 - Persist user preference, not only resolved theme.
 - Single theme owner: `theme-marker.util.ts` (`applyDocumentThemeMarker`) plus `theme-bootstrap.document.js` in `index.html` (copied into web and mobile builds). Do not add a second theme system.
 - Components consume semantic tokens (`bg-page`, `bg-surface`, `bg-field`, `text-content*`, `border-divider`). Do not redefine `--theme-*` in a feature.

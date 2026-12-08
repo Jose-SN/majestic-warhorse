@@ -4,7 +4,7 @@ description: Cross-platform web/iOS/Android — use when changing API contracts,
 
 # Cross-Platform Architecture
 
-AdminPlease targets web (`frontend/apps/web/`), iOS, and Android (`frontend/apps/mobile/` + native projects).
+Project X targets web (`frontend/apps/web/`), iOS, and Android (`frontend/apps/mobile/` + native projects).
 
 ## Authority
 

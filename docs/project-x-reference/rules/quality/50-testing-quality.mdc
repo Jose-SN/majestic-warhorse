@@ -42,11 +42,11 @@ Unauthorized, cross-tenant, invalid input, rate limits, duplicate requests, retr
 
 ## Scheduled workflows
 
-Where meaningful, test application behavior independently from scheduler infrastructure: successful execution, duplicate invocation, retry, partial failure, idempotency, authorization, tenant/account isolation, Pub/Sub redelivery, invalid payload/context, external-provider failure. Do not test GCP itself — test AdminPlease behavior and configuration contracts. See `backend/13-jobs-integrations.mdc`.
+Where meaningful, test application behavior independently from scheduler infrastructure: successful execution, duplicate invocation, retry, partial failure, idempotency, authorization, tenant/account isolation, Pub/Sub redelivery, invalid payload/context, external-provider failure. Do not test GCP itself — test Project X behavior and configuration contracts. See `backend/13-jobs-integrations.mdc`.
 
 ## Runtime validation boundaries (where introduced)
 
-When code introduces or changes an Encore schema constraint or runtime validation boundary, test AdminPlease behavior and error mapping.
+When code introduces or changes an Encore schema constraint or runtime validation boundary, test Project X behavior and error mapping.
 
 Where relevant, cover: valid input; missing required fields; malformed types; invalid enums/identifiers; unexpected nested structures; boundary values; malformed external/provider responses; stale persisted frontend data; malicious/unexpected values; graceful validation failure and error mapping.
 

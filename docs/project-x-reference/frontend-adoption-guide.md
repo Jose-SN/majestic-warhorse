@@ -1,8 +1,8 @@
-# Frontend adoption guide (AdminPlease patterns)
+# Frontend adoption guide (Project X patterns)
 
 Last verified: 2026-12-01.
 
-**Self-contained reference.** Everything needed to adopt AdminPlease frontend patterns is in **this file**, plus optional **`backend-adoption-guide.md`** in the same folder for the Encore server. You do not need other repo READMEs or Cursor rules to apply this guide. Version numbers match `frontend/package.json` when this document was last verified.
+**Self-contained reference.** Everything needed to adopt Project X frontend patterns is in **this file**, plus optional **`backend-adoption-guide.md`** in the same folder for the Encore server. You do not need other repo READMEs or Cursor rules to apply this guide. Version numbers match `frontend/package.json` when this document was last verified.
 
 ---
 
@@ -303,7 +303,7 @@ npx nx build mobile --configuration=production
 
 | Package | Version | Typical use |
 | ------- | ------- | ------------- |
-| `@adminplease/native-core` | `file:apps/mobile/...` | Custom Capacitor plugin (mobile) |
+| `@Project X/native-core` | `file:apps/mobile/...` | Custom Capacitor plugin (mobile) |
 | `@angular/animations` | 21.2.25 | Animations |
 | `@angular/cdk` | 21.2.14 | Overlay, a11y |
 | `@angular/common` | 21.2.25 | Core |
@@ -441,7 +441,7 @@ npx nx build mobile --configuration=production
 | Area | Web-primary packages | Mobile-primary packages |
 | ---- | -------------------- | ------------------------ |
 | Rendering | `@angular/ssr`, `@angular/platform-server`, `ckeditor5`, `exceljs`, `three` | — |
-| Native | — | All `@capacitor/*`, `@capgo/*`, `@capawesome/*`, `@adminplease/native-core`, `@capacitor-mlkit/barcode-scanning` |
+| Native | — | All `@capacitor/*`, `@capgo/*`, `@capawesome/*`, `@Project X/native-core`, `@capacitor-mlkit/barcode-scanning` |
 | Auth | `@simplewebauthn/browser` | `@capgo/capacitor-passkey` |
 | Scanning | `@zxing/*` (fallback) | ML Kit + zxing-wasm |
 | Shared | Angular core, NgRx, PrimeNG, Tailwind, better-auth, libphonenumber, libsodium | Same shared libs |
@@ -450,7 +450,7 @@ npx nx build mobile --configuration=production
 
 ## 14. Greenfield scaling
 
-| Full AdminPlease | Start smaller |
+| Full Project X | Start smaller |
 | ---------------- | ------------- |
 | Web + mobile + E2EE | Web only first |
 | Full NgRx dashboard | One feature store; keep facade boundary |

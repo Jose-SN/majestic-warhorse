@@ -13,7 +13,7 @@ When introduced:
 - Secret keys server-only; amounts/prices/currency authoritative server-side; precise money types in Postgres.
 - Idempotency: Stripe keys + application/DB dedup.
 - Webhooks: verify signatures on raw body; ack quickly; process heavy work async; tolerate duplicate/out-of-order events.
-- Map Better Auth identity → AdminPlease billing owner → Stripe Customer; Stripe customer ID is not authorization.
+- Map Better Auth identity → Project X billing owner → Stripe Customer; Stripe customer ID is not authorization.
 - Reconcile partial failures transactionally with Prisma where appropriate.
 - Capacitor: secure return/deep-link flows for Checkout.
 - Test with Stripe test mode/CLI and Billing test clocks.

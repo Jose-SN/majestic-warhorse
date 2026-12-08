@@ -7,7 +7,7 @@ globs: backend/infra-config/**
 
 Process: understand problem → verify applicability → evaluate tradeoffs → select simplest sufficient solution. Do not treat patterns as a checklist.
 
-## AdminPlease context
+## Project X context
 
 - Encore.ts monolith with service boundaries; Postgres + Prisma; Redis for distributed lease/rate-limit (existing); Encore Pub/Sub for async; GCP deployment.
 - Prefer modular monolith before speculative service splits.

@@ -5,7 +5,7 @@ globs: backend/infra-config/**,backend/encore.app*,**/*.tf,**/*.tofu
 
 # GCP & Infrastructure
 
-AdminPlease uses GCP with Encore-managed deploy; OpenTofu planned (no `.tf` files in repo yet). Config today: `backend/infra-config/` (`staging.json`, `production.json`, `gcp/alert-policies.json`, `gcp/log-based-metrics.json`, `gcp/dashboard-backend-observability.json`, `gcp/notification-channels.json`).
+Project X uses GCP with Encore-managed deploy; OpenTofu planned (no `.tf` files in repo yet). Config today: `backend/infra-config/` (`staging.json`, `production.json`, `gcp/alert-policies.json`, `gcp/log-based-metrics.json`, `gcp/dashboard-backend-observability.json`, `gcp/notification-channels.json`).
 
 ## Ownership
 
