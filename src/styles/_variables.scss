@@ -31,21 +31,21 @@ $titilliumWeb-regular: typography.$font-family-primary;
  * and legacy --bg-* at runtime so white-label stays PRD-compliant.
  */
 :root {
-  /* ─── Package tokens (design_v1/variables.scss / design-tokens.json) ─── */
-  --color-background: #030304;
-  --color-surface: #0f1115;
-  --color-surface-elevated: #171a20;
-  --color-primary: #ff6b2c;
-  --color-secondary: #ab0063;
-  --color-gold: #ffd600;
-  --color-text: #ffffff;
-  --color-muted: #94a3b8;
+  /* ─── Package tokens — neutral-slate design system (uploaded reference) ─── */
+  --color-background: #f8fbfe;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-primary: #47586c;
+  --color-secondary: #2c3c4e;
+  --color-gold: #94a3b8;
+  --color-text: #3a3a3a;
+  --color-muted: #747474;
   --color-disabled: #64748b;
   --color-success: #22c55e;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
-  --color-info: #3b82f6;
-  --color-border: #1e293b;
+  --color-warning: #d97706;
+  --color-error: #fe0000;
+  --color-info: #38bdf8;
+  --color-border: #e2e8f0;
 
   --spacing-xs: 4px;
   --spacing-sm: 8px;
@@ -57,6 +57,7 @@ $titilliumWeb-regular: typography.$font-family-primary;
 
   /* ─── Typography (learning-web-app-typography.md) ─── */
   --font-family:
+    'DM Sans',
     Inter,
     -apple-system,
     BlinkMacSystemFont,
@@ -83,6 +84,20 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --font-size-metadata: 13px;
   --font-size-course-title: 32px;
   --font-size-lesson-title: 28px;
+
+  /* ─── Dashboard UI scale (uploaded reference: text-ui-2xs … text-ui-lg) ─── */
+  --text-ui-2xs: 11px;
+  --text-ui-sm: 12px;
+  --text-ui-base: 14px;
+  --text-ui-md: 16px;
+  --text-ui-lg: 20px;
+
+  /* ─── Named spacing roles (uploaded reference) ─── */
+  --spacing-inset: 0.5rem;
+  --spacing-cluster: 0.5rem;
+  --spacing-cell-x: 0.5rem;
+  --spacing-section: 0.75rem;
+  --spacing-panel: 1rem;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -151,9 +166,9 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-warning: var(--color-warning);
   --ds-error: var(--color-error);
   --ds-info: var(--color-info);
-  --ds-gradient-orange: linear-gradient(135deg, #ff6b2c 0%, #ab0063 100%);
-  --ds-gradient-gold: linear-gradient(135deg, #ab0063 0%, #4a0084 100%);
-  --ds-gradient-brand: linear-gradient(135deg, #ff6b2c 0%, #ab0063 50%, #4a0084 100%);
+  --ds-gradient-orange: linear-gradient(135deg, #47586c 0%, #2c3c4e 100%);
+  --ds-gradient-gold: linear-gradient(135deg, #2c3c4e 0%, #1f2b3a 100%);
+  --ds-gradient-brand: linear-gradient(135deg, #47586c 0%, #2c3c4e 100%);
   --ds-radius-sm: var(--radius-sm);
   --ds-radius-md: var(--radius-md);
   --ds-radius-card: var(--radius-card);

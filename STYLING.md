@@ -19,6 +19,22 @@ Because Tailwind v4 applies opacity with `color-mix`, modifiers like
 `bg-primary/50` work against the full-value `--ds-*` variables. No channel-triplet
 refactor is needed.
 
+## Type scale and spacing roles
+
+The dashboard UI scale and named spacing roles from the shared reference system
+are defined in `src/styles/_variables.scss` and exposed as Tailwind utilities in
+`src/tailwind.css`:
+
+- Type: `text-ui-2xs` (11px), `text-ui-sm` (12px), `text-ui-base` (14px),
+  `text-ui-md` (16px), `text-ui-lg` (20px). Prefer these over raw `text-sm`/px
+  literals on dashboard surfaces.
+- Spacing: `pl-inset`/`gap-cluster`/`px-cell-x`/`p-section`/`p-panel` (and the
+  rest of the `inset`/`cluster`/`cell-x`/`section`/`panel` roles).
+
+The UI font is **DM Sans** (`--font-family` / `$font-family-primary`), loaded in
+`src/index.html`. The palette is a neutral-slate system; the app boots in the
+light theme (`ThemeService` / `theme.defaults.ts`).
+
 ## Semantic utilities
 
 Mapped in `src/tailwind.css` (prefix with `bg-`, `text-`, or `border-`):

@@ -53,7 +53,7 @@ The browser talks only to IAM and Logic. The Logic backend is what calls the Sha
 
 ## Docs and rules
 
-`docs/` is a curated knowledge base — start at [`docs/DOCUMENTATION-INDEX.md`](docs/DOCUMENTATION-INDEX.md). Engineering conventions live in [`CLAUDE.md`](CLAUDE.md) and [`.cursor/rules/`](.cursor/rules/). `docs/adminplease-reference/` is read-only reference material from another project.
+`docs/` is a curated knowledge base — start at [`docs/DOCUMENTATION-INDEX.md`](docs/DOCUMENTATION-INDEX.md). Engineering conventions live in [`CLAUDE.md`](CLAUDE.md) and [`.cursor/rules/`](.cursor/rules/). `docs/project-x-reference/` is read-only reference material (anonymized as Project X).
 
 ## Deploy
 

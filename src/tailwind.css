@@ -29,4 +29,18 @@
   --color-content-muted: var(--ds-text-muted);
 
   --radius-card: var(--ds-radius-card);
+
+  /* Dashboard UI type scale → text-ui-2xs … text-ui-lg utilities. */
+  --text-ui-2xs: var(--text-ui-2xs);
+  --text-ui-sm: var(--text-ui-sm);
+  --text-ui-base: var(--text-ui-base);
+  --text-ui-md: var(--text-ui-md);
+  --text-ui-lg: var(--text-ui-lg);
+
+  /* Named spacing roles → pl-inset, gap-cluster, px-cell-x, p-section, p-panel. */
+  --spacing-inset: var(--spacing-inset);
+  --spacing-cluster: var(--spacing-cluster);
+  --spacing-cell-x: var(--spacing-cell-x);
+  --spacing-section: var(--spacing-section);
+  --spacing-panel: var(--spacing-panel);
 }

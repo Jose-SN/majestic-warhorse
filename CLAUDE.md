@@ -80,7 +80,7 @@ Scope it to what the task already touches and its immediate surroundings — thi
 - [`.cursor/rules/mobile.mdc`](.cursor/rules/mobile.mdc) — Capacitor conventions (forward guidance; mobile is the next priority).
 - [`.cursor/rules/windows-shell-scripts.mdc`](.cursor/rules/windows-shell-scripts.mdc) — Windows/PowerShell shell conventions.
 
-These adapt the applicable subset of the reference set in `docs/adminplease-reference/rules/` to this repo. The reference set's backend, database, GCP/OpenTofu/Docker, and PrimeNG/Nx mobile-UI rules do not apply here.
+These adapt the applicable subset of the reference set in `docs/project-x-reference/rules/` to this repo. The reference set's backend, database, GCP/OpenTofu/Docker, and PrimeNG/Nx mobile-UI rules do not apply here.
 
 **NgRx call path (mandatory).** Data flows one direction only:
 

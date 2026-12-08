@@ -1,23 +1,23 @@
 import { ThemeOption, ThemeSurfacePalette, AppThemeMode } from './theme.model';
 
-/** Neutral dark — surfaces only; brand gradient stays from BrandingService. */
+/** Neutral dark — surfaces only; brand accent stays from BrandingService. */
 export const DARK_THEME_SURFACES: ThemeSurfacePalette = {
-  surfaceContainerLow: '#0A0A0B',
-  surface: '#121214',
-  surfaceContainer: '#1C1C1F',
-  onSurface: '#F4F4F5',
-  onSurfaceVariant: '#A1A1AA',
-  outline: '#27272A',
+  surfaceContainerLow: '#0F172A',
+  surface: '#141414',
+  surfaceContainer: '#1E293B',
+  onSurface: '#F1F5F9',
+  onSurfaceVariant: '#94A3B8',
+  outline: '#334155',
 };
 
-/** Light — high-contrast surfaces; accents flattened by ThemeService. */
+/** Light — neutral-slate surfaces (uploaded reference); accents flattened. */
 export const LIGHT_THEME_SURFACES: ThemeSurfacePalette = {
-  surfaceContainerLow: '#F1F5F9',
+  surfaceContainerLow: '#F8FBFE',
   surface: '#FFFFFF',
-  surfaceContainer: '#E2E8F0',
-  onSurface: '#0F172A',
-  onSurfaceVariant: '#475569',
-  outline: '#CBD5E1',
+  surfaceContainer: '#ECEEF1',
+  onSurface: '#3A3A3A',
+  onSurfaceVariant: '#747474',
+  outline: '#E2E8F0',
 };
 
 export const THEME_OPTIONS: ThemeOption[] = [
@@ -42,6 +42,6 @@ export const THEME_OPTIONS: ThemeOption[] = [
 ];
 
 /** Applied when nothing is stored in localStorage. */
-export const DEFAULT_APP_THEME: AppThemeMode = 'dark';
+export const DEFAULT_APP_THEME: AppThemeMode = 'light';
 
 export const THEME_STORAGE_KEY = 'mw-app-theme';
