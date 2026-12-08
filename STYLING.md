@@ -60,6 +60,8 @@ Colours (prefix with `bg-`, `text-`, or `border-`):
 | `cat-blue`, `cat-violet`, `cat-amber`, `cat-orange`, `cat-green` | `--ds-cat-*` | Category colours: stat icons, topic bars, chart strokes |
 | `cat-*-soft`    | `--ds-cat-*-soft`    | Icon-square and chip fill for the matching category colour |
 | `badge`         | `--ds-badge`         | Count badges (sidebar, notification bell)    |
+| `link`          | `--ds-link`          | Accent-coloured text and links (use instead of `text-primary`, which is under 4.5:1 on dark surfaces) |
+| `on-ai`         | `--ds-ai-fg`         | Text on a `bg-ai` surface                    |
 
 Gradient surfaces: `bg-hero` (`--ds-hero-gradient`, dashboard hero card) and
 `bg-ai` (`--ds-ai-gradient`, AI assistant card). Both have light, dark and

@@ -60,6 +60,10 @@ describe('CommonSearchProfileComponent', () => {
     );
   });
 
+  it('drops the page title on the desktop home page, as in the mockup', () => {
+    expect(el.querySelector('.page-title')).toBeNull();
+  });
+
   it('offers help and keeps the notification bell', () => {
     expect(el.querySelector('a[aria-label="Help"]')?.getAttribute('href')).toBe('/how-it-works');
     expect(el.querySelector('app-notification-bell')).not.toBeNull();

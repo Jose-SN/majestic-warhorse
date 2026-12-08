@@ -173,7 +173,7 @@
         <span>Back to Courses Listing</span>
       </button>
     </h1>
-  } @else {
+  } @else if (isMobileViewport() || !isHomeRoute()) {
     <h1 class="page-title">
       <figure aria-hidden="true">
         <svg viewBox="0 0 33 31" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -188,9 +188,9 @@
       <span>Home</span>
     </h1>
   }
-  <div class="search-left">
-    <div class="search-holder">
-      <div class="input-holder">
+  <div class="search-left max-w-none flex-1">
+    <div class="search-holder flex-1 justify-start">
+      <div class="input-holder max-w-xl">
         <input
           type="text"
           class="rounded-pill border border-border bg-surface-alt text-content"
@@ -292,7 +292,7 @@
           aria-label="Open activity feed"
         >
           <figure>
-            <img src="../../../assets/images/icon-notification.svg" alt="" />
+            <span class="material-symbols-outlined" aria-hidden="true">history</span>
           </figure>
           @if (activityFeedItems().length) {
             <span class="notification-holder__badge bg-badge" aria-hidden="true">{{ activityFeedItems().length }}</span>

@@ -22,8 +22,12 @@ html[data-theme='light'] {
 :root,
 html[data-theme='default'],
 html[data-theme='dark'] {
-  --ds-hero-gradient: linear-gradient(100deg, #231b45 0%, #1d173a 55%, #18142c 100%);
-  --ds-ai-gradient: linear-gradient(135deg, #231b45 0%, #18142c 100%);
+  --ds-hero-gradient: linear-gradient(100deg, #1a1e35 0%, #201f44 55%, #2a2152 100%);
+  --ds-ai-gradient: linear-gradient(135deg, #5b3fe0 0%, #43309f 100%);
+  --ds-ai-fg: #ffffff;
+  /* Accent text on dark surfaces: the raw accent is under 4.5:1 there. */
+  --ds-link: color-mix(in srgb, var(--ds-primary) 45%, #ffffff);
+  --ds-primary-soft: color-mix(in srgb, var(--ds-primary) 22%, var(--ds-surface));
   --ds-cat-blue: #60a5fa;
   --ds-cat-violet: #a78bfa;
   --ds-cat-amber: #fbbf24;
@@ -40,6 +44,9 @@ html[data-theme='dark'] {
 html[data-theme='light'] {
   --ds-hero-gradient: linear-gradient(100deg, #ece6ff 0%, #f3efff 55%, #fbfaff 100%);
   --ds-ai-gradient: linear-gradient(135deg, #e9e3ff 0%, #f6f3ff 100%);
+  --ds-ai-fg: var(--ds-text);
+  --ds-link: var(--ds-primary);
+  --ds-primary-soft: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface));
   --ds-cat-blue: #3b82f6;
   --ds-cat-blue-soft: #e8f0ff;
   --ds-cat-violet: #7c5cff;

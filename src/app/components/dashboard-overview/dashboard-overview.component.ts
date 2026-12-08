@@ -248,6 +248,10 @@ export class DashboardOverviewComponent implements OnInit {
   readonly overallPercent = computed(
     () => this.view().metrics.find((metric) => metric.id === 'overall')?.percent ?? 0
   );
+  /** Days in the current streak; null until activity tracking provides it. */
+  readonly streakDays = computed(
+    () => this.view().statTiles.find((tile) => tile.id === 'streak')?.value ?? null
+  );
   readonly practicePrompt = computed(() => {
     const focus = this.view().focusCourse;
     return focus ? `Generate practice questions for ${focus.title}` : 'Generate practice questions';

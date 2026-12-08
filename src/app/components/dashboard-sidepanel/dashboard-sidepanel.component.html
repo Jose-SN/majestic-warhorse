@@ -52,7 +52,7 @@
       [class]="
         (collapsed ? 'justify-center px-2 ' : 'px-3 ') +
         (isNavActive(item.segments)
-          ? 'bg-primary-soft font-semibold text-primary'
+          ? 'bg-primary-soft font-semibold text-link'
           : 'font-medium text-content-muted hover:bg-surface-alt hover:text-content')
       "
       [routerLink]="item.route"
@@ -82,11 +82,11 @@
 <div class="sidebar-bottom">
   <section
     class="upgrade-card"
-    [class]="collapsed ? 'flex justify-center' : 'bg-ai flex flex-col gap-2 rounded-tile border border-border p-tile'"
+    [class]="collapsed ? 'flex justify-center' : 'bg-hero flex flex-col gap-2 rounded-tile border border-border p-tile'"
     aria-label="Upgrade to Pro"
   >
     @if (!collapsed) {
-      <span class="material-symbols-outlined text-ui-xl text-primary" aria-hidden="true">rocket_launch</span>
+      <span class="material-symbols-outlined text-ui-xl text-link" aria-hidden="true">rocket_launch</span>
       <p class="m-0 text-ui-base font-bold text-content">Upgrade to Pro</p>
       <p class="m-0 text-ui-sm text-content-muted">Get more AI features and personalised learning.</p>
       <button type="button" class="ds-btn-primary min-h-10 w-full" (click)="onUpgradeToPro()">Upgrade to Pro</button>

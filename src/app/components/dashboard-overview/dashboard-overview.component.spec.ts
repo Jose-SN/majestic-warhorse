@@ -227,4 +227,15 @@ describe('DashboardOverviewComponent', () => {
     expect(el.textContent).not.toContain('Learning overview');
     expect(el.textContent).not.toContain('AI learning insights');
   });
+
+  it('shows the streak chip only when a streak is known', async () => {
+    const el = await setup('student');
+    expect(el.querySelector('[data-testid="streak-chip"]')).toBeNull();
+
+    demoMode$.next(true);
+    fixture.detectChanges();
+
+    expect(el.querySelector('[data-testid="streak-chip"]')?.textContent).toContain('12 day streak');
+    expect(el.textContent).toContain('12.5h');
+  });
 });

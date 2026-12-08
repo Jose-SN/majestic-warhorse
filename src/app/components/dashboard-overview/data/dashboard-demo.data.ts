@@ -136,7 +136,14 @@ export function createDashboardDemoView(now: number): DashboardView {
         icon: 'menu_book',
         color: 'blue',
       },
-      { id: 'hours', label: 'Learning hours', value: null, delta: null, icon: 'schedule', color: 'violet' },
+      {
+        id: 'hours',
+        label: 'Learning hours',
+        value: '12.5h',
+        delta: { text: '+20%', positive: true },
+        icon: 'schedule',
+        color: 'violet',
+      },
       {
         id: 'score',
         label: 'Avg. score',
@@ -145,7 +152,14 @@ export function createDashboardDemoView(now: number): DashboardView {
         icon: 'emoji_events',
         color: 'amber',
       },
-      { id: 'streak', label: 'Day streak', value: null, delta: null, icon: 'local_fire_department', color: 'orange' },
+      {
+        id: 'streak',
+        label: 'Day streak',
+        value: '12',
+        delta: { text: 'Keep it up!', positive: true },
+        icon: 'local_fire_department',
+        color: 'orange',
+      },
     ],
     weeklyProgress: ['Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue'].map((dayLabel, index) => ({
       dayLabel,
