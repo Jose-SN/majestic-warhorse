@@ -117,7 +117,7 @@ webhook-driven attendance, and a target-load / browser test pass.
 | Audit logs for admin actions | Done | `audit` feature |
 | GDPR personal-data handling (export/delete) | Done | `privacy` feature (`/privacy/export`, `/privacy/delete`) + Settings → Privacy; identity stays in IAM |
 | Error monitoring and logging | Partial | server logging present; no external error monitor wired |
-| Automated tests for critical permissions/workflows | Partial | grading (score/pass, no key leak, attempt limits, cross-user), reporting weighting, privacy export/erase, and enrolment (individual + bulk + prerequisite gating) covered by Vitest; certificate eligibility and notification fan-out still uncovered |
+| Automated tests for critical permissions/workflows | Done | grading (score/pass, no key leak, attempt limits, cross-user), reporting weighting, privacy export/erase, enrolment (individual + bulk + prerequisite gating), certificate eligibility, and notification fan-out all covered by Vitest (99 specs) |
 
 ## First-milestone gate (MUST_HAVE §13)
 
@@ -131,20 +131,17 @@ viewing or result changes) is the remaining gate and is the deferred auth work.
 
 Ordered by value against the milestone, each safe and bounded:
 
-1. **Extend test coverage (§8).** Vitest now covers grading, reporting,
-   privacy, and enrolment (individual + bulk + prerequisite gating). Still
-   uncovered: certificate eligibility and the notification fan-out. Adding
-   these completes the §13 "appropriate tests" gate.
-
-2. **API input validation at boundaries (§8).** Partial today: `helmet` and rate
+1. **API input validation at boundaries (§8).** Partial today: `helmet` and rate
    limiting are global, but per-route body/param validation is uneven. Add
    validation at the write endpoints (assessments, enrolment, question banks)
    so malformed input is rejected before it reaches the service.
 
 Done since this document was first written: **instructor/admin reporting
 dashboard (§6)** — `/reports`, scoped by role; **GDPR export and deletion
-(§8)** — `privacy` feature plus a Settings → Privacy tab; and a first round of
-**automated tests (§8)** for grading, reporting and privacy (30 Vitest specs).
+(§8)** — `privacy` feature plus a Settings → Privacy tab; and **automated tests
+(§8)** across grading, reporting, privacy, enrolment (individual + bulk +
+prerequisite gating), certificate eligibility and notification fan-out (99
+Vitest specs), which completes the §13 "appropriate tests" gate.
 
 Deferred by decision: **backend permission enforcement (§6/§8, §13 step 8).** It
 is the single highest-impact remaining P0, but it is cross-cutting and spans the
