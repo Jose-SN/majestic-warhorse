@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { MainHeaderComponent } from './main-header.component';
+import { CommonSearchProfileComponent } from './common-search-profile.component';
 
-describe('MainHeaderComponent', () => {
-  let component: MainHeaderComponent;
-  let fixture: ComponentFixture<MainHeaderComponent>;
+describe('CommonSearchProfileComponent', () => {
+  let component: CommonSearchProfileComponent;
+  let fixture: ComponentFixture<CommonSearchProfileComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MainHeaderComponent]
+      imports: [CommonSearchProfileComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(MainHeaderComponent);
+    fixture = TestBed.createComponent(CommonSearchProfileComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

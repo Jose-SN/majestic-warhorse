@@ -13,7 +13,7 @@ describe('store-sanitizer', () => {
     const sanitized = stateSanitizer(state, 0) as typeof state;
 
     expect(sanitized.auth.token).toBe('[REDACTED]');
-    expect(sanitized.auth.user).toBe('[REDACTED]');
+    expect(sanitized.auth.user as unknown).toBe('[REDACTED]');
     expect(sanitized.auth.organizationId).toBe('org-1');
     expect(state.auth.token).toBe('secret-jwt');
   });
@@ -30,7 +30,7 @@ describe('store-sanitizer', () => {
 
     expect(sanitized.type).toBe('[Auth] Establish Session');
     expect(sanitized.authToken).toBe('[REDACTED]');
-    expect(sanitized.login_details).toBe('[REDACTED]');
+    expect(sanitized.login_details as unknown).toBe('[REDACTED]');
     expect(sanitized.organizationId).toBe('org-1');
   });
 });
