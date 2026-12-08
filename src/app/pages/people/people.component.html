@@ -125,7 +125,7 @@
                       {{ isApproving(person) ? 'Approving…' : 'Approve' }}
                       <span class="material-symbols-outlined" aria-hidden="true">check</span>
                     </button>
-                  } @else if (getStatus(person) === 'active') {
+                  } @else if (getStatus(person) === 'active' && canApprove) {
                     <button
                       type="button"
                       class="approval-grid-page__list-manage-btn"
@@ -135,6 +135,23 @@
                       <span class="material-symbols-outlined" aria-hidden="true"
                         >arrow_forward_ios</span
                       >
+                    </button>
+                    <button
+                      type="button"
+                      class="approval-grid-page__list-manage-btn people-page__suspend"
+                      [disabled]="isApproving(person)"
+                      (click)="suspend(person)"
+                    >
+                      Suspend
+                    </button>
+                  } @else if (getStatus(person) === 'suspended' && canApprove) {
+                    <button
+                      type="button"
+                      class="approval-grid-page__list-manage-btn people-page__approve"
+                      [disabled]="isApproving(person)"
+                      (click)="reactivate(person)"
+                    >
+                      Reactivate
                     </button>
                   }
                 </div>

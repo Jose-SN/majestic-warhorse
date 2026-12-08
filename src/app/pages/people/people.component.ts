@@ -207,6 +207,47 @@ export class PeopleComponent implements OnInit, OnDestroy {
 
   // --- actions ---
 
+  suspend(user: RosterDisplayUser): void {
+    this.setStatus(user, 'suspended', 'Suspended');
+  }
+
+  reactivate(user: RosterDisplayUser): void {
+    this.setStatus(user, 'active', 'Reactivated');
+  }
+
+  private setStatus(
+    user: RosterDisplayUser,
+    status: 'active' | 'suspended',
+    successLabel: string
+  ): void {
+    const rosterRowId = user.rosterRowId || '';
+    if (!rosterRowId || !this.canApprove || this.isApproving(user)) {
+      return;
+    }
+    this.approvingIds.update((list) => [...list, rosterRowId]);
+    const req$ =
+      this.activeTab() === 'teachers'
+        ? this.approveService.setTeacherStatus(rosterRowId, status)
+        : this.approveService.setStudentStatus(rosterRowId, status);
+    req$.pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.clearApproving(rosterRowId);
+        this.commonService.openToaster({
+          message: successLabel,
+          messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+        });
+        void this.loadRoster();
+      },
+      error: () => {
+        this.clearApproving(rosterRowId);
+        this.commonService.openToaster({
+          message: 'Could not update user status',
+          messageType: TOASTER_MESSAGE_TYPE.ERROR,
+        });
+      },
+    });
+  }
+
   approve(user: RosterDisplayUser): void {
     const rosterRowId = user.rosterRowId || '';
     if (!rosterRowId || !this.canApprove || this.isApproving(user)) {

@@ -12,6 +12,15 @@ export interface ICertificate {
   issuedAt?: string;
 }
 
+export interface ICertificateTemplate {
+  organization_id: string;
+  title: string;
+  subtitle: string;
+  signatory_name: string;
+  signatory_title: string;
+  footer_note: string;
+}
+
 export interface ICertificateEligibility {
   eligible: boolean;
   completionPercent: number;
@@ -59,6 +68,24 @@ export class CertificatesApiService {
         map((res) => res.data),
         catchError(this.commonService.handleError)
       );
+  }
+
+  getTemplate(organizationId: string): Observable<ICertificateTemplate> {
+    return this.http
+      .get<ICertResponse<ICertificateTemplate>>(
+        `${this.apiUrl}certificates/template?organization_id=${encodeURIComponent(organizationId)}`
+      )
+      .pipe(
+        map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  saveTemplate(template: ICertificateTemplate): Observable<ICertificateTemplate> {
+    return this.http.put<ICertResponse<ICertificateTemplate>>(`${this.apiUrl}certificates/template`, template).pipe(
+      map((res) => res.data),
+      catchError(this.commonService.handleError)
+    );
   }
 
   issue(userId: string, courseId: string): Observable<ICertificate> {

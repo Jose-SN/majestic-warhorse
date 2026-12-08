@@ -58,6 +58,22 @@ export class UserRoleApiService {
       );
   }
 
+  listRoles(): Observable<unknown[]> {
+    return this.http.get<CourseApiResponse<unknown[]>>(`${this._apiUrl}user-role/roles`).pipe(
+      map((res) => (Array.isArray(res?.data) ? res.data : [])),
+      catchError(this.commonService.handleError)
+    );
+  }
+
+  listPermissionCatalog(): Observable<unknown[]> {
+    return this.http
+      .get<CourseApiResponse<unknown[]>>(`${this._apiUrl}user-role/permission-catalog`)
+      .pipe(
+        map((res) => (Array.isArray(res?.data) ? res.data : [])),
+        catchError(this.commonService.handleError)
+      );
+  }
+
   saveRole(payload: UserRoleSavePayload): Observable<CourseApiResponse<unknown>> {
     return this.http
       .post<CourseApiResponse<unknown>>(`${this._apiUrl}user-role/save`, payload)

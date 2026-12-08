@@ -26,6 +26,14 @@ export class ApproveTeacherService {
   }
 
   /** Approve pending students by roster row ids (course backend). */
+  setTeacherStatus(rosterRowId: string, status: 'active' | 'suspended'): Observable<unknown> {
+    return this.teachersApi.approveTeacher(rosterRowId, status);
+  }
+
+  setStudentStatus(rosterRowId: string, status: 'active' | 'suspended'): Observable<unknown> {
+    return this.studentsApi.approveStudent(rosterRowId, status);
+  }
+
   approveStudents(
     rosterRowIds: string[],
     recipients: StudentApprovalRecipient[] = []

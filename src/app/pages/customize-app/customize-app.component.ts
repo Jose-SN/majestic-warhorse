@@ -13,10 +13,19 @@ import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.c
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { CategoryManagerComponent } from 'src/app/components/category-manager/category-manager.component';
+import { CertificateTemplateManagerComponent } from 'src/app/components/certificate-template-manager/certificate-template-manager.component';
+import { PlatformAuditLogComponent } from 'src/app/components/platform-audit-log/platform-audit-log.component';
+import { PlatformRolesCatalogComponent } from 'src/app/components/platform-roles-catalog/platform-roles-catalog.component';
 
 @Component({
   selector: 'app-customize-app',
-  imports: [FormsModule, CategoryManagerComponent],
+  imports: [
+    FormsModule,
+    CategoryManagerComponent,
+    CertificateTemplateManagerComponent,
+    PlatformAuditLogComponent,
+    PlatformRolesCatalogComponent,
+  ],
   templateUrl: './customize-app.component.html',
   styleUrl: './customize-app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
