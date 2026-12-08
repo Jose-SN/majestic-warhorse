@@ -98,6 +98,8 @@ export interface IAttemptResult {
   attempt: IAssessmentAttempt;
   results: IAttemptQuestionResult[];
   feedbackReleased: boolean;
+  /** True when the attempt was submitted past its time limit, so answers did not count. */
+  expired?: boolean;
 }
 
 export interface IAssessmentReport {

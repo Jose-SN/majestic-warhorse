@@ -74,6 +74,32 @@
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
 
+.aq-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-weight: 600;
+  color: var(--ds-text-muted, var(--mc-on-surface-variant));
+
+  .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+}
+
+.aq-timer--low {
+  color: var(--ds-error, #d14343);
+}
+
+.aq-expired {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--ds-radius-md, 8px);
+  background: color-mix(in srgb, var(--ds-error, #d14343) 12%, transparent);
+  color: var(--ds-error, #d14343);
+  font-weight: 600;
+}
+
 .aq-badge {
   display: inline-block;
   padding: 2px 8px;

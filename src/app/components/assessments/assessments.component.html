@@ -329,8 +329,11 @@
       <h3 class="aq-title">Attempt in progress</h3>
       <button type="button" class="aq-link" (click)="backToList()">Cancel</button>
     </div>
-    @if (s.attempt.expiresAt) {
-      <p class="aq-meta">This attempt is timed. Submit before the time limit.</p>
+    @if (remainingSeconds() !== null) {
+      <p class="aq-timer" [class.aq-timer--low]="lowTime" role="timer" aria-live="polite">
+        <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+        Time remaining: {{ remainingLabel }}
+      </p>
     }
     <ol class="aq-take">
       @for (q of s.questions; track q.id; let i = $index) {
@@ -373,6 +376,11 @@
       <h3 class="aq-title">Result</h3>
       <button type="button" class="aq-link" (click)="backToList()">Back</button>
     </div>
+    @if (r.expired) {
+      <p class="aq-expired" role="alert">
+        Time ran out before this attempt was submitted, so your answers were not counted.
+      </p>
+    }
     <div class="aq-result-summary" [class.is-pass]="r.attempt.passed" [class.is-fail]="r.attempt.passed === false">
       <span class="aq-result-summary__score">{{ r.attempt.scorePercent }}%</span>
       <span class="aq-result-summary__label">

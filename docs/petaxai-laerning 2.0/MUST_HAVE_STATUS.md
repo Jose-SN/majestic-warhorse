@@ -1,6 +1,6 @@
 # MUST_HAVE status and next steps
 
-Last verified: 2026-12-06. Branch: `chore/angular-18-to-21` (frontend), `main` (backend).
+Last verified: 2026-12-08. Branch: `chore/angular-18-to-21` (frontend), `main` (backend).
 
 Status of each P0 group in [`MUST_HAVE.md`](MUST_HAVE.md) against the current code,
 with the evidence that backs each call, then a short list of what to build next.
@@ -52,7 +52,7 @@ could not be confirmed from inspection alone.
 | --- | --- | --- |
 | Multiple-choice, true/false, multiple-answer, short-answer | Done | `assessment` engine (`single`/`multiple`/`truefalse`/`short`) |
 | Descriptive assignments | Done | separate free-form `question`/`answer`/`answer_feedback` manual flow |
-| Timed assessments | Done | `time_limit_seconds`, server-enforced expiry |
+| Timed assessments | Done | `time_limit_seconds`; the deadline is enforced at submit (late answers score zero, past a 30s latency grace) and a live countdown auto-submits in the take UI |
 | Reusable question banks | Done | `question-bank` feature + import in the assessment builder |
 | Randomised questions and answer order | Done | `shuffle_questions` / `shuffle_options` |
 | Automatic grading | Done | server-authoritative grading; answer key never sent to takers |

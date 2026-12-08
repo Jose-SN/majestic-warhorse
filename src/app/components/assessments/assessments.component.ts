@@ -75,6 +75,11 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
   readonly result = signal<IAttemptResult | null>(null);
   /** questionId -> selected option ids (choice) or [text] (short). */
   private responses = new Map<string, string[]>();
+  /** Remaining seconds for a timed attempt, or null when untimed. */
+  readonly remainingSeconds = signal<number | null>(null);
+  private timerId: ReturnType<typeof setInterval> | null = null;
+  /** Guards against a double submit when the auto-submit races a manual click. */
+  private submitLocked = false;
 
   // -- authoring ------------------------------------------------------------
   readonly expandedId = signal<string | null>(null);
@@ -176,9 +181,11 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
         next: (session) => {
           this.busy.set(false);
           this.responses = new Map();
+          this.submitLocked = false;
           this.session.set(session);
           this.result.set(null);
           this.mode.set('take');
+          this.beginTimer(session);
           this.cdr.markForCheck();
         },
         error: (err) => {
@@ -215,6 +222,9 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
   submit(): void {
     const session = this.session();
     if (!session) return;
+    if (this.submitLocked) return;
+    this.submitLocked = true;
+    this.stopTimer();
     const answers = session.questions.map((q) => ({
       questionId: q.id,
       response: this.responses.get(q.id) ?? [],
@@ -233,9 +243,59 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.busy.set(false);
+          this.submitLocked = false;
           this.toast(err?.message ?? 'Could not submit the assessment', TOASTER_MESSAGE_TYPE.ERROR);
         },
       });
+  }
+
+  // -- countdown (timed attempts) -------------------------------------------
+
+  /** Start the countdown for a timed attempt; auto-submits at zero. */
+  private beginTimer(session: IAttemptSession): void {
+    this.stopTimer();
+    const expiresAt = session.attempt.expiresAt
+      ? new Date(session.attempt.expiresAt).getTime()
+      : null;
+    if (!expiresAt) {
+      this.remainingSeconds.set(null);
+      return;
+    }
+    const tick = () => {
+      const secs = Math.max(0, Math.round((expiresAt - Date.now()) / 1000));
+      this.remainingSeconds.set(secs);
+      if (secs <= 0) {
+        this.stopTimer();
+        // Time is up: auto-submit what is answered. The backend enforces the
+        // deadline; submitting at zero stays within its latency grace.
+        this.submit();
+      }
+      this.cdr.markForCheck();
+    };
+    tick();
+    this.timerId = setInterval(tick, 1000);
+  }
+
+  private stopTimer(): void {
+    if (this.timerId !== null) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
+  }
+
+  /** mm:ss for the countdown, or '' when untimed. */
+  get remainingLabel(): string {
+    const s = this.remainingSeconds();
+    if (s == null) return '';
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${m}:${sec.toString().padStart(2, '0')}`;
+  }
+
+  /** True in the final minute, for emphasis. */
+  get lowTime(): boolean {
+    const s = this.remainingSeconds();
+    return s != null && s <= 60;
   }
 
   review(attempt: IAssessmentAttempt): void {
@@ -259,6 +319,8 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
   }
 
   backToList(): void {
+    this.stopTimer();
+    this.remainingSeconds.set(null);
     this.mode.set('list');
     this.session.set(null);
     this.result.set(null);
@@ -671,6 +733,7 @@ export class AssessmentsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopTimer();
     this.destroy$.next();
     this.destroy$.complete();
   }
