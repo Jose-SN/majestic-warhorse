@@ -4,8 +4,7 @@ Last verified: 2026-12-08. Branch: `chore/angular-18-to-21` (frontend), `main` (
 
 Status of each P0 group in [`MUST_HAVE.md`](MUST_HAVE.md) against the current code,
 with the evidence that backs each call, then a short list of what to build next.
-IAM-based permission enforcement is tracked separately and deferred by decision
-(see the last section).
+Logic-side JWT enforcement shipped on 2026-12-08 (see the last section).
 
 Legend: **Done** working end to end · **Partial** some of it exists, parts
 missing · **Missing** no meaningful implementation · **Verify** code exists but
@@ -111,13 +110,15 @@ webhook-driven attendance, and a target-load / browser test pass.
 | --- | --- | --- |
 | Authentication and password recovery | Done | Supabase OAuth (`core/auth`), forgot-password page |
 | Role-based access control (model) | Done | roles/permissions model exists |
-| Enforcement on every relevant endpoint | Partial | IAM↔Logic JWT verification confirmed working (shared HS256 secret); first course-access gate live on `POST /file/get-blob` downloads. Most other routes still trust client-sent ids (deferred) |
-| Secure video / file delivery | Partial | R2-backed; downloads now access-checked server-side (`/file/get-blob`). Inline video streaming still serves a direct URL — a signed-URL / tokenised-stream scheme is the remaining piece |
-| API validation and rate limiting | Partial | `helmet` + `express-rate-limit` global (100 / 30s); per-route input validation uneven |
+| Enforcement on every relevant endpoint | Done | Global JWT gate (`middleware/apiAuthGate.ts`) on every Logic route except a short public allowlist; handlers take identity from the JWT. Frontend logs out on a rejected token. Some handlers still read the actor *role* from the body when the JWT lacks one — remove those fallbacks next |
+| Secure video / file delivery | Partial | Downloads access-checked (`/file/get-blob`, now limited to our storage origins); raw bucket ops staff-only; `GET /file/get/:id` supports HTTP Range. Course media still lives in a public R2 bucket — private bucket + signed URLs is the remaining piece |
+| API validation and rate limiting | Partial | `helmet`, global 100 / 30s, 20 / min on `/ai-learning`, 10 / 15 min on `/privacy`, JSON body cap 25 MB; per-route input validation still uneven |
 | Audit logs for admin actions | Done | `audit` feature |
-| GDPR personal-data handling (export/delete) | Done | `privacy` feature (`/privacy/export`, `/privacy/delete`) + Settings → Privacy; identity stays in IAM |
-| Error monitoring and logging | Partial | server logging present; no external error monitor wired |
-| Automated tests for critical permissions/workflows | Done | grading (score/pass, no key leak, attempt limits, cross-user), reporting weighting, privacy export/erase, enrolment (individual + bulk + prerequisite gating), certificate eligibility, and notification fan-out all covered by Vitest (99 specs) |
+| GDPR personal-data handling (export/delete) | Done | `privacy` feature + Settings → Privacy; export/erase bound to the JWT user (a foreign `user_id` is ignored); identity stays in IAM |
+| Recording consent, retention, deletion | Done | consent required to start; hourly retention sweep deletes expired recordings and audits it |
+| Backups and recovery | Partial | runbook in backend `docs/OPERATIONS.md`; first restore drill not yet run; R2 not versioned |
+| Error monitoring and logging | Done | structured JSON logs with redaction, `x-request-id`, 5xx / slow-request events; Angular `GlobalErrorHandler`. No third-party tracker by decision |
+| Automated tests for critical permissions/workflows | Done | grading, reporting, privacy (service + JWT subject binding), enrolment, certificates, notifications, AI learning access, auth gate allowlist, file range / SSRF checks, retention sweep — 160 Vitest specs |
 
 ## First-milestone gate (MUST_HAVE §13)
 
@@ -125,7 +126,8 @@ Steps 1 to 7 of the definition of done work end to end today: a course is
 created and published, lessons and videos are added, a student enrols, opens a
 lesson and resumes it, completes an assessment, the attempt is stored and
 graded, and both sides see progress. Step 8 (permissions prevent unauthorised
-viewing or result changes) is the remaining gate and is the deferred auth work.
+viewing or result changes) is now enforced by the global JWT gate plus the
+per-feature ownership checks; removing the remaining body-role fallbacks closes it.
 
 ## What to build next (excludes IAM permission enforcement)
 
@@ -143,11 +145,11 @@ dashboard (§6)** — `/reports`, scoped by role; **GDPR export and deletion
 prerequisite gating), certificate eligibility and notification fan-out (99
 Vitest specs), which completes the §13 "appropriate tests" gate.
 
-Deferred by decision: **backend permission enforcement (§6/§8, §13 step 8).** It
-is the single highest-impact remaining P0, but it is cross-cutting and spans the
-IAM backend. When picked up, scope it in stages (enforce ownership on
-grade-changing and content-mutating endpoints first, behind the existing token)
-rather than a blanket rollout, to avoid locking users out.
+Done 2026-12-08: **backend permission enforcement (§6/§8, §13 step 8).** JWT is
+required on every Logic route (public allowlist in `middleware/apiAuthGate.ts`),
+GDPR export/erase is bound to the token user, raw storage ops are staff-only, and
+the frontend logs out on a rejected token. Follow-ups: drop body-role fallbacks,
+private R2 + signed media URLs, first backup restore drill.
 
 Shipped since: **live classes §5 Phase 5a** (scheduling, join authorization,
 attendance, calendar) and a **LiveKit 5b scaffold** (provider + token mint +

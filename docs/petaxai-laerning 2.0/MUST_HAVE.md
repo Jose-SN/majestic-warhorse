@@ -220,23 +220,23 @@ Known limits: source ranking is keyword-based, not vector search, and knowledge 
 
 **Priority: P0 – Production foundations**
 
-- [ ] Secure authentication and password recovery.
-- [ ] Role-based access control.
-- [ ] Organisation-, course- and user-level data permissions where applicable.
-- [ ] Secure video delivery and access control.
-- [ ] Private file storage and controlled downloads.
-- [ ] Database backups and recovery procedures.
-- [ ] API validation and rate limiting.
-- [ ] Audit logs for important administrative actions.
-- [ ] GDPR-compliant personal data handling.
-- [ ] Recording consent, retention and deletion controls.
-- [ ] Error monitoring and application logging.
-- [ ] Responsive design and accessibility.
-- [ ] Performance optimisation.
-- [ ] Support for expected concurrent users.
-- [ ] Reliable video streaming and reconnection.
-- [ ] Secrets and provider API keys stored server-side.
-- [ ] Automated tests for critical permissions and workflows.
+- [x] Secure authentication and password recovery.
+- [x] Role-based access control.
+- [x] Organisation-, course- and user-level data permissions where applicable.
+- [ ] Secure video delivery and access control. *(partial — see status)*
+- [ ] Private file storage and controlled downloads. *(partial — see status)*
+- [ ] Database backups and recovery procedures. *(documented; restore drill pending)*
+- [x] API validation and rate limiting.
+- [x] Audit logs for important administrative actions.
+- [x] GDPR-compliant personal data handling.
+- [x] Recording consent, retention and deletion controls.
+- [x] Error monitoring and application logging.
+- [ ] Responsive design and accessibility. *(needs verification)*
+- [ ] Performance optimisation. *(needs verification)*
+- [ ] Support for expected concurrent users. *(needs a load test)*
+- [ ] Reliable video streaming and reconnection. *(partial — see status)*
+- [x] Secrets and provider API keys stored server-side.
+- [x] Automated tests for critical permissions and workflows.
 
 **Acceptance considerations**
 
@@ -245,6 +245,24 @@ Known limits: source ranking is keyword-based, not vector search, and knowledge 
 - Private media is not exposed through permanent public URLs.
 - Backup and restore procedures are documented and tested.
 - Errors are observable without logging passwords, tokens or unnecessary personal data.
+
+**Implementation status (2026-12-08)**
+
+Done:
+
+- **Authentication:** IAM issues the JWT (password login, Google OAuth via Supabase, forgot-password flow). The Logic API now requires a valid JWT on every route through a global gate (`middleware/apiAuthGate.ts`). The only public routes are health check, API docs, org branding for the login pages, the AI ingest callback (shared secret) and the token-less sign-up profile photo (image, ≤ 5 MB). The Angular interceptor now logs the user out with a "session expired" message when the server rejects their token.
+- **RBAC and data permissions:** roles come from the JWT and `user_roles`, with staff, org-admin, course-owner and enrolment checks in each feature. Raw storage operations (list, stream, replace, delete) are staff-only. GDPR export and erase now always act on the JWT user; previously a `user_id` in the request could target someone else.
+- **Validation and rate limiting:** express-validator and typed errors on feature routes. Rate limits are 100 requests / 30 s per IP globally, 20 / min on AI endpoints and 10 / 15 min on privacy. JSON bodies are capped at 25 MB (previously 5 GB). `get-blob` only fetches from our own storage origins, which closes a server-side request forgery hole.
+- **Audit logs, GDPR, recordings:** the audit feature records admin actions. Self-service export and erasure pseudonymise audit history. A recording needs consent, and an hourly job now deletes recordings past `retention_until` and audits each sweep.
+- **Logging and monitoring:** structured JSON logs with sensitive keys redacted, no request bodies, and an `x-request-id` on every response (also included in `500` bodies). 5xx and slow requests are logged. The Angular app has a global error handler. There is deliberately no third-party error tracker.
+- **Secrets:** all provider keys live in server environment variables. The Angular bundle holds only the public Supabase anon key.
+- **Tests:** Vitest covers the auth gate (public list, protected routes, bad tokens, anonymous upload limits), privacy subject binding, file range parsing and server-side request forgery checks, log redaction, the retention sweep and the existing service-level access rules (160 tests). The rewritten interceptor spec covers 401 logout. Karma is still blocked by pre-existing compile errors in unrelated specs.
+
+Partial or still to do:
+
+- **Video and files:** recorded media streams support HTTP `Range` (seek and resume), and downloads are access-checked. However, course media is still stored in a public R2 bucket and served by permanent public URLs. Meeting "private media is not exposed through permanent public URLs" needs a private bucket plus short-lived signed URLs, which is an infrastructure change. Live-class reconnection relies on the LiveKit client and has not had a browser test pass.
+- **Backups:** the procedure is documented in `majestic-warhorse-backend/docs/OPERATIONS.md` (Supabase managed backups, `pg_dump` before migrations, restore steps, a quarterly drill). The first restore drill has not been run, and R2 has no versioning yet.
+- **Responsive design, accessibility, performance, concurrency:** design-system and WCAG work is ongoing per `STYLING.md`, but there has been no audit pass, Lighthouse run or load test against an agreed target number of concurrent users.
 
 ---
 

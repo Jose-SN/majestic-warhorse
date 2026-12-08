@@ -1,4 +1,5 @@
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
+import { GlobalErrorHandler } from './core/errors/global-error-handler';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -132,6 +133,7 @@ import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
       useClass: HeaderInterceptors,
       multi: true,
     },
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
     DatePipe,
   ],
   bootstrap: [AppComponent],
