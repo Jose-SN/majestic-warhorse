@@ -303,7 +303,7 @@ npx nx build mobile --configuration=production
 
 | Package | Version | Typical use |
 | ------- | ------- | ------------- |
-| `@Project X/native-core` | `file:apps/mobile/...` | Custom Capacitor plugin (mobile) |
+| `@project-x/native-core` | `file:apps/mobile/...` | Custom Capacitor plugin (mobile) |
 | `@angular/animations` | 21.2.25 | Animations |
 | `@angular/cdk` | 21.2.14 | Overlay, a11y |
 | `@angular/common` | 21.2.25 | Core |
@@ -441,7 +441,7 @@ npx nx build mobile --configuration=production
 | Area | Web-primary packages | Mobile-primary packages |
 | ---- | -------------------- | ------------------------ |
 | Rendering | `@angular/ssr`, `@angular/platform-server`, `ckeditor5`, `exceljs`, `three` | — |
-| Native | — | All `@capacitor/*`, `@capgo/*`, `@capawesome/*`, `@Project X/native-core`, `@capacitor-mlkit/barcode-scanning` |
+| Native | — | All `@capacitor/*`, `@capgo/*`, `@capawesome/*`, `@project-x/native-core`, `@capacitor-mlkit/barcode-scanning` |
 | Auth | `@simplewebauthn/browser` | `@capgo/capacitor-passkey` |
 | Scanning | `@zxing/*` (fallback) | ML Kit + zxing-wasm |
 | Shared | Angular core, NgRx, PrimeNG, Tailwind, better-auth, libphonenumber, libsodium | Same shared libs |

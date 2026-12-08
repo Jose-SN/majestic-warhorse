@@ -10,7 +10,7 @@ globs: backend/**/*.ts
 - Service root: `backend/services/<group>/<name>/encore.service.ts`.
 - Explicit Request/Response types on every API; validate at the appropriate trust boundary (see Validation below).
 - Prisma via singleton `shared/database`; schema at `shared/prisma/schema/`.
-- Local Prisma: `DATABASE_URL="$(encore db conn-uri Project X-dev)"` when Encore is running.
+- Local Prisma: `DATABASE_URL="$(encore db conn-uri project-x-dev)"` when Encore is running.
 
 ## Framework primitives (use Encore's)
 

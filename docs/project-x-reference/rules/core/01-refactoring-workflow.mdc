@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Refactoring Workflow
 
-Team prompts and onboarding: `docs/refactoring/cursor-rules-team-guide.md`. Engineering constraints live in `.cursor/rules/**`, the canonical engineering policy. Root `AGENTS.md` provides the shared rule-selection workflow. Claude Code's `.claude/CLAUDE.md` imports root `AGENTS.md`. Agents must read the baseline and applicable specialized `.mdc` bodies; do not maintain a parallel policy. Nested `AGENTS.md` files are not required by this shared setup. Do not wait for a personal skill (including `/Project X-refactor`) before selecting rules or inspecting a frontend feature.
+Team prompts and onboarding: `docs/refactoring/cursor-rules-team-guide.md`. Engineering constraints live in `.cursor/rules/**`, the canonical engineering policy. Root `AGENTS.md` provides the shared rule-selection workflow. Claude Code's `.claude/CLAUDE.md` imports root `AGENTS.md`. Agents must read the baseline and applicable specialized `.mdc` bodies; do not maintain a parallel policy. Nested `AGENTS.md` files are not required by this shared setup. Do not wait for a personal skill (including `/project-x-refactor`) before selecting rules or inspecting a frontend feature.
 
 ## Applicable rules
 

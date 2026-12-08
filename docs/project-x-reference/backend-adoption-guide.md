@@ -207,7 +207,7 @@ Colocate with the feature; register limits via `resource-limits.ts` import chain
 **Access:** Singleton `shared/database.ts` — Prisma client with `$extends`; local URL:
 
 ```bash
-DATABASE_URL="$(encore db conn-uri Project X-dev)"
+DATABASE_URL="$(encore db conn-uri project-x-dev)"
 ```
 
 **Naming:**

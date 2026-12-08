@@ -24,6 +24,7 @@
 | AI MVP shared HTTP contract (FE ↔ Logic ↔ AI) | [`ai-architecture/AI-MVP-SHARED-CONTRACT.md`](./ai-architecture/AI-MVP-SHARED-CONTRACT.md) |
 | Future course-file RAG (Phase 2) | [`ai-architecture/PHASE-2-COURSE-RAG.md`](./ai-architecture/PHASE-2-COURSE-RAG.md) |
 | Design system / tokens / components | [`design_v1/`](./design_v1/) |
+| External patterns anonymized as Project X (read-only) | [`project-x-reference/`](./project-x-reference/) |
 
 ```mermaid
 flowchart LR
@@ -52,6 +53,7 @@ flowchart LR
 | **`design_v1/`** | Visual language, tokens, layout/component specs | Business rules, API contracts |
 | **`API_DOCUMENTATION.md`** | Logic HTTP catalog + **FE usage map** + AI MVP API diffs | Full IAM endpoint cookbook (see IAM architecture) |
 | **`FRONTEND-MVP.md`** | Short FE checklist for Library + AI Mode | Full endpoint payloads (→ API + shared contract) |
+| **`project-x-reference/`** | Borrowed engineering patterns (anonymized **Project X**); not Majestic Warhorse product truth | Live MW routes, IAM/Logic API catalog, deploy config for this repo |
 
 ---
 
