@@ -1,4 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
+import { SessionActions } from '../session/session.actions';
 import { LiveClassesActions } from './live-classes.actions';
 import { initialLiveClassesState } from './live-classes.state';
 
@@ -15,6 +16,8 @@ export const liveClassesReducer = createReducer(
     LiveClassesActions.leave,
     (state) => ({ ...state, busy: true, error: null })
   ),
+  // The next user must not see this user's badge count.
+  on(SessionActions.clear, () => initialLiveClassesState),
   on(LiveClassesActions.loadUpcomingSuccess, (state, { classes }) => ({
     ...state,
     busy: false,

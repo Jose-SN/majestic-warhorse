@@ -577,7 +577,8 @@ export function buildLearnerStatTiles(history: ILearningHistory | null, now: num
     {
       id: 'enrolled',
       label: 'Enrolled courses',
-      value: String(courses.length),
+      // A dash, not a zero, while history is unavailable.
+      value: history ? String(courses.length) : '–',
       delta: enrolledThisMonth ? { text: `+${enrolledThisMonth} this month`, positive: true } : null,
       icon: 'menu_book',
       color: 'blue',
@@ -586,7 +587,9 @@ export function buildLearnerStatTiles(history: ILearningHistory | null, now: num
     {
       id: 'score',
       label: 'Avg. score',
-      value: `${Math.round(history?.stats.averageScorePercent ?? 0)}%`,
+      value: history?.assessments.some((attempt) => attempt.scorePercent != null)
+        ? `${Math.round(history.stats.averageScorePercent)}%`
+        : '–',
       delta:
         scoreChange === null
           ? null
@@ -656,7 +659,7 @@ function formatClock(time: number): string {
   // Newer ICU puts a narrow no-break space before AM/PM.
   return new Date(time)
     .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-    .replace(/ /g, ' ');
+    .replace(/\u202f/g, ' ');
 }
 
 /** "Today • 7:00 PM – 8:00 PM", "Tomorrow • 10:00 AM", "Sat, Dec 12 • 10:00 AM". */

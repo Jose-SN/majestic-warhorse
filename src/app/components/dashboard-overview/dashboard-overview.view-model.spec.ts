@@ -381,10 +381,15 @@ describe('dashboard redesign builders', () => {
       expect(tile(tiles, 'score').delta).toBeNull();
     });
 
+    it('shows no average score before any assessment is scored', () => {
+      const tiles = buildLearnerStatTiles(history({ assessments: [attempt('a', null, daysAgo(3))] }), now);
+      expect(tile(tiles, 'score').value).toBe('–');
+    });
+
     it('handles a missing history', () => {
       const tiles = buildLearnerStatTiles(null, now);
-      expect(tile(tiles, 'enrolled').value).toBe('0');
-      expect(tile(tiles, 'score').value).toBe('0%');
+      expect(tile(tiles, 'enrolled').value).toBe('–');
+      expect(tile(tiles, 'score').value).toBe('–');
       expect(tiles.every((t) => t.delta === null)).toBeTrue();
     });
   });
