@@ -6,6 +6,21 @@ import { environment } from 'src/environments/environment';
 
 export type LiveClassStatus = 'scheduled' | 'live' | 'ended' | 'canceled';
 
+/**
+ * How the client should connect when joining. `url` means open `joinUrl` (demo /
+ * Jitsi); `livekit` means connect to `serverUrl` with `token` (the in-app
+ * classroom). Returned only on the join response.
+ */
+export interface IJoinGrant {
+  mode: 'url' | 'livekit';
+  provider: string;
+  role: 'host' | 'participant';
+  joinUrl?: string | null;
+  serverUrl?: string;
+  token?: string;
+  room?: string;
+}
+
 export interface ILiveClass {
   id: string;
   courseId: string;
@@ -20,6 +35,8 @@ export interface ILiveClass {
   hostUrl?: string | null;
   recordingUrl?: string | null;
   createdBy?: string | null;
+  /** Present only on the join response: how to connect to the classroom. */
+  grant?: IJoinGrant;
 }
 
 export interface ILiveClassInput {

@@ -1,0 +1,169 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.lc-room {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 70vh;
+  background: var(--ds-background);
+  color: var(--ds-text);
+}
+
+.lc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+}
+
+.lc-bar-info {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.lc-status {
+  font-weight: 600;
+  color: var(--ds-text-muted);
+}
+
+.lc-status--live {
+  color: var(--ds-success);
+}
+
+.lc-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  color: var(--ds-text-muted);
+
+  .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+}
+
+.lc-host-tag {
+  padding: 2px var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-surface-alt);
+  color: var(--ds-text-muted);
+  font-size: 0.8rem;
+}
+
+.lc-leave {
+  height: var(--ds-btn-height);
+  padding: 0 var(--ds-space-4);
+  border: none;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-error);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lc-message {
+  padding: var(--ds-space-6);
+  text-align: center;
+  color: var(--ds-text-muted);
+}
+
+.lc-message--error {
+  color: var(--ds-error);
+}
+
+.lc-stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  overflow-y: auto;
+  align-content: start;
+}
+
+.lc-stage--hidden {
+  display: none;
+}
+
+.lc-controls {
+  display: flex;
+  justify-content: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  border-top: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+}
+
+.lc-ctl {
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-surface-alt);
+  color: var(--ds-text);
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 1.4rem;
+  }
+}
+
+.lc-ctl--off {
+  background: var(--ds-error);
+  border-color: var(--ds-error);
+  color: #fff;
+}
+
+.lc-ctl--on {
+  background: var(--ds-primary);
+  border-color: var(--ds-primary);
+  color: #fff;
+}
+
+// Tiles are created imperatively from LiveKit tracks, so they sit outside this
+// component's template scope; ::ng-deep lets the page style them.
+:host ::ng-deep {
+  .lc-tile {
+    position: relative;
+    border-radius: var(--ds-radius-card);
+    overflow: hidden;
+    background: #000;
+    aspect-ratio: 16 / 9;
+  }
+
+  .lc-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .lc-tile-label {
+    position: absolute;
+    left: var(--ds-space-2);
+    bottom: var(--ds-space-2);
+    padding: 2px var(--ds-space-2);
+    border-radius: var(--ds-radius-sm);
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 0.8rem;
+  }
+
+  .lc-audio {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .lc-stage {
+    grid-template-columns: 1fr;
+  }
+}

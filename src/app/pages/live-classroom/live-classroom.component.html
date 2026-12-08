@@ -1,0 +1,64 @@
+<div class="lc-room">
+  <header class="lc-bar">
+    <div class="lc-bar-info">
+      <span class="lc-status" [class.lc-status--live]="status() === 'connected'">
+        {{ status() === 'connected' ? 'Live' : status() === 'connecting' ? 'Connecting' : 'Ended' }}
+      </span>
+      @if (status() === 'connected') {
+        <span class="lc-count">
+          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          {{ participantCount() }}
+        </span>
+      }
+      @if (isHost()) {
+        <span class="lc-host-tag">Host</span>
+      }
+    </div>
+    <button type="button" class="lc-leave" (click)="leave()">Leave</button>
+  </header>
+
+  @if (status() === 'connecting') {
+    <div class="lc-message">Connecting to the classroom…</div>
+  }
+  @if (status() === 'error') {
+    <div class="lc-message lc-message--error">{{ errorMessage() }}</div>
+  }
+  @if (status() === 'ended') {
+    <div class="lc-message">You have left the classroom.</div>
+  }
+
+  <!-- LiveKit video/audio elements are attached here imperatively. -->
+  <div #stage class="lc-stage" [class.lc-stage--hidden]="status() !== 'connected'"></div>
+
+  @if (status() === 'connected') {
+    <footer class="lc-controls">
+      <button
+        type="button"
+        class="lc-ctl"
+        [class.lc-ctl--off]="!micOn()"
+        [attr.aria-label]="micOn() ? 'Mute microphone' : 'Unmute microphone'"
+        (click)="toggleMic()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ micOn() ? 'mic' : 'mic_off' }}</span>
+      </button>
+      <button
+        type="button"
+        class="lc-ctl"
+        [class.lc-ctl--off]="!camOn()"
+        [attr.aria-label]="camOn() ? 'Turn camera off' : 'Turn camera on'"
+        (click)="toggleCam()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ camOn() ? 'videocam' : 'videocam_off' }}</span>
+      </button>
+      <button
+        type="button"
+        class="lc-ctl"
+        [class.lc-ctl--on]="sharing()"
+        [attr.aria-label]="sharing() ? 'Stop sharing screen' : 'Share screen'"
+        (click)="toggleShare()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">present_to_all</span>
+      </button>
+    </footer>
+  }
+</div>

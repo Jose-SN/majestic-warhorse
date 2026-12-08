@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
 import { LiveClassesFacade } from 'src/app/store/live-classes/live-classes.facade';
@@ -24,6 +25,7 @@ export class LearningCalendarComponent implements OnInit {
   private readonly facade = inject(LiveClassesFacade);
   private readonly commonService = inject(CommonService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   readonly classes = signal<ILiveClass[]>([]);
   readonly loading = signal(true);
@@ -64,8 +66,13 @@ export class LearningCalendarComponent implements OnInit {
       .subscribe({
         next: (joined) => {
           this.joiningId.set(null);
-          if (joined.joinUrl) {
-            window.open(joined.joinUrl, '_blank', 'noopener,noreferrer');
+          const grant = joined.grant;
+          if (grant?.mode === 'livekit') {
+            // WebRTC class: open the in-app classroom, passing the connect grant.
+            this.router.navigate(['/live-class', joined.id], { state: { grant } });
+          } else if (grant?.joinUrl || joined.joinUrl) {
+            // Link-based class (demo / Jitsi): open the room in a new tab.
+            window.open(grant?.joinUrl || joined.joinUrl!, '_blank', 'noopener,noreferrer');
           } else {
             this.commonService.openToaster({
               message: 'This class has no join link yet.',

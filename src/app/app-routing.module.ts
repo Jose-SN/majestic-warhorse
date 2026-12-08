@@ -112,6 +112,11 @@ const routes: Routes = [
           ),
       },
       {
+        path: 'live-class/:id',
+        loadComponent: () =>
+          import('./pages/live-classroom/live-classroom.component').then((m) => m.LiveClassroomComponent),
+      },
+      {
         path: 'reports',
         loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
       },
