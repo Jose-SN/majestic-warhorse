@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { ISidepanel } from './modal/dashboard-modal';
 import { Subject, catchError, lastValueFrom } from 'rxjs';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
@@ -36,6 +37,7 @@ export class DashboardService {
   public courseDetailsInfo: Subject<{ [key: string]: boolean | ICourseList }> = new Subject();
   private _apiUrl: string = environment.majesticWarhorseApi;
   constructor(
+    private session: SessionFacade,
     private iam: IamFacade,
     private commonService: CommonService,
     private http: HttpClient,
@@ -52,11 +54,11 @@ export class DashboardService {
     return this.courseDetailsInfo.asObservable();
   }
   async fetchUploadedCourseCount() {
-    let role: string = this.commonService.loginedUserInfo?.role || '';
+    const role: string = this.commonService.loginedUserInfo?.role || '';
     
     // For organization, calculate stats from roster joins and teacher-student relationships
     if (role === 'organization') {
-      const orgId = sessionStorage.getItem('organization_id') || '';
+      const orgId = this.session.organizationId() || '';
       if (!orgId) {
         return {
           totalTeachers: 0,

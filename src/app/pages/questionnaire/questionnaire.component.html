@@ -9,38 +9,39 @@
             <h2>Course Questions</h2>
           </div>
           <p class="qf-roster__meta">
-            @if (questionsLoading) {
+            @if (questionsLoading()) {
               Loading course questions…
             } @else {
-              {{ questionsList.length }} question{{ questionsList.length === 1 ? '' : 's' }} in this course
+              {{ questionsList().length }} question{{ questionsList().length === 1 ? '' : 's' }} in this
+              course
             }
           </p>
         </div>
       </header>
 
       <div class="qf-roster__list">
-        @if (questionsLoading) {
+        @if (questionsLoading()) {
           <div class="qf-roster__empty">
             <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
             <p>Loading questions for this course…</p>
           </div>
-        } @else if (questionsLoadError) {
+        } @else if (questionsLoadError()) {
           <div class="qf-roster__empty">
             <span class="material-symbols-outlined" aria-hidden="true">error</span>
             <p>Could not load course questions. Please try again.</p>
           </div>
-        } @else if (!courseId) {
+        } @else if (!courseId()) {
           <div class="qf-roster__empty">
             <span class="material-symbols-outlined" aria-hidden="true">link_off</span>
             <p>Open this questionnaire from a course to load its questions.</p>
           </div>
-        } @else if (questionsList.length === 0) {
+        } @else if (questionsList().length === 0) {
           <div class="qf-roster__empty">
             <span class="material-symbols-outlined" aria-hidden="true">quiz</span>
             <p>No questions yet. Write a question on the right and add it to this course.</p>
           </div>
         } @else {
-          @for (question of questionsList; track question.id || $index) {
+          @for (question of questionsList(); track question.id || $index) {
             <article class="qf-card">
               <div class="qf-card__body">
                 <div class="qf-card__main">
@@ -70,7 +71,9 @@
                 <div class="qf-card__stats">
                   <div class="qf-card__stat">
                     <span class="qf-card__stat-label">Type</span>
-                    <span class="qf-card__stat-value">{{ getQuestionTypeLabel(question.type) }}</span>
+                    <span class="qf-card__stat-value">{{
+                      getQuestionTypeLabel(question.type)
+                    }}</span>
                   </div>
                   <div class="qf-card__stat">
                     <span class="qf-card__stat-label">Options</span>
@@ -100,7 +103,7 @@
         <div>
           <p class="qf-roster__footer-label">Total questions</p>
           <p class="qf-roster__footer-value">
-            {{ questionsList.length }}
+            {{ questionsList().length }}
             <span>READY</span>
           </p>
         </div>
@@ -126,7 +129,7 @@
             <textarea
               id="qf-prompt"
               [(ngModel)]="newQuestion.question"
-              placeholder="Write the question students will answer…"
+              placeholder="Write the question students will answer"
               rows="8"
             ></textarea>
           </div>
@@ -146,7 +149,9 @@
                   [(ngModel)]="newQuestion.type"
                 />
                 <span class="qf-vector__card">
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ vector.icon }}</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">{{
+                    vector.icon
+                  }}</span>
                   <span>{{ vector.label }}</span>
                 </span>
               </label>
@@ -177,7 +182,7 @@
                   id="qf-option"
                   type="text"
                   [(ngModel)]="newOption"
-                  placeholder="Add option…"
+                  placeholder="Add option"
                   (keydown.enter)="$event.preventDefault(); addOption()"
                 />
                 <button type="button" class="qf-tags__add-btn" (click)="addOption()">+ Add</button>
@@ -191,7 +196,9 @@
             {{ editingQuestionId ? 'Update question' : 'Add question' }}
           </button>
           @if (editingQuestionId) {
-            <button type="button" class="qf-btn qf-btn--ghost" (click)="cancelEditQuestion()">Cancel</button>
+            <button type="button" class="qf-btn qf-btn--ghost" (click)="cancelEditQuestion()">
+              Cancel
+            </button>
           }
         </div>
       </div>

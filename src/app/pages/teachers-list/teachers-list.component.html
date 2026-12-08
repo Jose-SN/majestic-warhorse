@@ -1,5 +1,5 @@
-<div class="approval-grid-page" [class.approval-grid-page--embedded]="embedded">
-  @if (!embedded) {
+<div class="approval-grid-page" [class.approval-grid-page--embedded]="embedded()">
+  @if (!embedded()) {
     <div class="approval-grid-page__backdrop" aria-hidden="true">
       <div class="approval-grid-page__technical-grid"></div>
       <div class="approval-grid-page__glow approval-grid-page__glow--purple"></div>
@@ -16,7 +16,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">school</span>
           <span>Teachers directory</span>
           <span>|</span>
-          <span class="is-muted">Showing {{ displayedCount }} teachers</span>
+          <span class="is-muted">Showing {{ displayedCount() }} teachers</span>
         </div>
       </div>
     </header> -->
@@ -25,29 +25,33 @@
       <div class="approval-grid-page__stats">
         <div class="approval-grid-page__stat">
           <p>Active Teachers</p>
-          <p>{{ teachersList.length }}</p>
+          <p>{{ teachersList().length }}</p>
         </div>
         <div class="approval-grid-page__stat">
           <p>Showing</p>
-          <p class="is-accent">{{ displayedCount }}</p>
+          <p class="is-accent">{{ displayedCount() }}</p>
         </div>
       </div>
     </div>
 
-    @if (rosterLoading) {
-      <div class="approval-grid-page__empty approval-grid-page__empty--loading" role="status" aria-live="polite">
+    @if (rosterLoading()) {
+      <div
+        class="approval-grid-page__empty approval-grid-page__empty--loading"
+        role="status"
+        aria-live="polite"
+      >
         <div class="approval-grid-page__spinner" aria-hidden="true"></div>
         <h3>Loading Teachers</h3>
         <p>Loading your teachers…</p>
       </div>
-    } @else if (teachersList.length === 0) {
+    } @else if (teachersList().length === 0) {
       <div class="approval-grid-page__empty">
         <span class="material-symbols-outlined" aria-hidden="true">groups</span>
         <h3>No Approved Teachers Found</h3>
         <p>No active teachers are registered yet, or all teachers may still be pending approval.</p>
       </div>
     } @else {
-      @if (teachersList | searchFilter: searchText : 'USER_LIST'; as filteredList) {
+      @if (teachersList() | searchFilter: searchText() : 'USER_LIST'; as filteredList) {
         @if (filteredList.length > 0) {
           <div class="approval-grid-page__list approval-grid-page__list--roster">
             <div class="approval-grid-page__list-head" aria-hidden="true">
@@ -84,7 +88,9 @@
 
                 <!-- <p class="approval-grid-page__list-node">{{ getNodeId(teacher) }}</p> -->
 
-                <p class="approval-grid-page__list-status approval-grid-page__list-status--active">Active</p>
+                <p class="approval-grid-page__list-status approval-grid-page__list-status--active">
+                  Active
+                </p>
 
                 <div class="approval-grid-page__list-actions">
                   <button
@@ -102,7 +108,9 @@
                     (click)="viewAssignedStudents(teacher)"
                   >
                     Manage
-                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward_ios</span>
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >arrow_forward_ios</span
+                    >
                   </button>
                 </div>
               </div>
@@ -112,7 +120,9 @@
           <div class="approval-grid-page__empty">
             <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
             <h3>No Matching Teachers</h3>
-            <p>We couldn't find any teachers matching your search. Try adjusting your search terms.</p>
+            <p>
+              We couldn't find any teachers matching your search. Try adjusting your search terms.
+            </p>
           </div>
         }
       }
@@ -122,11 +132,11 @@
       <div class="approval-grid-page__stats">
         <div class="approval-grid-page__stat">
           <p>Total</p>
-          <p>{{ teachersList.length }}</p>
+          <p>{{ teachersList().length }}</p>
         </div>
         <div class="approval-grid-page__stat">
           <p>Active teachers</p>
-          <p class="is-accent">{{ displayedCount }}</p>
+          <p class="is-accent">{{ displayedCount() }}</p>
         </div>
       </div>
       <div class="approval-grid-page__sync">

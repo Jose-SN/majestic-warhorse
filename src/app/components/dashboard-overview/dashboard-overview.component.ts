@@ -1,5 +1,14 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  viewChild, OnInit,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, skip, takeUntil } from 'rxjs';
@@ -8,8 +17,7 @@ import { ICourseList } from 'src/app/pages/courses/modal/course-list';
 import { DashboardService } from 'src/app/pages/dashboard/dashboard.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
-import { AuthService } from 'src/app/services/api-service/auth.service';
-import { FavoritesApiService } from 'src/app/services/api-service/favorites-api.service';
+import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CourseDetailsService } from 'src/app/pages/course-details/course-details.service';
 import { StarRatingModule } from 'angular-star-rating';
@@ -26,12 +34,12 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
 
 @Component({
   selector: 'app-dashboard-overview',
-  standalone: true,
   imports: [FormsModule, CommonModule, RouterLink, StarRatingModule],
   templateUrl: './dashboard-overview.component.html',
   styleUrl: './dashboard-overview.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardOverviewComponent implements OnDestroy {
+export class DashboardOverviewComponent implements OnDestroy, OnInit {
   public isMobileNav = false;
   public activePanel: string = '';
   public courseLists: ICourseList[] = [];
@@ -78,20 +86,21 @@ export class DashboardOverviewComponent implements OnDestroy {
   public searchText = '';
   public insightsPanelOpen = false;
 
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
-  @ViewChild('futuristicDashboard') futuristicDashboard?: ElementRef<HTMLElement>;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
+  readonly futuristicDashboard = viewChild<ElementRef<HTMLElement>>('futuristicDashboard');
 
   constructor(
+    private session: SessionFacade,
     private courseUploadService: CourseUploadService,
-    private authService: AuthService,
     public commonService: CommonService,
     public dashboardService: DashboardService,
     private datePipe: DatePipe,
     private courseDetailsService: CourseDetailsService,
-    private favoritesApiService: FavoritesApiService,
+    private favoritesApiService: FavoritesFacade,
     private router: Router,
     private demoModeService: DemoModeService,
-    private brandingService: BrandingService
+    private brandingService: BrandingService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -100,28 +109,27 @@ export class DashboardOverviewComponent implements OnDestroy {
     this.brandLogo = this.brandingService.displayLogoUrl();
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
       this.brandLogo = this.brandingService.displayLogoUrl(branding);
+      this.cdr.markForCheck();
     });
 
-    this.demoModeService.demoLoading$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((loading) => {
-        if (loading) {
-          this.viewModel = createEmptyDashboardViewModel();
-          this.recommendationIndex = 0;
-          this.carouselOffset = 0;
-        }
-      });
+    this.demoModeService.demoLoading$.pipe(takeUntil(this.destroy$)).subscribe((loading) => {
+      if (loading) {
+        this.viewModel = createEmptyDashboardViewModel();
+        this.recommendationIndex = 0;
+        this.carouselOffset = 0;
+        this.cdr.markForCheck();
+      }
+    });
 
-    this.demoModeService.demoMode$
-      .pipe(skip(1), takeUntil(this.destroy$))
-      .subscribe((isDemo) => {
-        this.refreshDashboardView();
-        if (!isDemo) {
-          void this.fetchCourseList();
-        } else {
-          this.setCoursesContentLoading(false);
-        }
-      });
+    this.demoModeService.demoMode$.pipe(skip(1), takeUntil(this.destroy$)).subscribe((isDemo) => {
+      this.refreshDashboardView();
+      if (!isDemo) {
+        void this.fetchCourseList();
+      } else {
+        this.setCoursesContentLoading(false);
+      }
+      this.cdr.markForCheck();
+    });
 
     this.commonService
       .getCommonSearchText()
@@ -130,6 +138,7 @@ export class DashboardOverviewComponent implements OnDestroy {
         this.searchText = searchText ?? '';
         this.recommendationIndex = 0;
         this.carouselOffset = 0;
+        this.cdr.markForCheck();
       });
 
     if (!this.demoModeService.isDemoMode) {
@@ -149,6 +158,7 @@ export class DashboardOverviewComponent implements OnDestroy {
     );
     this.getCurrentTime();
     this.refreshDashboardView();
+    this.cdr.markForCheck();
   }
 
   private refreshDashboardView(): void {
@@ -206,7 +216,10 @@ export class DashboardOverviewComponent implements OnDestroy {
       this.carouselOffset = 0;
       return;
     }
-    const maxOffset = Math.max(0, Math.floor((total - 1) / this.carouselPageSize) * this.carouselPageSize);
+    const maxOffset = Math.max(
+      0,
+      Math.floor((total - 1) / this.carouselPageSize) * this.carouselPageSize
+    );
     this.carouselOffset = Math.min(this.recommendationPageOffset, maxOffset);
   }
 
@@ -220,7 +233,9 @@ export class DashboardOverviewComponent implements OnDestroy {
     const byStatus =
       !active || active === 'All'
         ? all
-        : all.filter((course) => this.normalizeFilterTab(this.getSubscribedStatus(course)) === active);
+        : all.filter(
+            (course) => this.normalizeFilterTab(this.getSubscribedStatus(course)) === active
+          );
 
     return byStatus.filter((course) =>
       this.matchesCourseSearch([
@@ -330,7 +345,7 @@ export class DashboardOverviewComponent implements OnDestroy {
 
   get isOrganizationAccount(): boolean {
     return (
-      sessionStorage.getItem('loginType') === 'organization' ||
+      this.session.loginType() === 'organization' ||
       this.loginedUserInfo.role === 'organization'
     );
   }
@@ -342,11 +357,7 @@ export class DashboardOverviewComponent implements OnDestroy {
   get userDisplayName(): string {
     const info = this.loginedUserInfo;
     if (this.isOrganizationAccount) {
-      return (
-        info.name?.trim() ||
-        sessionStorage.getItem('activeOrganizationName')?.trim() ||
-        ''
-      );
+      return info.name?.trim() || this.session.activeOrganizationName()?.trim() || '';
     }
 
     const first = (info.firstName || info.first_name || '').trim();
@@ -543,7 +554,7 @@ export class DashboardOverviewComponent implements OnDestroy {
       Number(
         this.loginedUserPrivilege === 'teacher'
           ? overview.assignedStudents
-          : overview.totalStudents ?? overview.assignedStudents ?? 0
+          : (overview.totalStudents ?? overview.assignedStudents ?? 0)
       )
     );
     const newSubscriptions = Math.max(0, Number(overview.newStudentSubscriptions ?? 0));
@@ -562,13 +573,11 @@ export class DashboardOverviewComponent implements OnDestroy {
 
     const totalSubscribed = Math.max(
       0,
-      subscribedFromCourses ||
-        Number(overview.totalCourses ?? overview.uploadedCourses ?? 0)
+      subscribedFromCourses || Number(overview.totalCourses ?? overview.uploadedCourses ?? 0)
     );
     const totalCompleted = Math.max(
       0,
-      completedFromCourses ||
-        Number(overview.completedCourses ?? overview.courseCompleted ?? 0)
+      completedFromCourses || Number(overview.completedCourses ?? overview.courseCompleted ?? 0)
     );
     const completionRate =
       totalSubscribed > 0 ? Math.round((totalCompleted / totalSubscribed) * 100) : 0;
@@ -683,8 +692,7 @@ export class DashboardOverviewComponent implements OnDestroy {
       createdBy?.email?.split('@')[0] ||
       '';
     const statusLevel =
-      course.courseStatusLevel ||
-      this.courseDetailsService.resolveCourseStatusLevel(course);
+      course.courseStatusLevel || this.courseDetailsService.resolveCourseStatusLevel(course);
 
     return {
       id: course.id,
@@ -767,6 +775,7 @@ export class DashboardOverviewComponent implements OnDestroy {
           );
           if (favoriteIds.size === 0) {
             this.favoriteCourses = [];
+            this.cdr.markForCheck();
             return;
           }
           try {
@@ -775,9 +784,11 @@ export class DashboardOverviewComponent implements OnDestroy {
           } catch {
             this.favoriteCourses = [];
           }
+          this.cdr.markForCheck();
         },
         error: () => {
           this.favoriteCourses = [];
+          this.cdr.markForCheck();
         },
       });
   }
@@ -837,14 +848,15 @@ export class DashboardOverviewComponent implements OnDestroy {
           }, 0);
           if (rating) {
             averageRating =
-              averageRating + Math.round(((rating || 0) / (chapterDetails.fileDetails?.length || 1)) * 100) / 100;
+              averageRating +
+              Math.round(((rating || 0) / (chapterDetails.fileDetails?.length || 1)) * 100) / 100;
           }
           if (chapterCompleted) {
             completedLessonCount = (completedLessonCount || 0) + 1;
           }
           if (index + 1 === (course.chapterDetails?.length || 0)) {
             course.chapterCompletedCount = completedLessonCount || 0;
-            course.completionPercent = `${((completedLessonCount / (course.chapterDetails?.length || 1)) * 100)}%`;
+            course.completionPercent = `${(completedLessonCount / (course.chapterDetails?.length || 1)) * 100}%`;
             course.averageRating = averageRating;
           }
         });
@@ -857,6 +869,7 @@ export class DashboardOverviewComponent implements OnDestroy {
       this.coursesLoading = false;
       this.coursesLoaded = true;
       this.setCoursesContentLoading(false);
+      this.cdr.markForCheck();
     }
   }
 
@@ -934,6 +947,7 @@ export class DashboardOverviewComponent implements OnDestroy {
     if (!this.demoModeService.isDemoMode) {
       this.applyStatWidgetsFromOverview();
     }
+    this.cdr.markForCheck();
   }
 
   get chartLinePath(): string {

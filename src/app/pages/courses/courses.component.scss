@@ -1,4 +1,8 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/dashboard-scale";
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 :host {
   display: flex;
@@ -16,7 +20,7 @@
   padding: var(--ds-space-5, 24px);
   overflow-x: hidden;
   overflow-y: auto;
-  @include type-body;
+  @include typography.type-body;
   color: var(--ds-text, var(--mc-on-surface));
   background: var(--ds-background, var(--mc-surface-container-low));
   scrollbar-width: thin;
@@ -49,14 +53,14 @@
 
   &__title {
     margin: 0 0 var(--ds-space-2, 8px);
-    @include type-h2;
+    @include typography.type-h2;
     color: var(--ds-text, var(--mc-on-surface));
   }
 
   &__subtitle {
     margin: 0;
     max-width: 32rem;
-    @include type-body;
+    @include typography.type-body;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
@@ -84,8 +88,8 @@
   border-radius: var(--ds-radius-full, var(--radius-button, 999px));
   background: var(--mc-brand-gradient);
   color: var(--mc-on-primary, #ffffff);
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   letter-spacing: 0;
   text-transform: none;
   cursor: pointer;
@@ -130,20 +134,20 @@
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--ds-space-1, 4px);
-  @include border-radius(2px);
+  @include mixins.border-radius(2px);
   border: 1px solid var(--ds-border, var(--mc-outline-variant));
   background: var(--ds-surface-alt, var(--mc-surface-container-low));
 
   li {
     padding: var(--ds-space-2, 8px) var(--ds-space-5, 24px);
-    @include border-radius(2px);
-    @include type-body-small;
-    @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include mixins.border-radius(2px);
+    @include typography.type-body-small;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
     cursor: pointer;
-    @include transition(color 0.2s ease, background 0.2s ease, border-color 0.2s ease);
+    @include mixins.transition(color 0.2s ease, background 0.2s ease, border-color 0.2s ease);
 
     &:hover:not(.active) {
       color: var(--ds-text, var(--mc-on-surface));
@@ -151,7 +155,7 @@
 
     &.active {
       color: var(--mc-on-primary, #ffffff);
-      @include type-weight-bold;
+      @include typography.type-weight-bold;
       background: var(--mc-brand-gradient);
       border: 1px solid transparent;
     }
@@ -177,14 +181,14 @@
 }
 
 .course-glass-card {
-  @include dashboard-glass-card;
-  @include mc-luminous-stroke;
-  @include border-radius(12px);
+  @include dashboard-scale.dashboard-glass-card;
+  @include dashboard-scale.mc-luminous-stroke;
+  @include mixins.border-radius(12px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 400px;
-  @include transition(box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease);
+  @include mixins.transition(box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease);
 
   &:hover {
     box-shadow: 0 0 40px -10px color-mix(in srgb, var(--ds-primary, #ff6b2c) 15%, transparent);
@@ -203,7 +207,7 @@
       height: 100%;
       object-fit: cover;
       filter: saturate(1.2) contrast(1.1);
-      @include transition(transform 0.7s ease);
+      @include mixins.transition(transform 0.7s ease);
     }
 
     .course-glass-card:hover & img {
@@ -224,13 +228,13 @@
     top: 16px;
     left: 16px;
     padding: 4px 12px;
-    @include border-radius(2px);
+    @include mixins.border-radius(2px);
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
     background: var(--ds-background, var(--mc-surface-container-lowest));
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text, var(--mc-on-surface));
   }
 
@@ -239,13 +243,13 @@
     top: 16px;
     right: 16px;
     padding: 4px 12px;
-    @include border-radius(2px);
+    @include mixins.border-radius(2px);
     border: 1px solid color-mix(in srgb, var(--mc-success, #22c55e) 45%, var(--ds-border, var(--mc-outline-variant)));
     background: color-mix(in srgb, var(--mc-success, #22c55e) 16%, var(--ds-surface, var(--mc-surface)));
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-success, #22c55e);
 
     &.is-private {
@@ -273,11 +277,11 @@
       margin: 0;
       flex: 1;
       min-width: 0;
-      @include type-h5;
+      @include typography.type-h5;
       color: var(--ds-text, var(--mc-on-surface));
       cursor: pointer;
-      @include transition(color 0.2s ease);
-      @include text-ellipsis($lines: 2);
+      @include mixins.transition(color 0.2s ease);
+      @include mixins.text-ellipsis($lines: 2);
 
       .course-glass-card:hover & {
         color: var(--ds-primary, var(--mc-primary));
@@ -291,8 +295,8 @@
     gap: 4px;
     flex-shrink: 0;
     color: var(--ds-primary, var(--mc-primary));
-    @include type-body-small;
-    @include type-weight-medium;
+    @include typography.type-body-small;
+    @include typography.type-weight-medium;
 
     .material-symbols-outlined {
       font-size: 18px;
@@ -311,23 +315,23 @@
     margin: 0;
     flex: 1;
     min-width: 0;
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
   &__status {
     flex-shrink: 0;
     padding: 4px 10px;
-    @include border-radius(2px);
+    @include mixins.border-radius(2px);
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
     background: var(--ds-surface-alt, var(--mc-surface-container));
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text, var(--mc-on-surface));
 
     &--new {
@@ -360,10 +364,10 @@
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
     span:last-child {
@@ -373,7 +377,7 @@
 
   &__progress-track {
     height: 6px;
-    @include border-radius(999px);
+    @include mixins.border-radius(999px);
     background: var(--ds-surface-alt, var(--mc-surface-container-high));
     overflow: hidden;
 
@@ -381,14 +385,14 @@
       display: block;
       height: 100%;
       background: var(--mc-brand-gradient);
-      @include border-radius(999px);
+      @include mixins.border-radius(999px);
       box-shadow: 0 0 10px color-mix(in srgb, var(--ds-primary, #ff6b2c) 35%, transparent);
     }
   }
 
   &__lessons {
     margin: 0;
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
@@ -403,15 +407,15 @@
     flex: 1;
     padding: 12px 16px;
     border: 0;
-    @include border-radius(2px);
+    @include mixins.border-radius(2px);
     background: var(--mc-brand-gradient);
     color: var(--mc-on-primary, #ffffff);
-    @include type-caption;
-    @include type-weight-bold;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-bold;
+    letter-spacing: normal;
+    text-transform: none;
     cursor: pointer;
-    @include transition(opacity 0.2s ease, box-shadow 0.2s ease);
+    @include mixins.transition(opacity 0.2s ease, box-shadow 0.2s ease);
 
     &:hover {
       opacity: 0.92;
@@ -427,11 +431,11 @@
     align-items: center;
     justify-content: center;
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
-    @include border-radius(2px);
+    @include mixins.border-radius(2px);
     background: transparent;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
     cursor: pointer;
-    @include transition(background 0.2s ease, border-color 0.2s ease, color 0.2s ease);
+    @include mixins.transition(background 0.2s ease, border-color 0.2s ease, color 0.2s ease);
 
     &:hover {
       background: var(--ds-surface-alt, var(--mc-surface-container-high));
@@ -442,9 +446,9 @@
 }
 
 .courses-empty-state {
-  @include dashboard-glass-card;
-  @include mc-luminous-stroke;
-  @include border-radius(12px);
+  @include dashboard-scale.dashboard-glass-card;
+  @include dashboard-scale.mc-luminous-stroke;
+  @include mixins.border-radius(12px);
   max-width: 640px;
   margin: 0 auto;
   padding: var(--ds-space-8, 48px) var(--ds-space-6, 32px);
@@ -470,13 +474,13 @@
 
   h3 {
     margin: 0 0 var(--ds-space-3, 12px);
-    @include type-h3;
+    @include typography.type-h3;
     color: var(--ds-text, var(--mc-on-surface));
   }
 
   p {
     margin: 0 0 var(--ds-space-4, 16px);
-    @include type-body;
+    @include typography.type-body;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
 
@@ -491,7 +495,7 @@
       position: relative;
       padding-left: 1.25rem;
       margin: var(--ds-space-2, 8px) 0;
-      @include type-body-small;
+      @include typography.type-body-small;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
       &::before {

@@ -1,5 +1,5 @@
-@import '../../../styles/typography';
-@import '../../../styles/dashboard-scale';
+@use '../../../styles/typography';
+@use '../../../styles/dashboard-scale';
 
 :host {
   display: block;
@@ -13,7 +13,7 @@
   min-height: calc(100vh - 120px);
   padding: var(--ds-space-6, 32px) var(--ds-space-5, 24px) var(--ds-space-8, 48px);
   box-sizing: border-box;
-  @include type-body;
+  @include typography.type-body;
   color: var(--ds-text, var(--mc-on-surface));
   background: var(--ds-background, var(--mc-surface-container-low));
 }
@@ -72,10 +72,10 @@
   align-items: center;
   gap: var(--ds-space-1, 4px);
   margin: 0;
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
   .material-symbols-outlined {
@@ -87,8 +87,8 @@
 .pricing-page__title {
   margin: 0;
   max-width: 36rem;
-  @include type-h2;
-  @include type-weight-bold;
+  @include typography.type-h2;
+  @include typography.type-weight-bold;
   line-height: 1.2;
   color: var(--ds-text, var(--mc-on-surface));
 }
@@ -96,7 +96,7 @@
 .pricing-page__subtitle {
   margin: 0;
   max-width: 34rem;
-  @include type-body;
+  @include typography.type-body;
   line-height: 1.6;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
@@ -123,8 +123,8 @@
   border-radius: 999px;
   background: transparent;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
-  @include type-body-small;
-  @include type-weight-medium;
+  @include typography.type-body-small;
+  @include typography.type-weight-medium;
   cursor: pointer;
   transition:
     background var(--ds-motion-fast, 150ms) ease,
@@ -137,7 +137,7 @@
   &.is-active {
     background: var(--mc-brand-gradient);
     color: var(--mc-on-primary, #ffffff);
-    @include type-weight-semibold;
+    @include typography.type-weight-semibold;
     box-shadow: var(--shadow-orange);
   }
 
@@ -155,10 +155,10 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--mc-warning, #f59e0b) 18%, transparent);
   color: var(--mc-warning, #f59e0b);
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
+  text-transform: none;
 
   .is-active & {
     background: color-mix(in srgb, var(--mc-on-primary, #ffffff) 22%, transparent);
@@ -180,7 +180,7 @@
   gap: var(--ds-space-5, 24px);
   padding: var(--ds-space-6, 24px);
   border-radius: var(--radius-card, 16px);
-  @include dashboard-glass-card;
+  @include dashboard-scale.dashboard-glass-card;
   color: var(--ds-text, var(--mc-on-surface));
   transition:
     transform var(--ds-motion-fast, 150ms) ease,
@@ -210,10 +210,10 @@
   border-radius: 999px;
   background: var(--mc-brand-gradient);
   color: var(--mc-on-primary, #ffffff);
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .pricing-card__head {
@@ -225,13 +225,13 @@
 
 .pricing-card__name {
   margin: 0;
-  @include type-h4;
+  @include typography.type-h4;
   color: var(--ds-text, var(--mc-on-surface));
 }
 
 .pricing-card__tagline {
   margin: 0;
-  @include type-body-small;
+  @include typography.type-body-small;
   line-height: 1.5;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
@@ -244,15 +244,15 @@
 }
 
 .pricing-card__amount {
-  @include type-h1;
-  @include type-weight-bold;
+  @include typography.type-h1;
+  @include typography.type-weight-bold;
   letter-spacing: -0.03em;
   color: var(--ds-text, var(--mc-on-surface));
   line-height: 1;
 }
 
 .pricing-card__period {
-  @include type-body-small;
+  @include typography.type-body-small;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
 
@@ -264,10 +264,10 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--mc-success, #22c55e) 16%, transparent);
   color: var(--mc-success, #22c55e);
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .pricing-card__features {
@@ -283,7 +283,7 @@
     display: flex;
     align-items: flex-start;
     gap: 0.55rem;
-    @include type-body-small;
+    @include typography.type-body-small;
     line-height: 1.5;
     color: var(--ds-text, var(--mc-on-surface));
   }
@@ -301,8 +301,8 @@
   min-height: 48px;
   padding: 0 24px;
   border-radius: var(--radius-button, 999px);
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   letter-spacing: 0.02em;
   cursor: pointer;
   transition:
@@ -361,7 +361,7 @@
   align-items: center;
   padding: var(--ds-space-6, 24px) var(--ds-space-7, 32px);
   border-radius: var(--radius-card, 16px);
-  @include dashboard-glass-card;
+  @include dashboard-scale.dashboard-glass-card;
   background:
     radial-gradient(
       120% 140% at 0% 0%,
@@ -393,23 +393,23 @@
 
 .pricing-trial__eyebrow {
   margin: 0 0 0.35rem;
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-primary, var(--mc-primary-container));
 }
 
 .pricing-trial__title {
   margin: 0 0 0.5rem;
-  @include type-h3;
+  @include typography.type-h3;
   color: var(--ds-text, var(--mc-on-surface));
 }
 
 .pricing-trial__desc {
   margin: 0 0 1rem;
   max-width: 40rem;
-  @include type-body;
+  @include typography.type-body;
   line-height: 1.6;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
@@ -426,7 +426,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    @include type-body-small;
+    @include typography.type-body-small;
     color: var(--ds-text, var(--mc-on-surface));
   }
 
@@ -451,8 +451,8 @@
   border-radius: var(--radius-button, 999px);
   background: var(--mc-brand-gradient);
   color: var(--mc-on-primary, #ffffff);
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   cursor: pointer;
   box-shadow: 0 0 16px color-mix(in srgb, var(--ds-primary, #ff6b2c) 35%, transparent);
   transition:
@@ -477,7 +477,7 @@
 .pricing-trial__fine {
   margin: 0;
   text-align: center;
-  @include type-caption;
+  @include typography.type-caption;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
 

@@ -1,0 +1,155 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Angular 18 single-page app (`majestic-warhorse`) — a learning/course platform with admin, teacher, and student roles. Uses NgRx for state, Angular Material + CDK for UI, Supabase for OAuth, and deploys to Cloudflare Workers (static assets + SPA fallback).
+
+The app uses **NgModule-based bootstrap** (`AppModule`), not standalone bootstrapping. New features follow the existing module/component conventions; individual components may be marked `standalone` and imported into the module.
+
+## Commands
+
+```bash
+npm start                     # ng serve → http://localhost:4200
+npm run build                 # dev build into dist/majestic-warhorse
+npm run build:cloudflare      # production build (uses environment.prod.ts)
+npm run deploy:cloudflare     # prod build + wrangler deploy
+npm run preview:static        # serve the built dist/ locally
+npm test                      # ng test (Karma + Jasmine, Chrome)
+npm run lint                  # ng lint (angular-eslint)
+npm run prettier              # format src/**
+```
+
+Run a **single test** by focusing a spec with Jasmine `fdescribe` / `fit`, or narrow the run:
+`ng test --include='src/app/store/iam/iam.reducer.spec.ts'`. Tests need Chrome (karma-chrome-launcher).
+
+Node 20–24 is required (`engines`). Package manager is npm 10.9.2.
+
+## Architecture
+
+**Two backend APIs + Supabase.** The frontend talks to two separate backends, configured in `src/environments/`:
+- `iamApi` — identity/auth/IAM backend (login, roles, organizations).
+- `majesticWarhorseApi` — the main "Logic" backend (courses, students, teachers, AI mode, etc.).
+- Supabase (`supabaseUrl` / `supabaseAnonKey`) handles OAuth sign-in flows via `src/app/core/auth/`.
+
+API clients live in `src/app/services/api-service/` (one service per domain: courses, students, teachers, registration, chat, branding, …). Cross-cutting services are in `src/app/shared/services/`; auth/session/branding/theme primitives are in `src/app/core/`.
+
+**HTTP headers are injected globally** by `HeaderInterceptors` (`src/app/interceptors/header.interceptor.ts`): it reads the bearer token from `sessionStorage.authToken` and an `x-app-id` from `AppContextService`. Do not add these headers manually in individual requests. (The 401 auto-logout path is currently commented out pending backend auth work.)
+
+**State management (NgRx).** Store lives in `src/app/store/`. The `iam` feature (`store/iam/`) is the main slice and follows the actions / reducer / effects / selectors / **facade** / state / utils pattern — components inject the `*.facade.ts`, not the store directly. `IamEffects` is the only effect registered in `AppModule`. `store-sanitizer.ts` strips sensitive data from Redux DevTools (dev only). Strict runtime checks are on; serializability checks are dev-only.
+
+**Routing / app shell.** `app-routing.module.ts` — `DashboardComponent` is the authenticated app shell; the overview lives at `/dashboard` and other pages are flat routes (`/courses`, `/settings`, …), guarded by `authGuard`. Routes are **eagerly loaded** (components imported directly, no lazy modules).
+
+**Service worker is intentionally disabled.** `ServiceWorkerModule` is registered with `enabled: false`, and `main.ts` actively unregisters any legacy Angular service worker and clears Cache Storage on startup (guarded by the `mw-sw-cleanup-v1` localStorage key, kept in sync with `index.html`). Don't re-enable the SW without coordinating both places.
+
+## Environments & secrets
+
+`ng build` swaps `environment.ts` → `environment.prod.ts` via `angular.json` `fileReplacements`. `environment.ts` currently contains a Supabase anon key and local API URLs; `environment.prod.ts` holds production URLs. Change API endpoints here, not in services.
+
+## Docs
+
+`docs/` is a curated knowledge base — start at `docs/DOCUMENTATION-INDEX.md`, which maps each subfolder (product_requirements, workflow, service_architecture, frontend_architecture, ai-architecture, design_v1) and `API_DOCUMENTATION.md`. Each folder owns one concern; link rather than duplicate.
+
+## Windows / shell
+
+This repo is developed on Windows (PowerShell). Per `.cursor/rules/windows-shell-scripts.mdc`: never open `.sh` files in the editor — run them explicitly via `bash path/to/script.sh` (or convert to `.ps1`/PowerShell). Prefer PowerShell one-liners on Windows.
+
+## Code conventions
+
+These apply to **new and changed code**. Don't mass-migrate existing code to match — adopt per file as you touch it.
+
+**NgRx call path (mandatory).** Data flows one direction only:
+
+```
+component → facade → store → effect → *-api.service → API
+```
+
+| Layer | May | May NOT |
+| ----- | --- | ------- |
+| Component | Inject the feature `*.facade.ts`; read via `toSignal(facade.x$)` or `async` pipe; dispatch through facade methods; hold local `signal()`/`computed()` UI state | Inject `Store`; dispatch actions directly; call effects; call an `*-api.service` or Supabase client; kick off loads (`loadX()`) |
+| Facade | `select` from the store; expose `dispatch` wrappers (create/update/delete, setFilter, …) | HTTP, Supabase, or any `*-api.service` call |
+| Effect | Call the feature `*-api.service.ts`, dispatch results | — |
+| `*-api.service` (`services/api-service/`) | Call HTTP / Supabase | Be called from a component or facade — effects only |
+
+Components must not start fetches; a lifecycle or filter-change **effect** loads data. The `iam` slice (`store/iam/`) is the reference implementation of the actions/reducer/effects/selectors/**facade**/state/utils pattern.
+
+**Angular component style (Angular 18 — all available today):**
+
+- **Standalone components** (`standalone: true`); `inject()` for DI; `private` on private members. `LoginPageComponent` is an existing standalone example.
+- **`ChangeDetectionStrategy.OnPush`** on new components.
+- Local UI state (dialog open, inline edit, hover) in `signal()`; derived state in `computed()`. Shared/entity state stays in NgRx + facade. Use RxJS/effects for debounce, cancellation, and streams.
+- Inputs/outputs via `input()`, `output()`, `model()`; `@if` / `@for` / `@switch` in templates (not `*ngIf`/`*ngFor`).
+- **Typed reactive forms** (`FormGroup`/`FormControl` + `Validators.*`); show errors via `touched`/`invalid` with accessible, linked messages. The server still validates API bodies.
+- Unsubscribe with `takeUntilDestroyed()`, not manual `ngOnDestroy` bookkeeping.
+- **Trust boundaries:** validate `sessionStorage`/`localStorage` values and route/deep-link params before trusting them. Avoid `as any`.
+
+**Styling.** Use the `--ds-*` semantic tokens from `src/styles/` — no hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components (see the design-system work in `src/styles/_design-system.scss` and `_themes.scss`). Sentence case for labels; one accent per screen.
+
+**Accessibility (WCAG 2.1 AA).** Icon-only buttons need an `aria-label` (decorative icons `aria-hidden="true"`); every `<img>` needs `alt`; dialogs trap focus and restore it on close; keyboard focus rings must be visible in all three themes.
+
+---
+
+## Behavioral guidelines
+
+Guidelines to reduce common LLM coding mistakes. Merge with the project-specific instructions above as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+### 1. Think before coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them — don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### 2. Simplicity first
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### 3. Surgical changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it — don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+### 4. Goal-driven execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

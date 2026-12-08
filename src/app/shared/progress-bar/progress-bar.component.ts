@@ -1,6 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, input } from '@angular/core';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // Pre-existing selector (used across templates as <progress-bar>); renaming is a separate change.
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'progress-bar',
   standalone: true,
   styles: [
@@ -28,14 +31,14 @@ import { Component, Input } from '@angular/core';
   template: `<div class="progress-outer">
     <div
       class="progress-inner"
-      [style.width]="whichProgress(progress) + '%'"
-      [style.background-color]="degraded == null ? color : whichColor(progress)"
+      [style.width]="whichProgress(progress()) + '%'"
+      [style.background-color]="degraded() == null ? color : whichColor(progress())"
     >
       @if (!disabledP) {
-        <ng-container> {{ whichProgress(progress) }}% </ng-container>
+        <ng-container> {{ whichProgress(progress()) }}% </ng-container>
       } @else {
         <ng-container>
-          {{ whichProgress(progress) }}
+          {{ whichProgress(progress()) }}
         </ng-container>
       }
     </div>
@@ -43,9 +46,9 @@ import { Component, Input } from '@angular/core';
 })
 export class ProgressBarComponent {
   /** Inputs **/
-  @Input('progress') progress!: string;
-  @Input('color') color: string;
-  @Input('color-degraded') degraded: any;
+  readonly progress = input.required<string>();
+  @Input() color: string;
+  readonly degraded = input<any>(undefined, { alias: 'color-degraded' });
   @Input('disable-percentage') disabledP: boolean;
 
   constructor() {
@@ -60,28 +63,28 @@ export class ProgressBarComponent {
    */
   whichColor(percent: string) {
     // Get all entries index as an array
-    let k: Array<any> = Object.keys(this.degraded);
+    let k: Array<any> = Object.keys(this.degraded());
     // Convert string to number
     k.forEach((e, i) => (k[i] = +e));
     // Sort them by value
     k = k.sort((a, b) => a - b);
     // Percent as number
-    let p = +percent;
+    const p = +percent;
     // Set last by default as the first occurrence
     let last = k[0];
     // Foreach keys
-    for (let val of k) {
+    for (const val of k) {
       // if current val is < than percent
       if (val < p) {
         last = val;
       }
       // if val >= percent then the val that we could show has been reached
       else if (val >= p - 1) {
-        return this.degraded[last];
+        return this.degraded()[last];
       }
     }
     // if its the last one return the last
-    return this.degraded[last];
+    return this.degraded()[last];
   }
 
   whichProgress(progress: string) {

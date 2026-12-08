@@ -1,19 +1,22 @@
 import { CommonModule } from '@angular/common';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
   HostBinding,
   HostListener,
   Input,
   OnDestroy,
   OnInit,
-  Output,
-  ViewChild,
+  input,
+  signal,
+  viewChild,
+  output,
 } from '@angular/core';
 import { FormControl, FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { Subject, filter, takeUntil } from 'rxjs';
 import {
   DASHBOARD_NAV_ACTIVE_SEGMENTS,
   DASHBOARD_NAV_ROUTES,
@@ -23,36 +26,37 @@ import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { AppService } from 'src/app/shared/services/app.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IModelInfo } from '../common-dialog/model/popupmodel';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
-const SIDEBAR_COLLAPSED_KEY = 'mw-sidebar-collapsed';
 
 @Component({
   selector: 'app-dashboard-sidepanel',
-  standalone: true,
   imports: [FormsModule, CommonModule, RouterModule],
   templateUrl: './dashboard-sidepanel.component.html',
   styleUrl: './dashboard-sidepanel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardSidepanelComponent implements OnInit, OnDestroy {
-  @Input() navDisabled = false;
+  readonly navDisabled = input(false);
   @Input() collapsed = false;
-  @Output() collapsedChange = new EventEmitter<boolean>();
+  readonly collapsedChange = output<boolean>();
   public mobMenu: boolean = false;
   public loginedUserPrivilege: string = '';
-  public loginedUserInfo: UserModel = {} as UserModel;
+  readonly loginedUserInfo = signal<UserModel>({} as UserModel);
   public userMenuOpen = false;
   public currentYear: number = new Date().getFullYear();
   private destroy$ = new Subject<void>();
   public showAssigningPopup: boolean = false;
-  brandLogo = 'assets/images/petaxai-learning-logo.svg';
-  brandIcon = 'assets/images/petaxai-learning-icon.svg';
-  appName = 'PetaxAI Learning';
+  readonly brandLogo = signal('assets/images/petaxai-learning-logo.svg');
+  readonly brandIcon = signal('assets/images/petaxai-learning-icon.svg');
+  readonly appName = signal('PetaxAI Learning');
+  /** Tracks the active URL so nav highlighting recomputes under OnPush. */
+  private readonly currentUrl = signal('');
   readonly navRoutes = DASHBOARD_NAV_ROUTES;
   readonly navActiveSegments = DASHBOARD_NAV_ACTIVE_SEGMENTS;
 
-  @ViewChild('userMenu') userMenuRef?: ElementRef<HTMLElement>;
+  readonly userMenuRef = viewChild<ElementRef<HTMLElement>>('userMenu');
   public popupModelInfo: IModelInfo = {
     title: 'Assign Teacher',
     isDynamicContent: true,
@@ -61,24 +65,39 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   public assignedTo: FormControl = new FormControl([]);
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
     private router: Router,
     public appService: AppService,
-    public authService: AuthService,
+    private logoutService: LogoutService,
     private brandingService: BrandingService
   ) {
     this.loginedUserPrivilege = this.commonService.loginedUserInfo?.role || '';
   }
 
   ngOnInit(): void {
-    this.loginedUserInfo = this.commonService.loginedUserInfo ?? {};
-    this.loginedUserInfo.profileImage = this.commonService.decodeUrl(
-      (this.loginedUserInfo.profileImage || this.loginedUserInfo.profile_image) ?? ''
+    const info = (this.commonService.loginedUserInfo ?? {}) as UserModel;
+    info.profileImage = this.commonService.decodeUrl(
+      (info.profileImage || info.profile_image) ?? ''
     );
+    this.loginedUserInfo.set(info);
+
+    this.currentUrl.set(this.router.url);
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((event) => this.currentUrl.set(event.urlAfterRedirects));
+
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
-      this.brandLogo = this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt);
-      this.brandIcon = this.withCacheBust(this.brandingService.displayFaviconUrl(branding), branding.updatedAt);
-      this.appName = branding.appName;
+      this.brandLogo.set(
+        this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt)
+      );
+      this.brandIcon.set(
+        this.withCacheBust(this.brandingService.displayFaviconUrl(branding), branding.updatedAt)
+      );
+      this.appName.set(branding.appName);
     });
 
     this.commonService
@@ -88,22 +107,15 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
         if (!user) {
           return;
         }
-        this.loginedUserInfo = {
+        this.loginedUserInfo.set({
           ...user,
           profileImage: this.commonService.decodeUrl(
             (user.profileImage || user.profile_image) ?? ''
           ),
-        };
+        });
       });
 
-    try {
-      const stored = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
-      if (stored === 'true' || stored === 'false') {
-        this.setCollapsed(stored === 'true', false);
-      }
-    } catch {
-      // ignore
-    }
+    this.setCollapsed(this.session.sidebarCollapsed(), false);
   }
 
   ngOnDestroy(): void {
@@ -112,7 +124,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   isNavActive(segments: readonly string[]): boolean {
-    return isDashboardNavActive(this.router.url, segments);
+    return isDashboardNavActive(this.currentUrl(), segments);
   }
 
   onNavClick(event: Event): void {
@@ -130,7 +142,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   disableListItems(): boolean {
-    return this.navDisabled;
+    return this.navDisabled();
   }
 
   @HostBinding('class.sidepanel--nav-disabled')
@@ -154,17 +166,13 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     if (!persist) {
       return;
     }
-    try {
-      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(value));
-    } catch {
-      // ignore
-    }
+    this.session.setSidebarCollapsed(value);
   }
 
   get isOrganizationAccount(): boolean {
     return (
-      sessionStorage.getItem('loginType') === 'organization' ||
-      this.loginedUserInfo.role === 'organization'
+      this.session.loginType() === 'organization' ||
+      this.loginedUserInfo().role === 'organization'
     );
   }
 
@@ -173,9 +181,9 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   get userDisplayName(): string {
-    const info = this.loginedUserInfo;
+    const info = this.loginedUserInfo();
     if (this.isOrganizationAccount) {
-      return info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || '';
+      return info.name?.trim() || this.session.activeOrganizationName()?.trim() || '';
     }
 
     const first = (info.firstName || info.first_name || '').trim();
@@ -184,23 +192,29 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   get userEmail(): string {
-    return this.loginedUserInfo.email || this.loginedUserInfo.contact?.email || '';
+    const info = this.loginedUserInfo();
+    return info.email || info.contact?.email || '';
   }
 
   get userPhone(): string {
-    return this.loginedUserInfo.phone || this.loginedUserInfo.contact?.phone || '';
+    const info = this.loginedUserInfo();
+    return info.phone || info.contact?.phone || '';
   }
 
   get userRoleLabel(): string {
-    return this.commonService.transformText(this.loginedUserPrivilege || this.loginedUserInfo.role || '');
+    return this.commonService.transformText(
+      this.loginedUserPrivilege || this.loginedUserInfo().role || ''
+    );
   }
 
   get hasProfileImage(): boolean {
-    return !!(this.loginedUserInfo.profileImage || this.loginedUserInfo.profile_image)?.trim();
+    const info = this.loginedUserInfo();
+    return !!(info.profileImage || info.profile_image)?.trim();
   }
 
   get profileImageUrl(): string {
-    return this.loginedUserInfo.profileImage || this.loginedUserInfo.profile_image || this.brandLogo;
+    const info = this.loginedUserInfo();
+    return info.profileImage || info.profile_image || this.brandLogo();
   }
 
   get userInitial(): string {
@@ -209,13 +223,13 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   get organizationName(): string {
-    const fromSession = sessionStorage.getItem('activeOrganizationName')?.trim() || '';
+    const fromSession = this.session.activeOrganizationName()?.trim() || '';
     if (fromSession) {
       return fromSession;
     }
 
     if (this.isOrganizationAccount) {
-      return this.loginedUserInfo.name?.trim() || '';
+      return this.loginedUserInfo().name?.trim() || '';
     }
 
     return '';
@@ -244,7 +258,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const menu = this.userMenuRef?.nativeElement;
+    const menu = this.userMenuRef()?.nativeElement;
     if (menu && !menu.contains(event.target as Node)) {
       this.userMenuOpen = false;
     }
@@ -278,7 +292,7 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
 
   logOut(): void {
     this.closeUserMenu();
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
 
   onUpgradeToPro(): void {

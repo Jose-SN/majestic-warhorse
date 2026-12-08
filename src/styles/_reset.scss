@@ -1,20 +1,23 @@
+@use "mixins";
+@use "typography";
+
 body,
 html {
   height: 100vh;
   height: 100dvh;
-  @include common-margin;
+  @include mixins.common-margin;
   touch-action: manipulation;
 }
 * {
   box-sizing: border-box;
 }
 body {
-  @include type-body;
+  @include typography.type-body;
   height: 100vh;
   height: 100dvh;
   background: var(--ds-background, var(--bg-main));
   color: var(--ds-text, var(--mc-on-surface));
-  @include common-margin;
+  @include mixins.common-margin;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -23,7 +26,7 @@ a:link,
 a:visited,
 path {
   text-decoration: none;
-  @include transition(color var(--ds-motion-fast, 150ms) ease-out);
+  @include mixins.transition(color var(--ds-motion-fast, 150ms) ease-out);
 }
 a:not(.material-symbols-outlined):not([class*='fa-']) {
   font-weight: var(--font-weight-medium);
@@ -44,34 +47,34 @@ img {
   object-fit: contain;
 }
 h1 {
-  @include type-h1;
-  @include common-margin;
+  @include typography.type-h1;
+  @include mixins.common-margin;
   color: var(--ds-text, var(--mc-on-surface));
 }
 h2 {
-  @include type-h2;
-  @include common-margin;
+  @include typography.type-h2;
+  @include mixins.common-margin;
   color: var(--ds-text, var(--mc-on-surface));
 }
 h3 {
-  @include type-h3;
-  @include common-margin;
+  @include typography.type-h3;
+  @include mixins.common-margin;
   color: var(--ds-text, var(--mc-on-surface));
 }
 h4 {
-  @include type-h4;
-  @include common-margin;
+  @include typography.type-h4;
+  @include mixins.common-margin;
   color: var(--ds-text, var(--mc-on-surface));
 }
 h5 {
-  @include type-h5;
-  @include common-margin;
+  @include typography.type-h5;
+  @include mixins.common-margin;
   color: var(--ds-text, var(--mc-on-surface));
 }
 h6 {
-  @include type-body-small;
+  @include typography.type-body-small;
   font-weight: var(--font-weight-semibold);
-  @include common-margin;
+  @include mixins.common-margin;
   color: var(--ds-text, var(--mc-on-surface));
 }
 form,
@@ -79,14 +82,14 @@ input,
 select,
 textarea,
 p {
-  @include common-margin;
+  @include mixins.common-margin;
 }
 textarea {
   resize: none;
 }
 input::-moz-focus-inner {
   border: 0;
-  @include common-margin;
+  @include mixins.common-margin;
 }
 article,
 aside,
@@ -102,7 +105,7 @@ section,
 time,
 form {
   display: block;
-  @include common-margin;
+  @include mixins.common-margin;
 }
 a,
 button,
@@ -114,17 +117,17 @@ iframe {
 }
 label,
 p {
-  @include common-margin;
+  @include mixins.common-margin;
   display: block;
 }
 input {
-  @include placeholder {
+  @include mixins.placeholder {
     opacity: 1;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
     transition: opacity var(--ds-motion-fast, 150ms);
   }
   &:focus {
-    @include placeholder {
+    @include mixins.placeholder {
       opacity: 0.55;
     }
   }
@@ -142,7 +145,7 @@ input {
   position: absolute;
   bottom: auto;
   right: 0;
-  @include border-radius(var(--ds-radius-md, 12px));
+  @include mixins.border-radius(var(--ds-radius-md, 12px));
   border: 1px solid var(--ds-border, var(--bg-input-border));
   background: var(--ds-surface-alt, var(--bg-dark-blue));
   padding: var(--ds-space-2, 8px);

@@ -5,14 +5,14 @@ import { UserRoleOverview } from 'src/app/models/roster.model';
 import { isActiveStatus, isPendingStatus, normalizeUserStatus } from 'src/app/models/user-status.model';
 import { UserOrganizationEntry } from 'src/app/models/organization-picker.model';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
-import { AuthService } from 'src/app/services/api-service/auth.service';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
-import { UserRoleApiService } from 'src/app/services/api-service/user-role-api.service';
+import { UserRoleFacade } from 'src/app/store/user-role/user-role.facade';
 import { AssignTeacherService } from 'src/app/components/assign-teachers/assign-teacher.service';
 import { RosterRegistrationService } from 'src/app/services/api-service/roster-registration.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { mapOrganizationToUserShape, mapUserToLegacy } from 'src/app/shared/utils/user-mapper.util';
 import { BrandingService } from 'src/app/core/branding/branding.service';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 export type LoginType = 'user' | 'organization';
 export type RoleIntent = 'teacher' | 'student';
@@ -30,12 +30,12 @@ export class PostLoginWorkflowService {
   constructor(
     private router: Router,
     private commonService: CommonService,
-    private authService: AuthService,
     private iam: IamFacade,
-    private userRoleApi: UserRoleApiService,
+    private userRoleApi: UserRoleFacade,
     private assignTeacherService: AssignTeacherService,
     private rosterRegistration: RosterRegistrationService,
-    private brandingService: BrandingService
+    private brandingService: BrandingService,
+    private session: SessionFacade
   ) {}
 
   /** Run the full post-login workflow per UI_WORKFLOW.md Flow 0 + 0b. */
@@ -71,12 +71,12 @@ export class PostLoginWorkflowService {
       );
 
       if (hasTeacherOrStudent) {
-        sessionStorage.setItem('organization_id', organizationId);
         const org = organizations.find((entry) => entry.id === organizationId);
-        if (org?.name) {
-          sessionStorage.setItem('activeOrganizationName', org.name);
-        }
-        sessionStorage.removeItem('needsOrgPicker');
+        this.session.patch({
+          organizationId,
+          ...(org?.name ? { activeOrganizationName: org.name } : {}),
+          needsOrgPicker: false,
+        });
         await this.brandingService.reloadForOrganization();
         const finalOverview = await this.continueWithOrganization(
           mappedUser,
@@ -87,11 +87,11 @@ export class PostLoginWorkflowService {
       }
     }
 
-    sessionStorage.setItem('pendingUserOrganizations', JSON.stringify(organizations));
-    sessionStorage.setItem('needsOrgPicker', 'true');
-    if (roleIntent) {
-      sessionStorage.setItem('pendingRoleIntent', roleIntent);
-    }
+    this.session.patch({
+      pendingUserOrganizations: organizations,
+      needsOrgPicker: true,
+      ...(roleIntent ? { pendingRoleIntent: roleIntent } : {}),
+    });
     this.router.navigate(['/org-picker']);
   }
 
@@ -105,20 +105,21 @@ export class PostLoginWorkflowService {
       throw new Error('User session expired. Please sign in again.');
     }
 
-    sessionStorage.setItem('organization_id', organizationId);
     user.organization_id = organizationId;
-    sessionStorage.setItem('login_details', JSON.stringify(user));
+    this.session.patch({ organizationId, loginDetails: user });
     this.commonService.loginedUserInfo = user;
     await this.brandingService.reloadForOrganization();
 
     const intent =
       options.roleIntent ||
-      (sessionStorage.getItem('pendingRoleIntent') as RoleIntent | null) ||
+      (this.session.pendingRoleIntent() as RoleIntent | null) ||
       undefined;
-    sessionStorage.removeItem('pendingRoleIntent');
-    sessionStorage.removeItem('pendingOrganizationId');
-    sessionStorage.removeItem('pendingUserOrganizations');
-    sessionStorage.removeItem('needsOrgPicker');
+    this.session.patch({
+      pendingRoleIntent: null,
+      pendingOrganizationId: null,
+      pendingUserOrganizations: [],
+      needsOrgPicker: false,
+    });
 
     await this.syncUserOrganization(user, organizationId);
 
@@ -136,14 +137,15 @@ export class PostLoginWorkflowService {
     organizationId: string,
     roleIntent?: RoleIntent
   ): Promise<UserRoleOverview | null> {
-    sessionStorage.setItem('organization_id', organizationId);
     mappedUser.organization_id = organizationId;
+    this.session.patch({
+      organizationId,
+      pendingRoleIntent: null,
+      pendingOrganizationId: null,
+      pendingUserOrganizations: [],
+    });
 
     this.persistActiveOrganizationName(organizationId);
-
-    sessionStorage.removeItem('pendingRoleIntent');
-    sessionStorage.removeItem('pendingOrganizationId');
-    sessionStorage.removeItem('pendingUserOrganizations');
 
     const userId = mappedUser.id ?? '';
     let overview = await firstValueFrom(
@@ -163,7 +165,7 @@ export class PostLoginWorkflowService {
     }
 
     this.applyRoleOverview(mappedUser, overview);
-    sessionStorage.setItem('login_details', JSON.stringify(mappedUser));
+    this.session.setLoginDetails(mappedUser);
     this.commonService.loginedUserInfo = mappedUser;
 
     await this.iam.loadUsers().then((users) => {
@@ -180,10 +182,10 @@ export class PostLoginWorkflowService {
       const permissions = await firstValueFrom(
         this.userRoleApi.getPermissions(organizationId, userId)
       );
-      sessionStorage.setItem('userPermissions', JSON.stringify(permissions));
+      this.session.patch({ userPermissions: permissions });
       this.commonService.userPermissions = permissions;
     } catch {
-      sessionStorage.setItem('userPermissions', JSON.stringify([]));
+      this.session.patch({ userPermissions: [] });
       this.commonService.userPermissions = [];
     }
   }
@@ -192,7 +194,7 @@ export class PostLoginWorkflowService {
     const user = this.commonService.loginedUserInfo;
     const orgId =
       organizationId ||
-      sessionStorage.getItem('organization_id') ||
+      this.session.organizationId() ||
       user?.organization_id ||
       '';
     if (!user?.id || !orgId) return false;
@@ -206,7 +208,7 @@ export class PostLoginWorkflowService {
   async continueRoutingForCurrentUser(): Promise<void> {
     const user = this.commonService.loginedUserInfo;
     const organizationId =
-      sessionStorage.getItem('organization_id') || user?.organization_id || '';
+      this.session.organizationId() || user?.organization_id || '';
     if (!user?.id || !organizationId) {
       this.router.navigate(['/login']);
       return;
@@ -216,7 +218,7 @@ export class PostLoginWorkflowService {
       this.userRoleApi.getOverview(organizationId, user.id)
     ).catch(() => null);
     this.applyRoleOverview(user, overview);
-    sessionStorage.setItem('login_details', JSON.stringify(user));
+    this.session.setLoginDetails(user);
     this.commonService.loginedUserInfo = user;
     await this.routeUserByRoles(user, overview, organizationId);
   }
@@ -224,7 +226,7 @@ export class PostLoginWorkflowService {
   /** Self-join as teacher or student (Flow E / Flow I). */
   async joinOrganization(role: RoleIntent): Promise<void> {
     const user = this.commonService.loginedUserInfo;
-    const orgId = sessionStorage.getItem('organization_id') || user?.organization_id || '';
+    const orgId = this.session.organizationId() || user?.organization_id || '';
     if (!orgId || !user?.id) {
       throw new Error('Missing organization or user context.');
     }
@@ -235,7 +237,7 @@ export class PostLoginWorkflowService {
       user.role = role;
       user.status = 'active';
     }
-    sessionStorage.setItem('login_details', JSON.stringify(user));
+    this.session.setLoginDetails(user);
     this.commonService.loginedUserInfo = user;
     await this.routeUserByRoles(user, overview, orgId);
   }
@@ -252,20 +254,17 @@ export class PostLoginWorkflowService {
     } catch {
       // Local session is still updated even if IAM sync fails.
     }
-    sessionStorage.setItem('login_details', JSON.stringify(user));
+    this.session.setLoginDetails(user);
     this.commonService.loginedUserInfo = user;
   }
 
   private persistActiveOrganizationName(organizationId: string): void {
     try {
-      const pending = sessionStorage.getItem('pendingUserOrganizations');
-      if (pending) {
-        const orgs = JSON.parse(pending) as Array<{ id: string; name: string }>;
-        const match = orgs.find((o) => o.id === organizationId);
-        if (match?.name) {
-          sessionStorage.setItem('activeOrganizationName', match.name);
-          return;
-        }
+      const orgs = this.session.pendingUserOrganizations() as Array<{ id: string; name: string }>;
+      const match = orgs.find((o) => o.id === organizationId);
+      if (match?.name) {
+        this.session.patch({ activeOrganizationName: match.name });
+        return;
       }
     } catch {
       // ignore
@@ -276,10 +275,10 @@ export class PostLoginWorkflowService {
     user: UserModel,
     organizations: UserOrganizationEntry[]
   ): string {
-    const pendingOrg = sessionStorage.getItem('pendingOrganizationId');
+    const pendingOrg = this.session.pendingOrganizationId();
     if (pendingOrg) return pendingOrg;
     if (user.organization_id) return user.organization_id;
-    const sessionOrg = sessionStorage.getItem('organization_id');
+    const sessionOrg = this.session.organizationId();
     if (sessionOrg && organizations.some((o) => o.id === sessionOrg)) {
       return sessionOrg;
     }
@@ -319,7 +318,7 @@ export class PostLoginWorkflowService {
 
   private applyRoleOverview(user: UserModel, overview: UserRoleOverview | null): void {
     const roles = overview?.roles ?? [];
-    sessionStorage.setItem('userRoles', JSON.stringify(roles));
+    this.session.setUserRoles(roles);
 
     const active = roles.filter((r) => isActiveStatus(r.status));
     const pending = roles.filter((r) => isPendingStatus(r.status));
@@ -436,16 +435,15 @@ export class PostLoginWorkflowService {
     authProvider: string,
     accountLoginType: LoginType = 'user'
   ): void {
-    this.authService.setLogin = true;
-    sessionStorage.setItem('authToken', jwt);
-    sessionStorage.setItem('token', jwt);
-    sessionStorage.setItem('isAuthenticated', 'true');
-    sessionStorage.setItem('authProvider', authProvider);
-    sessionStorage.setItem('login_details', JSON.stringify(user));
-    sessionStorage.setItem('loginType', accountLoginType);
-    if (user.organization_id) {
-      sessionStorage.setItem('organization_id', user.organization_id);
-    }
+    this.session.patch({ isAuthenticated: true });
+    this.session.patch({
+      authToken: jwt,
+      isAuthenticated: true,
+      authProvider,
+      loginDetails: user,
+      loginType: accountLoginType,
+      ...(user.organization_id ? { organizationId: user.organization_id } : {}),
+    });
     this.commonService.loginedUserInfo = user;
   }
 
@@ -455,15 +453,16 @@ export class PostLoginWorkflowService {
     authProvider: string
   ): void {
     const mappedOrg = mapOrganizationToUserShape({ ...profile, jwt });
-    this.authService.setLogin = true;
-    sessionStorage.setItem('authToken', jwt);
-    sessionStorage.setItem('token', jwt);
-    sessionStorage.setItem('isAuthenticated', 'true');
-    sessionStorage.setItem('authProvider', authProvider);
-    sessionStorage.setItem('loginType', 'organization');
-    sessionStorage.setItem('organization_id', mappedOrg.id ?? '');
-    sessionStorage.setItem('login_details', JSON.stringify(mappedOrg));
-    sessionStorage.setItem('userRoles', JSON.stringify([]));
+    this.session.patch({ isAuthenticated: true });
+    this.session.patch({
+      authToken: jwt,
+      isAuthenticated: true,
+      authProvider,
+      loginType: 'organization',
+      organizationId: mappedOrg.id ?? '',
+      loginDetails: mappedOrg,
+      userRoles: [],
+    });
     this.commonService.loginedUserInfo = mappedOrg;
   }
 }

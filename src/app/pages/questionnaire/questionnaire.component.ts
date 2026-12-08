@@ -1,9 +1,10 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnChanges, OnDestroy, OnInit, SimpleChanges, input, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
-import { QuestionnaireApiService } from 'src/app/services/api-service/questionnaire-api.service';
+import { QuestionnaireFacade } from 'src/app/store/questionnaire/questionnaire.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ConfirmationPopupService } from 'src/app/shared/confirmation-popup/confirmation-popup.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
@@ -11,15 +12,15 @@ import { IQuestion, IQuestionCreate, IQuestionOption } from './model/question.mo
 
 @Component({
   selector: 'app-questionnaire',
-  standalone: true,
   imports: [FormsModule, CommonModule],
   templateUrl: './questionnaire.component.html',
   styleUrl: './questionnaire.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() courseId: string = '';
+  readonly courseId = input<string>('');
   private destroy$ = new Subject<void>();
-  public questionsList: IQuestion[] = [];
+  readonly questionsList = signal<IQuestion[]>([]);
   public userRole: string = '';
   public isTeacher: boolean = false;
 
@@ -35,8 +36,8 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   public editingQuestionId: string | null = null;
   public expandedQuestionId: string | null = null;
   public isOrganization: boolean = false;
-  public questionsLoading = false;
-  public questionsLoadError = false;
+  readonly questionsLoading = signal(false);
+  readonly questionsLoadError = signal(false);
 
   readonly questionVectors = [
     { value: 'radio', label: 'Multiple Choice', icon: 'checklist' },
@@ -51,7 +52,8 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   constructor(
-    private questionnaireApiService: QuestionnaireApiService,
+    private session: SessionFacade,
+    private questionnaireApiService: QuestionnaireFacade,
     public commonService: CommonService,
     private confirmationPopupService: ConfirmationPopupService
   ) {}
@@ -59,7 +61,7 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit() {
     this.userRole = this.commonService?.loginedUserInfo?.role ?? '';
     this.isTeacher = ['organization', 'teacher'].includes(this.userRole);
-    this.isOrganization = sessionStorage.getItem('loginType') === 'organization';
+    this.isOrganization = this.session.loginType() === 'organization';
     this.loadQuestions();
   }
 
@@ -70,35 +72,37 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadQuestions() {
-    const courseId = this.courseId?.trim();
+    const courseId = this.courseId()?.trim();
     if (!courseId) {
-      this.questionsList = [];
-      this.questionsLoading = false;
-      this.questionsLoadError = false;
+      this.questionsList.set([]);
+      this.questionsLoading.set(false);
+      this.questionsLoadError.set(false);
       return;
     }
 
-    this.questionsLoading = true;
-    this.questionsLoadError = false;
+    this.questionsLoading.set(true);
+    this.questionsLoadError.set(false);
     this.questionnaireApiService
       .getQuestionsByCourse(courseId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (questionsList) => {
           const rawList = questionsList ?? [];
-          this.questionsList = [...rawList].sort((a: any, b: any) => {
-            const dateA = a.creation_date || a.creationDate || a.created_at || a.createdAt || '';
-            const dateB = b.creation_date || b.creationDate || b.created_at || b.createdAt || '';
-            if (!dateA) return 1;
-            if (!dateB) return -1;
-            return new Date(dateA).getTime() - new Date(dateB).getTime();
-          });
-          this.questionsLoading = false;
+          this.questionsList.set(
+            [...rawList].sort((a: any, b: any) => {
+              const dateA = a.creation_date || a.creationDate || a.created_at || a.createdAt || '';
+              const dateB = b.creation_date || b.creationDate || b.created_at || b.createdAt || '';
+              if (!dateA) return 1;
+              if (!dateB) return -1;
+              return new Date(dateA).getTime() - new Date(dateB).getTime();
+            })
+          );
+          this.questionsLoading.set(false);
         },
         error: () => {
-          this.questionsList = [];
-          this.questionsLoading = false;
-          this.questionsLoadError = true;
+          this.questionsList.set([]);
+          this.questionsLoading.set(false);
+          this.questionsLoadError.set(true);
         },
       });
   }
@@ -187,7 +191,12 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
   deleteQuestion(question: IQuestion) {
     if (!question.id) return;
     this.confirmationPopupService
-      .showConfirm('Are you sure you want to delete this question?', 'Delete Question', 'Delete', 'Cancel')
+      .showConfirm(
+        'Are you sure you want to delete this question?',
+        'Delete Question',
+        'Delete',
+        'Cancel'
+      )
       .then((confirmed) => {
         if (confirmed) {
           this.questionnaireApiService
@@ -226,16 +235,23 @@ export class QuestionnaireComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     // Validate options for Radio, Checkbox, and Dropdown
-    const needsOptions = ['radio', 'checkbox', 'dropdown'].includes((this.newQuestion.type ?? '').toLowerCase());
+    const needsOptions = ['radio', 'checkbox', 'dropdown'].includes(
+      (this.newQuestion.type ?? '').toLowerCase()
+    );
     if (needsOptions && (!this.newQuestion.options || this.newQuestion.options.length === 0)) {
-      this.confirmationPopupService.showAlert('Please add at least one option for this question type');
+      this.confirmationPopupService.showAlert(
+        'Please add at least one option for this question type'
+      );
       return;
     }
 
-    const courseId = this.courseId || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
+    const courseId =
+      this.courseId() || (this.commonService.loginedUserInfo as any)?.selectedCourseId;
     const createdBy = this.commonService.loginedUserInfo?.id;
     if (!courseId || !createdBy) {
-      this.confirmationPopupService.showAlert('Course context or user not found. Please open the questionnaire from a course.');
+      this.confirmationPopupService.showAlert(
+        'Course context or user not found. Please open the questionnaire from a course.'
+      );
       return;
     }
 

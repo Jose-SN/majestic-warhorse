@@ -2,8 +2,8 @@
   <div class="mobile-brand-header">
     <img
       class="mobile-brand-header__logo"
-      [src]="brandLogo"
-      [alt]="appName"
+      [src]="brandLogo()"
+      [alt]="appName()"
     />
     <button
       type="button"
@@ -16,7 +16,7 @@
       {{ demoModeService.isDemoLoading ? 'Loading…' : (demoModeService.isDemoMode ? 'Exit Demo' : 'Demo') }}
     </button>
 
-    @if (isMobileViewport) {
+    @if (isMobileViewport()) {
       <div
         #themeMenu
         class="theme-holder theme-holder--mobile-header"
@@ -46,7 +46,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
               </button>
             </div>
-            <ul class="theme-holder__list" role="listbox" [attr.aria-activedescendant]="'theme-mobile-' + activeTheme">
+            <ul class="theme-holder__list" role="listbox" [attr.aria-activedescendant]="'theme-mobile-' + activeTheme()">
               @for (option of themeOptions; track option.id) {
                 <li>
                   <button
@@ -54,8 +54,8 @@
                     class="theme-holder__option"
                     [id]="'theme-mobile-' + option.id"
                     role="option"
-                    [attr.aria-selected]="activeTheme === option.id"
-                    [class.is-active]="activeTheme === option.id"
+                    [attr.aria-selected]="activeTheme() === option.id"
+                    [class.is-active]="activeTheme() === option.id"
                     (click)="selectTheme(option.id)"
                   >
                     <span class="theme-holder__option-icon" aria-hidden="true">
@@ -65,7 +65,7 @@
                       <strong>{{ option.label }}</strong>
                       <small>{{ option.description }}</small>
                     </span>
-                    @if (activeTheme === option.id) {
+                    @if (activeTheme() === option.id) {
                       <span class="material-symbols-outlined theme-holder__check" aria-hidden="true">check</span>
                     }
                   </button>
@@ -164,7 +164,7 @@
     </div>
   </div>
 
-  @if (isCourseDetailsRoute) {
+  @if (isCourseDetailsRoute()) {
     <h1 class="page-title">
       <button type="button" class="page-title-back" (click)="navigateBackToCourses()">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
@@ -191,7 +191,7 @@
       <div class="input-holder">
         <input
           type="text"
-          placeholder="Search courses, AI recommendations…"
+          placeholder="Search courses, AI recommendations"
           [(ngModel)]="searchText"
           (input)="setInputSearch()"
           aria-label="Search courses"
@@ -212,7 +212,7 @@
         {{ demoModeService.isDemoLoading ? 'Loading…' : (demoModeService.isDemoMode ? 'Exit Demo' : 'Demo') }}
       </button>
 
-      @if (!isMobileViewport) {
+      @if (!isMobileViewport()) {
         <div
           #themeMenu
           class="theme-holder"
@@ -242,7 +242,7 @@
                   <span class="material-symbols-outlined" aria-hidden="true">close</span>
                 </button>
               </div>
-              <ul class="theme-holder__list" role="listbox" [attr.aria-activedescendant]="'theme-' + activeTheme">
+              <ul class="theme-holder__list" role="listbox" [attr.aria-activedescendant]="'theme-' + activeTheme()">
                 @for (option of themeOptions; track option.id) {
                   <li>
                     <button
@@ -250,8 +250,8 @@
                       class="theme-holder__option"
                       [id]="'theme-' + option.id"
                       role="option"
-                      [attr.aria-selected]="activeTheme === option.id"
-                      [class.is-active]="activeTheme === option.id"
+                      [attr.aria-selected]="activeTheme() === option.id"
+                      [class.is-active]="activeTheme() === option.id"
                       (click)="selectTheme(option.id)"
                     >
                       <span class="theme-holder__option-icon" aria-hidden="true">
@@ -261,7 +261,7 @@
                         <strong>{{ option.label }}</strong>
                         <small>{{ option.description }}</small>
                       </span>
-                      @if (activeTheme === option.id) {
+                      @if (activeTheme() === option.id) {
                         <span class="material-symbols-outlined theme-holder__check" aria-hidden="true">check</span>
                       }
                     </button>
@@ -289,8 +289,8 @@
           <figure>
             <img src="../../../assets/images/icon-notification.svg" alt="" />
           </figure>
-          @if (activityFeedItems.length) {
-            <span class="notification-holder__badge" aria-hidden="true">{{ activityFeedItems.length }}</span>
+          @if (activityFeedItems().length) {
+            <span class="notification-holder__badge" aria-hidden="true">{{ activityFeedItems().length }}</span>
           }
         </button>
 
@@ -308,7 +308,7 @@
               </button>
             </div>
 
-            @if (!activityFeedItems.length) {
+            @if (!activityFeedItems().length) {
               <div class="notification-holder__empty">
                 <span class="material-symbols-outlined" aria-hidden="true">timeline</span>
                 <p>No activity found</p>
@@ -316,7 +316,7 @@
               </div>
             } @else {
               <ul class="notification-holder__feed">
-                @for (item of activityFeedItems; track $index) {
+                @for (item of activityFeedItems(); track $index) {
                   <li class="notification-holder__item">
                     <span class="notification-holder__icon" aria-hidden="true">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">

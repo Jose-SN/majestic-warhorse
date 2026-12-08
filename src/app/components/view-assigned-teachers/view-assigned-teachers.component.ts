@@ -1,16 +1,21 @@
 import {
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   HostListener,
   OnDestroy,
   OnInit,
 } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AssignTeacherService } from '../assign-teachers/assign-teacher.service';
-import { RosterDisplayService, RosterDisplayUser } from 'src/app/services/api-service/roster-display.service';
+import {
+  RosterDisplayService,
+  RosterDisplayUser,
+} from 'src/app/services/api-service/roster-display.service';
 import { Subject, firstValueFrom, of, switchMap, takeUntil } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
@@ -18,10 +23,10 @@ import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.c
 
 @Component({
   selector: 'app-view-assigned-teachers',
-  standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule],
   templateUrl: './view-assigned-teachers.component.html',
   styleUrl: './view-assigned-teachers.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
   teachersList: RosterDisplayUser[] = [];
@@ -35,6 +40,7 @@ export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
   showAssignmentFilterPopup = false;
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
     private assignTeacherService: AssignTeacherService,
     private rosterDisplay: RosterDisplayService,
@@ -121,7 +127,7 @@ export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
   }
 
   private async loadEnrollmentData(studentId: string | null): Promise<void> {
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
 
     if (!orgId || !studentId) {
       this.isLoading = false;
@@ -140,7 +146,9 @@ export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
 
     try {
       const assignedPromise = firstValueFrom(
-        this.assignTeacherService.getAssignedTeachers(studentId, orgId).pipe(catchError(() => of(null)))
+        this.assignTeacherService
+          .getAssignedTeachers(studentId, orgId)
+          .pipe(catchError(() => of(null)))
       );
 
       const [studentsList, teachersList, assignedResult] = await Promise.all([
@@ -245,7 +253,9 @@ export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
 
   getStudentAvatarUrl(): string {
     const student = this.contextUser;
-    const raw = this.commonService.decodeUrl((student?.profileImage || student?.profile_image) ?? '') as string;
+    const raw = this.commonService.decodeUrl(
+      (student?.profileImage || student?.profile_image) ?? ''
+    ) as string;
     if (raw?.trim()) {
       return raw;
     }
@@ -273,12 +283,16 @@ export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
       return '#MX-0000';
     }
 
-    const token = String(id).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    const token = String(id)
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase();
     return `#MX-${token.slice(-4).padStart(4, '0')}`;
   }
 
   getTeacherAvatarUrl(teacher: RosterDisplayUser): string {
-    const raw = this.commonService.decodeUrl((teacher.profileImage || teacher.profile_image) ?? '') as string;
+    const raw = this.commonService.decodeUrl(
+      (teacher.profileImage || teacher.profile_image) ?? ''
+    ) as string;
     if (raw?.trim()) {
       return raw;
     }
@@ -395,11 +409,7 @@ export class ViewAssignedTeachersComponent implements OnInit, OnDestroy {
               student_id: studentId,
               unassign_teacher_ids: unassignTeacherIds,
             })
-            .pipe(
-              switchMap(() =>
-                this.assignTeacherService.assignTeachersToStudent(assignPayload)
-              )
-            )
+            .pipe(switchMap(() => this.assignTeacherService.assignTeachersToStudent(assignPayload)))
         : this.assignTeacherService.assignTeachersToStudent(assignPayload);
 
     update$.pipe(takeUntil(this.destroy$)).subscribe({

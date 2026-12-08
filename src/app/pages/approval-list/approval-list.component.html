@@ -1,5 +1,5 @@
-<div class="approval-grid-page" [class.approval-grid-page--embedded]="embedded">
-  @if (!embedded) {
+<div class="approval-grid-page" [class.approval-grid-page--embedded]="embedded()">
+  @if (!embedded()) {
     <div class="approval-grid-page__backdrop" aria-hidden="true">
       <div class="approval-grid-page__technical-grid"></div>
       <div class="approval-grid-page__glow approval-grid-page__glow--purple"></div>
@@ -16,7 +16,7 @@
           <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>
           <span>Pending teacher approvals</span>
           <span>|</span>
-          <span class="is-muted">Showing {{ displayedCount }} Pending Records</span>
+          <span class="is-muted">Showing {{ displayedCount() }} Pending Records</span>
         </div>
       </div>
     </header> -->
@@ -25,15 +25,15 @@
       <div class="approval-grid-page__stats">
         <div class="approval-grid-page__stat">
           <p>Pending</p>
-          <p>{{ teachersList.length }}</p>
+          <p>{{ teachersList().length }}</p>
         </div>
         <div class="approval-grid-page__stat">
           <p>Selected</p>
-          <p>{{ selectedTeachers.length }}</p>
+          <p>{{ selectedTeachers().length }}</p>
         </div>
         <div class="approval-grid-page__stat">
           <p>Showing</p>
-          <p class="is-accent">{{ displayedCount }}</p>
+          <p class="is-accent">{{ displayedCount() }}</p>
         </div>
       </div>
       <div class="approval-grid-page__actions">
@@ -48,7 +48,7 @@
         <button
           type="button"
           class="approval-grid-page__approve-btn"
-          [disabled]="selectedTeachers.length === 0"
+          [disabled]="selectedTeachers().length === 0"
           (click)="approveTeachers()"
         >
           <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
@@ -57,20 +57,24 @@
       </div>
     </div>
 
-    @if (rosterLoading) {
-      <div class="approval-grid-page__empty approval-grid-page__empty--loading" role="status" aria-live="polite">
+    @if (rosterLoading()) {
+      <div
+        class="approval-grid-page__empty approval-grid-page__empty--loading"
+        role="status"
+        aria-live="polite"
+      >
         <div class="approval-grid-page__spinner" aria-hidden="true"></div>
         <h3>Loading Pending Teachers</h3>
         <p>Loading teachers awaiting approval…</p>
       </div>
-    } @else if (teachersList.length === 0) {
+    } @else if (teachersList().length === 0) {
       <div class="approval-grid-page__empty">
         <span class="material-symbols-outlined" aria-hidden="true">groups</span>
         <h3>No Teachers Pending Approval</h3>
         <p>All teachers have been approved. There are no pending approval requests at this time.</p>
       </div>
     } @else {
-      @if (teachersList | searchFilter: searchText : 'USER_LIST'; as filteredList) {
+      @if (teachersList() | searchFilter: searchText() : 'USER_LIST'; as filteredList) {
         @if (filteredList.length > 0) {
           <div class="approval-grid-page__list">
             <div class="approval-grid-page__list-head" aria-hidden="true">
@@ -124,7 +128,9 @@
 
                 <!-- <p class="approval-grid-page__list-node">{{ getNodeId(teacher) }}</p> -->
 
-                <p class="approval-grid-page__list-status approval-grid-page__list-status--pending">Pending</p>
+                <p class="approval-grid-page__list-status approval-grid-page__list-status--pending">
+                  Pending
+                </p>
 
                 <span class="approval-grid-page__list-action">
                   {{ isTeacherSelected(teacher) ? 'Selected' : 'Select' }}
@@ -136,7 +142,10 @@
           <div class="approval-grid-page__empty">
             <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
             <h3>No Matching Teachers</h3>
-            <p>We couldn't find any pending teachers matching your search criteria. Try adjusting your search terms.</p>
+            <p>
+              We couldn't find any pending teachers matching your search criteria. Try adjusting
+              your search terms.
+            </p>
           </div>
         }
       }

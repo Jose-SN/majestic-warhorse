@@ -49,12 +49,10 @@ export function buildThemedPetaxIconDataUrl(colors: BrandingThemeColors): string
         fill="${surface}"
         stroke="url(#iconGradient)"
         stroke-width="2"/>
-  <text x="36" y="50"
-        text-anchor="middle"
-        font-family="Inter, Arial, Helvetica, sans-serif"
-        font-size="40"
-        font-weight="800"
-        fill="url(#iconGradient)">P</text>
+  <path d="M35 9 L54 16 L35 23 L16 16 Z" fill="url(#iconGradient)"/>
+  <path d="M35 16 L16 16 L16 29" fill="none" stroke="url(#iconGradient)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="31" r="2.6" fill="url(#iconGradient)"/>
+  <path fill-rule="evenodd" fill="url(#iconGradient)" d="M25 25 L41 25 A12 12 0 0 1 41 49 L32 49 L32 61 L28.5 56 L25 61 Z M32 31.5 L40 31.5 A5.5 5.5 0 0 1 40 42.5 L32 42.5 Z"/>
 </svg>`;
 
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -80,12 +78,10 @@ export function buildThemedPetaxLogoDataUrl(colors: BrandingThemeColors): string
         fill="${surface}"
         stroke="url(#iconGradient)"
         stroke-width="2"/>
-  <text x="36" y="50"
-        text-anchor="middle"
-        font-family="Inter, Arial, Helvetica, sans-serif"
-        font-size="40"
-        font-weight="800"
-        fill="url(#iconGradient)">P</text>
+  <path d="M35 9 L54 16 L35 23 L16 16 Z" fill="url(#iconGradient)"/>
+  <path d="M35 16 L16 16 L16 29" fill="none" stroke="url(#iconGradient)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="31" r="2.6" fill="url(#iconGradient)"/>
+  <path fill-rule="evenodd" fill="url(#iconGradient)" d="M25 25 L41 25 A12 12 0 0 1 41 49 L32 49 L32 61 L28.5 56 L25 61 Z M32 31.5 L40 31.5 A5.5 5.5 0 0 1 40 42.5 L32 42.5 Z"/>
   <text x="84" y="32"
         font-family="Inter, Arial, Helvetica, sans-serif"
         font-size="36"

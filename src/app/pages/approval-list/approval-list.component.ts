@@ -1,37 +1,40 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Subject, takeUntil } from 'rxjs';
-import { AuthService } from 'src/app/services/api-service/auth.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
-import { RosterDisplayUser, RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
+import {
+  RosterDisplayUser,
+  RosterDisplayService,
+} from 'src/app/services/api-service/roster-display.service';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { ApproveTeacherService } from './approve-teacher.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 
 @Component({
   selector: 'app-approval-list',
-  standalone: true,
   imports: [SearchFilterPipe],
   templateUrl: './approval-list.component.html',
   styleUrl: './approval-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ApprovalListComponent implements OnInit, OnDestroy {
-  @Input() embedded = false;
+  readonly embedded = input(false);
   @HostBinding('class.approval-grid-page-host--embedded')
   get isEmbeddedHost(): boolean {
-    return this.embedded;
+    return this.embedded();
   }
 
-  public searchText: string = '';
-  public teachersList: RosterDisplayUser[] = [];
-  public selectedTeachers: string[] = [];
-  public displayedCount = 0;
-  public rosterLoading = true;
+  readonly searchText = signal('');
+  readonly teachersList = signal<RosterDisplayUser[]>([]);
+  readonly selectedTeachers = signal<string[]>([]);
+  readonly displayedCount = signal(0);
+  readonly rosterLoading = signal(true);
   private destroy$ = new Subject<void>();
   private filteredTeachers: RosterDisplayUser[] = [];
 
   constructor(
-    private authService: AuthService,
+    private session: SessionFacade,
     public commonService: CommonService,
     private dashboardService: DashboardService,
     private approveTeacherService: ApproveTeacherService,
@@ -41,7 +44,7 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
       .getCommonSearchText()
       .pipe(takeUntil(this.destroy$))
       .subscribe((searchText) => {
-        this.searchText = searchText;
+        this.searchText.set(searchText);
         this.updateDisplayedCount();
       });
   }
@@ -70,7 +73,9 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
   }
 
   getTeacherAvatar(teacher: RosterDisplayUser): string {
-    return this.commonService.decodeUrl((teacher.profileImage || teacher.profile_image) ?? '') as string;
+    return this.commonService.decodeUrl(
+      (teacher.profileImage || teacher.profile_image) ?? ''
+    ) as string;
   }
 
   getNodeId(teacher: RosterDisplayUser): string {
@@ -78,26 +83,28 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     if (!id) {
       return '#MX-0000';
     }
-    const token = String(id).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    const token = String(id)
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase();
     return `#MX-${token.slice(-4).padStart(4, '0')}`;
   }
 
   isTeacherSelected(teacher: RosterDisplayUser): boolean {
-    return this.selectedTeachers.includes(this.getTeacherId(teacher));
+    return this.selectedTeachers().includes(this.getTeacherId(teacher));
   }
 
   onTeacherSelect(teacher: RosterDisplayUser, currentTarget: EventTarget | null) {
     const isChecked = (currentTarget as HTMLInputElement)?.checked ?? false;
     const rosterRowId = this.getRosterRowId(teacher);
-    if (isChecked && rosterRowId) {
-      if (!this.selectedTeachers.includes(rosterRowId)) {
-        this.selectedTeachers.push(rosterRowId);
-      }
+    if (!rosterRowId) {
+      return;
+    }
+    if (isChecked) {
+      this.selectedTeachers.update((list) =>
+        list.includes(rosterRowId) ? list : [...list, rosterRowId]
+      );
     } else {
-      const index = rosterRowId ? this.selectedTeachers.indexOf(rosterRowId) : -1;
-      if (index > -1) {
-        this.selectedTeachers.splice(index, 1);
-      }
+      this.selectedTeachers.update((list) => list.filter((id) => id !== rosterRowId));
     }
   }
 
@@ -105,62 +112,60 @@ export class ApprovalListComponent implements OnInit, OnDestroy {
     const visibleIds = this.filteredTeachers
       .map((teacher) => this.getTeacherId(teacher))
       .filter((id) => !!id);
-    this.selectedTeachers = [...new Set([...this.selectedTeachers, ...visibleIds])];
+    this.selectedTeachers.update((list) => [...new Set([...list, ...visibleIds])]);
   }
 
   clearSelection(): void {
-    this.selectedTeachers = [];
+    this.selectedTeachers.set([]);
   }
 
   async loadPendingTeachers(): Promise<void> {
-    this.rosterLoading = true;
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    this.rosterLoading.set(true);
+    const orgId = this.session.organizationId() || '';
     if (!orgId) {
-      this.teachersList = [];
-      this.rosterLoading = false;
+      this.teachersList.set([]);
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
       return;
     }
 
     try {
-      this.teachersList = await this.rosterDisplay.loadTeachers(orgId, 'pending');
+      this.teachersList.set(await this.rosterDisplay.loadTeachers(orgId, 'pending'));
     } catch {
-      this.teachersList = [];
+      this.teachersList.set([]);
     } finally {
-      this.rosterLoading = false;
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
     }
   }
 
   private updateDisplayedCount(): void {
-    this.filteredTeachers = this.filterTeachers(this.teachersList, this.searchText);
-    this.displayedCount = this.filteredTeachers.length;
+    this.filteredTeachers = this.filterTeachers(this.teachersList(), this.searchText());
+    this.displayedCount.set(this.filteredTeachers.length);
   }
 
-  private filterTeachers(
-    teachers: RosterDisplayUser[],
-    searchText: string
-  ): RosterDisplayUser[] {
+  private filterTeachers(teachers: RosterDisplayUser[], searchText: string): RosterDisplayUser[] {
     const term = searchText?.trim().toLowerCase() ?? '';
     if (!term) {
       return teachers;
     }
     return teachers.filter((teacher) => {
-      const fullName = `${teacher.firstName || teacher.first_name || ''} ${teacher.lastName || teacher.last_name || ''}`
-        .trim()
-        .toLowerCase();
+      const fullName =
+        `${teacher.firstName || teacher.first_name || ''} ${teacher.lastName || teacher.last_name || ''}`
+          .trim()
+          .toLowerCase();
       return fullName.includes(term);
     });
   }
 
   approveTeachers() {
-    if (!this.selectedTeachers.length) return;
+    if (!this.selectedTeachers().length) return;
     this.approveTeacherService
-      .approveTeachers(this.selectedTeachers)
+      .approveTeachers(this.selectedTeachers())
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          this.selectedTeachers = [];
+          this.selectedTeachers.set([]);
           void this.loadPendingTeachers();
           this.commonService.openToaster({
             message: 'Teachers approved successfully!',

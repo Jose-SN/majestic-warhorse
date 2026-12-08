@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Injectable } from '@angular/core';
 import { Observable, lastValueFrom, map } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -109,6 +110,7 @@ export class ChatApiService {
   private readonly apiUrl = environment.majesticWarhorseApi;
 
   constructor(
+    private session: SessionFacade,
     private http: HttpClient,
     private commonService: CommonService,
     private appContext: AppContextService
@@ -224,7 +226,7 @@ export class ChatApiService {
 
   private resolveCallerRole(): AppSessionRole {
     const info = this.commonService.loginedUserInfo;
-    return resolveSessionRole(info?.role, sessionStorage.getItem('loginType'));
+    return resolveSessionRole(info?.role, this.session.loginType());
   }
 
   private unwrapAsk(res: ApiEnvelope<ChatAskResult> | ChatAskResult): ChatAskResult {
@@ -388,7 +390,7 @@ export class ChatApiService {
     signal: AbortSignal,
     emit: (event: ChatStreamEvent) => void
   ): Promise<boolean> {
-    const token = sessionStorage.getItem('authToken');
+    const token = this.session.token;
     const appId = this.appContext.getAppIdSync();
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',

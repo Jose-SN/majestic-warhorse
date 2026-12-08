@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { PARTICLE_ROUTES_LIST } from './constants/common-constant';
 import { CommonService } from './shared/services/common.service';
@@ -9,7 +9,7 @@ import { COMPONENT_NAME } from './constants/popup-constants';
 import { FileViwerComponent } from './components/file-viwer/file-viwer.component';
 import { AssignTeachersComponent } from './components/assign-teachers/assign-teachers.component';
 import { AppContextService } from './core/app-context.service';
-import { AuthService } from './services/api-service/auth.service';
+import { SessionFacade } from './store/session/session.facade';
 import { DashboardService } from './pages/dashboard/dashboard.service';
 import {
   HealthCheckService,
@@ -17,41 +17,47 @@ import {
 } from './services/api-service/health-check.service';
 import { BrandingService } from './core/branding/branding.service';
 import { ThemeService } from './core/theme/theme.service';
+import { OAuthService } from './core/auth/oauth.service';
 import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'majestic-warhorse';
-  public activeRouteName: string = '';
-  public isDialogOpen: boolean = false;
-  public healthState: ServicesHealthState | null = null;
+  readonly activeRouteName = signal('');
+  readonly isDialogOpen = signal(false);
+  readonly healthState = signal<ServicesHealthState | null>(null);
   public betaVersionText = `BETA v${environment.appVersion}`;
   private destroy$ = new Subject<void>();
-  @ViewChild(CommonDialogComponent) commonDialogComponent!: CommonDialogComponent;
-  public popupModelInfo: IModelInfo = {} as IModelInfo;
+  readonly commonDialogComponent = viewChild.required(CommonDialogComponent);
+  readonly popupModelInfo = signal<IModelInfo>({} as IModelInfo);
   public PARTICLE_ROUTES_LIST: string[] = PARTICLE_ROUTES_LIST;
 
   constructor(
     private router: Router,
     private commonService: CommonService,
     private appContext: AppContextService,
-    private authService: AuthService,
+    private session: SessionFacade,
     private dashboardService: DashboardService,
     private healthCheckService: HealthCheckService,
     private brandingService: BrandingService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private oauthService: OAuthService
   ) {}
 
   ngOnInit() {
     this.themeService.init();
     this.brandingService.init();
+    // Native (Capacitor) OAuth redirect handling; no-op on the web.
+    this.oauthService.initDeepLinkListener();
 
     this.healthCheckService.state$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
-      this.healthState = state;
+      this.healthState.set(state);
     });
     // One-time health check on app load only
     this.healthCheckService.checkOnAppLoad().pipe(takeUntil(this.destroy$)).subscribe();
@@ -62,7 +68,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.activeRouteName = event?.url?.split('/')?.[1]?.toUpperCase();
+        this.activeRouteName.set(event?.url?.split('/')?.[1]?.toUpperCase());
       }
     });
     this.commonService
@@ -77,7 +83,7 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.closeModel();
       });
-    if (this.authService.isLoggedIn()) {
+    if (this.session.isAuthenticated()) {
       this.dashboardService.getAllUsers();
     }
   }
@@ -91,7 +97,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   loadPopupComponent(modelInfo: IModelInfo) {
-    this.commonDialogComponent.title = modelInfo.title;
+    this.commonDialogComponent().title = modelInfo.title;
     let componentName;
     switch (modelInfo.componentName) {
       case COMPONENT_NAME.FILE_VIEWER:
@@ -101,9 +107,9 @@ export class AppComponent implements OnInit, OnDestroy {
         componentName = AssignTeachersComponent;
         break;
     }
-    this.commonDialogComponent.loadComponent(componentName, { popupModelInfo: modelInfo });
-    this.popupModelInfo = modelInfo;
-    this.isDialogOpen = true;
+    this.commonDialogComponent().loadComponent(componentName, { popupModelInfo: modelInfo });
+    this.popupModelInfo.set(modelInfo);
+    this.isDialogOpen.set(true);
   }
 
   ngOnDestroy(): void {
@@ -112,7 +118,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   closeModel() {
-    this.isDialogOpen = !this.isDialogOpen;
-    this.popupModelInfo = {} as IModelInfo;
+    this.isDialogOpen.set(!this.isDialogOpen());
+    this.popupModelInfo.set({} as IModelInfo);
   }
 }

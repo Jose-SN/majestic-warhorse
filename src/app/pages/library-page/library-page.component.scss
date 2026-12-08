@@ -1,5 +1,5 @@
-@import '../../../styles/typography';
-@import '../../../styles/dashboard-scale';
+@use '../../../styles/typography';
+@use '../../../styles/dashboard-scale';
 
 :host {
   display: flex;
@@ -25,7 +25,7 @@
   /* design_v1/04 + 11 — page padding 32px all sides (incl. bottom) */
   padding: var(--ds-space-6, 32px);
   box-sizing: border-box;
-  @include type-body;
+  @include typography.type-body;
   color: var(--ds-text, var(--mc-on-surface));
   background: var(--ds-background, var(--mc-surface-container-low));
 }
@@ -86,9 +86,9 @@
   align-items: center;
   gap: var(--ds-space-2, 8px);
   margin-bottom: var(--ds-space-2, 8px);
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.04em;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
   a {
@@ -103,8 +103,8 @@
 
 .library-page__title {
   margin: 0;
-  @include type-h2;
-  @include type-weight-bold;
+  @include typography.type-h2;
+  @include typography.type-weight-bold;
   letter-spacing: -0.02em;
   color: var(--ds-text, var(--mc-on-surface));
 }
@@ -112,7 +112,7 @@
 .library-page__subtitle {
   margin: var(--ds-space-2, 8px) 0 0;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
-  @include type-body;
+  @include typography.type-body;
 }
 
 .library-page__upload-btn,
@@ -125,8 +125,8 @@
   min-height: var(--ds-btn-height, var(--button-height, 48px));
   padding: 0 var(--ds-space-5, 24px);
   border-radius: var(--ds-radius-full, var(--radius-button, 999px));
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, background 0.15s ease,
     border-color 0.15s ease;
@@ -188,7 +188,7 @@
 .library-stats__card {
   padding: var(--ds-space-5, 24px);
   border-radius: var(--ds-radius-card, var(--radius-card, 16px));
-  @include dashboard-glass-card;
+  @include dashboard-scale.dashboard-glass-card;
   min-height: 140px;
   transition:
     transform var(--ds-motion-fast, 150ms) ease,
@@ -219,30 +219,30 @@
 
 .library-stats__label {
   margin: 0;
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted);
 }
 
 .library-stats__value {
   margin: var(--ds-space-3, 12px) 0 0;
-  @include type-h3;
-  @include type-weight-bold;
+  @include typography.type-h3;
+  @include typography.type-weight-bold;
   color: var(--ds-text, var(--mc-on-surface));
 
   span {
-    @include type-body;
-    @include type-weight-medium;
+    @include typography.type-body;
+    @include typography.type-weight-medium;
     color: var(--ds-text-muted);
   }
 }
 
 .library-stats__meta {
   margin: var(--ds-space-2, 8px) 0 0;
-  @include type-caption;
-  @include type-weight-medium;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
   color: var(--ds-text-muted);
 }
 
@@ -277,13 +277,13 @@
 
   h2 {
     margin: 0;
-    @include type-h5;
+    @include typography.type-h5;
   }
 
   p {
     margin: var(--ds-space-1, 4px) 0 0;
     color: var(--ds-text-muted);
-    @include type-body-small;
+    @include typography.type-body-small;
   }
 }
 
@@ -324,8 +324,8 @@
   border-radius: var(--ds-radius-full, 999px);
   background: var(--mc-brand-gradient);
   color: var(--mc-on-primary, #ffffff);
-  @include type-body-large;
-  @include type-weight-bold;
+  @include typography.type-body-large;
+  @include typography.type-weight-bold;
 }
 
 .library-usage__detail-copy {
@@ -333,14 +333,14 @@
 
   h3 {
     margin: 0;
-    @include type-h5;
+    @include typography.type-h5;
     color: var(--ds-text, var(--mc-on-surface));
   }
 
   p {
     margin: var(--ds-space-1, 4px) 0 0;
     color: var(--ds-text-muted);
-    @include type-body-small;
+    @include typography.type-body-small;
   }
 }
 
@@ -352,15 +352,15 @@
   span {
     display: block;
     margin-bottom: var(--ds-space-1, 4px);
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted);
   }
 
   strong {
-    @include type-body;
+    @include typography.type-body;
     color: var(--ds-text, var(--mc-on-surface));
   }
 }
@@ -437,13 +437,13 @@ span.material-symbols-outlined.library-dropzone__icon {
 
 .library-dropzone__title {
   margin: 0;
-  @include type-body-large;
-  @include type-weight-semibold;
+  @include typography.type-body-large;
+  @include typography.type-weight-semibold;
 }
 
 .library-dropzone__hint {
   margin: var(--ds-space-1, 4px) 0 0;
-  @include type-metadata;
+  @include typography.type-metadata;
   color: var(--ds-text-muted);
 }
 
@@ -452,7 +452,7 @@ span.material-symbols-outlined.library-dropzone__icon {
   flex-direction: column;
   gap: 0.25rem;
   min-width: 9.5rem;
-  @include type-caption;
+  @include typography.type-caption;
   color: var(--ds-text-muted);
 
   select {
@@ -507,10 +507,10 @@ span.material-symbols-outlined.library-dropzone__icon {
 
 .library-usage__summary {
   margin: 0;
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted);
   white-space: nowrap;
 }
@@ -531,8 +531,8 @@ span.material-symbols-outlined.library-dropzone__icon {
   border: 1px solid var(--ds-border, var(--mc-outline));
   background: var(--ds-surface, var(--mc-surface));
   color: var(--ds-text, var(--mc-on-surface));
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   cursor: pointer;
   transition: border-color var(--ds-motion-fast, 150ms) ease, box-shadow var(--ds-motion-fast, 150ms) ease;
 
@@ -583,10 +583,10 @@ span.material-symbols-outlined.library-dropzone__icon {
 
 .library-user-filter__popup-title {
   margin: 0;
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted);
 }
 
@@ -628,22 +628,22 @@ span.material-symbols-outlined.library-dropzone__icon {
 
   .is-mono {
     color: var(--ds-text-muted);
-    @include type-button;
+    @include typography.type-button;
   }
 }
 
 .library-user-filter__users-label {
   margin: 0 0 var(--ds-space-2, 8px);
-  @include type-form-label;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  @include typography.type-form-label;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ds-text-muted);
 }
 
 .library-user-filter__empty {
   margin: 0;
   color: var(--ds-text-muted);
-  @include type-body-small;
+  @include typography.type-body-small;
 }
 
 .library-user-filter__users button {
@@ -657,13 +657,13 @@ span.material-symbols-outlined.library-dropzone__icon {
   min-width: 0;
 
   strong {
-    @include type-body-small;
-    @include type-weight-semibold;
+    @include typography.type-body-small;
+    @include typography.type-weight-semibold;
   }
 
   small {
     color: var(--ds-text-muted);
-    @include type-caption;
+    @include typography.type-caption;
   }
 }
 
@@ -675,8 +675,8 @@ span.material-symbols-outlined.library-dropzone__icon {
   border-radius: var(--ds-radius-full, 999px);
   background: transparent;
   color: var(--ds-text, var(--mc-on-surface));
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   cursor: pointer;
 
   &:hover {
@@ -687,7 +687,7 @@ span.material-symbols-outlined.library-dropzone__icon {
 .library-usage__avatar--sm {
   width: 36px;
   height: 36px;
-  @include type-body-small;
+  @include typography.type-body-small;
 }
 
 .library-tabs {
@@ -707,10 +707,10 @@ span.material-symbols-outlined.library-dropzone__icon {
     padding: 0 var(--ds-space-4, 16px);
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
-    @include type-body-small;
-    @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include typography.type-body-small;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
     cursor: pointer;
 
@@ -720,7 +720,7 @@ span.material-symbols-outlined.library-dropzone__icon {
 
     &.is-active {
       color: var(--ds-primary, var(--mc-primary-container));
-      @include type-weight-bold;
+      @include typography.type-weight-bold;
       border-bottom-color: var(--ds-primary, var(--mc-primary-container));
     }
   }
@@ -749,7 +749,7 @@ span.material-symbols-outlined.library-dropzone__icon {
     outline: none;
     background: transparent;
     color: var(--ds-text, var(--mc-on-surface));
-    @include type-form-input;
+    @include typography.type-form-input;
   }
 }
 
@@ -774,7 +774,7 @@ span.material-symbols-outlined.library-dropzone__icon {
 
 .library-table-wrap {
   border-radius: var(--ds-radius-card, var(--radius-card, 16px));
-  @include dashboard-glass-card;
+  @include dashboard-scale.dashboard-glass-card;
   overflow: auto;
 }
 
@@ -796,16 +796,16 @@ span.material-symbols-outlined.library-dropzone__icon {
     z-index: 1;
     height: 48px;
     background: var(--ds-surface-alt, var(--mc-surface-container));
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--ds-text-muted);
   }
 
   td {
     height: 52px;
-    @include type-body-small;
+    @include typography.type-body-small;
   }
 
   tbody tr:hover {
@@ -817,8 +817,8 @@ span.material-symbols-outlined.library-dropzone__icon {
   }
 
   .is-mono {
-    @include type-metadata;
-    @include type-weight-medium;
+    @include typography.type-metadata;
+    @include typography.type-weight-medium;
   }
 
   .is-clickable {
@@ -876,7 +876,7 @@ span.material-symbols-outlined.library-dropzone__icon {
   white-space: nowrap;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
   font-family: var(--font-family-mono);
-  @include type-caption;
+  @include typography.type-caption;
 }
 
 .library-type {
@@ -886,9 +886,9 @@ span.material-symbols-outlined.library-dropzone__icon {
   padding: 0 var(--ds-space-2, 8px);
   border-radius: var(--ds-radius-full, 999px);
   background: var(--ds-surface-alt, var(--mc-surface-container));
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.04em;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
 }
 
 .library-status {
@@ -897,9 +897,9 @@ span.material-symbols-outlined.library-dropzone__icon {
   min-height: 24px;
   padding: 0 var(--ds-space-2, 8px);
   border-radius: var(--ds-radius-full, 999px);
-  @include type-caption;
-  @include type-weight-medium;
-  letter-spacing: 0.04em;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
+  letter-spacing: normal;
   background: var(--ds-surface-alt, var(--mc-surface-container));
 
   &[data-status='ready'] {
@@ -955,17 +955,17 @@ span.material-symbols-outlined.library-dropzone__icon {
 .library-card {
   padding: var(--ds-space-4, 16px);
   border-radius: var(--ds-radius-card, 16px);
-  @include dashboard-glass-card;
+  @include dashboard-scale.dashboard-glass-card;
 
   h3 {
     margin: 0;
-    @include type-h5;
+    @include typography.type-h5;
   }
 
   p {
     margin: var(--ds-space-1, 4px) 0 0;
     color: var(--ds-text-muted);
-    @include type-metadata;
+    @include typography.type-metadata;
   }
 }
 
@@ -983,7 +983,7 @@ span.material-symbols-outlined.library-dropzone__icon {
   gap: var(--ds-space-3, 12px);
   padding: var(--ds-space-8, 48px) var(--ds-space-5, 24px);
   border-radius: var(--ds-radius-card, 16px);
-  @include dashboard-glass-card;
+  @include dashboard-scale.dashboard-glass-card;
   text-align: center;
 }
 
@@ -995,7 +995,7 @@ span.material-symbols-outlined.library-dropzone__icon {
 
   h2 {
     margin: 0;
-    @include type-h4;
+    @include typography.type-h4;
   }
 
   p {
@@ -1025,7 +1025,7 @@ span.material-symbols-outlined.library-dropzone__icon {
   justify-content: space-between;
   gap: var(--ds-space-3, 12px);
   color: var(--ds-text-muted);
-  @include type-body-small;
+  @include typography.type-body-small;
 }
 
 .library-pagination__controls {
@@ -1083,13 +1083,13 @@ span.material-symbols-outlined.library-dropzone__icon {
 .library-preview__head {
   h2 {
     margin: 0;
-    @include type-h5;
+    @include typography.type-h5;
   }
 
   p {
     margin: var(--ds-space-1, 4px) 0 0;
     color: var(--ds-text-muted);
-    @include type-metadata;
+    @include typography.type-metadata;
   }
 }
 

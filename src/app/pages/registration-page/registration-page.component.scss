@@ -1,6 +1,6 @@
-@import '../../../styles/mixins';
-@import '../../../styles/variables';
-@import '../../../styles/typography';
+@use '../../../styles/mixins';
+@use '../../../styles/variables';
+@use '../../../styles/typography';
 
 /**
  * Signup — same Dashboard tokens as login.
@@ -38,7 +38,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   z-index: 1;
   background: var(--page-bg);
   color: var(--ink);
-  @include type-body;
+  @include typography.type-body;
 }
 
 /* ── Left hero ── */
@@ -95,7 +95,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
 
   &__title {
     margin: 0 0 var(--ds-space-5, 24px);
-    @include type-display;
+    @include typography.type-display;
     color: var(--ink);
   }
 
@@ -109,7 +109,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   &__subtitle {
     margin: 0 0 var(--ds-space-6, 32px);
     max-width: 50rem;
-    @include type-body-large;
+    @include typography.type-body-large;
     color: var(--muted);
   }
 
@@ -123,23 +123,23 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
     padding: var(--ds-space-3, 12px) var(--ds-space-4, 16px);
     background: color-mix(in srgb, var(--panel) 70%, transparent);
     border: 1px solid var(--line);
-    @include border-radius(12px);
+    @include mixins.border-radius(12px);
   }
 
   &__stat-label {
     display: block;
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--accent);
   }
 
   &__stat-value {
     display: block;
     margin-top: var(--ds-space-1, 4px);
-    @include type-metadata;
-    @include type-weight-medium;
+    @include typography.type-metadata;
+    @include typography.type-weight-medium;
     color: var(--ink);
   }
 }
@@ -231,7 +231,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
 
   &__heading {
     margin: 0;
-    @include type-h3;
+    @include typography.type-h3;
     color: var(--ink);
   }
 
@@ -241,15 +241,15 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
 
     p {
       margin: 0;
-      @include type-body-small;
-      @include type-weight-medium;
+      @include typography.type-body-small;
+      @include typography.type-weight-medium;
       letter-spacing: 0.02em;
       color: var(--muted);
     }
 
     a {
-      @include type-link;
-      @include type-weight-bold;
+      @include typography.type-link;
+      @include typography.type-weight-bold;
       color: var(--accent);
       cursor: pointer;
     }
@@ -266,8 +266,8 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   width: 100%;
   min-height: var(--ds-btn-height, 48px);
   padding: 0 var(--ds-space-5, 24px);
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   color: var(--ink);
   cursor: pointer;
   background: var(--panel);
@@ -288,10 +288,10 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
     top: -0.55rem;
     right: var(--ds-space-4, 16px);
     padding: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
-    @include type-caption;
-    @include type-weight-bold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-bold;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--on-accent);
     background: var(--mc-brand-gradient);
     border-radius: var(--ds-radius-full, 999px);
@@ -349,10 +349,10 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   }
 
   &__chips-label {
-    @include type-caption;
-    @include type-weight-medium;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--muted);
   }
 
@@ -373,10 +373,10 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
     span {
       flex-shrink: 0;
       margin: 0 var(--ds-space-4, 16px);
-      @include type-caption;
-      @include type-weight-medium;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
+      letter-spacing: normal;
+      text-transform: none;
       color: var(--muted);
     }
   }
@@ -408,7 +408,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   color: var(--muted);
   background: var(--panel-alt);
   border: 1px solid var(--line);
-  @include border-radius(8px);
+  @include mixins.border-radius(8px);
   transition:
     border-color var(--ds-motion-fast, 150ms) ease,
     background var(--ds-motion-fast, 150ms) ease,
@@ -426,7 +426,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   }
 
   &__label {
-    @include type-button;
+    @include typography.type-button;
     letter-spacing: 0.02em;
   }
 
@@ -441,7 +441,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
     }
 
     .signup-role__label {
-      @include type-button;
+      @include typography.type-button;
     }
   }
 
@@ -469,7 +469,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   padding: var(--ds-space-1, 4px);
   background: var(--panel-alt);
   border: 1px solid var(--line);
-  @include border-radius(999px);
+  @include mixins.border-radius(999px);
 }
 
 .signup-chip {
@@ -483,7 +483,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   color: var(--muted);
   background: transparent;
   border: none;
-  @include border-radius(999px);
+  @include mixins.border-radius(999px);
   transition:
     background var(--ds-motion-fast, 150ms) ease,
     color var(--ds-motion-fast, 150ms) ease,
@@ -500,9 +500,9 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   }
 
   span:last-child {
-    @include type-caption;
-    @include type-weight-semibold;
-    letter-spacing: 0.04em;
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
+    letter-spacing: normal;
   }
 
   &:hover {
@@ -533,7 +533,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   }
 
   label {
-    @include type-form-label;
+    @include typography.type-form-label;
     text-transform: none;
     color: var(--muted);
   }
@@ -543,7 +543,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
     width: 100%;
     height: var(--ds-input-height, 48px);
     padding: 0 var(--ds-space-4, 16px);
-    @include type-form-input;
+    @include typography.type-form-input;
     color: var(--ink);
     background: var(--panel-alt);
     border: 1px solid var(--line);
@@ -618,7 +618,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   }
 
   &__error {
-    @include type-form-helper;
+    @include typography.type-form-helper;
     color: var(--danger);
   }
 
@@ -628,7 +628,7 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
     gap: var(--ds-space-1, 4px);
 
     span {
-      @include type-form-helper;
+      @include typography.type-form-helper;
       color: var(--muted);
     }
   }
@@ -641,8 +641,8 @@ $signup-hero-image: url('/assets/images/hero-image-map.png');
   width: 100%;
   min-height: var(--ds-btn-height, 48px);
   padding: 0 var(--ds-space-5, 24px);
-  @include type-button;
-  @include type-weight-semibold;
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
   text-transform: none;
   color: var(--on-accent);
   cursor: pointer;

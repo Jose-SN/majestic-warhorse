@@ -1,17 +1,18 @@
 import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
-  ViewChild,
   ElementRef,
-  Output,
-  EventEmitter,
-  Input,
   OnChanges,
   SimpleChanges,
   OnInit,
   OnDestroy,
+  input,
+  viewChild,
+  output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { IChapterInfo } from './model/chapter-info';
 import { CourseUploadService } from './course-upload.service';
@@ -30,10 +31,10 @@ type RightPaneTab = 'preview' | 'recent';
 
 @Component({
   selector: 'app-course-upload',
-  standalone: true,
-  imports: [FormsModule, CommonModule, ProgressBarComponent, VideoPlayerComponent],
+  imports: [FormsModule, ProgressBarComponent, VideoPlayerComponent],
   templateUrl: './course-upload.component.html',
   styleUrl: './course-upload.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   public mobMenu: boolean = false;
@@ -45,15 +46,16 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   public coverImageUpload = { completedPercentage: '' };
   public isPublishing = false;
   public isDeleting = false;
-  @Input() courseData: ICourseList | null = null;
-  @Output() courseSaved = new EventEmitter<void>();
+  readonly courseData = input<ICourseList | null>(null);
+  readonly courseSaved = output<void>();
 
   constructor(
     private courseUploadService: CourseUploadService,
     private commonService: CommonService,
     private router: Router,
     private route: ActivatedRoute,
-    private spinner: NgxSpinnerService
+    private spinner: NgxSpinnerService,
+    private cdr: ChangeDetectorRef
   ) {
     this.mainCourseInfo = { ...this.courseUploadService.MAIN_COURSE_INFO };
     this.addNewChapter();
@@ -66,15 +68,17 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     await this.fetchLastUpdatedCourses();
     await this.loadCourseFromRoute();
+    this.cdr.markForCheck();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['courseData'] && this.courseData) {
-      this.handleCourseEdit(this.courseData);
+    const courseData = this.courseData();
+    if (changes['courseData'] && courseData) {
+      this.handleCourseEdit(courseData);
     }
   }
 
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
 
   get teacherName(): string {
     const info = this.commonService.loginedUserInfo;
@@ -84,7 +88,9 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   get teacherAvatar(): string {
-    const raw = this.commonService.loginedUserInfo?.profileImage || this.commonService.loginedUserInfo?.profile_image;
+    const raw =
+      this.commonService.loginedUserInfo?.profileImage ||
+      this.commonService.loginedUserInfo?.profile_image;
     return this.commonService.decodeUrl(raw ?? '') || 'assets/images/petaxai-learning-logo.svg';
   }
 
@@ -122,7 +128,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   triggerMenu() {
-    this.btnTrigger.nativeElement.click();
+    this.btnTrigger().nativeElement.click();
     this.mobMenu = false;
   }
 
@@ -241,7 +247,8 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       this.destroy$,
       files[0],
       uploadType,
-      uploadObjectItem
+      uploadObjectItem,
+      () => this.cdr.markForCheck()
     );
     switch (uploadType) {
       case 'COVER_IMAGE':
@@ -269,6 +276,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
         }
         break;
     }
+    this.cdr.markForCheck();
   }
 
   async saveButtonClick() {
@@ -295,6 +303,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       }
     } finally {
       this.isPublishing = false;
+      this.cdr.markForCheck();
       void this.spinner.hide();
     }
   }
@@ -327,6 +336,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       }
     } finally {
       this.isDeleting = false;
+      this.cdr.markForCheck();
       void this.spinner.hide();
     }
   }
@@ -338,11 +348,12 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
 
   private async fetchLastUpdatedCourses() {
     this.lastUpdatedCourse = await this.courseUploadService.fetchUploadedCourses();
+    this.cdr.markForCheck();
   }
 
   private async loadCourseFromRoute(): Promise<void> {
     const courseId = this.route.snapshot.queryParamMap.get('courseId');
-    if (!courseId || this.courseData) {
+    if (!courseId || this.courseData()) {
       return;
     }
 
@@ -361,6 +372,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       access: courseInfo.access === 'private' ? 'private' : 'public',
     };
     this.courseChapterList = structuredClone(courseInfo.chapterDetails as IChapterInfo[]);
+    this.cdr.markForCheck();
   }
 
   previewAttachment(attachment: IAttachmentObjectInfo): void {

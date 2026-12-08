@@ -33,7 +33,7 @@
             <input
               id="course-title"
               type="text"
-              placeholder="Enter course name..."
+              placeholder="Course name"
               [(ngModel)]="mainCourseInfo.courseTitle"
             />
           </div>
@@ -43,13 +43,13 @@
             <textarea
               id="course-description"
               rows="4"
-              placeholder="Describe the course objectives and outcomes..."
+              placeholder="Describe the course objectives and outcomes"
               [(ngModel)]="mainCourseInfo.courseDescription"
             ></textarea>
           </div>
 
           <div class="forge-field forge-field--access">
-            <label id="course-access-label">Access</label>
+            <span id="course-access-label" class="forge-field__label">Access</span>
             <div class="forge-access" role="group" aria-labelledby="course-access-label">
               <button
                 type="button"
@@ -150,7 +150,7 @@
                   <textarea
                     [id]="'chapter-desc-' + parentIndex"
                     rows="2"
-                    placeholder="Explain what will be covered in this video module..."
+                    placeholder="Explain what will be covered in this video module"
                     [(ngModel)]="chapter.chapterDescription"
                   ></textarea>
                 </div>
@@ -212,7 +212,7 @@
                                 <input
                                   [id]="'video-url-' + parentIndex + '-' + videoIndex"
                                   type="text"
-                                  placeholder="YouTube, Vimeo, Zoom, or video URL..."
+                                  placeholder="YouTube, Vimeo, Zoom, or video URL"
                                   [(ngModel)]="item.fileURL"
                                 />
                                 <input

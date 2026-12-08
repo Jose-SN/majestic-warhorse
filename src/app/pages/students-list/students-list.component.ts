@@ -1,33 +1,38 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
-import { RosterDisplayUser, RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
+import {
+  RosterDisplayUser,
+  RosterDisplayService,
+} from 'src/app/services/api-service/roster-display.service';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 
 @Component({
   selector: 'app-students-list',
-  standalone: true,
   imports: [SearchFilterPipe],
   templateUrl: './students-list.component.html',
   styleUrl: './students-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentsListComponent implements OnInit, OnDestroy {
-  @Input() embedded = false;
+  readonly embedded = input(false);
   @HostBinding('class.approval-grid-page-host--embedded')
   get isEmbeddedHost(): boolean {
-    return this.embedded;
+    return this.embedded();
   }
 
-  public studentList: RosterDisplayUser[] = [];
-  public searchText: string = '';
-  public displayedCount = 0;
-  public rosterLoading = true;
+  readonly studentList = signal<RosterDisplayUser[]>([]);
+  readonly searchText = signal('');
+  readonly displayedCount = signal(0);
+  readonly rosterLoading = signal(true);
   private destroy$ = new Subject<void>();
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
     private dashboardService: DashboardService,
     private rosterDisplay: RosterDisplayService,
@@ -37,7 +42,7 @@ export class StudentsListComponent implements OnInit, OnDestroy {
       .getCommonSearchText()
       .pipe(takeUntil(this.destroy$))
       .subscribe((searchText) => {
-        this.searchText = searchText;
+        this.searchText.set(searchText);
         this.updateDisplayedCount();
       });
   }
@@ -48,21 +53,21 @@ export class StudentsListComponent implements OnInit, OnDestroy {
   }
 
   private async loadStudents(): Promise<void> {
-    this.rosterLoading = true;
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    this.rosterLoading.set(true);
+    const orgId = this.session.organizationId() || '';
     if (!orgId) {
-      this.studentList = [];
-      this.rosterLoading = false;
+      this.studentList.set([]);
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
       return;
     }
 
     try {
-      this.studentList = await this.rosterDisplay.loadStudents(orgId, 'active');
+      this.studentList.set(await this.rosterDisplay.loadStudents(orgId, 'active'));
     } catch {
-      this.studentList = [];
+      this.studentList.set([]);
     } finally {
-      this.rosterLoading = false;
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
     }
   }
@@ -79,7 +84,9 @@ export class StudentsListComponent implements OnInit, OnDestroy {
   }
 
   getStudentAvatar(student: RosterDisplayUser): string {
-    const raw = this.commonService.decodeUrl((student.profileImage || student.profile_image) ?? '') as string;
+    const raw = this.commonService.decodeUrl(
+      (student.profileImage || student.profile_image) ?? ''
+    ) as string;
     if (raw?.trim()) {
       return raw;
     }
@@ -95,7 +102,9 @@ export class StudentsListComponent implements OnInit, OnDestroy {
     if (!id) {
       return '#MX-0000';
     }
-    const token = String(id).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    const token = String(id)
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase();
     return `#MX-${token.slice(-4).padStart(4, '0')}`;
   }
 
@@ -109,21 +118,19 @@ export class StudentsListComponent implements OnInit, OnDestroy {
   }
 
   private updateDisplayedCount(): void {
-    this.displayedCount = this.filterStudents(this.studentList, this.searchText).length;
+    this.displayedCount.set(this.filterStudents(this.studentList(), this.searchText()).length);
   }
 
-  private filterStudents(
-    students: RosterDisplayUser[],
-    searchText: string
-  ): RosterDisplayUser[] {
+  private filterStudents(students: RosterDisplayUser[], searchText: string): RosterDisplayUser[] {
     const term = searchText?.trim().toLowerCase() ?? '';
     if (!term) {
       return students;
     }
     return students.filter((student) => {
-      const fullName = `${student.firstName || student.first_name || ''} ${student.lastName || student.last_name || ''}`
-        .trim()
-        .toLowerCase();
+      const fullName =
+        `${student.firstName || student.first_name || ''} ${student.lastName || student.last_name || ''}`
+          .trim()
+          .toLowerCase();
       return fullName.includes(term);
     });
   }

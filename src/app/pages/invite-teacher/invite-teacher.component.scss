@@ -1,9 +1,12 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 .invite-wrapper {
   padding: 30px;
-  @include border-radius(15px);
-  @include box-shadow(2px, 2px, 15px, var(--bg-shadow));
+  @include mixins.border-radius(15px);
+  @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
   margin-top: 30px;
 
   .page-header {
@@ -12,7 +15,7 @@
     border-bottom: 1px solid var(--bg-input-border);
 
     h1 {
-      @include type-weight-bold;
+      @include typography.type-weight-bold;
       font-size: 1.5rem;
       color: var(--light-blue);
       margin: 0 0 8px;
@@ -51,13 +54,13 @@
 
   input {
     width: 100%;
-    @include type-weight-regular;
+    @include typography.type-weight-regular;
     font-size: 0.9375rem;
     color: var(--white);
     padding: 12px 14px;
     border: 1px solid var(--bg-input-border);
     background: var(--bg-input);
-    @include border-radius(12px);
+    @include mixins.border-radius(12px);
 
     &:focus {
       outline: none;
@@ -75,18 +78,18 @@
 
 .form-actions {
   margin-top: 24px;
-  @include flex(flex, row, null, center);
+  @include mixins.flex(flex, row, null, center);
   gap: 12px;
   flex-wrap: wrap;
 }
 
 .btn-submit {
-  @include type-weight-regular;
+  @include typography.type-weight-regular;
   font-size: 0.9375rem;
   color: var(--white);
   padding: 12px 28px;
-  @include border-radius(50px);
-  @include gradient();
+  @include mixins.border-radius(50px);
+  @include mixins.gradient();
   border: 1px solid var(--bg-orange);
   cursor: pointer;
 
@@ -97,11 +100,11 @@
 }
 
 .btn-secondary {
-  @include type-weight-regular;
+  @include typography.type-weight-regular;
   font-size: 0.9375rem;
   color: var(--bg-blue);
   padding: 12px 28px;
-  @include border-radius(50px);
+  @include mixins.border-radius(50px);
   border: 1px solid var(--bg-blue);
   background: transparent;
   cursor: pointer;

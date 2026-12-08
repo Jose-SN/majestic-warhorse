@@ -1,10 +1,19 @@
-import { Component, ViewChild, ElementRef, OnInit, Input, ChangeDetectorRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  Input,
+  ChangeDetectorRef,
+  viewChild, OnDestroy,
+} from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ChapterDetail, CreatedBy, FileDetail, ICourseList } from '../courses/modal/course-list';
 import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { FileDownloadService } from 'src/app/shared/services/file-download.service';
 import { CourseDetailsService } from './course-details.service';
@@ -12,7 +21,6 @@ import { ClickEvent, StarRatingModule } from 'angular-star-rating';
 import { Subject, takeUntil } from 'rxjs';
 import { ICourseStatus } from './model/course-status';
 import { IAttachmentObjectInfo } from '../course-upload/model/file-object-info';
-import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { VideoDurationService } from 'src/app/shared/services/video-duration.service';
@@ -21,38 +29,38 @@ import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { QuestionnaireComponent } from '../questionnaire/questionnaire.component';
 import { AssessmentAnswersComponent } from 'src/app/components/assessment-answers/assessment-answers.component';
 import { StudentAssessmentComponent } from 'src/app/components/student-assessment/student-assessment.component';
-import { FavoritesApiService } from 'src/app/services/api-service/favorites-api.service';
-import { COURSE_DETAILS_DEMO, ChapterMaterialsGroup, CourseMaterialItem } from './data/course-details-demo.data';
+import { FavoritesFacade } from 'src/app/store/favorites/favorites.facade';
+import {
+  COURSE_DETAILS_DEMO,
+  ChapterMaterialsGroup,
+  CourseMaterialItem,
+} from './data/course-details-demo.data';
 import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { UserModel } from '../login-page/model/user-model';
 import { Organization } from 'src/app/models/organization.model';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
-import { CourseDiscussionsApiService } from 'src/app/services/api-service/course-discussions-api.service';
-import {
-  CourseDiscussionItem,
-  CourseDiscussionRecord,
-} from './model/course-discussion.model';
+import { DiscussionsFacade } from 'src/app/store/discussions/discussions.facade';
+import { CourseDiscussionItem, CourseDiscussionRecord } from './model/course-discussion.model';
 import { mapOrganizationToUserShape } from 'src/app/shared/utils/user-mapper.util';
 import { firstValueFrom } from 'rxjs';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
 @Component({
   selector: 'app-course-detils',
-  standalone: true,
   imports: [
     FormsModule,
     CommonModule,
     VideoPlayerComponent,
     StarRatingModule,
-    CommonSearchProfileComponent,
     QuestionnaireComponent,
     AssessmentAnswersComponent,
     StudentAssessmentComponent,
   ],
   templateUrl: './course-details.component.html',
   styleUrl: './course-details.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CourseDetailsComponent {
+export class CourseDetailsComponent implements OnDestroy, OnInit {
   public mobMenu: boolean = false;
   public profileUrl: string = '';
   public videoRating: number = 0;
@@ -86,36 +94,40 @@ export class CourseDetailsComponent {
   readonly ringCircumference = 2 * Math.PI * 15;
   brandLogo = 'assets/images/petaxai-learning-logo.svg';
   @Input() selectedCourseInfo: ICourseList = {} as ICourseList;
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
-  @ViewChild(VideoPlayerComponent) videoPlayerComponent!: VideoPlayerComponent;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
+  readonly videoPlayerComponent = viewChild.required(VideoPlayerComponent);
   constructor(
-    private authService: AuthService,
+    private session: SessionFacade,
+    private logoutService: LogoutService,
     public commonService: CommonService,
     private fileDownloadService: FileDownloadService,
     private courseDetailsService: CourseDetailsService,
     private videoDurationService: VideoDurationService,
     private dashboardService: DashboardService,
     private router: Router,
-    private favoritesApiService: FavoritesApiService,
-    private courseDiscussionsApi: CourseDiscussionsApiService,
+    private favoritesApiService: FavoritesFacade,
+    private courseDiscussionsApi: DiscussionsFacade,
     private iam: IamFacade,
     public demoModeService: DemoModeService,
     private cdr: ChangeDetectorRef,
     private brandingService: BrandingService
   ) {
     this.profileUrl = this.commonService.decodeUrl(
-      (this.commonService.loginedUserInfo.profileImage || this.commonService.loginedUserInfo.profile_image) ?? ''
+      (this.commonService.loginedUserInfo.profileImage ||
+        this.commonService.loginedUserInfo.profile_image) ??
+        ''
     );
   }
   async ngOnInit(): Promise<void> {
     this.brandLogo = this.brandingService.displayLogoUrl();
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
       this.brandLogo = this.brandingService.displayLogoUrl(branding);
+      this.cdr.markForCheck();
     });
     // Get selected course from route state
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras?.state) {
-      this.selectedCourseInfo = navigation.extras.state['selectedCourse'] || {} as ICourseList;
+      this.selectedCourseInfo = navigation.extras.state['selectedCourse'] || ({} as ICourseList);
     } else {
       // Fallback: check history state
       const state = history.state;
@@ -136,17 +148,18 @@ export class CourseDetailsComponent {
 
     this.setDefaultVideo();
     this.loginedUserRole = this.commonService?.loginedUserInfo?.role ?? '';
-    this.isOrganization = sessionStorage.getItem('loginType') === 'organization';
+    this.isOrganization = this.session.loginType() === 'organization';
     this.canAccessAnswers = this.commonService.adminRoleType.includes(this.loginedUserRole);
     await this.courseDetailsService.getCourseStatusList({
       course_id: this.selectedCourseInfo.id,
       organization_id:
-        sessionStorage.getItem('organization_id') ||
+        this.session.organizationId() ||
         this.commonService.loginedUserInfo?.organization_id ||
         undefined,
     });
     this.checkActiveVideoStatus();
     this.checkCourseRatingStatus();
+    this.cdr.markForCheck();
     this.courseDetailsService
       .getReconfigurationHandler()
       .pipe(takeUntil(this.destroy$))
@@ -162,6 +175,7 @@ export class CourseDetailsComponent {
       chapterDetails?.fileDetails?.forEach(async (fileDetails) => {
         const time = await this.videoDurationService.getVideoDuration(fileDetails.fileURL);
         fileDetails.videoDuration = this.commonService.formatTime(time);
+        this.cdr.markForCheck();
       });
     });
     // this.checkAssesmentView();
@@ -169,6 +183,7 @@ export class CourseDetailsComponent {
     await this.ensureAuthorDirectory();
     await this.loadTeacherDetails();
     await this.loadDiscussions();
+    this.cdr.markForCheck();
   }
 
   private async ensureAuthorDirectory(): Promise<void> {
@@ -212,9 +227,10 @@ export class CourseDetailsComponent {
     }
 
     this.discussionsLoading = true;
+    this.cdr.markForCheck();
     try {
       const organizationId =
-        sessionStorage.getItem('organization_id') ||
+        this.session.organizationId() ||
         this.commonService.loginedUserInfo?.organization_id ||
         undefined;
 
@@ -239,6 +255,7 @@ export class CourseDetailsComponent {
       this.discussions = [];
     } finally {
       this.discussionsLoading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -253,7 +270,7 @@ export class CourseDetailsComponent {
 
     this.submittingComment = true;
     const organizationId =
-      sessionStorage.getItem('organization_id') ||
+      this.session.organizationId() ||
       this.commonService.loginedUserInfo?.organization_id ||
       undefined;
 
@@ -275,9 +292,11 @@ export class CourseDetailsComponent {
           } else {
             void this.loadDiscussions();
           }
+          this.cdr.markForCheck();
         },
         error: () => {
           this.submittingComment = false;
+          this.cdr.markForCheck();
           this.commonService.openToaster({
             message: 'Unable to post comment. Discussions API may not be available yet.',
             messageType: TOASTER_MESSAGE_TYPE.ERROR,
@@ -438,6 +457,7 @@ export class CourseDetailsComponent {
     const fetchedUser = await this.iam.loadUserById(creatorId);
     if (fetchedUser) {
       this.teacherDetails = this.mapUserToTeacher(fetchedUser);
+      this.cdr.markForCheck();
     }
   }
 
@@ -456,10 +476,12 @@ export class CourseDetailsComponent {
           const fav = favorites.find((f: any) => (f.courseId ?? f.course_id) === courseId);
           this.isCourseFavorited = !!fav;
           this.favoriteId = fav?.id ?? null;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.isCourseFavorited = false;
           this.favoriteId = null;
+          this.cdr.markForCheck();
         },
       });
   }
@@ -477,6 +499,7 @@ export class CourseDetailsComponent {
         next: () => {
           this.isCourseFavorited = false;
           this.favoriteId = null;
+          this.cdr.markForCheck();
         },
         error: (err) => console.error('Error removing favorite:', err),
       });
@@ -489,6 +512,7 @@ export class CourseDetailsComponent {
             const data = res?.data ?? res;
             this.isCourseFavorited = true;
             this.favoriteId = data?.id ?? null;
+            this.cdr.markForCheck();
           },
           error: (err) => console.error('Error adding favorite:', err),
         });
@@ -505,7 +529,7 @@ export class CourseDetailsComponent {
     }
   }
   triggerMenu() {
-    this.btnTrigger.nativeElement.click();
+    this.btnTrigger().nativeElement.click();
     this.mobMenu = false;
   }
   mobileMenu() {
@@ -561,7 +585,7 @@ export class CourseDetailsComponent {
     this.setActiveTab('assessment');
   }
   logOut() {
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
   videoDurationHandler(duration: number) {
     this.videoDuration = this.courseDetailsService.formatDuration(duration);
@@ -606,6 +630,7 @@ export class CourseDetailsComponent {
       );
     } finally {
       this.ratingSaving = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -635,14 +660,12 @@ export class CourseDetailsComponent {
     if (event?.rating) {
       this.videoRating = event?.rating;
     }
-    const videoTimeInfo = this.videoPlayerComponent?.getVideoTimeUpdate ?? {
+    const videoTimeInfo = this.videoPlayerComponent()?.getVideoTimeUpdate ?? {
       currentTime: 0,
       duration: 0,
     };
     const videoPercentage =
-      videoTimeInfo.duration > 0
-        ? (videoTimeInfo.currentTime / videoTimeInfo.duration) * 100
-        : 0;
+      videoTimeInfo.duration > 0 ? (videoTimeInfo.currentTime / videoTimeInfo.duration) * 100 : 0;
     await this.courseDetailsService.saveCourseRating(
       {
         isVideo: isVideo,
@@ -657,14 +680,15 @@ export class CourseDetailsComponent {
     );
     setTimeout(() => {
       this.checkAssesmentView();
+      this.cdr.markForCheck();
     }, 1000);
+    this.cdr.markForCheck();
   }
   checkActiveVideoStatus() {
     const userId = this.commonService.loginedUserInfo?.id;
     const courseStatusInfo = this.courseDetailsService.courseStatusList.find(
       (courseStatus) =>
-        courseStatus.createdBy === userId &&
-        courseStatus.parentId === this.activeVideoInfo.parentId
+        courseStatus.createdBy === userId && courseStatus.parentId === this.activeVideoInfo.parentId
     );
     const videoStatusInfo = this.courseDetailsService.courseStatusList.find(
       (courseStatus) =>
@@ -749,10 +773,7 @@ export class CourseDetailsComponent {
     if (!raw) {
       return '';
     }
-    const escaped = raw
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+    const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const highlights = [
       '3D sculpting process',
       'concept sketch',
@@ -821,7 +842,9 @@ export class CourseDetailsComponent {
     return 'zip';
   }
 
-  downloadMaterialItem(material: CourseMaterialItem & { attachment?: IAttachmentObjectInfo }): void {
+  downloadMaterialItem(
+    material: CourseMaterialItem & { attachment?: IAttachmentObjectInfo }
+  ): void {
     const attachment = this.resolveMaterialAttachment(material);
     if (attachment) {
       this.downloadFile(attachment);

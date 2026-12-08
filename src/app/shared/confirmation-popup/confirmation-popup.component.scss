@@ -1,4 +1,7 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 .confirmation-overlay {
   position: fixed;
@@ -8,7 +11,7 @@
   height: 100%;
   background: rgba(0, 0, 0, 0.6);
   z-index: 1050;
-  @include flex(flex, null, center, center);
+  @include mixins.flex(flex, null, center, center);
 }
 
 .confirmation-dialog {
@@ -17,8 +20,8 @@
   min-width: 320px;
   max-width: 480px;
   padding: 24px;
-  @include border-radius(15px);
-  @include box-shadow(2px, 2px, 15px, var(--bg-shadow));
+  @include mixins.border-radius(15px);
+  @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
 }
 
 .confirmation-header {
@@ -26,7 +29,7 @@
 }
 
 .confirmation-title {
-  @include type-weight-bold;
+  @include typography.type-weight-bold;
   font-size: 1.25rem;
   font-weight: normal;
   color: var(--white);
@@ -38,7 +41,7 @@
 }
 
 .confirmation-message {
-  @include type-weight-regular;
+  @include typography.type-weight-regular;
   font-size: 0.938rem;
   line-height: 1.5;
   color: var(--light-blue);
@@ -46,26 +49,26 @@
 }
 
 .confirmation-actions {
-  @include flex(flex, null, flex-end, center);
+  @include mixins.flex(flex, null, flex-end, center);
   gap: 12px;
   flex-wrap: wrap;
 }
 
 .btn-confirm,
 .btn-cancel {
-  @include type-weight-medium;
+  @include typography.type-weight-medium;
   font-size: 0.875rem;
   color: var(--white);
   padding: 0 24px;
   height: 44px;
-  @include border-radius(8px);
+  @include mixins.border-radius(8px);
   border: none;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .btn-confirm {
-  @include gradient();
+  @include mixins.gradient();
 }
 
 .btn-cancel {

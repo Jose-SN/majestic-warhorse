@@ -32,13 +32,13 @@
       </div>
       <div class="input-holder">
         <label for="phone">Phone (optional)</label>
-        <input id="phone" type="text" formControlName="phone" placeholder="+44..." />
+        <input id="phone" type="text" formControlName="phone" placeholder="+44 7700 900000" />
       </div>
     </div>
 
     <div class="form-actions">
-      <button type="submit" class="btn-submit" [disabled]="submitting">
-        {{ submitting ? 'Inviting…' : 'Invite Teacher' }}
+      <button type="submit" class="btn-submit" [disabled]="submitting()">
+        {{ submitting() ? 'Inviting…' : 'Invite Teacher' }}
       </button>
       <a class="btn-secondary" [routerLink]="navRoutes.teachers">View Teachers</a>
     </div>

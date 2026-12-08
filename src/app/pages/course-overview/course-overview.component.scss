@@ -1,18 +1,21 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
   .content-area {
-    @include flex(flex, null, space-between, null);
+    @include mixins.flex(flex, null, space-between, null);
     gap: 22px;
     flex-grow: 1;
     margin: 30px 0 0;
     .content-left {
       flex-grow: 1;
       height: 100%;
-      @include flex(flex,column,null,null);
+      @include mixins.flex(flex,column,null,null);
       
       .no-dashboard-data,
       .no-courses-found {
-        @include flex(flex, column, center, center);
+        @include mixins.flex(flex, column, center, center);
         padding: 60px 40px;
         text-align: center;
         min-height: 400px;
@@ -34,7 +37,7 @@
         }
         
         h3 {
-          @include type-weight-bold;
+          @include typography.type-weight-bold;
           font-size: 1.75rem;
           color: var(--white);
           margin: 0 0 20px 0;
@@ -42,7 +45,7 @@
         }
         
         p {
-          @include type-weight-regular;
+          @include typography.type-weight-regular;
           font-size: 1rem;
           color: var(--bg-light-grey);
           margin: 0 0 15px 0;
@@ -58,7 +61,7 @@
           max-width: 550px;
           
           li {
-            @include type-weight-regular;
+            @include typography.type-weight-regular;
             font-size: 0.938rem;
             color: var(--bg-light-grey);
             margin: 10px 0;
@@ -79,7 +82,7 @@
         }
         
         .help-text {
-          @include type-weight-medium;
+          @include typography.type-weight-medium;
           font-size: 0.875rem;
           color: var(--bg-light-grey);
           margin-top: 20px;
@@ -100,7 +103,7 @@
         }
       }
       .content-top {
-        @include flex(flex, null, space-between, null);
+        @include mixins.flex(flex, null, space-between, null);
         width: 100%;
         gap: 18px;
         position: relative;
@@ -110,7 +113,7 @@
         padding: 10px;
         display: flex;
          .total-assessment {
-           @include flex(flex, null, space-between, null);
+           @include mixins.flex(flex, null, space-between, null);
            position: absolute;
            top: 10px;
            left: 10px;
@@ -120,26 +123,26 @@
           max-width: 282px;
           width: 100%;
           padding: 24px;
-          @include border-radius(15px);
-          @include box-shadow(2px, 2px, 15px, var(--bg-shadow));
+          @include mixins.border-radius(15px);
+          @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
           position: relative;
           overflow: hidden;
           .detail-top {
-            @include flex(flex, null, null, center);
+            @include mixins.flex(flex, null, null, center);
             position: relative;
             z-index: 1;
             gap: 20px;
             .icons {
-              @include flex(flex, null, center, center);
+              @include mixins.flex(flex, null, center, center);
               width: 52px;
               height: 52px;
               flex-shrink: 0;
-              @include border-radius(100%);
+              @include mixins.border-radius(100%);
               &.mit1,
               &.mit2,
               &.mit3,
               &.mit4 {
-                @include transition(all 0.3s ease-in-out);
+                @include mixins.transition(all 0.3s ease-in-out);
               }
               &.mit1 {
                 background: var(--bg-mit1);
@@ -158,7 +161,7 @@
               flex-shrink: 0;
             }
             h2 {
-              @include type-weight-regular;
+              @include typography.type-weight-regular;
               font-size: 1.375rem;
               font-weight: normal;
               color: var(--light-blue);
@@ -169,19 +172,19 @@
               white-space: nowrap;
             }
             span {
-              @include type-weight-regular;
+              @include typography.type-weight-regular;
               font-size: 1rem;
               color: var(--bg-light-grey);
-              @include text-ellipsis($lines: 1);
+              @include mixins.text-ellipsis($lines: 1);
             }
           }
           .detail-bottom {
-            @include flex(flex, null, null, null);
+            @include mixins.flex(flex, null, null, null);
             margin-top: 30px;
             position: relative;
             z-index: 1;
             span {
-              @include type-weight-regular;
+              @include typography.type-weight-regular;
               font-size: 1rem;
               color: var(--bg-light-grey);
               margin-bottom: 10px;
@@ -190,7 +193,7 @@
             .rate {
               flex: 1;
               .rate-holder {
-                @include flex(flex, null, null, null);
+                @include mixins.flex(flex, null, null, null);
                 gap: 10px;
                 .rate-icon,
                 .rate-content {
@@ -199,18 +202,18 @@
                   }
                   strong,
                   small {
-                    @include type-weight-regular;
+                    @include typography.type-weight-regular;
                     color: var(--white);
                     font-weight: normal;
                     display: block;
                   }
                   strong {
-                    @include type-weight-regular;
+                    @include typography.type-weight-regular;
                     font-size: 1.563rem;
                     line-height: 1.313rem;
                   }
                   small {
-                    @include type-weight-regular;
+                    @include typography.type-weight-regular;
                     font-size: 0.75rem;
                     margin-top: 10px;
                   }
@@ -220,7 +223,7 @@
             .type {
               flex: 1;
               strong {
-                @include type-weight-regular;
+                @include typography.type-weight-regular;
                 font-size: 1rem;
                 font-weight: normal;
                 color: var(--white);
@@ -235,9 +238,9 @@
             left: 0;
             width: 100%;
             height: 100%;
-            @include gradient-course();
-            @include border-radius(15px);
-            @include transition(all 0.3s ease-in-out);
+            @include mixins.gradient-course();
+            @include mixins.border-radius(15px);
+            @include mixins.transition(all 0.3s ease-in-out);
             opacity: 0;
             z-index: 0;
           }
@@ -246,11 +249,11 @@
             background: #fb6959b5;
             width: 185px;
             height: 185px;
-            @include border-radius(100%);
+            @include mixins.border-radius(100%);
             position: absolute;
             bottom: -90px;
             right: -15px;
-            @include transition(all 0.35s ease-in-out);
+            @include mixins.transition(all 0.35s ease-in-out);
             opacity: 0;
           }
           &:hover {
@@ -274,25 +277,25 @@
       }
       .courses-wrapper {
         padding: 30px;
-        @include border-radius(15px);
-        @include box-shadow(2px, 2px, 15px, var(--bg-shadow));
+        @include mixins.border-radius(15px);
+        @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
         flex-grow: 1;
         margin: 20px 0 0;
         height: 100%;
-        @include flex(flex, column, null, null);
+        @include mixins.flex(flex, column, null, null);
         .courses {
           overflow: hidden;
           overflow-y: auto;
         }
         .course-top {
-          @include flex(flex, null, space-between, null);
+          @include mixins.flex(flex, null, space-between, null);
           margin-bottom: 20px;
           h2 {
-            @include type-weight-bold;
+            @include typography.type-weight-bold;
             font-size: 1.875rem;
             font-weight: normal;
             color: var(--white);
-            letter-spacing: 1.5px;
+            letter-spacing: normal;
           }
           a {
             font-size: 1.25rem;
@@ -309,7 +312,7 @@
               left: 0;
               right: 0;
               margin: auto;
-              @include transition(all 0.35s ease-in-out);
+              @include mixins.transition(all 0.35s ease-in-out);
             }
             &:hover {
               color: var(--white);
@@ -324,17 +327,17 @@
             list-style: none;
             margin: 0;
             padding: 5px;
-            @include border-radius(15px);
-            @include flex(flex, null, null, center);
+            @include mixins.border-radius(15px);
+            @include mixins.flex(flex, null, null, center);
             li {
-              @include type-weight-regular;
+              @include typography.type-weight-regular;
               font-size: 0.875rem;
               font-weight: normal;
-              @include border-radius(15px);
+              @include mixins.border-radius(15px);
               color: var(--white);
               padding: 15px 24px;
               cursor: pointer;
-              @include transition(all 0.3s ease-in-out);
+              @include mixins.transition(all 0.3s ease-in-out);
               &.active {
                 background: var(--bg-tab-active);
               }
@@ -343,7 +346,7 @@
         }
         .course-card-holder {
           width: 100%;
-          @include flex(flex, null, null, null);
+          @include mixins.flex(flex, null, null, null);
           flex-flow: column wrap;
           flex-direction: row;
           gap: 15px;
@@ -354,9 +357,9 @@
             background: var(--bg-left-panel);
             max-width: 268px;
             width: 23.5%;
-            @include border-radius(10px);
+            @include mixins.border-radius(10px);
             border: 1px solid var(--bg-card-border);
-            @include flex(flex, column, null, null);
+            @include mixins.flex(flex, column, null, null);
             overflow: hidden;
             .card-content {  
               figure {
@@ -373,7 +376,7 @@
                 padding: 25px 25px 0;
                 overflow: hidden;
                 figure {
-                  @include flex(flex, column, flex-end, null);
+                  @include mixins.flex(flex, column, flex-end, null);
                 }
               }
               &:last-child {
@@ -383,12 +386,12 @@
                 }
                 padding: 20px;
                 span {
-                  @include type-weight-regular;
+                  @include typography.type-weight-regular;
                   font-size: 0.75rem;
                   color: var(--bg-light-grey);
                 }
                 h3 {
-                  @include type-weight-regular;
+                  @include typography.type-weight-regular;
                   font-size: 1.125rem;
                   color: var(--light-blue);
                   line-height: 1.25rem;
@@ -396,7 +399,7 @@
                   min-height: 45px;
                   max-height: 45px;
                   margin: 10px 0 0;
-                  @include text-ellipsis($lines: 1);
+                  @include mixins.text-ellipsis($lines: 1);
                 }
                 .loader-holder {
                   background: var(--white);
@@ -406,10 +409,10 @@
                   max-width: 223px;
                   width: 100%;
                   position: relative;
-                  @include border-radius(10px);
+                  @include mixins.border-radius(10px);
                   span {
-                    @include gradient();
-                    @include border-radius(10px);
+                    @include mixins.gradient();
+                    @include mixins.border-radius(10px);
                     height: 100%;
                     position: absolute;
                     top: 0;
@@ -419,7 +422,7 @@
                 .lesson-holder {
                   width: 100%;
                   height: 10px;
-                  @include flex(flex, null, space-between,center);
+                  @include mixins.flex(flex, null, space-between,center);
                   position: relative;
                 }
               }
@@ -432,11 +435,11 @@
       max-width: 320px;
       width: 100%;
       flex-shrink: 0;
-      @include flex(flex, column, null, null);
+      @include mixins.flex(flex, column, null, null);
       gap: 25px;
       .content-box {
-        @include box-shadow(2px, 2px, 15px, var(--bg-shadow));
-        @include border-radius(15px);
+        @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
+        @include mixins.border-radius(15px);
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -444,7 +447,7 @@
           background: var(--bg-img);
           width: 110px;
           height: 110px;
-          @include border-radius(100%);
+          @include mixins.border-radius(100%);
           margin: 0 auto;
           position: relative;
           &::before {
@@ -455,11 +458,11 @@
             position: absolute;
             bottom: 1px;
             right: -4px;
-            @include border-radius(100%);
+            @include mixins.border-radius(100%);
           }
         }
         > span {
-          @include type-weight-bold;
+          @include typography.type-weight-bold;
           font-size: 1.5rem;
           color: var(--light-blue);
           text-align: center;
@@ -471,27 +474,27 @@
         }
         strong {
           font-size: 0.813rem;
-          @include type-weight-semibold;
+          @include typography.type-weight-semibold;
           background: var(--bg-notification-red);
           padding: 5px 10px;
           margin: 10px auto 0;
-          @include border-radius(5px);
+          @include mixins.border-radius(5px);
           display: table;
           margin-bottom: 10px;
         }
         .contact-area {
           list-style: none;
-          @include common-margin;
+          @include mixins.common-margin;
           li {
             text-align: center;
             margin-bottom: 5px;
             display: block;
             a {
-              @include type-weight-regular;
+              @include typography.type-weight-regular;
               font-size: 0.875rem;
               color: var(--bg-blue);
               position: relative;
-              @include transition(all 0.3s ease-in-out);
+              @include mixins.transition(all 0.3s ease-in-out);
               &:hover {
                 color: var(--white);
               }
@@ -519,19 +522,19 @@
           }
         }
         .status-wrapper {
-          @include flex(flex, row, space-between, null);
+          @include mixins.flex(flex, row, space-between, null);
           margin-top: 20px;
           .status-holder {
-            @include flex(flex, column, null, center);
+            @include mixins.flex(flex, column, null, center);
             .status {
-              @include type-weight-bold;
+              @include typography.type-weight-bold;
               font-size: 1.5rem;
               width: 55px;
               height: 55px;
               color: var(--white);
               margin-bottom: 5px;
-              @include flex(flex, column, center, center);
-              @include border-radius(15px);
+              @include mixins.flex(flex, column, center, center);
+              @include mixins.border-radius(15px);
               &.green {
                 background: var(--bg-green);
               }
@@ -540,14 +543,14 @@
               }
             }
             span {
-              @include type-weight-regular;
+              @include typography.type-weight-regular;
               font-size: 0.875rem;
               color: var(--white);
             }
           }
         }
         h3 {
-          @include type-weight-medium;
+          @include typography.type-weight-medium;
           font-size: 1.25rem;
           font-weight: normal;
           color: var(--light-blue);
@@ -568,7 +571,7 @@
             width: 100%;
           }
           .reading-list {
-            @include flex(flex, row, null, null);
+            @include mixins.flex(flex, row, null, null);
             padding: 10px 76px 10px 10px;
             gap: 15px;
             position: relative;
@@ -577,18 +580,18 @@
               margin-bottom: 10px;
             }
             h4 {
-              @include type-weight-regular;
+              @include typography.type-weight-regular;
               font-size: 0.938rem;
               color: var(--light-blue);
               font-weight: normal;
               line-height: 18px;
               margin-bottom: 5px;
-              @include text-ellipsis($lines: 2);
+              @include mixins.text-ellipsis($lines: 2);
             }
             figure {
               width: 50px;
               height: 50px;
-              @include border-radius(100%);
+              @include mixins.border-radius(100%);
               overflow: hidden;
               img {
                 width: 100%;
@@ -597,7 +600,7 @@
               }
             }
             span {
-              @include type-weight-regular;
+              @include typography.type-weight-regular;
               font-size: 1rem;
               color: var(--bg-light-grey);
               display: block;
@@ -608,8 +611,8 @@
             button {
               width: 67px;
               height: 22px;
-              @include border-radius(18px);
-              @include gradient();
+              @include mixins.border-radius(18px);
+              @include mixins.gradient();
               border: 0;
               color: #fff;
               position: absolute;
@@ -622,7 +625,7 @@
           }
         }
         &:last-child {
-          @include flex(flex, column, null, null);
+          @include mixins.flex(flex, column, null, null);
         }
       }
     }
@@ -700,7 +703,7 @@
 }
 @media screen and (max-width: 1024px) {
  .content-area {
-  @include flex(flex, column, null, null);
+  @include mixins.flex(flex, column, null, null);
   .content-left {
     .courses-wrapper {
       .scroll-container {
@@ -722,7 +725,7 @@
     }
   }
   .content-right {
-    @include flex(flex,row, null, null);
+    @include mixins.flex(flex,row, null, null);
     max-width: 100%;
     .content-box {
       .reading-list-wrapper {
@@ -736,7 +739,7 @@
 @media screen and (max-width: 880px) {
   .content-area {
     margin-top: 0;
-    @include flex(flex, column, null, null);
+    @include mixins.flex(flex, column, null, null);
     .content-left {      
       .courses-wrapper {
         .scroll-container {
@@ -763,7 +766,7 @@
 @media screen and (max-width: 640px) {
   .content-area {
     margin: 0;
-    @include flex(flex, column, null, null);
+    @include mixins.flex(flex, column, null, null);
     .content-left {
       .courses-wrapper {
         .course-top {
@@ -792,7 +795,7 @@
       }
     }
     .content-right {
-      @include flex(flex,column, null, null);
+      @include mixins.flex(flex,column, null, null);
      }
    }
 }

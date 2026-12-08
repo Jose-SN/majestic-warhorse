@@ -1,4 +1,7 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 .banner {
   display: flex;
@@ -7,7 +10,7 @@
   gap: var(--ds-space-4, 16px);
   margin: 0 0 var(--ds-space-3, 12px);
   padding: 10px 14px;
-  @include border-radius(var(--ds-radius-md, 12px));
+  @include mixins.border-radius(var(--ds-radius-md, 12px));
   flex-shrink: 0;
 
   &--demo {
@@ -40,20 +43,20 @@
   &__label {
     flex-shrink: 0;
     padding: 4px 10px;
-    @include border-radius(var(--ds-radius-full, 999px));
+    @include mixins.border-radius(var(--ds-radius-full, 999px));
     background: color-mix(in srgb, var(--ds-primary) 22%, transparent);
     border: 1px solid color-mix(in srgb, var(--ds-primary) 45%, transparent);
     color: var(--ds-primary);
-    @include type-weight-medium;
+    @include typography.type-weight-medium;
     font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   &__message {
     margin: 0;
     color: var(--ds-text);
-    @include type-weight-regular;
+    @include typography.type-weight-regular;
     font-size: 0.875rem;
     line-height: 1.4;
   }
@@ -66,13 +69,13 @@
     min-height: 44px;
     padding: 8px 12px;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    @include border-radius(var(--ds-radius-full, 999px));
+    @include mixins.border-radius(var(--ds-radius-full, 999px));
     background: color-mix(in srgb, var(--ds-surface-alt) 72%, transparent);
     color: var(--ds-text);
-    @include type-weight-regular;
+    @include typography.type-weight-regular;
     font-size: 0.8125rem;
     cursor: pointer;
-    @include transition(all var(--ds-motion-fast, 150ms) ease-out);
+    @include mixins.transition(all var(--ds-motion-fast, 150ms) ease-out);
 
     span[aria-hidden='true'] {
       font-size: 1.125rem;

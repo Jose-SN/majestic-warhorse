@@ -3,7 +3,7 @@
         <div class="scoll-wrapper height-100">
             <div class="scroll-container height-100">
                 <div class="common-list-wrapper height-90">
-                    @if (teachersList.length === 0) {
+                    @if (teachersList().length === 0) {
                         <div class="no-teachers-found">
                             <figure>
                                 <svg width="140" height="140" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -24,25 +24,25 @@
                             <p class="help-text">Please try refreshing the page or contact your administrator if the problem persists.</p>
                         </div>
                     } @else {
-                        @for (teacher of teachersList; track getTeacherId(teacher) || $index) {
+                        @for (teacher of teachersList(); track getTeacherId(teacher) || $index) {
                             <label 
                                 class="common-list" 
-                                [class.selected]="selectedTeachers.includes(getTeacherId(teacher))" 
+                                [class.selected]="selectedTeachers().includes(getTeacherId(teacher))" 
                                 [style.display]="'flex'"
                                 [style.align-items]="'center'"
                                 [style.gap]="'15px'"
                                 [style.padding]="'14px 16px'"
                                 [style.border-radius]="'12px'"
-                                [style.border]="selectedTeachers.includes(getTeacherId(teacher)) ? '2px solid var(--bg-mit1)' : '2px solid var(--bg-input-border)'"
-                                [style.background]="selectedTeachers.includes(getTeacherId(teacher)) ? 'rgba(59, 130, 246, 0.08)' : 'var(--bg-list)'"
+                                [style.border]="selectedTeachers().includes(getTeacherId(teacher)) ? '2px solid var(--bg-mit1)' : '2px solid var(--bg-input-border)'"
+                                [style.background]="selectedTeachers().includes(getTeacherId(teacher)) ? 'rgba(59, 130, 246, 0.08)' : 'var(--bg-list)'"
                                 [style.cursor]="'pointer'"
                                 [style.transition]="'all 0.3s ease'"
                                 [style.position]="'relative'"
                                 [style.min-height]="'72px'"
-                                [style.box-shadow]="selectedTeachers.includes(getTeacherId(teacher)) ? '0 0 0 1px rgba(59, 130, 246, 0.2)' : 'none'">
+                                [style.box-shadow]="selectedTeachers().includes(getTeacherId(teacher)) ? '0 0 0 1px rgba(59, 130, 246, 0.2)' : 'none'">
                                 <input 
                                     type="checkbox" 
-                                    [checked]="selectedTeachers.includes(getTeacherId(teacher))"
+                                    [checked]="selectedTeachers().includes(getTeacherId(teacher))"
                                     (change)="onTeacherSelect(teacher, $event)"
                                     [value]="getTeacherId(teacher)"
                                     style="position: absolute; opacity: 0; width: 0; height: 0;">
@@ -54,15 +54,15 @@
                                     [style.transform]="'translateY(-50%)'"
                                     [style.width]="'20px'"
                                     [style.height]="'20px'"
-                                    [style.border]="selectedTeachers.includes(getTeacherId(teacher)) ? '2px solid var(--bg-mit1)' : '2px solid var(--bg-input-border)'"
+                                    [style.border]="selectedTeachers().includes(getTeacherId(teacher)) ? '2px solid var(--bg-mit1)' : '2px solid var(--bg-input-border)'"
                                     [style.border-radius]="'5px'"
-                                    [style.background]="selectedTeachers.includes(getTeacherId(teacher)) ? 'var(--bg-mit1)' : 'var(--bg-list)'"
+                                    [style.background]="selectedTeachers().includes(getTeacherId(teacher)) ? 'var(--bg-mit1)' : 'var(--bg-list)'"
                                     [style.cursor]="'pointer'"
                                     [style.flex-shrink]="'0'"
                                     [style.z-index]="'2'"
                                     [style.transition]="'all 0.2s ease'"
                                     [style.display]="'block'">
-                                    @if (selectedTeachers.includes(getTeacherId(teacher))) {
+                                    @if (selectedTeachers().includes(getTeacherId(teacher))) {
                                         <span style="position: absolute; left: 5px; top: 2px; width: 5px; height: 10px; border: solid var(--white); border-width: 0 2px 2px 0; transform: rotate(45deg); display: block;"></span>
                                     }
                                 </span>
@@ -84,13 +84,13 @@
                 <footer class="assign-footer">
                     <button 
                         class="btn-assign" 
-                        [disabled]="selectedTeachers.length === 0" 
+                        [disabled]="selectedTeachers().length === 0" 
                         (click)="handleTeacherAssign()"
                         type="button"
                         aria-label="Assign selected teachers">
                         <span>Assign Teachers</span>
-                        @if (selectedTeachers.length > 0) {
-                            <span class="selected-count">({{ selectedTeachers.length }})</span>
+                        @if (selectedTeachers().length > 0) {
+                            <span class="selected-count">({{ selectedTeachers().length }})</span>
                         }
                     </button>
                 </footer>

@@ -1,16 +1,71 @@
 import { ActionReducerMap, MetaReducer } from '@ngrx/store';
 import { iamReducer } from './iam/iam.reducer';
 import { IamState } from './iam/iam.state';
+import { sessionReducer } from './session/session.reducer';
+import { SessionState } from './session/session.state';
+import { sessionPersistenceMetaReducer } from './session/session.persistence';
+import { coursesReducer } from './courses/courses.reducer';
+import { CoursesState } from './courses/courses.state';
+import { studentsReducer } from './students/students.reducer';
+import { StudentsState } from './students/students.state';
+import { teachersReducer } from './teachers/teachers.reducer';
+import { TeachersState } from './teachers/teachers.state';
+import { brandingReducer } from './branding/branding.reducer';
+import { BrandingState } from './branding/branding.state';
+import { favoritesReducer } from './favorites/favorites.reducer';
+import { FavoritesState } from './favorites/favorites.state';
+import { discussionsReducer } from './discussions/discussions.reducer';
+import { DiscussionsState } from './discussions/discussions.state';
+import { userRoleReducer } from './user-role/user-role.reducer';
+import { UserRoleState } from './user-role/user-role.state';
+import { questionnaireReducer } from './questionnaire/questionnaire.reducer';
+import { QuestionnaireState } from './questionnaire/questionnaire.state';
+import { chatReducer } from './chat/chat.reducer';
+import { ChatState } from './chat/chat.state';
+import { mailReducer } from './mail/mail.reducer';
+import { MailState } from './mail/mail.state';
+import { fileDownloadReducer } from './file-download/file-download.reducer';
+import { FileDownloadState } from './file-download/file-download.state';
+import { healthCheckReducer } from './health-check/health-check.reducer';
+import { HealthCheckState } from './health-check/health-check.state';
 
 /**
- * Root store. Do not persist this store to localStorage/sessionStorage.
+ * Root store. Only the `session` slice is persisted (hydrated from and mirrored
+ * to sessionStorage / localStorage by sessionPersistenceMetaReducer); the rest
+ * of the store stays in-memory.
  */
 export interface AppState {
   iam: IamState;
+  session: SessionState;
+  courses: CoursesState;
+  students: StudentsState;
+  teachers: TeachersState;
+  branding: BrandingState;
+  favorites: FavoritesState;
+  discussions: DiscussionsState;
+  userRole: UserRoleState;
+  questionnaire: QuestionnaireState;
+  chat: ChatState;
+  mail: MailState;
+  fileDownload: FileDownloadState;
+  healthCheck: HealthCheckState;
 }
 
 export const reducers: ActionReducerMap<AppState> = {
   iam: iamReducer,
+  session: sessionReducer,
+  courses: coursesReducer,
+  students: studentsReducer,
+  teachers: teachersReducer,
+  branding: brandingReducer,
+  favorites: favoritesReducer,
+  discussions: discussionsReducer,
+  userRole: userRoleReducer,
+  questionnaire: questionnaireReducer,
+  chat: chatReducer,
+  mail: mailReducer,
+  fileDownload: fileDownloadReducer,
+  healthCheck: healthCheckReducer,
 };
 
-export const metaReducers: MetaReducer<AppState>[] = [];
+export const metaReducers: MetaReducer<AppState>[] = [sessionPersistenceMetaReducer];

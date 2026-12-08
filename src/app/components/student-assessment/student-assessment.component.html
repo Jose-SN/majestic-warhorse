@@ -1,41 +1,41 @@
-<div class="student-assessment" [class.is-submitted]="hasSubmitted && !isRetrying">
+<div class="student-assessment" [class.is-submitted]="hasSubmitted() && !isRetrying()">
   <div class="course-top">
     <h2>Assessment Test</h2>
     <span>
-      @if (isRetrying) {
-        Retry mode — update your answers and submit again
-      } @else if (hasSubmitted) {
+      @if (isRetrying()) {
+        Retry mode: update your answers and submit again
+      } @else if (hasSubmitted()) {
         Your answers have been submitted
       } @else {
-        Please answer all questions before submitting
+        Please answer all questions before submitting()
       }
     </span>
   </div>
 
-  @if (loading) {
-  <div class="loading-state">
+  @if (loading()) {
+  <div class="loading()-state">
     <p>Loading questions...</p>
   </div>
-  } @else if (questionsList.length === 0) {
+  } @else if (questionsList().length === 0) {
   <div class="empty-state">
     <p>No assessment questions available for this course.</p>
     <p class="help-text">Questions may be added by your teacher or organization.</p>
   </div>
   } @else {
   <div class="questionnire-form" [class.questionnire-form--locked]="inputsLocked">
-    @for (question of questionsList; track question.id || $index) {
+    @for (question of questionsList(); track question.id || $index) {
     @let qId = question.id || $index;
     @let qType = normalizeType(question.type);
     @switch (qType) {
     @case ("Textbox") {
     <div class="input-holder">
-      <label class="sub-title">{{ question.question }}</label>
-      <input type="text" [(ngModel)]="answers[qId]" placeholder="Enter your answer" [disabled]="inputsLocked" />
+      <label class="sub-title" [for]="qId">{{ question.question }}</label>
+      <input type="text" [id]="qId" [(ngModel)]="answers[qId]" placeholder="Enter your answer" [disabled]="inputsLocked" />
     </div>
     }
     @case ("Textarea") {
     <div class="input-holder input-holder--textarea" [class.input-holder--submitted]="inputsLocked">
-      <label class="sub-title">{{ question.question }}</label>
+      <label class="sub-title" [for]="qId">{{ question.question }}</label>
       @if (inputsLocked) {
         <!-- TODO: remove answer-attempts later if not needed
         @let attempts = getAnswerAttemptsForQuestion(qId);
@@ -68,6 +68,7 @@
         <textarea
           class="answer-textarea"
           rows="5"
+          [id]="qId"
           [(ngModel)]="answers[qId]"
           placeholder="Enter your answer"
         ></textarea>
@@ -113,9 +114,9 @@
     }
     @case ("Dropdown") {
     <div class="input-holder">
-      <label class="sub-title">{{ question.question }}</label>
+      <label class="sub-title" [for]="qId">{{ question.question }}</label>
       @if ((question?.options?.length ?? 0) > 0) {
-      <select [(ngModel)]="answers[qId]" title="Select an option" aria-label="Select an option" [disabled]="inputsLocked">
+      <select [id]="qId" [(ngModel)]="answers[qId]" title="Select an option" aria-label="Select an option" [disabled]="inputsLocked">
         <option value="">Select an option</option>
         @for (option of question.options; track $any(option).value) {
         <option [value]="$any(option).value">{{ $any(option).label }}</option>
@@ -126,29 +127,29 @@
     }
     @default {
     <div class="input-holder">
-      <label class="sub-title">{{ question.question }}</label>
-      <input type="text" [(ngModel)]="answers[qId]" placeholder="Enter your answer" [disabled]="inputsLocked" />
+      <label class="sub-title" [for]="qId">{{ question.question }}</label>
+      <input type="text" [id]="qId" [(ngModel)]="answers[qId]" placeholder="Enter your answer" [disabled]="inputsLocked" />
     </div>
     }
     }
   }
   </div>
 
-  @if (feedbackLoading || (feedbackVisible && teacherFeedback) || (hasSubmitted && (historyLoading || feedbackHistory.length > 0))) {
+  @if (feedbackLoading() || (feedbackVisible && teacherFeedback()) || (hasSubmitted() && (historyLoading() || feedbackHistory().length > 0))) {
   <div class="feedback-layout">
     <div class="feedback-layout__main">
-      @if (feedbackLoading) {
-        <div class="feedback-panel feedback-panel--loading">
+      @if (feedbackLoading()) {
+        <div class="feedback-panel feedback-panel--loading()">
           <p>Loading teacher feedback…</p>
         </div>
-      } @else if (feedbackVisible && teacherFeedback) {
+      } @else if (feedbackVisible && teacherFeedback()) {
         <section class="feedback-panel" aria-label="Teacher feedback">
           <header class="feedback-panel__head">
             <div>
               <h3>Teacher feedback</h3>
               <p>
-                @if (feedbackMeta.reviewedBy) {
-                  From {{ feedbackMeta.reviewedBy }}
+                @if (feedbackMeta().reviewedBy) {
+                  From {{ feedbackMeta().reviewedBy }}
                 } @else {
                   Feedback from your teacher
                 }
@@ -159,22 +160,22 @@
             }
           </header>
 
-          <div class="feedback-panel__status" [attr.data-status]="awaitingReviewAfterRetry ? 'incomplete' : feedbackStatusKey">
+          <div class="feedback-panel__status" [attr.data-status]="awaitingReviewAfterRetry() ? 'incomplete' : feedbackStatusKey">
             <span class="feedback-panel__status-dot" aria-hidden="true"></span>
             <span class="feedback-panel__status-label">{{ feedbackStatusLabel }}</span>
-            @if (canRetry) {
+            @if (canRetry()) {
               <span class="feedback-panel__status-tag">Resubmission</span>
-            } @else if (awaitingReviewAfterRetry) {
+            } @else if (awaitingReviewAfterRetry()) {
               <span class="feedback-panel__status-tag">Pending review</span>
             }
           </div>
 
           <div class="feedback-panel__section" [attr.data-status]="feedbackStatusKey">
             <p class="feedback-panel__section-label">Summary</p>
-            <p class="feedback-panel__summary">{{ teacherFeedback.summary }}</p>
+            <p class="feedback-panel__summary">{{ teacherFeedback()?.summary }}</p>
           </div>
 
-          @if (canRetry && !isRetrying && !awaitingReviewAfterRetry) {
+          @if (canRetry() && !isRetrying() && !awaitingReviewAfterRetry()) {
             <div class="feedback-panel__section" [attr.data-status]="'retry'">
               <p class="feedback-panel__section-label">Next step</p>
               <p class="feedback-panel__retry-note">
@@ -186,20 +187,20 @@
       }
     </div>
 
-    @if (hasSubmitted && (historyLoading || feedbackHistory.length > 0)) {
+    @if (hasSubmitted() && (historyLoading() || feedbackHistory().length > 0)) {
       <section class="feedback-history" aria-label="Feedback history">
         <header class="feedback-history__head">
           <h3>Feedback history</h3>
-          @if (feedbackHistory.length > 0) {
-            <span class="feedback-history__count">{{ feedbackHistory.length }}</span>
+          @if (feedbackHistory().length > 0) {
+            <span class="feedback-history__count">{{ feedbackHistory().length }}</span>
           }
         </header>
 
-        @if (historyLoading && feedbackHistory.length === 0) {
+        @if (historyLoading() && feedbackHistory().length === 0) {
           <p class="feedback-history__empty">Loading history…</p>
         } @else {
           <ul class="feedback-history__list">
-            @for (item of feedbackHistory; track historyTrackId(item, $index)) {
+            @for (item of feedbackHistory(); track historyTrackId(item, $index)) {
               <li class="feedback-history__item" [attr.data-status]="historyStatusKey(item)">
                 <div class="feedback-history__meta">
                   <span class="feedback-history__who">{{ historyReviewerName(item) }}</span>
@@ -228,29 +229,29 @@
   </div>
   }
 
-  @if (!hasSubmitted || isRetrying) {
+  @if (!hasSubmitted() || isRetrying()) {
   <div class="disclaimer-holder">
     <p class="disclaimer-text">
-      @if (isRetrying) {
-        Review your updates carefully before submitting your retry.
+      @if (isRetrying()) {
+        Review your updates carefully before submitting() your retry.
       } @else {
-        Please validate everything before submitting, since you can't change answers once you submit.
+        Please validate everything before submitting(), since you can't change answers once you submit.
       }
     </p>
   </div>
   <div class="data-refreshed-holder">
-    @if (isRetrying) {
-      <button type="button" class="btn-secondary" (click)="cancelRetry()" [disabled]="submitting">Cancel</button>
+    @if (isRetrying()) {
+      <button type="button" class="btn-secondary" (click)="cancelRetry()" [disabled]="submitting()">Cancel</button>
     }
-    <button type="button" (click)="submitAnswers()" [disabled]="submitting || !canSubmit">
-      {{ submitting ? 'Submitting...' : (isRetrying ? 'Submit retry' : 'Submit Answers') }}
+    <button type="button" (click)="submitAnswers()" [disabled]="submitting() || !canSubmit">
+      {{ submitting() ? 'Submitting...' : (isRetrying() ? 'Submit retry' : 'Submit Answers') }}
     </button>
   </div>
-  } @else if (canRetry) {
+  } @else if (canRetry()) {
   <div class="data-refreshed-holder">
     <button type="button" (click)="startRetry()">Retry answers</button>
   </div>
-  } @else if (hasSubmitted) {
+  } @else if (hasSubmitted()) {
   <div class="submitted-banner">
     <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
     <p>Submitted. Waiting for teacher feedback{{ feedbackVisible ? ' updates' : '' }}.</p>

@@ -1,21 +1,22 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { interval, Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
-import { UserRoleApiService } from 'src/app/services/api-service/user-role-api.service';
+import { UserRoleFacade } from 'src/app/store/user-role/user-role.facade';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Component({
-  selector: 'app-approval-pending',
-  standalone: true,
-  imports: [RouterModule],
-  templateUrl: './approval-pending.component.html',
-  styleUrl: './approval-pending.component.scss',
+    selector: 'app-approval-pending',
+    imports: [RouterModule],
+    templateUrl: './approval-pending.component.html',
+    styleUrl: './approval-pending.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ApprovalPendingComponent implements OnInit, OnDestroy {
   infoMessage = '';
-  isPolling = false;
-  isRefreshing = false;
+  readonly isPolling = signal(false);
+  readonly isRefreshing = signal(false);
   readonly defaultMessage =
     'Please wait for an administrator to approve your access to PetaxAI Learning. You will be notified once your account is ready.';
 
@@ -28,7 +29,8 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private commonService: CommonService,
-    private userRoleApi: UserRoleApiService
+    private userRoleApi: UserRoleFacade,
+    private session: SessionFacade
   ) {}
 
   async ngOnInit() {
@@ -37,7 +39,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
     this.infoMessage = state['infoMessage'] || '';
 
     // No org selected yet → pick one; otherwise stay here until user roles exist
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
     if (!orgId) {
       this.router.navigate(['/org-picker']);
       return;
@@ -75,7 +77,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
   }
 
   get organizationLabel(): string {
-    const orgName = sessionStorage.getItem('organization_name') || '';
+    const orgName = this.session.organizationName() || '';
     if (orgName) {
       return orgName.slice(0, 40);
     }
@@ -83,30 +85,30 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
   }
 
   get queueStatusLabel(): string {
-    if (this.isRefreshing) {
+    if (this.isRefreshing()) {
       return 'Checking…';
     }
-    if (this.isPolling) {
+    if (this.isPolling()) {
       return 'Waiting for admin';
     }
     return 'Under review';
   }
 
   refreshStatus(): void {
-    if (this.isRefreshing) {
+    if (this.isRefreshing()) {
       return;
     }
 
-    this.isRefreshing = true;
+    this.isRefreshing.set(true);
     void this.checkOverviewAndNavigate().finally(() => {
       window.setTimeout(() => {
-        this.isRefreshing = false;
+        this.isRefreshing.set(false);
       }, 1200);
     });
   }
 
   private startApprovalPolling(): void {
-    this.isPolling = true;
+    this.isPolling.set(true);
     interval(this.pollIntervalMs)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
@@ -120,7 +122,7 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
    */
   private async checkOverviewAndNavigate(): Promise<boolean> {
     const user = this.commonService.loginedUserInfo;
-    const orgId = sessionStorage.getItem('organization_id') || user?.organization_id || '';
+    const orgId = this.session.organizationId() || user?.organization_id || '';
     const userId = user?.id || '';
     if (!orgId || !userId) {
       return false;
@@ -142,15 +144,14 @@ export class ApprovalPendingComponent implements OnInit, OnDestroy {
 
       user.status = 'active';
       user.role = primary.role_code;
-      sessionStorage.setItem('login_details', JSON.stringify(user));
-      sessionStorage.setItem('userRoles', JSON.stringify(roles));
+      this.session.patch({ loginDetails: user, userRoles: roles });
       this.commonService.loginedUserInfo = user;
 
       this.commonService.openToaster({
         message: "You're approved. Redirecting to your dashboard.",
         messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
       });
-      this.isPolling = false;
+      this.isPolling.set(false);
       await this.router.navigate(['/dashboard']);
       return true;
     } catch {

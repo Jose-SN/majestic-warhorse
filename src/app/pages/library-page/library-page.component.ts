@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -37,10 +46,10 @@ type UsageFilterOption = { id: LibraryUsageFilter; label: string };
 
 @Component({
   selector: 'app-library-page',
-  standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './library-page.component.html',
   styleUrl: './library-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LibraryPageComponent implements OnInit, OnDestroy {
   readonly homeRoute = DASHBOARD_NAV_ROUTES.overview;
@@ -88,7 +97,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   previewOpen = false;
   previewFile: LibraryFileItem | null = null;
 
-  @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
+  readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   private destroy$ = new Subject<void>();
   private ingestPollSub: Subscription | null = null;
@@ -96,12 +105,14 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   private search$ = new Subject<string>();
 
   constructor(
+    private session: SessionFacade,
     private libraryService: LibraryService,
     private commonService: CommonService,
     private demoModeService: DemoModeService,
     private route: ActivatedRoute,
     private router: Router,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -133,6 +144,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         this.loadingStats = true;
         this.files = [];
         this.stats = null;
+        this.cdr.markForCheck();
       }
     });
 
@@ -288,7 +300,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
   }
 
   openFilePicker(): void {
-    this.fileInput?.nativeElement.click();
+    this.fileInput()?.nativeElement.click();
   }
 
   onDragOver(event: DragEvent): void {
@@ -348,6 +360,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
             });
         });
         this.uploadProgress = Math.round(((i + 1) / files.length) * 100);
+        this.cdr.markForCheck();
       } catch (err) {
         this.toast((err as Error)?.message || 'Upload failed', TOASTER_MESSAGE_TYPE.ERROR);
       }
@@ -355,6 +368,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
     this.uploading = false;
     this.uploadProgress = 0;
+    this.cdr.markForCheck();
     this.loadStats();
     this.loadFiles();
     if (this.role === 'organization') {
@@ -402,6 +416,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
             this.closePreview();
           }
           this.toast('File deleted', TOASTER_MESSAGE_TYPE.SUCCESS);
+          this.cdr.markForCheck();
           this.loadStats();
           this.loadFiles();
           if (this.role === 'organization') {
@@ -429,12 +444,14 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
               this.selectedIds.clear();
               this.selectedIds = new Set();
               this.toast('Selected files deleted', TOASTER_MESSAGE_TYPE.SUCCESS);
+              this.cdr.markForCheck();
               this.loadStats();
               this.loadFiles();
               this.loadUsage();
             }
           },
-          error: (err) => this.toast(err?.message || 'Bulk delete failed', TOASTER_MESSAGE_TYPE.ERROR),
+          error: (err) =>
+            this.toast(err?.message || 'Bulk delete failed', TOASTER_MESSAGE_TYPE.ERROR),
         });
     });
   }
@@ -476,7 +493,9 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  previewKind(file: LibraryFileItem | null): 'pdf' | 'image' | 'video' | 'audio' | 'text' | 'fallback' {
+  previewKind(
+    file: LibraryFileItem | null
+  ): 'pdf' | 'image' | 'video' | 'audio' | 'text' | 'fallback' {
     if (!file) {
       return 'fallback';
     }
@@ -571,10 +590,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
   private resolveUser(): void {
     const info: UserModel = this.commonService.loginedUserInfo ?? ({} as UserModel);
-    this.role = resolveLibrarySessionRole(
-      info.role,
-      sessionStorage.getItem('loginType')
-    );
+    this.role = resolveLibrarySessionRole(info.role, this.session.loginType());
     this.currentUserId = String(info.id || `${this.role}-local`);
     if (this.role === 'organization') {
       this.currentUserName = info.name?.trim() || 'Organization';
@@ -636,10 +652,12 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         next: (stats) => {
           this.stats = stats;
           this.loadingStats = false;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.loadingStats = false;
           this.toast('Could not load storage stats', TOASTER_MESSAGE_TYPE.ERROR);
+          this.cdr.markForCheck();
         },
       });
   }
@@ -652,8 +670,10 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
         next: (rows) => {
           this.usageRows = rows;
           if (this.selectedUsage) {
-            this.selectedUsage = rows.find((row) => row.userId === this.selectedUsage?.userId) ?? null;
+            this.selectedUsage =
+              rows.find((row) => row.userId === this.selectedUsage?.userId) ?? null;
           }
+          this.cdr.markForCheck();
         },
       });
   }
@@ -678,10 +698,7 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
           search: this.search,
           tab: this.activeTab,
           uploadedBy,
-          role:
-            !uploadedBy && this.usageFilter !== 'all'
-              ? this.usageFilter
-              : undefined,
+          role: !uploadedBy && this.usageFilter !== 'all' ? this.usageFilter : undefined,
         },
         this.role,
         this.currentUserId,
@@ -696,20 +713,21 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
           this.totalItems = res.totalItems;
           this.loadingFiles = false;
           this.syncIngestPolling();
+          this.cdr.markForCheck();
         },
         error: () => {
           this.loadingFiles = false;
           if (!silent) {
             this.toast('Could not load files', TOASTER_MESSAGE_TYPE.ERROR);
           }
+          this.cdr.markForCheck();
         },
       });
   }
 
   /** Refresh via GET /file/library while ingest is pending/processing — never call /file/ingest-status. */
   private syncIngestPolling(): void {
-    const needsPoll =
-      !this.isDemoMode && this.libraryService.needsIngestPolling(this.files);
+    const needsPoll = !this.isDemoMode && this.libraryService.needsIngestPolling(this.files);
     if (!needsPoll) {
       this.stopIngestPolling();
       return;

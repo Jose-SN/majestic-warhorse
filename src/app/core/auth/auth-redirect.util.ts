@@ -1,12 +1,29 @@
+import { Capacitor } from '@capacitor/core';
 import { environment } from 'src/environments/environment';
+import { NATIVE_APP_ID } from './app-identity';
 
-/** OAuth callback URL — production always uses the configured appUrl, not a cached dev value. */
+/**
+ * Custom URL scheme the native app registers (see android AndroidManifest.xml
+ * intent-filter and capacitor.config appId). Supabase must list this exact
+ * value under Authentication → URL Configuration → Redirect URLs.
+ */
+export const NATIVE_OAUTH_CALLBACK_URL = `${NATIVE_APP_ID}://auth/callback`;
+
+/**
+ * OAuth callback URL.
+ * - Native (Capacitor): a custom-scheme deep link that reopens the app.
+ * - Web production: the configured appUrl.
+ * - Web dev: the current origin.
+ */
 export function getOAuthCallbackUrl(): string {
+  if (Capacitor.isNativePlatform()) {
+    return NATIVE_OAUTH_CALLBACK_URL;
+  }
+
   const origin = environment.production
     ? environment.appUrl
     : typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
       : environment.appUrl;
-  console.log('origin', origin);
   return `${origin.replace(/\/$/, '')}/auth/callback`;
 }

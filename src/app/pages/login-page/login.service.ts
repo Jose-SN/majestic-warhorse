@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { Subject, takeUntil } from 'rxjs';
@@ -11,7 +11,7 @@ import { IamFacade } from 'src/app/store/iam/iam.facade';
 })
 export class LoginService {
   constructor(
-    private authService: AuthService,
+    private session: SessionFacade,
     private iam: IamFacade,
     private commonService: CommonService,
     private postLoginWorkflow: PostLoginWorkflowService
@@ -79,7 +79,7 @@ export class LoginService {
             : response) as Record<string, unknown> | undefined;
           if (Object.keys(userExist || {}).length) {
             const jwt = String(userExist?.['jwt'] || '');
-            const roleIntent = sessionStorage.getItem('pendingRoleIntent') as 'teacher' | 'student' | null;
+            const roleIntent = this.session.pendingRoleIntent() as 'teacher' | 'student' | null;
             await this.postLoginWorkflow.completeLogin({
               jwt,
               loginType: 'user',
@@ -102,6 +102,6 @@ export class LoginService {
       message: 'Please verify login credential',
       messageType: TOASTER_MESSAGE_TYPE.ERROR,
     });
-    this.authService.setLogin = false;
+    this.session.patch({ isAuthenticated: false });
   }
 }

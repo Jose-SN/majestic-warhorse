@@ -1,17 +1,17 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { IAttachmentObjectInfo } from 'src/app/pages/course-upload/model/file-object-info';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-attachment-accordion',
-  standalone: true,
   imports: [],
   templateUrl: './attachment-accordion.component.html',
   styleUrl: './attachment-accordion.component.scss',
 })
 export class AttachmentAccordionComponent {
-  @Input() attachmentList: IAttachmentObjectInfo[] = [];
+  readonly attachmentList = input<IAttachmentObjectInfo[]>([]);
   toggleAccordian(event: any, index: any) {
     const element = event.target;
     element.classList.toggle('active');

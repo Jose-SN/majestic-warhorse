@@ -31,13 +31,13 @@
   </header>
 
   <div class="courses-page-body">
-    @if (coursesLoading) {
+    @if (coursesLoading()) {
       <div class="courses-empty-state courses-empty-state--loading">
         <div class="courses-empty-state__spinner" aria-hidden="true"></div>
         <h3>Loading Courses</h3>
         <p>Loading your courses…</p>
       </div>
-    } @else if (courseList.length === 0) {
+    } @else if (courseList().length === 0) {
       <div class="courses-empty-state">
         <span class="courses-empty-state__icon material-symbols-outlined" aria-hidden="true">menu_book</span>
         <h3>No Courses Available</h3>
@@ -49,7 +49,7 @@
         </ul>
       </div>
     } @else {
-      @if (courseList | searchFilter: searchText : 'COURSE' : activeFilterTab; as filteredList) {
+      @if (courseList() | searchFilter: searchText() : 'COURSE' : activeFilterTab; as filteredList) {
         @if (filteredList.length > 0) {
           <div class="courses-grid">
             @for (course of filteredList; track course.id || $index) {

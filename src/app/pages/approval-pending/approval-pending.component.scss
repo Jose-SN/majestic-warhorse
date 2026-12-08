@@ -1,4 +1,7 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 :host {
   display: block;
@@ -17,8 +20,8 @@
   color: var(--mc-on-surface);
   background-color: var(--mc-surface);
   border: 1px solid var(--mc-outline);
-  @include border-radius(var(--radius-card));
-  @include type-body;
+  @include mixins.border-radius(var(--radius-card));
+  @include typography.type-body;
 }
 
 .ap-page__grid {
@@ -138,10 +141,10 @@
 
   &__label {
     margin-top: 1rem;
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-primary);
   }
 
@@ -153,7 +156,7 @@
 
     span {
       position: absolute;
-      @include type-caption;
+      @include typography.type-caption;
       font-weight: var(--font-weight-medium);
       color: var(--mc-primary-container);
 
@@ -191,9 +194,9 @@
 
   &__title {
     margin: 0;
-    @include type-h2;
+    @include typography.type-h2;
     letter-spacing: 0.02em;
-    text-transform: uppercase;
+    text-transform: none;
     color: var(--mc-primary);
     text-shadow: 0 0 10px color-mix(in srgb, var(--mc-primary-container) 35%, transparent);
   }
@@ -216,7 +219,7 @@
 
   &__message {
     margin: 0;
-    @include type-body;
+    @include typography.type-body;
     color: var(--mc-on-surface-variant);
   }
 }
@@ -241,18 +244,18 @@
 
   &__label {
     margin-bottom: 0.25rem;
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--mc-on-surface-variant);
     opacity: 0.6;
   }
 
   &__value {
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-bold);
-    letter-spacing: 0.05em;
+    letter-spacing: normal;
     color: var(--mc-on-surface);
 
     &--primary {
@@ -305,9 +308,9 @@
     border-radius: var(--radius-button);
     background: var(--mc-surface-container-high);
     color: var(--mc-on-surface);
-    @include type-button;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    @include typography.type-button;
+    letter-spacing: normal;
+    text-transform: none;
     cursor: pointer;
     transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
 
@@ -361,9 +364,9 @@
     padding-bottom: 0.25rem;
     border-bottom: 1px solid transparent;
     color: var(--mc-on-surface-variant);
-    @include type-navigation;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    @include typography.type-navigation;
+    letter-spacing: normal;
+    text-transform: none;
     text-decoration: none;
     transition: color 0.2s ease, border-color 0.2s ease;
 
@@ -401,10 +404,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 1.5rem;
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
 
     span {
       display: inline-flex;
@@ -418,9 +421,9 @@
   }
 
   &__copy {
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.08em;
+    letter-spacing: normal;
   }
 }
 

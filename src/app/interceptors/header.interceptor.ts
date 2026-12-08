@@ -9,17 +9,19 @@ import {
 import { catchError, Observable, throwError } from 'rxjs';
 import { CommonService } from '../shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '../shared/toaster/toaster-info';
-import { AuthService } from '../services/api-service/auth.service';
+import { LogoutService } from '../core/auth/logout.service';
 import { AppContextService } from '../core/app-context.service';
+import { SessionFacade } from '../store/session/session.facade';
 @Injectable()
 export class HeaderInterceptors implements HttpInterceptor {
   constructor(
     private commonService: CommonService,
-    private authService: AuthService,
-    private appContext: AppContextService
+    private logoutService: LogoutService,
+    private appContext: AppContextService,
+    private session: SessionFacade
   ) {}
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    const token: string | null = sessionStorage.getItem('authToken');
+    const token: string | null = this.session.token;
     const appId: string | null = this.appContext.getAppIdSync();
     const headers: Record<string, string> = {};
     if (token) {
@@ -34,7 +36,7 @@ export class HeaderInterceptors implements HttpInterceptor {
     return next.handle(clonedRequest).pipe(
       catchError((error: HttpErrorResponse) => {
         if (error.status === 401) {
-          // this.authService.logOutApplication();//TODO: enable after proper Auth implementation in backendlogout implemented and tested
+          // this.logoutService.logOutApplication();//TODO: enable after proper Auth implementation in backendlogout implemented and tested
           // this.commonService.openToaster({
           //   message: `${error?.error?.msg} Please log in again.`,
           //   messageType: TOASTER_MESSAGE_TYPE.ERROR,

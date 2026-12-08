@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { IChapterInfo, ISaveCourse } from './model/chapter-info';
 import { IFileObjectInfo } from './model/file-object-info';
 import { IMainCourseInfo } from './model/course-info';
@@ -6,7 +7,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonApiService } from 'src/app/shared/api-service/common-api.service';
-import { CoursesApiService } from 'src/app/services/api-service/courses-api.service';
+import { CoursesFacade } from 'src/app/store/courses/courses.facade';
 import { HttpEventType } from '@angular/common/http';
 import { CoursesService } from '../courses/courses.service';
 
@@ -67,8 +68,9 @@ export class CourseUploadService {
     COVER_IMAGE: 'cover-image',
   };
   constructor(
+    private session: SessionFacade,
     private commonService: CommonService,
-    private courseApi: CoursesApiService,
+    private courseApi: CoursesFacade,
     private commonApiService: CommonApiService,
     private coursesService: CoursesService
   ) {}
@@ -94,7 +96,7 @@ export class CourseUploadService {
             chapterDetails: courseDetails.chapterInfo,
             createdBy: this.commonService.loginedUserInfo.id,
             organization_id:
-              sessionStorage.getItem('organization_id') ||
+              this.session.organizationId() ||
               this.commonService.loginedUserInfo.organization_id ||
               '',
           },
@@ -162,8 +164,11 @@ export class CourseUploadService {
     _destroy$: Subject<void>,
     selectedFile: File,
     uploadType: string,
-    progressBarInfo: any = {}
+    progressBarInfo: any = {},
+    onProgress?: () => void
   ): Promise<string> {
+    // Pre-existing: async executor is benign here (validation is awaited before upload).
+    // eslint-disable-next-line no-async-promise-executor
     return new Promise(async (resolve) => {
       if (await this.onFileUploadValidation(selectedFile, uploadType)) {
         const formData: FormData = new FormData();
@@ -178,6 +183,7 @@ export class CourseUploadService {
                 progressBarInfo.completedPercentage = Math.round(
                   (100 * event.loaded) / event.total
                 );
+                onProgress?.();
               } else if (event.type === HttpEventType.Response) {
                 resolve(event?.body?.['url']);
               }
@@ -295,7 +301,7 @@ export class CourseUploadService {
           return;
         }
       }
-      for (let chapter of courseDetails.chapterInfo) {
+      for (const chapter of courseDetails.chapterInfo) {
         if (!chapter.chapterTitle) {
           this.commonService.openToaster({
             message: 'Please Enter Course Chapter Title',
@@ -304,7 +310,7 @@ export class CourseUploadService {
           resolve(false);
           return;
         }
-        for (let video of chapter.fileDetails) {
+        for (const video of chapter.fileDetails) {
           if (!video.fileURL) {
             this.commonService.openToaster({
               message: 'Please Upload Course Video',

@@ -1,12 +1,12 @@
 import {
   AfterViewChecked,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
   Input,
   OnDestroy,
-  Output,
-  ViewChild,
+  viewChild,
+  output,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 
@@ -131,10 +131,10 @@ function loadVimeoApi(): Promise<void> {
 
 @Component({
   selector: 'app-video-player',
-  standalone: true,
   imports: [],
   templateUrl: './video-player.component.html',
   styleUrl: './video-player.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
   mode: VideoPlayerMode = 'file';
@@ -144,10 +144,10 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
   embedUrl: SafeResourceUrl | undefined;
   iframePlayerId = `vp-frame-${Math.random().toString(36).slice(2, 10)}`;
 
-  @Output() videoDuration: EventEmitter<number> = new EventEmitter<number>();
-  @Output() videoStatusUpdate: EventEmitter<string> = new EventEmitter<string>();
-  @ViewChild('videoPlayer') videoPlayer?: ElementRef<HTMLVideoElement>;
-  @ViewChild('apiFrame') apiFrame?: ElementRef<HTMLIFrameElement>;
+  readonly videoDuration = output<number>();
+  readonly videoStatusUpdate = output<string>();
+  readonly videoPlayer = viewChild<ElementRef<HTMLVideoElement>>('videoPlayer');
+  readonly apiFrame = viewChild<ElementRef<HTMLIFrameElement>>('apiFrame');
 
   private lastResolvedUrl = '';
   private pendingPlayerInit = false;
@@ -164,13 +164,13 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
 
   @Input()
   set videoUrl(value: string | { [key: string]: string } | null | undefined) {
-    const url = typeof value === 'string' ? value : value?.['url'] ?? '';
+    const url = typeof value === 'string' ? value : (value?.['url'] ?? '');
     this.resolveSource(url?.trim() ?? '');
   }
 
   get getVideoTimeUpdate() {
     if (this.mode === 'file') {
-      const el = this.videoPlayer?.nativeElement;
+      const el = this.videoPlayer()?.nativeElement;
       if (!el) {
         return { duration: 0, currentTime: 0 };
       }
@@ -193,7 +193,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
     if (!this.pendingPlayerInit || this.destroyed) {
       return;
     }
-    if ((this.mode === 'youtube' || this.mode === 'vimeo') && this.apiFrame?.nativeElement) {
+    if ((this.mode === 'youtube' || this.mode === 'vimeo') && this.apiFrame()?.nativeElement) {
       this.pendingPlayerInit = false;
       void this.initTrackedPlayer();
     }
@@ -206,7 +206,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
 
   playVideo() {
     if (this.mode === 'file') {
-      void this.videoPlayer?.nativeElement?.play();
+      void this.videoPlayer()?.nativeElement?.play();
       return;
     }
     if (this.rawUrl) {
@@ -318,7 +318,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
 
   private async initTrackedPlayer(): Promise<void> {
     const token = ++this.initToken;
-    const frame = this.apiFrame?.nativeElement;
+    const frame = this.apiFrame()?.nativeElement;
     if (!frame || this.destroyed) {
       return;
     }
@@ -556,7 +556,12 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
           return parsed.searchParams.get('v');
         }
         const parts = parsed.pathname.split('/').filter(Boolean);
-        if (parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live' || parts[0] === 'v') {
+        if (
+          parts[0] === 'embed' ||
+          parts[0] === 'shorts' ||
+          parts[0] === 'live' ||
+          parts[0] === 'v'
+        ) {
           return parts[1] || null;
         }
       }

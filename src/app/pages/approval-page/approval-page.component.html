@@ -15,7 +15,7 @@
           <span>Pending membership approvals</span>
           <span>|</span>
           <span class="is-muted">
-            @if (activeTab === 'teachers') {
+            @if (activeTab() === 'teachers') {
               Pending Teachers
             } @else {
               Pending Students
@@ -29,16 +29,16 @@
       <ul class="approval-page__tabs" role="tablist" aria-label="Approval sections">
         <li
           role="tab"
-          [attr.aria-selected]="activeTab === 'teachers'"
-          [class.is-active]="activeTab === 'teachers'"
+          [attr.aria-selected]="activeTab() === 'teachers'"
+          [class.is-active]="activeTab() === 'teachers'"
           (click)="setTab('teachers')"
         >
           Teachers
         </li>
         <li
           role="tab"
-          [attr.aria-selected]="activeTab === 'students'"
-          [class.is-active]="activeTab === 'students'"
+          [attr.aria-selected]="activeTab() === 'students'"
+          [class.is-active]="activeTab() === 'students'"
           (click)="setTab('students')"
         >
           Students
@@ -47,9 +47,9 @@
     </div>
 
     <div class="approval-page__panel" role="tabpanel">
-      @if (activeTab === 'teachers') {
+      @if (activeTab() === 'teachers') {
         <app-approval-list [embedded]="true" />
-      } @else if (activeTab === 'students') {
+      } @else if (activeTab() === 'students') {
         <app-student-approval-list [embedded]="true" />
       }
     </div>

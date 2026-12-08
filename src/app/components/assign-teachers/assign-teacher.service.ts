@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Injectable } from '@angular/core';
 import { catchError } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -22,6 +23,7 @@ export class AssignTeacherService {
   private _apiUrl: string = environment.majesticWarhorseApi;
 
   constructor(
+    private session: SessionFacade,
     private http: HttpClient,
     private commonService: CommonService
   ) {}
@@ -29,7 +31,7 @@ export class AssignTeacherService {
   private getAssignmentContext() {
     return {
       organization_id:
-        sessionStorage.getItem('organization_id') ||
+        this.session.organizationId() ||
         this.commonService.loginedUserInfo?.organization_id ||
         '',
       assigned_by: this.commonService.loginedUserInfo?.id || '',
@@ -61,7 +63,7 @@ export class AssignTeacherService {
   }
 
   public getAssignedTeachers(studentId: string, organizationId?: string) {
-    const orgId = organizationId || sessionStorage.getItem('organization_id') || '';
+    const orgId = organizationId || this.session.organizationId() || '';
     const query = orgId ? `?organization_id=${encodeURIComponent(orgId)}` : '';
     return this.http
       .get<any>(`${this._apiUrl}teacher-students/student/${studentId}/teachers${query}`)
@@ -69,7 +71,7 @@ export class AssignTeacherService {
   }
 
   public getAssignedStudents(teacherId: string, organizationId?: string) {
-    const orgId = organizationId || sessionStorage.getItem('organization_id') || '';
+    const orgId = organizationId || this.session.organizationId() || '';
     const query = orgId ? `?organization_id=${encodeURIComponent(orgId)}` : '';
     return this.http
       .get<any>(`${this._apiUrl}teacher-students/teacher/${teacherId}/students${query}`)

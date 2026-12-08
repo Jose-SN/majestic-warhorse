@@ -1,6 +1,7 @@
-import { Component, ElementRef, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, OnDestroy, input, signal, viewChild } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { AssignTeacherService } from './assign-teacher.service';
@@ -11,26 +12,27 @@ import { RosterDisplayService } from 'src/app/services/api-service/roster-displa
 
 @Component({
   selector: 'app-assign-teachers',
-  standalone: true,
   imports: [FormsModule],
   templateUrl: './assign-teachers.component.html',
   styleUrl: './assign-teachers.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssignTeachersComponent implements OnInit, OnDestroy {
-  teachersList: UserModel[] = [];
-  selectedTeachers: string[] = [];
+  readonly teachersList = signal<UserModel[]>([]);
+  readonly selectedTeachers = signal<string[]>([]);
   selectedItems: UserModel[] = [];
   dropdownSettings: any = {};
-  @Input() popupModelInfo: IModelInfo = {} as IModelInfo;
+  readonly popupModelInfo = input<IModelInfo>({} as IModelInfo);
   private destroy$ = new Subject<void>();
 
   public mobMenu: boolean = false;
   public showSliderView: boolean = false;
-  @ViewChild('btnTrigger', { static: true }) btnTrigger!: ElementRef<HTMLButtonElement>;
+  readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
-    private authService: AuthService,
+    private logoutService: LogoutService,
     private assignTeacherService: AssignTeacherService,
     private rosterDisplay: RosterDisplayService
   ) {
@@ -47,17 +49,17 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    const orgId = this.session.organizationId() || '';
     if (orgId) {
       this.rosterDisplay.loadTeachers(orgId, 'active').then((teachers) => {
-        this.teachersList = teachers;
+        this.teachersList.set(teachers);
       });
     }
     this.loadAssignedTeachers();
   }
 
   private loadAssignedTeachers(): void {
-    const studentId = this.popupModelInfo?.data?.id;
+    const studentId = this.popupModelInfo()?.data?.id;
     if (!studentId) return;
 
     this.assignTeacherService
@@ -76,13 +78,13 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
             teacherIds = responseData.teacher_ids;
           }
 
-          this.selectedTeachers = [...teacherIds];
+          this.selectedTeachers.set([...teacherIds]);
         },
       });
   }
 
   triggerMenu() {
-    this.btnTrigger.nativeElement.click();
+    this.btnTrigger().nativeElement.click();
     this.mobMenu = false;
   }
   mobileMenu() {
@@ -90,7 +92,7 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
   }
 
   logOut() {
-    this.authService.logOutApplication();
+    this.logoutService.logOutApplication();
   }
   sliderActiveRemove(): void {
     this.showSliderView = false;
@@ -104,23 +106,20 @@ export class AssignTeachersComponent implements OnInit, OnDestroy {
     const isChecked = input.checked;
     const teacherId = this.getTeacherId(teacher);
     if (isChecked) {
-      if (!this.selectedTeachers.includes(teacherId)) {
-        this.selectedTeachers.push(teacherId);
-      }
+      this.selectedTeachers.update((list) =>
+        list.includes(teacherId) ? list : [...list, teacherId]
+      );
     } else {
-      const index = this.selectedTeachers.indexOf(teacherId);
-      if (index > -1) {
-        this.selectedTeachers.splice(index, 1);
-      }
+      this.selectedTeachers.update((list) => list.filter((id) => id !== teacherId));
     }
   }
 
   handleTeacherAssign() {
-    const studentId = this.popupModelInfo.data.id;
+    const studentId = this.popupModelInfo().data.id;
     const payload = [
       {
         student_id: studentId,
-        teacher_ids: this.selectedTeachers,
+        teacher_ids: this.selectedTeachers(),
       },
     ];
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { BehaviorSubject, Observable, firstValueFrom } from 'rxjs';
 import { AppBranding, BrandingThemeColors } from './branding.model';
 import {
@@ -8,7 +9,7 @@ import {
   DEFAULT_THEME_COLORS,
 } from './branding.defaults';
 import { resolveDisplayFaviconUrl, resolveDisplayLogoUrl } from './themed-logo';
-import { BrandingApiService } from 'src/app/services/api-service/branding-api.service';
+import { BrandingFacade } from 'src/app/store/branding/branding.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 const STORAGE_PREFIX = 'mw-branding';
@@ -21,7 +22,8 @@ export class BrandingService {
   private loadSeq = 0;
 
   constructor(
-    private brandingApi: BrandingApiService,
+    private session: SessionFacade,
+    private brandingApi: BrandingFacade,
     private commonService: CommonService
   ) {}
 
@@ -60,7 +62,7 @@ export class BrandingService {
 
   /** Active organization id (session first, then logged-in context). */
   resolveOrganizationId(): string {
-    const fromSession = sessionStorage.getItem('organization_id') || '';
+    const fromSession = this.session.organizationId() || '';
     const user = this.commonService.loginedUserInfo;
     const fromUser =
       user?.organization_id ||

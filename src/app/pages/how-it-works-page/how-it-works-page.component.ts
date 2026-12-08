@@ -1,5 +1,6 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { CommonModule, Location } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
+import { Location } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router, RouterModule } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -10,22 +11,23 @@ import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
   selector: 'app-how-it-works-page',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   templateUrl: './how-it-works-page.component.html',
   styleUrl: './how-it-works-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HowItWorksPageComponent implements OnInit, OnDestroy {
-  @ViewChild('embedFrame') embedFrame?: ElementRef<HTMLIFrameElement>;
+  readonly embedFrame = viewChild<ElementRef<HTMLIFrameElement>>('embedFrame');
 
   readonly embedUrl: SafeResourceUrl;
-  appName = 'PetaxAI Learning';
+  readonly appName = signal('PetaxAI Learning');
   isLoggedIn = false;
   canCustomize = false;
   private destroy$ = new Subject<void>();
   private frameReady = false;
 
   constructor(
+    private session: SessionFacade,
     private sanitizer: DomSanitizer,
     private brandingService: BrandingService,
     private router: Router,
@@ -38,12 +40,12 @@ export class HowItWorksPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isLoggedIn = sessionStorage.getItem('isAuthenticated') === 'true';
+    this.isLoggedIn = this.session.isAuthenticated();
     this.canCustomize =
       this.isLoggedIn && this.commonService.loginedUserInfo?.role === 'organization';
 
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
-      this.appName = branding.appName || this.appName;
+      this.appName.set(branding.appName || this.appName());
       if (this.frameReady) {
         this.pushBranding();
       }
@@ -74,7 +76,7 @@ export class HowItWorksPageComponent implements OnInit, OnDestroy {
   };
 
   private pushBranding(): void {
-    postBrandingToFrame(this.embedFrame?.nativeElement, this.brandingService.branding);
+    postBrandingToFrame(this.embedFrame()?.nativeElement, this.brandingService.branding);
   }
 
   goBack(): void {

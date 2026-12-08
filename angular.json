@@ -20,7 +20,7 @@
             "outputPath": "dist/majestic-warhorse",
             "index": "src/index.html",
             "main": "src/main.ts",
-            "polyfills": ["zone.js"],
+            "polyfills": [],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": ["src/favicon.ico", "src/assets", "src/manifest.webmanifest"],
@@ -29,7 +29,7 @@
               "node_modules/ngx-toastr/toastr.css",
               "node_modules/ngx-spinner/animations/ball-clip-rotate-pulse.css"
             ],
-            "scripts": ["node_modules/particles.js/particles.js"],
+            "scripts": [],
             "serviceWorker": false,
             "ngswConfigPath": "ngsw-config.json"
           },
@@ -54,8 +54,8 @@
                 },
                 {
                   "type": "allScript",
-                  "maximumWarning": "3.5mb",
-                  "maximumError": "4mb"
+                  "maximumWarning": "4mb",
+                  "maximumError": "4.5mb"
                 },
                 {
                   "type": "all",

@@ -1,24 +1,26 @@
+@use "typography";
+
 /* Legacy font vars → Inter (docs/design_v1/learning-web-app-typography.md).
-   Prefer @include type-* / type-weight-* mixins from _typography.scss. */
-$font-family-primary: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-$archivo-regular: $font-family-primary;
-$archivo-light: $font-family-primary;
-$archivo-medium: $font-family-primary;
-$archivo-bold: $font-family-primary;
-$archivo-semi-bold: $font-family-primary;
-$league-spartan-regular: $font-family-primary;
-$league-spartan-light: $font-family-primary;
-$league-spartan-medium: $font-family-primary;
-$league-spartan-bold: $font-family-primary;
-$league-spartan-semi-bold: $font-family-primary;
-$poppins-bold: $font-family-primary;
-$poppins-medium: $font-family-primary;
-$poppins-regular: $font-family-primary;
-$poppins-light: $font-family-primary;
-$titilliumWeb-bold: $font-family-primary;
-$titilliumWeb-semibold: $font-family-primary;
-$titilliumWeb-light: $font-family-primary;
-$titilliumWeb-regular: $font-family-primary;
+   Prefer @include type-* / type-weight-* mixins from _typography.scss.
+   $font-family-primary is owned by _typography.scss (single source). */
+$archivo-regular: typography.$font-family-primary;
+$archivo-light: typography.$font-family-primary;
+$archivo-medium: typography.$font-family-primary;
+$archivo-bold: typography.$font-family-primary;
+$archivo-semi-bold: typography.$font-family-primary;
+$league-spartan-regular: typography.$font-family-primary;
+$league-spartan-light: typography.$font-family-primary;
+$league-spartan-medium: typography.$font-family-primary;
+$league-spartan-bold: typography.$font-family-primary;
+$league-spartan-semi-bold: typography.$font-family-primary;
+$poppins-bold: typography.$font-family-primary;
+$poppins-medium: typography.$font-family-primary;
+$poppins-regular: typography.$font-family-primary;
+$poppins-light: typography.$font-family-primary;
+$titilliumWeb-bold: typography.$font-family-primary;
+$titilliumWeb-semibold: typography.$font-family-primary;
+$titilliumWeb-light: typography.$font-family-primary;
+$titilliumWeb-regular: typography.$font-family-primary;
 
 /**
  * Design tokens V1 — True Void surfaces + Majestic Cyber brand gradient

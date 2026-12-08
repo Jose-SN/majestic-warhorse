@@ -1,4 +1,4 @@
-@import '../../../styles/typography';
+@use '../../../styles/typography';
 
 .auth-callback {
   min-height: 100vh;
@@ -18,13 +18,13 @@
 
     h2 {
       margin: 20px 0 8px;
-      @include type-h3;
+      @include typography.type-h3;
       color: var(--white);
     }
 
     p {
       margin: 0;
-      @include type-body-small;
+      @include typography.type-body-small;
       color: var(--bg-light-grey);
     }
   }
@@ -50,7 +50,7 @@
     border-radius: 20px;
     cursor: pointer;
     color: var(--white);
-    @include type-button;
+    @include typography.type-button;
     background: #fd7859;
   }
 }

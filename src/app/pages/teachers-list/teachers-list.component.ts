@@ -1,33 +1,38 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
-import { RosterDisplayUser, RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
+import {
+  RosterDisplayUser,
+  RosterDisplayService,
+} from 'src/app/services/api-service/roster-display.service';
 import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 
 @Component({
   selector: 'app-teachers-list',
-  standalone: true,
   imports: [SearchFilterPipe],
   templateUrl: './teachers-list.component.html',
   styleUrl: './teachers-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeachersListComponent implements OnInit, OnDestroy {
-  @Input() embedded = false;
+  readonly embedded = input(false);
   @HostBinding('class.approval-grid-page-host--embedded')
   get isEmbeddedHost(): boolean {
-    return this.embedded;
+    return this.embedded();
   }
 
-  public teachersList: RosterDisplayUser[] = [];
-  public searchText: string = '';
-  public displayedCount = 0;
-  public rosterLoading = true;
+  readonly teachersList = signal<RosterDisplayUser[]>([]);
+  readonly searchText = signal('');
+  readonly displayedCount = signal(0);
+  readonly rosterLoading = signal(true);
   private destroy$ = new Subject<void>();
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
     private dashboardService: DashboardService,
     private rosterDisplay: RosterDisplayService,
@@ -37,7 +42,7 @@ export class TeachersListComponent implements OnInit, OnDestroy {
       .getCommonSearchText()
       .pipe(takeUntil(this.destroy$))
       .subscribe((searchText) => {
-        this.searchText = searchText;
+        this.searchText.set(searchText);
         this.updateDisplayedCount();
       });
   }
@@ -48,21 +53,21 @@ export class TeachersListComponent implements OnInit, OnDestroy {
   }
 
   private async loadTeachers(): Promise<void> {
-    this.rosterLoading = true;
-    const orgId = sessionStorage.getItem('organization_id') || '';
+    this.rosterLoading.set(true);
+    const orgId = this.session.organizationId() || '';
     if (!orgId) {
-      this.teachersList = [];
-      this.rosterLoading = false;
+      this.teachersList.set([]);
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
       return;
     }
 
     try {
-      this.teachersList = await this.rosterDisplay.loadTeachers(orgId, 'active');
+      this.teachersList.set(await this.rosterDisplay.loadTeachers(orgId, 'active'));
     } catch {
-      this.teachersList = [];
+      this.teachersList.set([]);
     } finally {
-      this.rosterLoading = false;
+      this.rosterLoading.set(false);
       this.updateDisplayedCount();
     }
   }
@@ -79,7 +84,9 @@ export class TeachersListComponent implements OnInit, OnDestroy {
   }
 
   getTeacherAvatar(teacher: RosterDisplayUser): string {
-    const raw = this.commonService.decodeUrl((teacher.profileImage || teacher.profile_image) ?? '') as string;
+    const raw = this.commonService.decodeUrl(
+      (teacher.profileImage || teacher.profile_image) ?? ''
+    ) as string;
     if (raw?.trim()) {
       return raw;
     }
@@ -95,7 +102,9 @@ export class TeachersListComponent implements OnInit, OnDestroy {
     if (!id) {
       return '#MX-0000';
     }
-    const token = String(id).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    const token = String(id)
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase();
     return `#MX-${token.slice(-4).padStart(4, '0')}`;
   }
 
@@ -109,21 +118,19 @@ export class TeachersListComponent implements OnInit, OnDestroy {
   }
 
   private updateDisplayedCount(): void {
-    this.displayedCount = this.filterTeachers(this.teachersList, this.searchText).length;
+    this.displayedCount.set(this.filterTeachers(this.teachersList(), this.searchText()).length);
   }
 
-  private filterTeachers(
-    teachers: RosterDisplayUser[],
-    searchText: string
-  ): RosterDisplayUser[] {
+  private filterTeachers(teachers: RosterDisplayUser[], searchText: string): RosterDisplayUser[] {
     const term = searchText?.trim().toLowerCase() ?? '';
     if (!term) {
       return teachers;
     }
     return teachers.filter((teacher) => {
-      const fullName = `${teacher.firstName || teacher.first_name || ''} ${teacher.lastName || teacher.last_name || ''}`
-        .trim()
-        .toLowerCase();
+      const fullName =
+        `${teacher.firstName || teacher.first_name || ''} ${teacher.lastName || teacher.last_name || ''}`
+          .trim()
+          .toLowerCase();
       return fullName.includes(term);
     });
   }

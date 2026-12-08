@@ -5,7 +5,7 @@
         <div class="common-wrapper">
           <div class="scoll-wrapper">
             <div class="scroll-container">
-              @if (studentList.length === 0) {
+              @if (studentList().length === 0) {
                 <div class="no-students-found">
                   <figure>
                     <svg width="140" height="140" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -21,7 +21,7 @@
                   </ul>
                 </div>
               } @else {
-                @if (studentList | searchFilter: searchText : 'USER_LIST'; as filteredList) {
+                @if (studentList() | searchFilter: searchText() : 'USER_LIST'; as filteredList) {
                   @if (filteredList.length > 0) {
                     <div class="common-list-wrapper">
                       @for (student of filteredList; track getStudentId(student) || $index) {

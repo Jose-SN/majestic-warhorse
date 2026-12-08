@@ -15,7 +15,7 @@
           <span>People directory</span>
           <span>|</span>
           <span class="is-muted">
-            @if (activeTab === 'teachers') {
+            @if (activeTab() === 'teachers') {
               Active Teachers
             } @else {
               Active Students
@@ -30,8 +30,8 @@
         @if (showTeachersTab) {
           <li
             role="tab"
-            [attr.aria-selected]="activeTab === 'teachers'"
-            [class.is-active]="activeTab === 'teachers'"
+            [attr.aria-selected]="activeTab() === 'teachers'"
+            [class.is-active]="activeTab() === 'teachers'"
             (click)="setTab('teachers')"
           >
             Teachers
@@ -39,8 +39,8 @@
         }
         <li
           role="tab"
-          [attr.aria-selected]="activeTab === 'students'"
-          [class.is-active]="activeTab === 'students'"
+          [attr.aria-selected]="activeTab() === 'students'"
+          [class.is-active]="activeTab() === 'students'"
           (click)="setTab('students')"
         >
           Students
@@ -49,9 +49,9 @@
     </div>
 
     <div class="directory-page__panel" role="tabpanel">
-      @if (activeTab === 'teachers' && showTeachersTab) {
+      @if (activeTab() === 'teachers' && showTeachersTab) {
         <app-teachers-list [embedded]="true" />
-      } @else if (activeTab === 'students') {
+      } @else if (activeTab() === 'students') {
         <app-students-list [embedded]="true" />
       }
     </div>
