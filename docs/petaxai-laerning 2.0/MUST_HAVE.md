@@ -127,12 +127,12 @@ Target classroom size: approximately **30–100 participants per class**.
 - [x] Provide microphone and camera controls.
 - [x] Provide student chat.
 - [x] Support raise-hand functionality.
-- [ ] Allow instructors to control who can speak or share.
-- [ ] Support live polls and questions.
+- [x] Allow instructors to control who can speak or share.
+- [x] Support live polls and questions.
 - [x] Track attendance and session duration.
-- [ ] Support class recordings, subject to consent and retention rules.
+- [x] Support class recordings, subject to consent and retention rules.
 - [x] Provide class announcements.
-- [ ] Make post-class resources and materials available.
+- [x] Make post-class resources and materials available.
 
 **Acceptance considerations**
 

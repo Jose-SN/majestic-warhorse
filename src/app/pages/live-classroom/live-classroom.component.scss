@@ -76,6 +76,16 @@
   color: var(--ds-error);
 }
 
+.lc-main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.lc-main--hidden {
+  display: none;
+}
+
 .lc-stage {
   flex: 1;
   display: grid;
@@ -86,8 +96,84 @@
   align-content: start;
 }
 
-.lc-stage--hidden {
-  display: none;
+.lc-side {
+  flex: 0 0 280px;
+  border-left: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+  overflow-y: auto;
+  padding: var(--ds-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+}
+
+.lc-panel-h {
+  margin: 0 0 var(--ds-space-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.lc-poll {
+  margin-bottom: var(--ds-space-3);
+}
+
+.lc-poll-q {
+  margin: 0 0 var(--ds-space-1);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.lc-poll-opt {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-alt);
+  color: var(--ds-text);
+  cursor: pointer;
+  font: inherit;
+}
+
+.lc-poll-opt.is-mine {
+  border-color: var(--ds-primary);
+  color: var(--ds-primary);
+}
+
+.lc-poll-count {
+  color: var(--ds-text-muted);
+}
+
+.lc-part {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+
+.lc-part-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-part-btn {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface-alt);
+  color: var(--ds-text);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+}
+
+.lc-part-btn--danger {
+  color: var(--ds-error);
+  border-color: var(--ds-error);
 }
 
 .lc-controls {
@@ -163,6 +249,16 @@
 }
 
 @media (max-width: 600px) {
+  .lc-main {
+    flex-direction: column;
+  }
+
+  .lc-side {
+    flex: 0 0 auto;
+    border-left: none;
+    border-top: 1px solid var(--ds-border);
+  }
+
   .lc-stage {
     grid-template-columns: 1fr;
   }

@@ -14,6 +14,7 @@ import { LiveClassesFacade } from 'src/app/store/live-classes/live-classes.facad
 import { ILiveClass } from 'src/app/services/api-service/live-classes-api.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
+import { LiveClassManageComponent } from 'src/app/components/live-class-manage/live-class-manage.component';
 
 /**
  * Live classes for one course: a list all viewers see (with Join), plus a
@@ -23,7 +24,7 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 @Component({
   selector: 'app-course-live-classes',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, LiveClassManageComponent],
   templateUrl: './course-live-classes.component.html',
   styleUrl: './course-live-classes.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +42,8 @@ export class CourseLiveClassesComponent implements OnInit {
   readonly showForm = signal(false);
   readonly saving = signal(false);
   readonly joiningId = signal<string | null>(null);
+  /** Class id whose management panel is expanded, or null. */
+  readonly manageId = signal<string | null>(null);
 
   readonly form = new FormGroup({
     title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -72,6 +75,10 @@ export class CourseLiveClassesComponent implements OnInit {
 
   toggleForm(): void {
     this.showForm.update((v) => !v);
+  }
+
+  toggleManage(id: string): void {
+    this.manageId.update((current) => (current === id ? null : id));
   }
 
   schedule(): void {

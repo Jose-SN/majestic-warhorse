@@ -21,7 +21,11 @@ import {
   Track,
 } from 'livekit-client';
 import { LiveClassesFacade } from 'src/app/store/live-classes/live-classes.facade';
-import { IJoinGrant } from 'src/app/services/api-service/live-classes-api.service';
+import {
+  IJoinGrant,
+  ILiveClassPoll,
+  ModerationAction,
+} from 'src/app/services/api-service/live-classes-api.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 type ClassroomStatus = 'connecting' | 'connected' | 'error' | 'ended';
@@ -62,6 +66,10 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   readonly sharing = signal(false);
   readonly isHost = signal(false);
   readonly participantCount = signal(1);
+  /** Open polls the participant can answer. */
+  readonly polls = signal<ILiveClassPoll[]>([]);
+  /** Remote participants, for host moderation. */
+  readonly participants = signal<{ identity: string; name: string }[]>([]);
 
   private classId = '';
   private room: Room | null = null;
@@ -125,8 +133,8 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       .on(RoomEvent.LocalTrackUnpublished, (pub: LocalTrackPublication) => {
         if (pub.track) this.detachTrack(pub.track);
       })
-      .on(RoomEvent.ParticipantConnected, () => this.refreshCount())
-      .on(RoomEvent.ParticipantDisconnected, () => this.refreshCount())
+      .on(RoomEvent.ParticipantConnected, () => this.refreshParticipants())
+      .on(RoomEvent.ParticipantDisconnected, () => this.refreshParticipants())
       .on(RoomEvent.Disconnected, () => {
         if (this.status() !== 'ended') this.status.set('ended');
       });
@@ -136,7 +144,8 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       await room.localParticipant.setCameraEnabled(true);
       await room.localParticipant.setMicrophoneEnabled(true);
       this.status.set('connected');
-      this.refreshCount();
+      this.refreshParticipants();
+      this.loadPolls();
     } catch (err) {
       this.fail(err instanceof Error ? err.message : 'Could not connect to the classroom');
     }
@@ -206,10 +215,49 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     this.tiles.delete(key);
   }
 
-  private refreshCount(): void {
+  private refreshParticipants(): void {
     if (!this.room) return;
-    // Remote participants plus the local one.
-    this.participantCount.set(this.room.remoteParticipants.size + 1);
+    const remote = [...this.room.remoteParticipants.values()].map((p) => ({
+      identity: p.identity,
+      name: p.name || p.identity,
+    }));
+    this.participants.set(remote);
+    this.participantCount.set(remote.length + 1);
+  }
+
+  // -- polls --------------------------------------------------------------
+
+  private loadPolls(): void {
+    this.facade
+      .loadPolls(this.classId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (polls) => this.polls.set(polls.filter((p) => p.status === 'open')),
+        error: () => this.polls.set([]),
+      });
+  }
+
+  vote(poll: ILiveClassPoll, optionId: string): void {
+    this.facade
+      .votePoll(poll.id, [optionId])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => this.polls.update((list) => list.map((p) => (p.id === updated.id ? updated : p))),
+        error: () => void 0,
+      });
+  }
+
+  hasVoted(poll: ILiveClassPoll, optionId: string): boolean {
+    return (poll.myVotes ?? []).includes(optionId);
+  }
+
+  // -- host moderation ----------------------------------------------------
+
+  moderate(identity: string, action: ModerationAction): void {
+    this.facade
+      .moderate(this.classId, identity, action)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => void 0 });
   }
 
   private async teardown(recordLeave: boolean): Promise<void> {

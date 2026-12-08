@@ -27,8 +27,51 @@
     <div class="lc-message">You have left the classroom.</div>
   }
 
-  <!-- LiveKit video/audio elements are attached here imperatively. -->
-  <div #stage class="lc-stage" [class.lc-stage--hidden]="status() !== 'connected'"></div>
+  <div class="lc-main" [class.lc-main--hidden]="status() !== 'connected'">
+    <!-- LiveKit video/audio elements are attached here imperatively. -->
+    <div #stage class="lc-stage"></div>
+
+    @if (polls().length || isHost()) {
+      <aside class="lc-side">
+        @if (polls().length) {
+          <section class="lc-panel">
+            <h4 class="lc-panel-h">Polls</h4>
+            @for (p of polls(); track p.id) {
+              <div class="lc-poll">
+                <p class="lc-poll-q">{{ p.question }}</p>
+                @for (o of p.options; track o.id) {
+                  <button
+                    type="button"
+                    class="lc-poll-opt"
+                    [class.is-mine]="hasVoted(p, o.id)"
+                    (click)="vote(p, o.id)"
+                  >
+                    {{ o.text }} <span class="lc-poll-count">{{ o.votes || 0 }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </section>
+        }
+
+        @if (isHost() && participants().length) {
+          <section class="lc-panel">
+            <h4 class="lc-panel-h">Participants</h4>
+            @for (part of participants(); track part.identity) {
+              <div class="lc-part">
+                <span class="lc-part-name">{{ part.name }}</span>
+                <button type="button" class="lc-part-btn" (click)="moderate(part.identity, 'mute')">Mute</button>
+                <button type="button" class="lc-part-btn" (click)="moderate(part.identity, 'allow')">Allow</button>
+                <button type="button" class="lc-part-btn lc-part-btn--danger" (click)="moderate(part.identity, 'remove')">
+                  Remove
+                </button>
+              </div>
+            }
+          </section>
+        }
+      </aside>
+    }
+  </div>
 
   @if (status() === 'connected') {
     <footer class="lc-controls">

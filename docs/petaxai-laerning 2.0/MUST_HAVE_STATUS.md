@@ -62,7 +62,7 @@ could not be confirmed from inspection alone.
 | Configurable pass marks and retake limits | Done | `pass_mark_percent`, `max_attempts` (backend-enforced) |
 | Assessment and performance reports | Done | `GET /assessments/:id/report` + builder report row |
 
-## 5. Live classes and communication (P1) — Phase 5a shipped; LiveKit 5b scaffold in
+## 5. Live classes and communication (P1) — complete at the app layer
 
 Built behind a `LiveClassProvider` adapter. Two providers exist: `demo` (Jitsi,
 link-based, the default) and `livekit` (WebRTC, token-based). LiveKit mints a
@@ -79,14 +79,15 @@ and unchanged.
 | Screen share / mic-cam / chat / raise-hand | Done (provider) | Jitsi delivers all today; the LiveKit classroom has mic/camera/screen-share controls |
 | Track attendance and session duration | Done | `live_class_attendance` interval rows; summary endpoint; leave closes the interval |
 | Class announcements | Done | reuses `announcement` + scheduling notification |
-| Post-class resources and materials | Partial | reuses `file` attachments on the course; per-class linkage TBD |
-| Instructor speaker/share control | Missing | LiveKit host holds `roomAdmin`, but no mute/remove UI yet (5b) |
-| Live polls and questions | Missing | 5b |
-| Class recordings (consent/retention) | Missing | `recording_url` field exists; 5b (needs LiveKit egress + consent/retention) |
+| Post-class resources and materials | Done | `live_class_resources` per class; host CRUD in the manage panel, participants read |
+| Instructor speaker/share control | Done | `moderate` endpoint + provider seam; LiveKit toggles publish / removes via RoomService; classroom host controls |
+| Live polls and questions | Done | `live_class_polls` + votes; host create/open/close with live results; participants vote in the classroom |
+| Class recordings (consent/retention) | Done | `live_class_recordings`: consent required to start, retention window, attach URL, delete; students see only 'available' |
 
-Acceptance: students join only sessions they're authorised to attend (enforced).
-Remaining for 5b with LiveKit: host moderation UI, webhook-driven attendance
-(idempotent), recording consent/retention, and a target-load / browser test pass.
+Acceptance: students join only sessions they're authorised to attend (enforced);
+host moderation and recording consent/retention are enforced server-side. Remaining
+for a live LiveKit deployment: automated egress capture (the control plane is done),
+webhook-driven attendance, and a target-load / browser test pass.
 
 ## 6. Instructor and administrator management (P0)
 

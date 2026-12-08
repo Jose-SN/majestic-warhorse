@@ -1,0 +1,101 @@
+<div class="lcm">
+  @if (loading()) {
+    <p class="lcm-muted">Loading class tools…</p>
+  }
+
+  <!-- Resources -->
+  <section class="lcm-section">
+    <h5 class="lcm-h">Post-class resources</h5>
+    @if (resources().length) {
+      <ul class="lcm-list">
+        @for (r of resources(); track r.id) {
+          <li class="lcm-row">
+            <a [href]="r.url" target="_blank" rel="noopener noreferrer">{{ r.title }}</a>
+            <span class="lcm-tag">{{ r.kind }}</span>
+            <button type="button" class="lcm-x" aria-label="Remove resource" (click)="deleteResource(r)">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="lcm-muted">No materials yet.</p>
+    }
+    <div class="lcm-form">
+      <input class="lcm-input" [(ngModel)]="resourceTitle" placeholder="Title" />
+      <input class="lcm-input" [(ngModel)]="resourceUrl" placeholder="https://…" />
+      <button type="button" class="lcm-btn" (click)="addResource()">Add</button>
+    </div>
+  </section>
+
+  <!-- Polls -->
+  <section class="lcm-section">
+    <h5 class="lcm-h">Polls</h5>
+    @for (p of polls(); track p.id) {
+      <div class="lcm-poll">
+        <div class="lcm-poll-head">
+          <span class="lcm-poll-q">{{ p.question }}</span>
+          <span class="lcm-badge" [class.is-open]="p.status === 'open'">{{ p.status }}</span>
+          <button type="button" class="lcm-link" (click)="togglePoll(p)">
+            {{ p.status === 'open' ? 'Close' : 'Reopen' }}
+          </button>
+        </div>
+        <ul class="lcm-poll-results">
+          @for (o of p.options; track o.id) {
+            <li>
+              <span class="lcm-poll-opt">{{ o.text }}</span>
+              <span class="lcm-bar"><span class="lcm-bar-fill" [style.width.%]="optionPercent(p, o.votes)"></span></span>
+              <span class="lcm-poll-count">{{ o.votes || 0 }}</span>
+            </li>
+          }
+        </ul>
+        <p class="lcm-muted">{{ p.totalVotes || 0 }} vote(s)</p>
+      </div>
+    }
+    <div class="lcm-form lcm-form--col">
+      <input class="lcm-input" [(ngModel)]="pollQuestion" placeholder="Poll question" />
+      <textarea class="lcm-input" rows="3" [(ngModel)]="pollOptionsText" placeholder="One option per line"></textarea>
+      <label class="lcm-check">
+        <input type="checkbox" [(ngModel)]="pollAllowMultiple" /> Allow multiple answers
+      </label>
+      <button type="button" class="lcm-btn" (click)="createPoll()">Create poll</button>
+    </div>
+  </section>
+
+  <!-- Recordings -->
+  <section class="lcm-section">
+    <h5 class="lcm-h">Recordings</h5>
+    @if (recordings().length) {
+      <ul class="lcm-list">
+        @for (rec of recordings(); track rec.id) {
+          <li class="lcm-row">
+            <span class="lcm-badge">{{ rec.status }}</span>
+            @if (rec.url) {
+              <a [href]="rec.url" target="_blank" rel="noopener noreferrer">Watch</a>
+            } @else {
+              <button type="button" class="lcm-link" (click)="attachRecording(rec)">Attach URL</button>
+            }
+            @if (rec.retentionUntil) {
+              <span class="lcm-muted">keep until {{ whenLabel(rec.retentionUntil) }}</span>
+            }
+            <button type="button" class="lcm-x" aria-label="Delete recording" (click)="deleteRecording(rec)">
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="lcm-muted">No recordings.</p>
+    }
+    <div class="lcm-form lcm-form--col">
+      <label class="lcm-check">
+        <input type="checkbox" [(ngModel)]="recordingConsent" /> Participants have consented to recording
+      </label>
+      <label class="lcm-check">
+        Keep for
+        <input class="lcm-input lcm-input--sm" type="number" min="1" [(ngModel)]="recordingRetentionDays" /> days
+      </label>
+      <button type="button" class="lcm-btn" (click)="startRecording()">Start recording</button>
+    </div>
+  </section>
+</div>
