@@ -4,9 +4,9 @@ export const DEFAULT_BRAND_LOGO = 'assets/images/petaxai-learning-logo.svg';
 export const DEFAULT_BRAND_ICON = 'assets/images/petaxai-learning-icon.svg';
 export const DEFAULT_BRAND_FAVICON = DEFAULT_BRAND_ICON;
 
-/** Canonical brand gradient used across the product (Cool Slate & Cobalt). */
+/** Canonical brand gradient used across the product (PetaxAI violet). */
 export const BRAND_GRADIENT =
-  'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)';
+  'linear-gradient(135deg, #6B4EFF 0%, #4C33CC 100%)';
 
 const baseSurfaces = {
   surface: '#141414',
@@ -23,15 +23,15 @@ const baseSurfaces = {
  */
 export const DEFAULT_THEME_COLORS: BrandingThemeColors = {
   ...baseSurfaces,
-  primary: '#93B4F8',
-  primaryContainer: '#2563EB',
+  primary: '#B9A8FF',
+  primaryContainer: '#6B4EFF',
   secondary: '#94a3b8',
-  secondaryContainer: '#1E40AF',
+  secondaryContainer: '#4C33CC',
   tertiary: '#8eb1d9',
   tertiaryContainer: '#2e4156',
-  gradientStart: '#2563EB',
-  gradientMid: '#1D4ED8',
-  gradientEnd: '#1E40AF',
+  gradientStart: '#6B4EFF',
+  gradientMid: '#5A3FE8',
+  gradientEnd: '#4C33CC',
 };
 
 export const DEFAULT_APP_BRANDING: AppBranding = {

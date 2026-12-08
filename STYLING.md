@@ -33,9 +33,9 @@ refactor is needed.
 | Button fills                       | `--ds-btn-primary-*` / `--ds-btn-secondary-*` in `_variables.scss` (per theme in `_themes.scss`) |
 | Font files                         | Google Fonts links in `src/index.html`                          |
 
-The current system is "Cool Slate & Cobalt": canvas `#F1F4F9`, card `#FFFFFF`,
-tile `#F6F8FB`, hairline `#E2E8F0`, ink `#0F172A`, muted `#475569`, accent
-`#2563EB`, live `#E11D48`. Depth comes from surface contrast plus a 1px border;
+The current system is "PetaxAI violet": canvas `#F7F7FB`, card `#FFFFFF`,
+tile `#F6F8FB`, hairline `#ECEBF5`, ink `#0F172A`, muted `#475569`, accent
+`#6B4EFF` (5.0:1 on white), live `#E11D48`. Depth comes from surface contrast plus a 1px border;
 the light theme's card shadow is `none`.
 
 ## Semantic utilities
@@ -57,6 +57,13 @@ Colours (prefix with `bg-`, `text-`, or `border-`):
 | `border-strong` | `--ds-border-strong` | Emphasised borders                           |
 | `content`       | `--ds-text`          | Primary text                                 |
 | `content-muted` | `--ds-text-muted`    | Secondary text                               |
+| `cat-blue`, `cat-violet`, `cat-amber`, `cat-orange`, `cat-green` | `--ds-cat-*` | Category colours: stat icons, topic bars, chart strokes |
+| `cat-*-soft`    | `--ds-cat-*-soft`    | Icon-square and chip fill for the matching category colour |
+| `badge`         | `--ds-badge`         | Count badges (sidebar, notification bell)    |
+
+Gradient surfaces: `bg-hero` (`--ds-hero-gradient`, dashboard hero card) and
+`bg-ai` (`--ds-ai-gradient`, AI assistant card). Both have light, dark and
+signature values in `_themes.scss`.
 
 Radius:
 
@@ -107,9 +114,10 @@ Example:
 
 ## Rules
 
-- Do not hard-code hex, gradients, glows, or px sizes in components (existing
-  project rule). Define a value once as a token, expose it in `tailwind.css`
-  via `@theme inline`, then use the utility.
+- Do not hard-code hex, gradients, glows, or px sizes in components. Gradients
+  and extra colours are allowed only through named `--ds-*` tokens: define the
+  value once per theme in `_themes.scss`, expose it in `tailwind.css` (`@theme
+  inline` for colours, `@utility` for gradients), then use the utility.
 - Add node_modules CSS through the `angular.json` `styles` array, not a `~` import
   inside SCSS. Tailwind's PostCSS pass does not resolve the webpack `~` prefix.
 - Adopt per file as you touch it. Existing component SCSS keeps working; there is

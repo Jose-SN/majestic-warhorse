@@ -107,7 +107,7 @@ Components must not start fetches; a lifecycle or filter-change **effect** loads
 - Unsubscribe with `takeUntilDestroyed()`, not manual `ngOnDestroy` bookkeeping.
 - **Trust boundaries:** validate `sessionStorage`/`localStorage` values and route/deep-link params before trusting them. Avoid `as any`.
 
-**Styling.** Use the `--ds-*` semantic tokens from `src/styles/` — no hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components (see the design-system work in `src/styles/_design-system.scss` and `_themes.scss`). Sentence case for labels; one accent per screen.
+**Styling.** Use the `--ds-*` semantic tokens from `src/styles/` — no hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components (see the design-system work in `src/styles/_design-system.scss` and `_themes.scss`). Gradients and extra colours only through named `--ds-*` tokens (`bg-hero`, `bg-ai`, `cat-*`, `badge`; see `STYLING.md`). Sentence case for labels.
 
 **Accessibility (WCAG 2.1 AA).** Icon-only buttons need an `aria-label` (decorative icons `aria-hidden="true"`); every `<img>` needs `alt`; dialogs trap focus and restore it on close; keyboard focus rings must be visible in all three themes.
 

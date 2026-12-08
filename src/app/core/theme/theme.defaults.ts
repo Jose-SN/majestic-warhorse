@@ -15,17 +15,17 @@ export const DARK_THEME_SURFACES: ThemeSurfacePalette = {
 };
 
 /**
- * Light — "Cool Slate & Cobalt". Edit here to retheme the app; the accent
- * (#2563EB) comes from `DEFAULT_THEME_COLORS.primaryContainer` so org branding
+ * Light — PetaxAI violet. Edit here to retheme the app; the accent
+ * (#6B4EFF) comes from `DEFAULT_THEME_COLORS.primaryContainer` so org branding
  * can still override it.
  */
 export const LIGHT_THEME_SURFACES: ThemeSurfacePalette = {
-  surfaceContainerLow: '#F1F4F9',
+  surfaceContainerLow: '#F7F7FB',
   surface: '#FFFFFF',
   surfaceContainer: '#F6F8FB',
   onSurface: '#0F172A',
   onSurfaceVariant: '#475569',
-  outline: '#E2E8F0',
+  outline: '#ECEBF5',
   ink: '#0F172A',
   onInk: '#FFFFFF',
   live: '#E11D48',

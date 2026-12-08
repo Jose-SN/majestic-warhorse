@@ -14,6 +14,45 @@ html[data-theme='light'] {
   color-scheme: light;
 }
 
+/*
+ * ── Dashboard accents: category colours, count badge, hero / AI gradients ──
+ * Gradients and extra colours live only here, as named tokens (STYLING.md).
+ * `-soft` = icon-square / chip background for the matching base colour.
+ */
+:root,
+html[data-theme='default'],
+html[data-theme='dark'] {
+  --ds-hero-gradient: linear-gradient(100deg, #231b45 0%, #1d173a 55%, #18142c 100%);
+  --ds-ai-gradient: linear-gradient(135deg, #231b45 0%, #18142c 100%);
+  --ds-cat-blue: #60a5fa;
+  --ds-cat-violet: #a78bfa;
+  --ds-cat-amber: #fbbf24;
+  --ds-cat-orange: #fb923c;
+  --ds-cat-green: #34d399;
+  --ds-badge: #f87171;
+  --ds-cat-blue-soft: color-mix(in srgb, var(--ds-cat-blue) 18%, var(--ds-surface));
+  --ds-cat-violet-soft: color-mix(in srgb, var(--ds-cat-violet) 18%, var(--ds-surface));
+  --ds-cat-amber-soft: color-mix(in srgb, var(--ds-cat-amber) 18%, var(--ds-surface));
+  --ds-cat-orange-soft: color-mix(in srgb, var(--ds-cat-orange) 18%, var(--ds-surface));
+  --ds-cat-green-soft: color-mix(in srgb, var(--ds-cat-green) 18%, var(--ds-surface));
+}
+
+html[data-theme='light'] {
+  --ds-hero-gradient: linear-gradient(100deg, #ece6ff 0%, #f3efff 55%, #fbfaff 100%);
+  --ds-ai-gradient: linear-gradient(135deg, #e9e3ff 0%, #f6f3ff 100%);
+  --ds-cat-blue: #3b82f6;
+  --ds-cat-blue-soft: #e8f0ff;
+  --ds-cat-violet: #7c5cff;
+  --ds-cat-violet-soft: #efeaff;
+  --ds-cat-amber: #f5a524;
+  --ds-cat-amber-soft: #fff4db;
+  --ds-cat-orange: #f97316;
+  --ds-cat-orange-soft: #ffede3;
+  --ds-cat-green: #10b981;
+  --ds-cat-green-soft: #dcfce7;
+  --ds-badge: #ef4444;
+}
+
 /* ── Signature (cyber) theme: dark surfaces, gradient CTAs ── */
 html[data-theme='default'] {
   --ds-ink: var(--ds-text);
