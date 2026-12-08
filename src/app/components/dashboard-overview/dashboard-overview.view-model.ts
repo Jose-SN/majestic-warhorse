@@ -49,14 +49,6 @@ export interface DashboardPlanItem {
   actionLabel: string;
 }
 
-export interface DashboardInsightSummary {
-  courseId: string;
-  courseTitle: string;
-  struggling: { label: string; detail: string } | null;
-  recommended: { label: string; reason: string } | null;
-  revisionCount: number;
-}
-
 export interface DashboardUpcomingItem {
   id: string;
   kind: 'live-class' | 'assessment';
@@ -64,6 +56,8 @@ export interface DashboardUpcomingItem {
   detail: string;
   /** ISO start time; drives the "starts in" countdown. */
   startsAt: string | null;
+  /** ISO end time when known (live classes). */
+  endsAt: string | null;
   isLive: boolean;
   route: string;
   actionLabel: string;
@@ -110,8 +104,11 @@ export interface DashboardView {
   allCourses: DashboardCourseCard[];
   recommendations: DashboardRecommendation[];
   plan: DashboardPlanItem[];
-  insight: DashboardInsightSummary | null;
   upcoming: DashboardUpcomingItem[];
+  /** Learner-only widgets (empty for managers). */
+  statTiles: DashboardStatTile[];
+  weeklyProgress: DashboardProgressPoint[];
+  topics: DashboardTopic[];
   dailyGoals: DashboardDailyGoal[];
   achievements: DashboardAchievements | null;
   activity: ActivityFeedItem[];
@@ -428,27 +425,6 @@ export function buildPlan(
     }));
 }
 
-export function buildInsightSummary(
-  insights: IAiLearnerInsights | null,
-  course: DashboardCourseCard | null
-): DashboardInsightSummary | null {
-  if (!insights || !course) return null;
-  const gaps = insights.measured.knowledgeGaps ?? [];
-  const struggling =
-    gaps.find((gap) => gap.type === 'assessment_below_pass') ??
-    gaps.find((gap) => gap.type === 'missed_question') ??
-    null;
-  const recommended = insights.measured.recommendations?.[0] ?? null;
-
-  return {
-    courseId: course.id,
-    courseTitle: course.title,
-    struggling: struggling ? { label: struggling.label, detail: struggling.detail } : null,
-    recommended: recommended ? { label: recommended.label, reason: recommended.reason } : null,
-    revisionCount: gaps.filter((gap) => gap.type === 'missed_question').length,
-  };
-}
-
 export function isUpcomingLiveClass(liveClass: ILiveClass, now: number): boolean {
   if (liveClass.status === 'live') return true;
   if (liveClass.status !== 'scheduled') return false;
@@ -471,6 +447,7 @@ export function buildUpcoming(
       title: liveClass.title,
       detail: liveClass.description?.trim() || 'Live class',
       startsAt: liveClass.scheduledStart,
+      endsAt: liveClass.scheduledEnd || null,
       isLive: liveClass.status === 'live',
       route: DASHBOARD_NAV_ROUTES.liveClassFor(liveClass.id),
       actionLabel: 'Join classroom',
@@ -488,6 +465,7 @@ export function buildUpcoming(
           ? `Pass mark ${assessment.passMarkPercent}%`
           : `Best ${assessment.bestPercent}% · pass mark ${assessment.passMarkPercent}%`,
       startsAt: null,
+      endsAt: null,
       isLive: false,
       route: DASHBOARD_NAV_ROUTES.assessments,
       actionLabel: assessment.attempts ? 'Retake assessment' : 'Take assessment',

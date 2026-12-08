@@ -99,8 +99,8 @@ Layout:
 The older roles (`pl-inset`, `gap-cluster`, `px-cell-x`, `p-section`, `p-panel`)
 still exist.
 
-Buttons: `.ds-btn-primary` is an ink pill with white text and accent icons in
-the light theme (accent fill in dark, gradient in the signature theme);
+Buttons: `.ds-btn-primary` is an accent pill with white text in the light and
+dark themes (gradient in the signature theme);
 `.ds-btn-secondary` uses the tile fill with ink text.
 
 Example:

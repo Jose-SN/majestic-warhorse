@@ -11,7 +11,6 @@ import {
   DashboardCourseCard,
   buildCourseActivity,
   buildDailyGoals,
-  buildInsightSummary,
   buildLearnerStatTiles,
   buildTopicsToPractice,
   buildWeeklyProgress,
@@ -185,24 +184,6 @@ describe('dashboard overview view model', () => {
     });
   });
 
-  it('builds an insight summary preferring failed assessments as the struggling topic', () => {
-    const summary = buildInsightSummary(
-      insights({
-        knowledgeGaps: [
-          { type: 'missed_question', label: 'Q3', detail: 'Missed', refId: 'q3' },
-          { type: 'assessment_below_pass', label: 'Quiz 1', detail: '50% (pass 70%)', refId: 'a1' },
-          { type: 'missed_question', label: 'Q4', detail: 'Missed', refId: 'q4' },
-        ],
-      }),
-      card({ id: 'course-1', title: 'Python' })
-    );
-
-    expect(summary?.struggling?.label).toBe('Quiz 1');
-    expect(summary?.revisionCount).toBe(2);
-    expect(summary?.recommended).toBeNull();
-    expect(buildInsightSummary(null, card({}))).toBeNull();
-  });
-
   it('lists upcoming live classes by start time, dropping ended ones, then pending assessments', () => {
     const now = Date.parse('2026-12-08T10:00:00Z');
     const liveClass = (id: string, start: string, status: ILiveClass['status']): ILiveClass => ({
@@ -232,6 +213,18 @@ describe('dashboard overview view model', () => {
 
     expect(items.map((i) => i.id)).toEqual(['live-soon', 'live-later', 'assessment-a1']);
     expect(items[2].actionLabel).toBe('Retake assessment');
+    expect(items[0].endsAt).toBeNull();
+    expect(items[2].endsAt).toBeNull();
+  });
+
+  it('carries a live class end time for the activity time label', () => {
+    const now = Date.parse('2026-12-08T10:00:00Z');
+    const [item] = buildUpcoming(
+      [{ id: 'x', courseId: 'c', title: 'x', scheduledStart: '2026-12-08T11:00:00Z', scheduledEnd: '2026-12-08T12:00:00Z', status: 'scheduled', provider: 'jitsi' }],
+      null,
+      now
+    );
+    expect(item.endsAt).toBe('2026-12-08T12:00:00Z');
   });
 
   it('filters courses by status and search term', () => {

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { ICourseList } from 'src/app/pages/courses/modal/course-list';
@@ -99,12 +99,12 @@ describe('DashboardOverviewComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows the learner greeting, goal and continue-learning card', async () => {
+  it('shows the learner hero and the featured continue-learning course', async () => {
     const el = await setup('student');
 
-    expect(el.querySelector('h1')?.textContent).toContain('Ada');
-    expect(el.textContent).toContain("Today's goal");
-    expect(el.textContent).toContain('1 / 2 lessons');
+    expect(el.querySelector('h1')?.textContent?.trim()).toMatch(/^Good (morning|afternoon|evening), Ada! 👋$/);
+    expect(el.textContent).toContain("Let's keep your learning journey on track.");
+    expect(el.textContent).toContain('Lesson 2 of 2 • 50% complete');
     expect(el.textContent).toContain('Continue learning');
     expect(el.textContent).toContain('Next: Deep dive');
     expect(el.querySelector('a[href="/course-details/c1"]')).not.toBeNull();
@@ -169,5 +169,62 @@ describe('DashboardOverviewComponent', () => {
 
     expect(el.textContent).toContain('Advanced Machine Learning');
     expect(el.textContent).toContain('Deep learning Q&A');
+  });
+
+  it('sends the hero button to course browsing when nothing is in progress', async () => {
+    const el = await setup('student');
+    courses$.next([]);
+    fixture.detectChanges();
+
+    const cta = el.querySelector<HTMLAnchorElement>('[data-testid="hero-cta"]');
+    expect(cta?.textContent?.trim()).toBe('Browse courses');
+    expect(cta?.getAttribute('href')).toBe('/courses');
+  });
+
+  it('marks learning hours and day streak as not tracked yet', async () => {
+    const el = await setup('student');
+    const tiles = Array.from(el.querySelectorAll('[data-testid="stat-tile"]'));
+
+    expect(tiles.length).toBe(4);
+    expect(tiles.filter((tile) => tile.textContent?.includes('Not tracked yet')).length).toBe(2);
+  });
+
+  it('shows empty states and no NaN for a learner with nothing yet', async () => {
+    const el = await setup('student');
+    courses$.next([]);
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('Take an assessment to see which topics need practice.');
+    expect(el.textContent).toContain('No upcoming live classes or assessments.');
+    expect(el.textContent).not.toMatch(/NaN/);
+  });
+
+  it('asks the AI study assistant through AI mode', async () => {
+    await setup('student');
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const component = fixture.componentInstance;
+
+    component.askAssistant('   ');
+    expect(navigate).not.toHaveBeenCalled();
+
+    component.askAssistant(' Explain x ');
+    expect(navigate).toHaveBeenCalledWith(['/ai-mode'], { queryParams: { q: 'Explain x' } });
+  });
+
+  it('describes the weekly progress chart for screen readers', async () => {
+    const el = await setup('student');
+    const chart = el.querySelector('[data-testid="weekly-chart"]');
+
+    expect(chart?.getAttribute('role')).toBe('img');
+    expect(chart?.getAttribute('aria-label')).toContain('this week');
+  });
+
+  it('drops the old goal panel and metrics row for learners', async () => {
+    const el = await setup('student');
+
+    expect(el.textContent).not.toContain("Today's goal");
+    expect(el.textContent).not.toContain('Learning overview');
+    expect(el.textContent).not.toContain('AI learning insights');
   });
 });

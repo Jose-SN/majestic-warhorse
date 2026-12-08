@@ -51,6 +51,10 @@ html[data-theme='light'] {
   --ds-cat-green: #10b981;
   --ds-cat-green-soft: #dcfce7;
   --ds-badge: #ef4444;
+  /* Accent-filled primary buttons (PetaxAI mockup), white label. */
+  --ds-btn-primary-bg: var(--ds-primary);
+  --ds-btn-primary-fg: #ffffff;
+  --ds-btn-primary-icon: currentColor;
 }
 
 /* ── Signature (cyber) theme: dark surfaces, gradient CTAs ── */

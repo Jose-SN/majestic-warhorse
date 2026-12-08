@@ -127,13 +127,35 @@ export function createDashboardDemoView(now: number): DashboardView {
         actionLabel: 'Start',
       },
     ],
-    insight: {
-      courseId: 'demo-ml',
-      courseTitle: 'Advanced Machine Learning',
-      struggling: { label: 'Gradient descent optimisation', detail: '62% on your last attempt' },
-      recommended: { label: 'Neural network fundamentals', reason: 'Builds on what you just finished' },
-      revisionCount: 12,
-    },
+    statTiles: [
+      {
+        id: 'enrolled',
+        label: 'Enrolled courses',
+        value: '4',
+        delta: { text: '+1 this month', positive: true },
+        icon: 'menu_book',
+        color: 'blue',
+      },
+      { id: 'hours', label: 'Learning hours', value: null, delta: null, icon: 'schedule', color: 'violet' },
+      {
+        id: 'score',
+        label: 'Avg. score',
+        value: '81%',
+        delta: { text: '+4%', positive: true },
+        icon: 'emoji_events',
+        color: 'amber',
+      },
+      { id: 'streak', label: 'Day streak', value: null, delta: null, icon: 'local_fire_department', color: 'orange' },
+    ],
+    weeklyProgress: ['Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue'].map((dayLabel, index) => ({
+      dayLabel,
+      percent: [52, 55, 57, 57, 60, 63, 65][index],
+    })),
+    topics: [
+      { id: 'demo-topic-1', label: 'Gradient descent', percent: 62, color: 'violet' },
+      { id: 'demo-topic-2', label: 'Regularisation', percent: 68, color: 'blue' },
+      { id: 'demo-topic-3', label: 'Model evaluation', percent: 74, color: 'green' },
+    ],
     upcoming: [
       {
         id: 'demo-live',
@@ -141,6 +163,7 @@ export function createDashboardDemoView(now: number): DashboardView {
         title: 'Deep learning Q&A',
         detail: 'Live session with your instructor',
         startsAt: inMinutes(135),
+        endsAt: inMinutes(195),
         isLive: false,
         route: DASHBOARD_NAV_ROUTES.liveClasses,
         actionLabel: 'Join classroom',
@@ -151,6 +174,7 @@ export function createDashboardDemoView(now: number): DashboardView {
         title: 'Mid-term: Data structures',
         detail: 'Pass mark 70%',
         startsAt: null,
+        endsAt: null,
         isLive: false,
         route: DASHBOARD_NAV_ROUTES.assessments,
         actionLabel: 'Take assessment',
