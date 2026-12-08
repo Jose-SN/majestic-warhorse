@@ -8,10 +8,11 @@ import {
   HostListener,
   OnDestroy,
   OnInit,
+  inject,
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { UserModel } from '../login-page/model/user-model';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
@@ -73,6 +74,9 @@ type SpeechRecognitionResultEventLike = {
   }>;
 };
 
+/** Longest question accepted from the `?q=` deep link. */
+const MAX_PREFILL_LENGTH = 2000;
+
 @Component({
   selector: 'app-ai-mode',
   imports: [CommonModule, FormsModule, NgTemplateOutlet],
@@ -129,6 +133,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
   private levelRaf = 0;
   private streamAbort: AbortController | null = null;
   private readonly destroy$ = new Subject<void>();
+  private readonly route = inject(ActivatedRoute);
 
   constructor(
     private session: SessionFacade,
@@ -141,6 +146,8 @@ export class AiModeComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loginedUserInfo = this.commonService.loginedUserInfo ?? {};
     this.speechSupported = this.createRecognition() != null;
+    // Deep link from the dashboard assistant card: pre-fill, never auto-send.
+    this.query = (this.route.snapshot.queryParamMap.get('q') ?? '').trim().slice(0, MAX_PREFILL_LENGTH);
     this.loadConversations();
   }
 
