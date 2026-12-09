@@ -350,7 +350,8 @@ $typo-mobile-breakpoint: 768px;
   text-decoration: none;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration: none;
+    color: var(--ds-primary, var(--primary));
   }
 }
 

@@ -44,11 +44,42 @@
     @include mixins.flex(flex, column, null, null);
     flex: 1;
     min-height: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ds-primary) 45%, transparent) rgba(255, 255, 255, 0.06);
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--ds-primary) 45%, transparent);
+    }
+
+    &::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.06);
+    }
 
     router-outlet + * {
+      flex: none;
+      min-height: min-content;
+      height: auto;
+    }
+
+    /* Full-height routes manage their own inner scroll */
+    router-outlet + app-directory-page,
+    router-outlet + app-approval-page,
+    router-outlet + app-view-assigned-students,
+    router-outlet + app-view-assigned-teachers {
+      display: flex;
+      flex-direction: column;
       flex: 1;
       min-height: 0;
+      height: 100%;
+      overflow: hidden;
     }
   }
 }

@@ -32,7 +32,7 @@ a:not(.material-symbols-outlined):not([class*='fa-']) {
   font-weight: var(--font-weight-medium);
 }
 a:hover:not(.material-symbols-outlined):not([class*='fa-']) {
-  text-decoration: underline;
+  text-decoration: none;
 }
 a:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {

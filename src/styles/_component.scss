@@ -23,9 +23,16 @@ app-dashboard {
   max-height: 100vh;
   overflow: hidden;
 }
-app-dashboard-sidepanel,
-app-dashboard-overview {
+app-dashboard-sidepanel {
   @include mixins.flex(flex, null, null, null);
+}
+app-dashboard-overview {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  min-height: min-content;
+  flex-grow: 0;
 }
 app-search-profile {
   flex-shrink: 0;
@@ -35,7 +42,6 @@ app-dashboard-sidepanel {
   width: 100%;
   flex-shrink: 0;
 }
-app-dashboard-overview,
 app-ai-mode,
 app-courses,
 app-course-overview,
