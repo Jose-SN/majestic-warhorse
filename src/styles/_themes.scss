@@ -671,3 +671,41 @@ html[data-theme='light'] {
     background: var(--ai-panel, var(--ds-surface, #ffffff)) !important;
   }
 }
+
+/* ── Sand: warm skin on the light theme. Surface tokens come from ThemeService. ── */
+html[data-theme='light'][data-skin='sand'] {
+  --ds-highlight: #ffcb1f;
+  --ds-link: #22252b;
+  --ds-primary-soft: #ebe7df;
+  --ds-badge: var(--ds-highlight);
+  --ds-card-padding: 24px;
+
+  /* Cards separate by surface contrast alone; inputs keep their edge. */
+  .ds-card,
+  .cat-mgr,
+  .customize-app__card,
+  .course-glass-card,
+  .library-stats__card,
+  .pricing-card,
+  .approval-grid-page__stat,
+  .approval-grid-page__list,
+  .bg-surface.border {
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Active navigation and tabs: charcoal pill, yellow label. */
+  .side-nav a[aria-current='page'],
+  .courses-filter-tabs li.active,
+  .settings-page__tabs li.is-active {
+    background: var(--ds-ink) !important;
+    color: var(--ds-highlight) !important;
+    border-radius: var(--ds-radius-full);
+  }
+
+  /* White text is unreadable on yellow. */
+  .bg-badge,
+  .notification-holder__badge {
+    color: var(--ds-ink) !important;
+  }
+}

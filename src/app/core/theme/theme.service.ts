@@ -5,12 +5,26 @@ import {
   DEFAULT_APP_THEME,
   DARK_THEME_SURFACES,
   LIGHT_THEME_SURFACES,
+  SAND_ACCENT,
+  SAND_THEME_SURFACES,
   THEME_OPTIONS,
   THEME_STORAGE_KEY,
 } from './theme.defaults';
 import { AppThemeMode, ThemeOption, ThemeSurfacePalette } from './theme.model';
 
-/** Inline vars only the dark/light palettes write; branding does not repaint them. */
+type PaletteMode = Exclude<AppThemeMode, 'default'>;
+
+const PALETTES: Record<PaletteMode, ThemeSurfacePalette> = {
+  dark: DARK_THEME_SURFACES,
+  light: LIGHT_THEME_SURFACES,
+  sand: SAND_THEME_SURFACES,
+};
+
+function isThemeMode(value: unknown): value is AppThemeMode {
+  return value === 'default' || value === 'dark' || value === 'light' || value === 'sand';
+}
+
+/** Inline vars only the dark/light/sand palettes write; branding does not repaint them. */
 const PALETTE_ONLY_VARS = ['--ds-ink', '--ds-on-ink', '--ds-live', '--shadow-card'] as const;
 
 @Injectable({ providedIn: 'root' })
@@ -35,10 +49,10 @@ export class ThemeService {
     if (!this.brandingSubActive) {
       this.brandingSubActive = true;
       this.brandingService.branding$.subscribe(() => {
-        // Org branding updates must not wipe light/dark surface overlays.
+        // Org branding updates must not wipe palette surface overlays.
         // Defer so this always runs after BrandingService.applyToDom in the same turn.
         queueMicrotask(() => {
-          if (this.mode === 'dark' || this.mode === 'light') {
+          if (this.mode !== 'default') {
             this.applySurfaceOverlay(this.mode);
           }
         });
@@ -47,7 +61,7 @@ export class ThemeService {
   }
 
   setTheme(mode: AppThemeMode): void {
-    if (mode !== 'default' && mode !== 'dark' && mode !== 'light') {
+    if (!isThemeMode(mode)) {
       mode = DEFAULT_APP_THEME;
     }
     try {
@@ -65,8 +79,15 @@ export class ThemeService {
       return;
     }
 
-    document.documentElement.setAttribute('data-theme', mode);
-    document.documentElement.style.colorScheme = mode === 'light' ? 'light' : 'dark';
+    // Sand is a skin on the light theme, so every light-mode style applies to it.
+    const isLight = mode === 'light' || mode === 'sand';
+    document.documentElement.setAttribute('data-theme', isLight ? 'light' : mode);
+    if (mode === 'sand') {
+      document.documentElement.setAttribute('data-skin', 'sand');
+    } else {
+      document.documentElement.removeAttribute('data-skin');
+    }
+    document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
 
     if (mode === 'default') {
       for (const name of PALETTE_ONLY_VARS) {
@@ -79,8 +100,8 @@ export class ThemeService {
     this.applySurfaceOverlay(mode);
   }
 
-  private applySurfaceOverlay(mode: 'dark' | 'light'): void {
-    const surfaces = mode === 'light' ? LIGHT_THEME_SURFACES : DARK_THEME_SURFACES;
+  private applySurfaceOverlay(mode: PaletteMode): void {
+    const surfaces = PALETTES[mode];
     this.writeSurfaces(surfaces);
     this.flattenBrandEffects(mode);
 
@@ -91,12 +112,12 @@ export class ThemeService {
   }
 
   /** Calm modes: solid accents, no gradient tokens / glow shadows. */
-  private flattenBrandEffects(mode: 'dark' | 'light'): void {
+  private flattenBrandEffects(mode: PaletteMode): void {
     const root = document.documentElement;
     const set = (name: string, value: string) => root.style.setProperty(name, value);
     const brand = this.brandingService.branding.colors;
     const accent =
-      brand.primaryContainer ||
+      (mode === 'sand' ? SAND_ACCENT : brand.primaryContainer) ||
       getComputedStyle(root).getPropertyValue('--ds-primary').trim() ||
       '#ff6b2c';
 
@@ -114,15 +135,15 @@ export class ThemeService {
     set('--motion-fast', '0ms');
     set('--motion-normal', '0ms');
 
-    if (mode === 'light') {
+    if (mode !== 'dark') {
       // Light peach --mc-primary from cyber branding is unreadable on white —
       // force accent + dark ink for text roles.
       set('--mc-primary', accent);
       set('--mc-primary-container', accent);
-      set('--mc-secondary', brand.secondaryContainer || accent);
-      set('--mc-on-surface', LIGHT_THEME_SURFACES.onSurface);
-      set('--mc-on-surface-variant', LIGHT_THEME_SURFACES.onSurfaceVariant);
-      set('--dashboard-glass', LIGHT_THEME_SURFACES.surface);
+      set('--mc-secondary', mode === 'sand' ? accent : brand.secondaryContainer || accent);
+      set('--mc-on-surface', PALETTES[mode].onSurface);
+      set('--mc-on-surface-variant', PALETTES[mode].onSurfaceVariant);
+      set('--dashboard-glass', PALETTES[mode].surface);
     }
   }
 
@@ -184,7 +205,7 @@ export class ThemeService {
   private readStored(): AppThemeMode {
     try {
       const raw = localStorage.getItem(THEME_STORAGE_KEY);
-      if (raw === 'default' || raw === 'dark' || raw === 'light') {
+      if (isThemeMode(raw)) {
         return raw;
       }
     } catch {

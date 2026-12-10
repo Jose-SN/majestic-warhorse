@@ -115,6 +115,17 @@
       margin-bottom: 0;
     }
 
+    // The settings page scrolls, so the grid must keep its content height. As a
+    // flex: 1 scroller it shrinks to nothing under the sections that follow it.
+    .customize-app__grid {
+      flex: none;
+      overflow: visible;
+    }
+
+    .customize-app__preview {
+      overflow: visible;
+    }
+
     .customize-app__actions {
       grid-column: 1 / -1;
       justify-content: flex-end;

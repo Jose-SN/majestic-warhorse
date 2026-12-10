@@ -32,6 +32,23 @@ export const LIGHT_THEME_SURFACES: ThemeSurfacePalette = {
   shadowCard: 'none',
 };
 
+/** Sand uses this in place of the organisation accent. */
+export const SAND_ACCENT = '#22252B';
+
+/** Sand: warm light surfaces. Rendered as a skin on top of the light theme. */
+export const SAND_THEME_SURFACES: ThemeSurfacePalette = {
+  surfaceContainerLow: '#F2EFEA',
+  surface: '#FFFFFF',
+  surfaceContainer: '#F4F2EE',
+  onSurface: '#22252B',
+  onSurfaceVariant: '#5F636B',
+  outline: '#E9E5DE',
+  ink: '#22252B',
+  onInk: '#FFFFFF',
+  live: '#E11D48',
+  shadowCard: 'none',
+};
+
 export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'dark',
@@ -44,6 +61,12 @@ export const THEME_OPTIONS: ThemeOption[] = [
     label: 'Light',
     description: 'Bright surfaces',
     icon: 'light_mode',
+  },
+  {
+    id: 'sand',
+    label: 'Sand',
+    description: 'Warm light',
+    icon: 'wb_twilight',
   },
   {
     id: 'default',

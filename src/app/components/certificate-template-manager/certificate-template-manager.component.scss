@@ -12,6 +12,12 @@
     font-size: 0.875rem;
     color: var(--ds-text-muted);
   }
+
+  // .cat-mgr__input is flex: 1 for row layouts; in these column labels that
+  // overrides its height and squashes the field.
+  .cat-mgr__input {
+    flex: none;
+  }
 }
 
 .cert-tpl__full {

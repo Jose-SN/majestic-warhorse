@@ -1,5 +1,5 @@
 /** App-wide appearance modes (independent of org brand accents). */
-export type AppThemeMode = 'default' | 'dark' | 'light';
+export type AppThemeMode = 'default' | 'dark' | 'light' | 'sand';
 
 export interface ThemeOption {
   id: AppThemeMode;

@@ -24,7 +24,12 @@
       (function () {
         try {
           var mode = localStorage.getItem('mw-app-theme');
-          if (mode !== 'default' && mode !== 'dark' && mode !== 'light') {
+          if (mode !== 'default' && mode !== 'dark' && mode !== 'light' && mode !== 'sand') {
+            mode = 'light';
+          }
+          // Sand is a skin on the light theme.
+          if (mode === 'sand') {
+            document.documentElement.setAttribute('data-skin', 'sand');
             mode = 'light';
           }
           document.documentElement.setAttribute('data-theme', mode);
