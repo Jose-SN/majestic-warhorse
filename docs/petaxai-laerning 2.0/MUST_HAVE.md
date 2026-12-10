@@ -16,7 +16,6 @@ Work that is **not** done or only **partially** done. Everything else in section
 
 | Priority | Item | Why it matters | Suggested action |
 | -------- | ---- | -------------- | ---------------- |
-| **P0** | Private course media (no permanent public R2 URLs) | Acceptance: private media must not be world-readable | Private bucket + short-lived signed URLs; thread through upload, playback and downloads. See `majestic-warhorse-backend/docs/OPERATIONS.md` and storage features. |
 | **P0** | Backup restore drill | Documented procedure is untested | Run first quarterly restore per `OPERATIONS.md`; add R2 versioning or export policy. |
 | **P0** | Roles and permissions (admin UI) | Only assignment at invite/approval; no in-app role changes | Product decision: who may promote/demote; then API + Settings/People UI for role changes and optional custom roles. |
 | **P1** | Responsive + accessibility **verification** (whole app) | Dashboard is responsive and token-based; other surfaces un-audited | WCAG pass on high-traffic routes; fix issues; document in `STYLING.md`. Dashboard: `dashboard-overview.component.html`. |
@@ -30,6 +29,7 @@ Work that is **not** done or only **partially** done. Everything else in section
 
 **Recently completed (moved out of “next”):**
 
+- **Private course media** — course content (videos, documents, library files) now lives in a private R2 bucket served via short-lived, access-checked presigned URLs (`POST /file/signed-url`); `get-blob` downloads stream from the private bucket; imagery/avatars stay public. A one-time migration (`scripts/migrate-content-to-private-bucket.ts`) relocates existing content. Backend tested; see `majestic-warhorse-backend/docs/OPERATIONS.md` → Private course media.
 - **Cool Slate & Cobalt design system** — canvas, card, tile, ink, accent, live colours; typography (Plus Jakarta Sans / Inter / JetBrains Mono); radii, gutters, buttons via `--ds-*` tokens. Edit surfaces in `theme.defaults.ts`, accent in `branding.defaults.ts`, scales in `_variables.scss`. Documented in `STYLING.md`.
 - **Student / manager home dashboard** — bento layout, continue learning, plan, insights, recommendations, filters, goals, achievements, upcoming; responsive mobile / tablet / desktop. `src/app/components/dashboard-overview/`.
 - **Logic + IAM hardening** — auth gate, RBAC fixes, rate limits, GDPR binding, audit, retention job (see §8 status).
@@ -240,8 +240,8 @@ Known limits: keyword ranking (not vector RAG); gaps per assessment/question/les
 - [x] Secure authentication and password recovery.
 - [x] Role-based access control.
 - [x] Organisation-, course- and user-level data permissions where applicable.
-- [ ] Secure video delivery and access control. **→ What to do next** *(Range + access checks done; public R2 URLs remain)*
-- [ ] Private file storage and controlled downloads. **→ What to do next** *(same as above)*
+- [x] Secure video delivery and access control. *(private bucket + short-lived presigned URLs; see `OPERATIONS.md` → Private course media)*
+- [x] Private file storage and controlled downloads. *(same; `get-blob` streams from the private bucket)*
 - [ ] Database backups and recovery procedures. **→ What to do next** *(documented; restore drill pending)*
 - [x] API validation and rate limiting.
 - [x] Audit logs for important administrative actions.
@@ -259,7 +259,7 @@ Known limits: keyword ranking (not vector RAG); gaps per assessment/question/les
 
 Done: authentication (IAM JWT, global Logic gate), RBAC and GDPR subject binding, validation and rate limits, audit + recording retention job, structured logging + Angular global handler, secrets server-side, Vitest permission suite + dashboard Karma specs (see backend note on full Karma suite).
 
-Partial — tracked in **What to do next**: private/signed media, backup drill, app-wide a11y/perf/load, live reconnect testing.
+Done this pass: private/signed media (private bucket + presigned URLs). Partial — tracked in **What to do next**: backup drill, app-wide a11y/perf/load, live reconnect testing.
 
 **Design system (frontend, 2026-12-08):** Cool Slate & Cobalt tokens; theme surfaces in `src/app/core/theme/theme.defaults.ts`; Tailwind mapping in `src/tailwind.css`; `STYLING.md`. Dashboard is the reference implementation for token-only styling.
 
@@ -361,7 +361,7 @@ Phases reflect **original** rollout order. Core LMS, classroom and most AI items
 | P2 | High-value product differentiation | AI tutor, summaries, quiz generation, learning profile |
 | P3 | Advanced intelligence and optimisation | Adaptive paths, teach-back, retention prediction |
 
-**Current focus:** P0 gaps in §8 (private media, backup drill, roles UI) and P1 verification (a11y, performance, live load).
+**Current focus:** P0 gaps in §8 (backup drill, roles UI) and P1 verification (a11y, performance, live load).
 
 ---
 
@@ -390,7 +390,7 @@ Use the following prompt with Codex after placing this document in the repositor
 7. Student and instructor can see appropriate progress information.
 8. Access permissions prevent unauthorised users from viewing private content or changing results.
 
-Ongoing: private **media URLs** (step 8 for files served from R2) remain the main production hardening item.
+Step 8 for files served from R2 is now enforced: content lives in a private bucket served via short-lived presigned URLs (see §8 and `OPERATIONS.md`).
 
 ---
 

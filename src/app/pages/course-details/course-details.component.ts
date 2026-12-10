@@ -17,6 +17,7 @@ import { VideoPlayerComponent } from 'src/app/components/video-player/video-play
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { FileDownloadService } from 'src/app/shared/services/file-download.service';
+import { MediaUrlApiService } from 'src/app/services/api-service/media-url-api.service';
 import { CourseDetailsService } from './course-details.service';
 import { ClickEvent, StarRatingModule } from 'angular-star-rating';
 import { Subject, takeUntil } from 'rxjs';
@@ -93,6 +94,10 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   private destroy$ = new Subject<void>();
   public activeVideoDescription: string = '';
   public activeVideoInfo: FileDetail = {} as FileDetail;
+  /** Access-checked URL for the active video; minted from activeVideoInfo.fileURL. */
+  public playbackUrl: string = '';
+  /** Guards the single re-mint attempt after a playback error (expired URL). */
+  private remintAttempted = false;
   public activeChapter: ChapterDetail = {} as ChapterDetail;
   private courseStatusInfo: ICourseStatus = {} as ICourseStatus;
   private courseRatingStatusInfo: ICourseStatus = {} as ICourseStatus;
@@ -142,6 +147,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     private logoutService: LogoutService,
     public commonService: CommonService,
     private fileDownloadService: FileDownloadService,
+    private mediaUrlApi: MediaUrlApiService,
     private courseDetailsService: CourseDetailsService,
     private videoDurationService: VideoDurationService,
     private router: Router,
@@ -792,9 +798,50 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     this.activeChapter = firstChapter ?? ({} as ChapterDetail);
     this.activeVideoInfo = firstChapter?.fileDetails?.[0] ?? ({} as FileDetail);
     this.activeVideoDescription = firstChapter?.fileDetails?.[0]?.description ?? '';
+    this.refreshPlayback();
     if (firstChapter) {
       this.expandedChapterIds.add(this.chapterKey(firstChapter, 0));
     }
+  }
+
+  /**
+   * Mint an access-checked playback URL for the active video. Public assets and
+   * external links come back unchanged; private content gets a short-lived
+   * signed URL. Resets the re-mint guard for the new source.
+   */
+  private refreshPlayback(): void {
+    this.remintAttempted = false;
+    this.mintPlaybackUrl();
+  }
+
+  private mintPlaybackUrl(): void {
+    const fileUrl = this.activeVideoInfo?.fileURL;
+    if (!fileUrl) {
+      this.playbackUrl = '';
+      return;
+    }
+    this.mediaUrlApi
+      .getSignedUrl({ fileUrl, courseId: this.selectedCourseInfo?.id })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.playbackUrl = res.url || '';
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.playbackUrl = '';
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  /** Player reported a load error: re-mint once (covers an expired signed URL). */
+  onPlaybackError(): void {
+    if (this.remintAttempted) {
+      return;
+    }
+    this.remintAttempted = true;
+    this.mintPlaybackUrl();
   }
   triggerMenu() {
     this.btnTrigger().nativeElement.click();
@@ -839,6 +886,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     }
     this.activeVideoInfo = fileDetails;
     this.activeVideoDescription = fileDetails.description;
+    this.refreshPlayback();
     const chapterIndex = this.selectedCourseInfo.chapterDetails?.findIndex(
       (chapter) => chapter.id === fileDetails.parentId
     );
