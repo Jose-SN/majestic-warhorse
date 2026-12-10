@@ -33,7 +33,7 @@ There is **no separate “admin” role string** in code. Organization accounts 
 |--------------------|--------|----------|
 | Google sign-in | **Working** | `OAuthService` + `/auth/callback` + Supabase PKCE |
 | Manual login (user + org) | **Working** | `LoginService` → IAM `user/login` / `organization/login` |
-| Dashboard | **Working** (demo fixtures optional) | `DashboardOverviewComponent` + live APIs / `DASHBOARD_DEMO_DATA` |
+| Dashboard | **Working** (demo fixtures optional) | `DashboardOverviewComponent` + live APIs / `DASHBOARD_DEMO_DATA`. Learners see a hero, stat tiles, continue learning, upcoming, AI assistant, weekly progress, topics and a plan. Learning hours and day streak read "Not tracked yet" for real users until activity tracking exists (last verified 2026-12-08) |
 | Course listing | **Working** | `CoursesComponent` + `CoursesApiService` |
 | Course upload | **Working** (some Promise edge cases) | `CourseUploadComponent` + `CourseUploadService` |
 | Teachers setting questions | **Working** | `QuestionnaireComponent` + `question/*` APIs |
@@ -308,22 +308,7 @@ Concrete API: `CoursesApiService` `GET course/get` (and student-scoped variant).
 
 ### How rendering is gated
 
-Example — Directory / Approvals in sidenav:
-
-```114:148:src/app/components/dashboard-sidepanel/dashboard-sidepanel.component.html
-    <li *ngIf="['organization', 'teacher'].includes(loginedUserPrivilege)">
-      <a
-        [routerLink]="loginedUserPrivilege === 'organization' ? navRoutes.teachers : navRoutes.students"
-        ...
-      >
-        <span>Directory</span>
-      </a>
-    </li>
-    ...
-    <li *ngIf="loginedUserPrivilege === 'organization'">
-      <a
-        [routerLink]="navRoutes.teacherApproval"
-```
+The sidenav is built from data: `buildMainItems(role)` and `MORE_ITEMS` in `dashboard-sidepanel.component.ts`. `organization` and `teacher` also get People, Reports and Assessments. The More group (Library, Learning calendar, Pricing, How it works, Website) remembers its state in `localStorage['mw-sidebar-more']`. The Live classes item shows a count from `LiveClassesFacade.upcoming$`, which resets on logout. (Last verified: 2026-12-08)
 
 Similar `*ngIf` / `@if` gates appear in course details (questionnaire/answers tabs), courses upload button, directory teachers tab, etc.
 
@@ -332,7 +317,7 @@ Similar `*ngIf` / `@if` gates appear in course details (questionnaire/answers ta
 **Yes — permissions are enforced only in the frontend for routing.**  
 Any authenticated user who knows a URL (e.g. `/dashboard/approval`, `/dashboard/course-upload`) can activate those routes because only `authGuard` runs. Backend must enforce authorization; this document cannot verify that.
 
-Commented-out sidenav links for Assign / Invite (`dashboard-sidepanel.component.html` ~L160–201) hide entry points but **do not remove routes** (`app-routing.module.ts` L58–61).
+The sidenav has no Assign / Invite entries, but the **routes still exist** (`app-routing.module.ts`).
 
 ---
 
@@ -567,7 +552,7 @@ Other scripts: `npm run build`, `npm test`, `npm run lint`, `npm run prettier`.
 | AI Mode | **Stubbed** | `submitPrompt` logs only (`ai-mode.component.ts` L61–69). Target product: AI Tutor / Adaptive Learning Intelligence — see [05_AI_Tutor_Adaptive_Learning_Strategy.md](./05_AI_Tutor_Adaptive_Learning_Strategy.md) and [MAJESTIC_WARHORSE_PRD.md](./MAJESTIC_WARHORSE_PRD.md) §35 |
 | UnderConstruction catch-all | **Scaffold** | Image placeholder for unknown dashboard paths |
 | Spinner interceptor | **Scaffolded but unused** | Commented out in `app.module.ts` L42 |
-| Assign/Invite sidenav | **Dead nav** | Routes exist; links commented at `dashboard-sidepanel.component.html` L160–201 |
+| Assign/Invite sidenav | **No nav entry** | Routes exist; the sidenav does not link to them |
 | Teacher answer feedback IDs | **Working** | Corporate `PUT /answers/{studentUserId}/feedback` with structured review + item_feedback |
 | Course upload Promise on validation fail | **Fragile** | May not resolve |
 | Demo mode | **Partial mock** | Replaces view models; does not stub HTTP globally |
@@ -705,7 +690,7 @@ Bases:
 | Spinner interceptor commented | `app.module.ts` L42 | |
 | AI Mode placeholder | `ai-mode.component.ts` L68–69 | |
 | Demo fixtures | `dashboard-demo.data.ts`, `course-details` demo | Not HTTP mocks |
-| Assign/Invite nav commented | `dashboard-sidepanel.component.html` | |
+| Assign/Invite not in sidenav | `dashboard-sidepanel.component.ts` | |
 **Grep note:** no `TODO` / `FIXME` markers were found under `src/app` at exploration time; stubs use comments like “Placeholder until AI backend is wired” instead.
 
 ---

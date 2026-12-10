@@ -14,6 +14,62 @@ html[data-theme='light'] {
   color-scheme: light;
 }
 
+/*
+ * ── Dashboard accents: category colours, count badge, hero / AI gradients ──
+ * Gradients and extra colours live only here, as named tokens (STYLING.md).
+ * `-soft` = icon-square / chip background for the matching base colour.
+ */
+:root,
+html[data-theme='default'],
+html[data-theme='dark'] {
+  --ds-hero-gradient: linear-gradient(100deg, #1a1e35 0%, #201f44 55%, #2a2152 100%);
+  --ds-ai-gradient: linear-gradient(135deg, #5b3fe0 0%, #43309f 100%);
+  --ds-ai-fg: #ffffff;
+  /* Accent text on dark surfaces: the raw accent is under 4.5:1 there. */
+  --ds-link: color-mix(in srgb, var(--ds-primary) 45%, #ffffff);
+  /* Text-safe variants of the category colours (same as the base in dark). */
+  --ds-cat-green-fg: var(--ds-cat-green);
+  --ds-cat-orange-fg: var(--ds-cat-orange);
+  --ds-primary-soft: color-mix(in srgb, var(--ds-primary) 22%, var(--ds-surface));
+  --ds-cat-blue: #60a5fa;
+  --ds-cat-violet: #a78bfa;
+  --ds-cat-amber: #fbbf24;
+  --ds-cat-orange: #fb923c;
+  --ds-cat-green: #34d399;
+  --ds-badge: #f87171;
+  --ds-cat-blue-soft: color-mix(in srgb, var(--ds-cat-blue) 18%, var(--ds-surface));
+  --ds-cat-violet-soft: color-mix(in srgb, var(--ds-cat-violet) 18%, var(--ds-surface));
+  --ds-cat-amber-soft: color-mix(in srgb, var(--ds-cat-amber) 18%, var(--ds-surface));
+  --ds-cat-orange-soft: color-mix(in srgb, var(--ds-cat-orange) 18%, var(--ds-surface));
+  --ds-cat-green-soft: color-mix(in srgb, var(--ds-cat-green) 18%, var(--ds-surface));
+}
+
+html[data-theme='light'] {
+  --ds-hero-gradient: linear-gradient(100deg, #ece6ff 0%, #f3efff 55%, #fbfaff 100%);
+  --ds-ai-gradient: linear-gradient(135deg, #e9e3ff 0%, #f6f3ff 100%);
+  --ds-ai-fg: var(--ds-text);
+  /* Darkened so accent text keeps 4.5:1 on white and on primary-soft. */
+  --ds-link: color-mix(in srgb, var(--ds-primary) 85%, #000000);
+  --ds-cat-green-fg: #047857;
+  --ds-cat-orange-fg: #c2410c;
+  --ds-primary-soft: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface));
+  --ds-cat-blue: #3b82f6;
+  --ds-cat-blue-soft: #e8f0ff;
+  --ds-cat-violet: #7c5cff;
+  --ds-cat-violet-soft: #efeaff;
+  --ds-cat-amber: #f5a524;
+  --ds-cat-amber-soft: #fff4db;
+  --ds-cat-orange: #f97316;
+  --ds-cat-orange-soft: #ffede3;
+  --ds-cat-green: #10b981;
+  --ds-cat-green-soft: #dcfce7;
+  --ds-badge: #ef4444;
+  /* Accent-filled primary buttons (PetaxAI mockup), white label. */
+  --ds-btn-primary-bg: var(--ds-primary);
+  --ds-btn-primary-fg: #ffffff;
+  --ds-btn-primary-icon: currentColor;
+}
+
 /* ── Signature (cyber) theme: dark surfaces, gradient CTAs ── */
 html[data-theme='default'] {
   --ds-ink: var(--ds-text);
@@ -308,17 +364,10 @@ html[data-theme='light'] {
   }
 
   .activity-item,
-  .sidebar-upgrade-pro,
   .notification-holder__popup,
   .hologram-profile-btn,
   .course-glass-card__badge {
     background: var(--ds-background) !important;
-  }
-
-  .sidepanel--collapsed .sidebar-upgrade-pro {
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
   }
 
   /* Inputs / fields */
@@ -380,7 +429,6 @@ html[data-theme='light'] {
   .pricing-card__name,
   .pricing-card__amount,
   .pricing-trial__title,
-  .left-navigation a span,
   .dashboard-mobile-nav__item span {
     color: var(--ds-text, #0f172a) !important;
     -webkit-text-fill-color: unset;
@@ -388,7 +436,6 @@ html[data-theme='light'] {
 
   /* Sidepanel / nav — replace glass wash with solid light surfaces */
   .dashboard-left,
-  .left-navigation li a,
   .theme-holder__trigger,
   .notification-holder__trigger,
   .demo-mode-btn,
@@ -402,14 +449,11 @@ html[data-theme='light'] {
     border-color: var(--ds-border, #e2e8f0) !important;
   }
 
-  .left-navigation li a .material-symbols-outlined,
   .theme-holder__trigger .material-symbols-outlined,
   .theme-holder__option-icon {
     color: var(--ds-primary, #ff6b2c) !important;
   }
 
-  .left-navigation li a.active,
-  .left-navigation li a:hover,
   .theme-holder__option.is-active,
   .customize-app__preset--active,
   .role-btn.is-active,
@@ -501,15 +545,6 @@ html[data-theme='light'] {
   .approval-grid-page__stat p:first-child,
   .approval-grid-page__stat small {
     color: var(--ds-text-muted, #64748b) !important;
-  }
-
-  /* SVG paths that inherit fill from white */
-  .left-navigation a:not(.active) path {
-    fill: var(--ds-text-muted, #64748b);
-  }
-
-  .left-navigation a.active path {
-    fill: var(--ds-primary, #ff6b2c);
   }
 
   /* Soft borders that were white@10% (invisible on light) */

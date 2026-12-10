@@ -8,3 +8,8 @@ export const selectLiveClassesBusy = createSelector(
   selectLiveClassesState,
   (state) => state.busy
 );
+
+export const selectUpcomingLiveClasses = createSelector(
+  selectLiveClassesState,
+  (state) => state.upcoming
+);

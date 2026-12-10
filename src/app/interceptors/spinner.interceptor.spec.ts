@@ -1,17 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpInterceptorFn } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { NgxSpinnerService } from 'ngx-spinner';
 
-import { spinnerInterceptor } from './spinner.interceptor';
+import { SpinnerInterceptor } from './spinner.interceptor';
 
-describe('spinnerInterceptor', () => {
-  const interceptor: HttpInterceptorFn = (req, next) =>
-    TestBed.runInInjectionContext(() => spinnerInterceptor(req, next));
-
+describe('SpinnerInterceptor', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        SpinnerInterceptor,
+        provideRouter([]),
+        { provide: NgxSpinnerService, useValue: jasmine.createSpyObj('NgxSpinnerService', ['show', 'hide']) },
+      ],
+    });
   });
 
   it('should be created', () => {
-    expect(interceptor).toBeTruthy();
+    expect(TestBed.inject(SpinnerInterceptor)).toBeTruthy();
   });
 });

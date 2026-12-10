@@ -37,6 +37,24 @@
   --color-live: var(--ds-live);
   --color-primary-soft: var(--ds-primary-soft);
 
+  /* Dashboard category colours (stat icons, topic bars, chips) + count badge. */
+  --color-cat-blue: var(--ds-cat-blue);
+  --color-cat-blue-soft: var(--ds-cat-blue-soft);
+  --color-cat-violet: var(--ds-cat-violet);
+  --color-cat-violet-soft: var(--ds-cat-violet-soft);
+  --color-cat-amber: var(--ds-cat-amber);
+  --color-cat-amber-soft: var(--ds-cat-amber-soft);
+  --color-cat-orange: var(--ds-cat-orange);
+  --color-cat-orange-soft: var(--ds-cat-orange-soft);
+  --color-cat-green: var(--ds-cat-green);
+  --color-cat-green-soft: var(--ds-cat-green-soft);
+  --color-badge: var(--ds-badge);
+  /* Accent-coloured text/links (readable per theme) and text on bg-ai. */
+  --color-link: var(--ds-link);
+  --color-cat-green-fg: var(--ds-cat-green-fg);
+  --color-cat-orange-fg: var(--ds-cat-orange-fg);
+  --color-on-ai: var(--ds-ai-fg);
+
   /* rounded-card (bento cards) · rounded-tile (nested tiles, video, list cards)
      · rounded-icon (icon squares, thumbnails) · rounded-pill (chips, buttons). */
   --radius-card: var(--ds-radius-card);
@@ -74,4 +92,13 @@
 
   /* max-w-page-max (not `page`: max-w-* resolves --spacing-page first) */
   --container-page-max: var(--ds-page-max);
+}
+
+/* Named gradient surfaces (tokens in _themes.scss): bg-hero · bg-ai. */
+@utility bg-hero {
+  background-image: var(--ds-hero-gradient);
+}
+
+@utility bg-ai {
+  background-image: var(--ds-ai-gradient);
 }

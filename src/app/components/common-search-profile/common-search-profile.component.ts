@@ -12,14 +12,17 @@ import {
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { NotificationBellComponent } from 'src/app/components/notification-bell/notification-bell.component';
 import { Subject, filter, takeUntil } from 'rxjs';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
-import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
+import {
+  DASHBOARD_NAV_ROUTES,
+  isDashboardNavActive,
+} from 'src/app/pages/dashboard/dashboard-routes.config';
 import {
   ActivityFeedItem,
   DASHBOARD_DEMO_ACTIVITY_FEED,
@@ -30,16 +33,19 @@ import { AppThemeMode, ThemeOption } from 'src/app/core/theme/theme.model';
 
 @Component({
   selector: 'app-search-profile',
-  imports: [FormsModule, NotificationBellComponent],
+  imports: [FormsModule, NotificationBellComponent, RouterLink],
   templateUrl: './common-search-profile.component.html',
   styleUrl: './common-search-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   public isMobileNav = false;
+  readonly routes = DASHBOARD_NAV_ROUTES;
   public profileUrl: string = '';
   public searchText: string = '';
   readonly isCourseDetailsRoute = signal(false);
+  /** The home page has its own greeting, so the desktop bar shows no title there. */
+  readonly isHomeRoute = signal(false);
   public userMenuOpen = false;
   public activityFeedOpen = false;
   public themeMenuOpen = false;
@@ -316,6 +322,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
   private updateRouteContext(url: string): void {
     this.isCourseDetailsRoute.set(url.includes(DASHBOARD_NAV_ROUTES.courseDetails));
+    this.isHomeRoute.set(isDashboardNavActive(url, ['dashboard']));
   }
 
   logOut(): void {

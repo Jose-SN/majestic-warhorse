@@ -5,7 +5,10 @@ import {
   IAiLearnerInsights,
   IAiLearningStep,
 } from 'src/app/services/api-service/ai-learning-api.service';
-import { ILearningStats } from 'src/app/services/api-service/learning-history-api.service';
+import {
+  ILearningHistory,
+  ILearningStats,
+} from 'src/app/services/api-service/learning-history-api.service';
 import { ILiveClass } from 'src/app/services/api-service/live-classes-api.service';
 import type { ActivityFeedItem } from './data/dashboard-demo.data';
 
@@ -46,14 +49,6 @@ export interface DashboardPlanItem {
   actionLabel: string;
 }
 
-export interface DashboardInsightSummary {
-  courseId: string;
-  courseTitle: string;
-  struggling: { label: string; detail: string } | null;
-  recommended: { label: string; reason: string } | null;
-  revisionCount: number;
-}
-
 export interface DashboardUpcomingItem {
   id: string;
   kind: 'live-class' | 'assessment';
@@ -61,6 +56,8 @@ export interface DashboardUpcomingItem {
   detail: string;
   /** ISO start time; drives the "starts in" countdown. */
   startsAt: string | null;
+  /** ISO end time when known (live classes). */
+  endsAt: string | null;
   isLive: boolean;
   route: string;
   actionLabel: string;
@@ -107,8 +104,11 @@ export interface DashboardView {
   allCourses: DashboardCourseCard[];
   recommendations: DashboardRecommendation[];
   plan: DashboardPlanItem[];
-  insight: DashboardInsightSummary | null;
   upcoming: DashboardUpcomingItem[];
+  /** Learner-only widgets (empty for managers). */
+  statTiles: DashboardStatTile[];
+  weeklyProgress: DashboardProgressPoint[];
+  topics: DashboardTopic[];
   dailyGoals: DashboardDailyGoal[];
   achievements: DashboardAchievements | null;
   activity: ActivityFeedItem[];
@@ -425,27 +425,6 @@ export function buildPlan(
     }));
 }
 
-export function buildInsightSummary(
-  insights: IAiLearnerInsights | null,
-  course: DashboardCourseCard | null
-): DashboardInsightSummary | null {
-  if (!insights || !course) return null;
-  const gaps = insights.measured.knowledgeGaps ?? [];
-  const struggling =
-    gaps.find((gap) => gap.type === 'assessment_below_pass') ??
-    gaps.find((gap) => gap.type === 'missed_question') ??
-    null;
-  const recommended = insights.measured.recommendations?.[0] ?? null;
-
-  return {
-    courseId: course.id,
-    courseTitle: course.title,
-    struggling: struggling ? { label: struggling.label, detail: struggling.detail } : null,
-    recommended: recommended ? { label: recommended.label, reason: recommended.reason } : null,
-    revisionCount: gaps.filter((gap) => gap.type === 'missed_question').length,
-  };
-}
-
 export function isUpcomingLiveClass(liveClass: ILiveClass, now: number): boolean {
   if (liveClass.status === 'live') return true;
   if (liveClass.status !== 'scheduled') return false;
@@ -468,6 +447,7 @@ export function buildUpcoming(
       title: liveClass.title,
       detail: liveClass.description?.trim() || 'Live class',
       startsAt: liveClass.scheduledStart,
+      endsAt: liveClass.scheduledEnd || null,
       isLive: liveClass.status === 'live',
       route: DASHBOARD_NAV_ROUTES.liveClassFor(liveClass.id),
       actionLabel: 'Join classroom',
@@ -485,6 +465,7 @@ export function buildUpcoming(
           ? `Pass mark ${assessment.passMarkPercent}%`
           : `Best ${assessment.bestPercent}% · pass mark ${assessment.passMarkPercent}%`,
       startsAt: null,
+      endsAt: null,
       isLive: false,
       route: DASHBOARD_NAV_ROUTES.assessments,
       actionLabel: assessment.attempts ? 'Retake assessment' : 'Take assessment',
@@ -521,4 +502,177 @@ export function buildActivityFeed(cards: DashboardCourseCard[]): ActivityFeedIte
     title: started.length ? 'Recent course completion' : 'Subscribed course',
     subtitle: card.title,
   }));
+}
+
+// -- Redesigned learner dashboard (stat tiles, weekly chart, topics) ---------
+
+export type DashboardCategoryColor = 'blue' | 'violet' | 'amber' | 'orange' | 'green';
+
+export interface DashboardStatTile {
+  id: 'enrolled' | 'hours' | 'score' | 'streak';
+  label: string;
+  /** null → not tracked yet (the template says so instead of inventing a value). */
+  value: string | null;
+  delta: { text: string; positive: boolean } | null;
+  icon: string;
+  color: DashboardCategoryColor;
+}
+
+export interface DashboardProgressPoint {
+  dayLabel: string;
+  percent: number;
+}
+
+export interface DashboardTopic {
+  id: string;
+  label: string;
+  percent: number;
+  color: 'violet' | 'blue' | 'green';
+}
+
+const DAY_MS = 86_400_000;
+const SCORE_WINDOW_DAYS = 30;
+const TOPIC_LIMIT = 3;
+const TOPIC_COLORS: DashboardTopic['color'][] = ['violet', 'blue', 'green'];
+
+function parseTime(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? null : time;
+}
+
+function startOfLocalDay(time: number): number {
+  const date = new Date(time);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+function mean(values: number[]): number | null {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+}
+
+/** The four stat tiles beside the hero. Hours and streak await activity tracking. */
+export function buildLearnerStatTiles(history: ILearningHistory | null, now: number): DashboardStatTile[] {
+  const courses = history?.courses ?? [];
+  const today = new Date(now);
+  const enrolledThisMonth = courses.filter((course) => {
+    const time = parseTime(course.enrolledAt);
+    if (time === null) return false;
+    const date = new Date(time);
+    return date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth();
+  }).length;
+
+  const window = SCORE_WINDOW_DAYS * DAY_MS;
+  const scoresIn = (from: number, to: number) =>
+    (history?.assessments ?? [])
+      .filter((attempt) => {
+        const time = parseTime(attempt.submittedAt);
+        return attempt.scorePercent != null && time !== null && time >= from && time < to;
+      })
+      .map((attempt) => attempt.scorePercent as number);
+  const recent = mean(scoresIn(now - window, now + 1));
+  const previous = mean(scoresIn(now - 2 * window, now - window));
+  const scoreChange = recent !== null && previous !== null ? Math.round(recent - previous) : null;
+
+  return [
+    {
+      id: 'enrolled',
+      label: 'Enrolled courses',
+      // A dash, not a zero, while history is unavailable.
+      value: history ? String(courses.length) : '–',
+      delta: enrolledThisMonth ? { text: `+${enrolledThisMonth} this month`, positive: true } : null,
+      icon: 'menu_book',
+      color: 'blue',
+    },
+    { id: 'hours', label: 'Learning hours', value: null, delta: null, icon: 'schedule', color: 'violet' },
+    {
+      id: 'score',
+      label: 'Avg. score',
+      value: history?.assessments.some((attempt) => attempt.scorePercent != null)
+        ? `${Math.round(history.stats.averageScorePercent)}%`
+        : '–',
+      delta:
+        scoreChange === null
+          ? null
+          : { text: `${scoreChange >= 0 ? '+' : ''}${scoreChange}%`, positive: scoreChange >= 0 },
+      icon: 'emoji_events',
+      color: 'amber',
+    },
+    { id: 'streak', label: 'Day streak', value: null, delta: null, icon: 'local_fire_department', color: 'orange' },
+  ];
+}
+
+/**
+ * Cumulative overall progress at the end of each of the last 7 days (oldest
+ * first). A lesson (chapter) counts from the day its last file reached 100%,
+ * judged by the status `modification_date`; a later re-watch can move that date.
+ */
+export function buildWeeklyProgress(
+  statusList: ICourseStatus[],
+  enrolled: ICourseList[],
+  now: number
+): DashboardProgressPoint[] {
+  const finishedAt = new Map<string, number>();
+  statusList.forEach((status) => {
+    const time = parseTime(status.modification_date);
+    if (+status.percentage === 100 && time !== null) finishedAt.set(status.parentId, time);
+  });
+
+  const chapterDoneAt = enrolled
+    .flatMap((course) => course.chapterDetails ?? [])
+    .map((chapter) => {
+      const times = (chapter.fileDetails ?? []).map((file) => finishedAt.get(file.id));
+      return times.length && times.every((time) => time !== undefined)
+        ? Math.max(...(times as number[]))
+        : null;
+    });
+  const total = chapterDoneAt.length;
+  const todayStart = startOfLocalDay(now);
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const dayStart = new Date(todayStart);
+    dayStart.setDate(dayStart.getDate() - (6 - index));
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
+    const done = chapterDoneAt.filter((time) => time !== null && time < dayEnd.getTime()).length;
+    return {
+      dayLabel: dayStart.toLocaleDateString('en-US', { weekday: 'short' }),
+      percent: total ? Math.round((done / total) * 100) : 0,
+    };
+  });
+}
+
+/** The weakest attempted assessments of the focus course. */
+export function buildTopicsToPractice(insights: IAiLearnerInsights | null): DashboardTopic[] {
+  return (insights?.measured.assessments ?? [])
+    .filter((assessment) => assessment.latestPercent != null)
+    .sort((a, b) => (a.latestPercent as number) - (b.latestPercent as number))
+    .slice(0, TOPIC_LIMIT)
+    .map((assessment, index) => ({
+      id: assessment.assessmentId,
+      label: assessment.title,
+      percent: Math.round(assessment.latestPercent as number),
+      color: TOPIC_COLORS[index % TOPIC_COLORS.length],
+    }));
+}
+
+function formatClock(time: number): string {
+  // Newer ICU puts a narrow no-break space before AM/PM.
+  return new Date(time)
+    .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    .replace(/\u202f/g, ' ');
+}
+
+/** "Today • 7:00 PM – 8:00 PM", "Tomorrow • 10:00 AM", "Sat, Dec 12 • 10:00 AM". */
+export function formatActivityTime(startsAt: string | null, endsAt: string | null, now: number): string {
+  const start = parseTime(startsAt);
+  if (start === null) return '';
+  const dayDiff = Math.round((startOfLocalDay(start) - startOfLocalDay(now)) / DAY_MS);
+  const day =
+    dayDiff === 0
+      ? 'Today'
+      : dayDiff === 1
+        ? 'Tomorrow'
+        : new Date(start).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const end = parseTime(endsAt);
+  return `${day} • ${formatClock(start)}${end !== null ? ` – ${formatClock(end)}` : ''}`;
 }

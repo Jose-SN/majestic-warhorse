@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   Observable,
   catchError,
@@ -40,33 +40,48 @@ import {
   COURSE_STATE_LABELS,
   CourseFilter,
   CourseProgressState,
+  DashboardCourseCard,
   DashboardOverviewStats,
+  DashboardStatTile,
+  DashboardTopic,
+  DashboardUpcomingItem,
   DashboardView,
   buildAchievements,
   buildActivityFeed,
   buildCourseActivity,
   buildDailyGoals,
-  buildInsightSummary,
   buildLearnerMetrics,
+  buildLearnerStatTiles,
   buildManagerMetrics,
   buildPlan,
   buildRecommendations,
+  buildTopicsToPractice,
   buildUpcoming,
+  buildWeeklyProgress,
   continueLearningCourses,
   filterCourses,
   matchesSearch,
+  formatActivityTime,
   formatStartsIn,
   greetingFor,
   isUpcomingLiveClass,
   pickFocusCourse,
+  rankCoursesForContinue,
   toCourseCard,
 } from './dashboard-overview.view-model';
 
+/** Progress donut radius (SVG user units) and its circumference. */
+const DONUT_RADIUS = 40;
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
+/** Weekly line chart plot area inside its 300×120 viewBox. */
+const CHART = { left: 36, right: 288, top: 12, bottom: 92 } as const;
+const OTHER_COURSE_LIMIT = 3;
+
 /**
- * Home dashboard (`/dashboard`). Learners get today's goal, progress metrics,
- * continue-learning cards, a plan and measured insights for their focus course,
- * recommendations, a filterable course list, upcoming live classes / assessments,
- * daily goals, achievements and recent activity. Managers (organization, teacher)
+ * Home dashboard (`/dashboard`). Learners get a hero, four stat tiles, continue
+ * learning, upcoming activities, the AI study assistant, weekly progress, topics
+ * to practise and a learning plan, then recommendations, a filterable course
+ * list, daily goals, achievements and recent activity. Managers (organization, teacher)
  * get workspace metrics, recommendations, their courses, upcoming live classes,
  * course activity and completion. Layout is mobile-first (phone → tablet → desktop).
  */
@@ -87,6 +102,7 @@ export class DashboardOverviewComponent implements OnInit {
   private readonly demoModeService = inject(DemoModeService);
   private readonly brandingService = inject(BrandingService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   readonly routes = DASHBOARD_NAV_ROUTES;
   readonly courseFilters = COURSE_FILTERS;
@@ -99,6 +115,22 @@ export class DashboardOverviewComponent implements OnInit {
   private readonly userId = this.user?.id ?? '';
   readonly isManager = this.commonService.adminRoleType.includes(this.role);
   readonly firstName = (this.user?.firstName || this.user?.first_name || this.user?.name || '').trim();
+  readonly heroGreeting = `${this.greeting}${this.firstName ? ', ' + this.firstName : ''}! 👋`;
+  /** Literal class names so Tailwind's source scan generates them. */
+  readonly tileIconClass: Record<DashboardStatTile['color'], string> = {
+    blue: 'bg-cat-blue-soft text-cat-blue',
+    violet: 'bg-cat-violet-soft text-cat-violet',
+    amber: 'bg-cat-amber-soft text-cat-amber',
+    orange: 'bg-cat-orange-soft text-cat-orange',
+    green: 'bg-cat-green-soft text-cat-green',
+  };
+  readonly topicFillClass: Record<DashboardTopic['color'], string> = {
+    violet: 'bg-cat-violet',
+    blue: 'bg-cat-blue',
+    green: 'bg-cat-green',
+  };
+  readonly donutRadius = DONUT_RADIUS;
+  readonly donutCircumference = DONUT_CIRCUMFERENCE;
 
   readonly isDemo = toSignal(this.demoModeService.demoMode$, {
     initialValue: this.demoModeService.isDemoMode,
@@ -142,13 +174,14 @@ export class DashboardOverviewComponent implements OnInit {
   );
 
   /** Learners with enrolments see only enrolled courses; others see everything accessible. */
-  private readonly courseCards = computed(() => {
+  private readonly visibleCourseList = computed(() => {
     const enrolled = this.enrolledSet();
-    const courses = enrolled.size
-      ? this.courses().filter((course) => enrolled.has(course.id))
-      : this.courses();
+    return enrolled.size ? this.courses().filter((course) => enrolled.has(course.id)) : this.courses();
+  });
+
+  private readonly courseCards = computed(() => {
     const statusList = this.statusList();
-    return courses.map((course) => toCourseCard(course, statusList));
+    return this.visibleCourseList().map((course) => toCourseCard(course, statusList));
   });
 
   private readonly focusCourse = computed(() => pickFocusCourse(this.courseCards()));
@@ -173,8 +206,12 @@ export class DashboardOverviewComponent implements OnInit {
       allCourses: cards,
       recommendations: buildRecommendations(this.courses(), this.enrolledSet()),
       plan: this.isManager ? [] : buildPlan(cards, insights, focus?.id ?? null),
-      insight: buildInsightSummary(insights, focus),
       upcoming: buildUpcoming(this.liveClasses(), insights, now),
+      statTiles: this.isManager ? [] : buildLearnerStatTiles(this.history(), now),
+      weeklyProgress: this.isManager
+        ? []
+        : buildWeeklyProgress(this.statusList(), this.visibleCourseList(), now),
+      topics: buildTopicsToPractice(insights),
       dailyGoals: this.isManager ? [] : buildDailyGoals(cards),
       achievements: this.isManager ? null : buildAchievements(cards, stats),
       activity: buildActivityFeed(cards),
@@ -201,6 +238,52 @@ export class DashboardOverviewComponent implements OnInit {
   readonly recommendations = computed(() =>
     this.view().recommendations.filter((item) => matchesSearch(item.title, this.searchText()))
   );
+  /** Continue learning: other unfinished courses beside the featured one. */
+  readonly otherCourses = computed(() => {
+    const focusId = this.view().focusCourse?.id;
+    return rankCoursesForContinue(this.view().allCourses)
+      .filter((course) => course.id !== focusId && course.state !== 'completed')
+      .slice(0, OTHER_COURSE_LIMIT);
+  });
+  readonly overallPercent = computed(
+    () => this.view().metrics.find((metric) => metric.id === 'overall')?.percent ?? 0
+  );
+  /** Days in the current streak; null until activity tracking provides it. */
+  readonly streakDays = computed(
+    () => this.view().statTiles.find((tile) => tile.id === 'streak')?.value ?? null
+  );
+  readonly practicePrompt = computed(() => {
+    const focus = this.view().focusCourse;
+    return focus ? `Generate practice questions for ${focus.title}` : 'Generate practice questions';
+  });
+  /** Weekly line chart geometry plus a one-sentence summary for screen readers. */
+  readonly progressChart = computed(() => {
+    const points = this.view().weeklyProgress;
+    const plotHeight = CHART.bottom - CHART.top;
+    const step = points.length > 1 ? (CHART.right - CHART.left) / (points.length - 1) : 0;
+    const coords = points.map((point, index) => ({
+      ...point,
+      x: CHART.left + index * step,
+      y: CHART.bottom - (point.percent / 100) * plotHeight,
+    }));
+    const first = points[0]?.percent ?? 0;
+    const last = points.at(-1)?.percent ?? 0;
+    const summary =
+      last > first
+        ? `Overall progress rose from ${first}% to ${last}% this week`
+        : last < first
+          ? `Overall progress fell from ${first}% to ${last}% this week`
+          : `Overall progress stayed at ${last}% this week`;
+    return {
+      coords,
+      line: coords.map((c) => `${c.x},${c.y}`).join(' '),
+      last: coords.at(-1) ?? null,
+      summary,
+      gridLines: [0, 50, 100].map((value) => ({ value, y: CHART.bottom - (value / 100) * plotHeight })),
+      left: CHART.left,
+      right: CHART.right,
+    };
+  });
   readonly activityPeak = computed(() =>
     Math.max(1, ...(this.view().courseActivity?.days.map((day) => day.count) ?? []))
   );
@@ -250,6 +333,22 @@ export class DashboardOverviewComponent implements OnInit {
 
   startsIn(startsAt: string): string {
     return formatStartsIn(startsAt, this.now());
+  }
+
+  activityTime(item: DashboardUpcomingItem): string {
+    return formatActivityTime(item.startsAt, item.endsAt, this.now());
+  }
+
+  lessonLabel(course: DashboardCourseCard): string {
+    const lesson = Math.min(course.lessonsCompleted + 1, course.lessonsTotal);
+    return `Lesson ${lesson} of ${course.lessonsTotal} • ${course.percent}% complete`;
+  }
+
+  /** Opens AI mode with the question pre-filled; AI mode never auto-sends it. */
+  askAssistant(question: string): void {
+    const q = question.trim();
+    if (!q) return;
+    void this.router.navigate([this.routes.aiMode], { queryParams: { q } });
   }
 
   private loadLiveClasses(): void {

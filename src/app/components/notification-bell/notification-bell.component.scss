@@ -89,7 +89,7 @@
   cursor: pointer;
 
   &:hover {
-    text-decoration: underline;
+    color: color-mix(in srgb, var(--ds-primary) 85%, var(--ds-text));
   }
 }
 

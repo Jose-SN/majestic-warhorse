@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostBinding, OnDestroy, OnInit, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostBinding, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -11,6 +11,8 @@ import {
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { canManageBranding } from 'src/app/shared/utils/session-role.util';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { CategoryManagerComponent } from 'src/app/components/category-manager/category-manager.component';
 import { CertificateTemplateManagerComponent } from 'src/app/components/certificate-template-manager/certificate-template-manager.component';
@@ -44,6 +46,7 @@ export class CustomizeAppComponent implements OnInit, OnDestroy {
   loading = true;
   readonly activePresetId = signal<string | null>(null);
   private destroy$ = new Subject<void>();
+  private readonly session = inject(SessionFacade);
   private localPreviewUrls: string[] = [];
 
   constructor(
@@ -54,7 +57,7 @@ export class CustomizeAppComponent implements OnInit, OnDestroy {
   ) {}
 
   get isOrganization(): boolean {
-    return this.commonService.loginedUserInfo?.role === 'organization';
+    return canManageBranding(this.commonService.loginedUserInfo?.role, this.session.loginType());
   }
 
   get organizationId(): string {

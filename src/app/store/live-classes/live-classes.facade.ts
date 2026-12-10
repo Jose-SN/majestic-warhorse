@@ -17,7 +17,7 @@ import {
   ResourceKind,
 } from 'src/app/services/api-service/live-classes-api.service';
 import { LiveClassesActions } from './live-classes.actions';
-import { selectLiveClassesBusy } from './live-classes.selectors';
+import { selectLiveClassesBusy, selectUpcomingLiveClasses } from './live-classes.selectors';
 
 /** Entry point for the live-class slice. Components inject this, never the store. */
 @Injectable({ providedIn: 'root' })
@@ -26,6 +26,8 @@ export class LiveClassesFacade {
   private readonly actions$ = inject(Actions);
 
   readonly busy$ = this.store.select(selectLiveClassesBusy);
+  /** Last loaded upcoming classes; null until `loadUpcoming` has succeeded once. */
+  readonly upcoming$ = this.store.select(selectUpcomingLiveClasses);
 
   /** Upcoming/live classes for the current user (the calendar). */
   loadUpcoming(userId: string): Observable<ILiveClass[]> {
