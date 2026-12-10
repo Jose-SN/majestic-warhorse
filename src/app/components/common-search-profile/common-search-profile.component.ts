@@ -51,6 +51,8 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   readonly loginedUserInfo = signal<UserModel>({} as UserModel);
   readonly brandLogo = signal('assets/images/petaxai-learning-logo.svg');
   readonly appName = signal('PetaxAI Learning');
+  /** The live classes page carries its own heading. */
+  readonly isLiveClassesRoute = signal(false);
   private destroy$ = new Subject<void>();
   private readonly mobileViewportMq =
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1024px)') : null;
@@ -271,6 +273,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   private updateRouteContext(url: string): void {
     this.isCourseDetailsRoute.set(url.includes(DASHBOARD_NAV_ROUTES.courseDetails));
     this.isHomeRoute.set(isDashboardNavActive(url, ['dashboard']));
+    this.isLiveClassesRoute.set(url.startsWith(DASHBOARD_NAV_ROUTES.liveClasses));
   }
 
   logOut(): void {

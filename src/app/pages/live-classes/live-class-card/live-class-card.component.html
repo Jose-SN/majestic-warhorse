@@ -1,0 +1,128 @@
+@let item = liveClass();
+@if (featured()) {
+  <article class="rounded-3xl border border-border bg-surface flex flex-col gap-4 p-5">
+    <div class="flex flex-col gap-1">
+      <p class="m-0 text-ui-2xs font-bold text-content-muted">
+        @if (item.status === 'live') {
+          <span class="text-[var(--ds-error)]">Live now</span>
+        } @else if (featured() === 'next') {
+          Next up
+        } @else if (item.status === 'ended') {
+          Ended
+        } @else if (item.status === 'canceled') {
+          Canceled
+        } @else {
+          Scheduled
+        }
+        @if (item.courseCategory) {
+          · {{ item.courseCategory }}
+        }
+      </p>
+      <h2 class="m-0 font-display text-ui-lg font-bold">{{ item.title }}</h2>
+    </div>
+    <div class="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
+      <div class="relative flex aspect-video max-h-80 w-full items-center justify-center rounded-2xl bg-ink sm:col-span-7">
+        <span class="material-symbols-outlined text-[48px] text-badge" aria-hidden="true">videocam</span>
+        @if (hostName()) {
+          <span class="absolute left-3 top-3 rounded-full bg-surface px-3 py-1 text-ui-2xs font-medium text-content">Hosted by {{ hostName() }}</span>
+        }
+      </div>
+      <div class="flex flex-col gap-3 sm:col-span-5">
+        <div class="flex flex-col gap-1 rounded-2xl bg-surface-alt p-3 text-ui-sm">
+          <span>
+      {{ item.scheduledStart | date: 'EEE d MMM, h:mm a' }}
+      @if (item.scheduledEnd) {
+        – {{ item.scheduledEnd | date: 'shortTime' }}
+      }
+          </span>
+          <a class="font-semibold text-content underline" [routerLink]="routes.courseDetailsFor(item.courseId)">{{ item.courseTitle || 'View course' }}</a>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          @if (canJoin()) {
+            <a class="inline-flex min-h-10  cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-ink px-5 text-ui-sm font-semibold text-on-ink no-underline" [class.w-full]="featured()" [routerLink]="routes.liveClassFor(item.id)" [attr.aria-label]="'Join ' + item.title">Join</a>
+          }
+          @if (isManager()) {
+            @if (item.status === 'scheduled') {
+              <button type="button" class="ds-btn-secondary" [disabled]="busy()" (click)="statusChange.emit('live')">Start</button>
+            }
+            @if (item.status === 'live') {
+              <button type="button" class="ds-btn-secondary" [disabled]="busy()" (click)="statusChange.emit('ended')">End</button>
+            }
+            @if (canJoin()) {
+              <button type="button" class="ds-btn-secondary" [disabled]="busy()" (click)="statusChange.emit('canceled')">Cancel class</button>
+            }
+            <button
+              type="button"
+              class="ds-btn-secondary"
+              [attr.aria-expanded]="attendanceOpen()"
+              [attr.aria-controls]="'attendance-' + item.id"
+              (click)="attendanceToggle.emit()"
+            >Attendance</button>
+          }
+        </div>
+      </div>
+    </div>
+    <ng-container *ngTemplateOutlet="extra" />
+  </article>
+} @else {
+  <article class="rounded-3xl border border-border bg-surface flex h-full flex-col justify-between gap-4 p-4">
+    <div class="flex items-center gap-3">
+      <span class="material-symbols-outlined flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface-alt text-primary" aria-hidden="true">videocam</span>
+      <div class="flex min-w-0 flex-col">
+        <p class="m-0 text-ui-2xs font-semibold text-content-muted">
+          @if (item.status === 'live') {
+          <span class="text-[var(--ds-error)]">Live now</span>
+        } @else if (featured() === 'next') {
+          Next up
+        } @else if (item.status === 'ended') {
+          Ended
+        } @else if (item.status === 'canceled') {
+          Canceled
+        } @else {
+          Scheduled
+        }
+        @if (item.courseCategory) {
+          · {{ item.courseCategory }}
+        }
+        </p>
+        <h3 class="m-0 font-display text-ui-md font-bold">{{ item.title }}</h3>
+        @if (hostName()) {
+          <p class="m-0 text-ui-sm text-content-muted">Hosted by {{ hostName() }}</p>
+        }
+      </div>
+    </div>
+    <div class="flex flex-col gap-3 border-t border-border pt-3">
+      <p class="m-0 text-ui-sm text-content-muted">
+        {{ item.scheduledStart | date: 'EEE d MMM, h:mm a' }}
+      @if (item.scheduledEnd) {
+        – {{ item.scheduledEnd | date: 'shortTime' }}
+      } · <a class="font-semibold text-content underline" [routerLink]="routes.courseDetailsFor(item.courseId)">{{ item.courseTitle || 'View course' }}</a>
+      </p>
+      <div class="flex flex-wrap gap-2">
+        @if (canJoin()) {
+          <a class="inline-flex min-h-10  cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-ink px-5 text-ui-sm font-semibold text-on-ink no-underline" [class.w-full]="featured()" [routerLink]="routes.liveClassFor(item.id)" [attr.aria-label]="'Join ' + item.title">Join</a>
+        }
+        @if (isManager()) {
+          @if (item.status === 'scheduled') {
+            <button type="button" class="ds-btn-secondary" [disabled]="busy()" (click)="statusChange.emit('live')">Start</button>
+          }
+          @if (item.status === 'live') {
+            <button type="button" class="ds-btn-secondary" [disabled]="busy()" (click)="statusChange.emit('ended')">End</button>
+          }
+          @if (canJoin()) {
+            <button type="button" class="ds-btn-secondary" [disabled]="busy()" (click)="statusChange.emit('canceled')">Cancel class</button>
+          }
+          <button
+            type="button"
+            class="ds-btn-secondary"
+            [attr.aria-expanded]="attendanceOpen()"
+            [attr.aria-controls]="'attendance-' + item.id"
+            (click)="attendanceToggle.emit()"
+          >Attendance</button>
+        }
+      </div>
+    </div>
+    <ng-container *ngTemplateOutlet="extra" />
+  </article>
+}
+<ng-template #extra><ng-content /></ng-template>

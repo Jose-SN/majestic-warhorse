@@ -35,13 +35,26 @@ export interface ILiveClass {
   hostUrl?: string | null;
   recordingUrl?: string | null;
   createdBy?: string | null;
+  courseTitle?: string | null;
+  courseCategory?: string | null;
   /** Present only on the join response: how to connect to the classroom. */
   grant?: IJoinGrant;
 }
 
 /** A class in the instructor/org-wide list (`GET live-classes/managed`). */
-export interface IManagedLiveClass extends ILiveClass {
-  courseTitle?: string | null;
+export type IManagedLiveClass = ILiveClass;
+
+/** A watchable recording (`GET live-classes/replays`). */
+export interface ILiveClassReplay {
+  id: string;
+  liveClassId: string;
+  title: string;
+  courseId: string;
+  courseTitle: string | null;
+  courseCategory: string | null;
+  hostId: string | null;
+  scheduledStart: string;
+  url: string;
 }
 
 /** Per-learner attendance for one class (managers only). */
@@ -164,6 +177,13 @@ export class LiveClassesApiService {
         map((res) => res.data ?? []),
         catchError(this.commonService.handleError)
       );
+  }
+
+  /** Recordings the current user may watch. */
+  getReplays(): Observable<ILiveClassReplay[]> {
+    return this.http
+      .get<ILiveClassResponse<ILiveClassReplay[]>>(`${this.apiUrl}live-classes/replays`)
+      .pipe(map((res) => res.data ?? []), catchError(this.commonService.handleError));
   }
 
   /** Per-learner attendance summary for a class (managers only). */

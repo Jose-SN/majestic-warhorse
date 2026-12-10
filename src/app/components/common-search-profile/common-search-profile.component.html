@@ -162,7 +162,7 @@
         <span>Back to Courses Listing</span>
       </button>
     </h1>
-  } @else if (isMobileViewport() || !isHomeRoute()) {
+  } @else if (!isLiveClassesRoute() && (isMobileViewport() || !isHomeRoute())) {
     <h1 class="page-title">
       <figure aria-hidden="true">
         <svg viewBox="0 0 33 31" fill="none" xmlns="http://www.w3.org/2000/svg">

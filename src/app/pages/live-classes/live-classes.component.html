@@ -1,148 +1,241 @@
-<section class="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 text-content md:p-6">
-  <header class="flex flex-col gap-1">
-    <h1 class="m-0 text-ui-lg font-semibold">Live classes</h1>
-    <p class="m-0 text-ui-base text-content-muted">
-      @if (isManager) {
-        Every live class across the courses you manage. Schedule new classes from a course's Live classes section.
-      } @else {
-        Your upcoming and in-progress live classes.
-      }
-    </p>
-  </header>
-
-  @if (isManager) {
-    <label class="flex w-fit flex-col gap-1 text-ui-sm">
-      Show
-      <select
-        class="rounded-card border border-border bg-surface px-3 py-2 text-ui-base text-content"
-        [value]="timeFilter()"
-        (change)="setTimeFilter($any($event.target).value)"
-      >
-        <option value="upcoming">Upcoming and live</option>
-        <option value="past">Past and canceled</option>
-        <option value="all">All</option>
-      </select>
-    </label>
-  }
-
+<section class="mx-auto flex w-full flex-col gap-5 p-4 text-content md:p-6">
   @if (loading()) {
     <p class="m-0 text-ui-base text-content-muted" role="status">Loading live classes…</p>
   } @else if (error()) {
-    <div class="ds-card flex flex-col items-start gap-3 p-4">
+    <div class="rounded-3xl border border-border bg-surface flex flex-col items-start gap-3 p-5">
       <p class="m-0 text-ui-base text-[var(--ds-error)]" role="alert">{{ error() }}</p>
       <button type="button" class="ds-btn-secondary" (click)="load()">Try again</button>
     </div>
-  } @else if (!visible().length) {
-    <div class="ds-card flex flex-col items-start gap-3 p-4">
-      <p class="m-0 text-ui-base">No live classes to show.</p>
-      <a class="ds-btn-secondary" [routerLink]="routes.courses">Browse courses</a>
-    </div>
   } @else {
-    <ul class="m-0 flex list-none flex-col gap-3 p-0">
-      @for (liveClass of visible(); track liveClass.id) {
-        <li class="ds-card flex flex-col gap-3 p-4">
-          <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        @for (pill of pillOptions(); track pill.label) {
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-ui-sm font-medium"
+            [class]="category() === pill.name ? 'border-ink bg-ink text-on-ink' : 'border-border bg-surface text-content'"
+            [attr.aria-pressed]="category() === pill.name"
+            (click)="category.set(pill.name)"
+          >
+            <span class="material-symbols-outlined text-[16px]" [class.text-badge]="category() === pill.name" aria-hidden="true">{{ pill.icon }}</span>
+            {{ pill.label }}
+          </button>
+        }
+      </div>
+      <a class="rounded-full bg-ink px-5 py-2.5 text-ui-sm font-medium text-on-ink no-underline" [routerLink]="routes.aiMode">Ask AI guide</a>
+    </div>
+
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+      <div class="flex min-w-0 flex-col gap-5 xl:col-span-8">
+        <header class="rounded-3xl border border-border bg-surface flex flex-col gap-5 p-5 lg:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-col gap-1">
-              <h2 class="m-0 text-ui-md font-semibold">{{ liveClass.title }}</h2>
-              <p class="m-0 text-ui-sm text-content-muted">
-                {{ liveClass.scheduledStart | date: 'medium' }}
-                @if (liveClass.scheduledEnd) {
-                  – {{ liveClass.scheduledEnd | date: 'shortTime' }}
+              <h1 class="m-0 font-display text-[24px] font-bold tracking-tight">Live classes</h1>
+              <p class="m-0 text-ui-base text-content-muted">
+                @if (isManager) {
+                  Run your sessions, track attendance and share replays.
+                } @else {
+                  Join interactive sessions, or catch up on replays.
                 }
-                ·
-                <a [routerLink]="routes.courseDetailsFor(liveClass.courseId)">{{ liveClass.courseTitle || 'View course' }}</a>
               </p>
             </div>
-            <span class="rounded-full border border-border px-2 py-0.5 text-ui-2xs">
-              @switch (liveClass.status) {
-                @case ('live') { Live now }
-                @case ('ended') { Ended }
-                @case ('canceled') { Canceled }
-                @default { Scheduled }
-              }
-            </span>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            @if (canJoin(liveClass)) {
-              <a
-                class="ds-btn-primary"
-                [routerLink]="routes.liveClassFor(liveClass.id)"
-                [attr.aria-label]="'Join ' + liveClass.title"
-              >Join</a>
-            }
-            @if (isManager) {
-              @if (liveClass.status === 'scheduled') {
-                <button
-                  type="button"
-                  class="ds-btn-secondary"
-                  [disabled]="busyId() === liveClass.id"
-                  (click)="setStatus(liveClass, 'live')"
-                >Start</button>
-              }
-              @if (liveClass.status === 'live') {
-                <button
-                  type="button"
-                  class="ds-btn-secondary"
-                  [disabled]="busyId() === liveClass.id"
-                  (click)="setStatus(liveClass, 'ended')"
-                >End</button>
-              }
-              @if (canJoin(liveClass)) {
-                <button
-                  type="button"
-                  class="ds-btn-secondary"
-                  [disabled]="busyId() === liveClass.id"
-                  (click)="setStatus(liveClass, 'canceled')"
-                >Cancel class</button>
-              }
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--ds-error)_12%,transparent)] px-4 py-2 text-ui-sm font-semibold tabular-nums text-[var(--ds-error)]">
+                <span class="h-2 w-2 rounded-full bg-[var(--ds-error)]" aria-hidden="true"></span>
+                {{ liveCount() }} live now
+              </span>
               <button
                 type="button"
-                class="ds-btn-secondary"
-                [attr.aria-expanded]="attendance()?.classId === liveClass.id"
-                [attr.aria-controls]="'attendance-' + liveClass.id"
-                (click)="toggleAttendance(liveClass)"
-              >Attendance</button>
-            }
+                class="inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-surface-alt px-4 py-2 text-ui-sm font-medium text-content disabled:cursor-not-allowed disabled:opacity-60"
+                [disabled]="!next()"
+                (click)="addToCalendar()"
+              >
+                <span class="material-symbols-outlined text-ui-base" aria-hidden="true">event_available</span>
+                Add to calendar
+              </button>
+            </div>
           </div>
 
-          @if (attendance(); as panel) {
-            @if (panel.classId === liveClass.id) {
-              <div [id]="'attendance-' + liveClass.id" class="rounded-card border border-border p-3">
-                @if (panel.loading) {
-                  <p class="m-0 text-ui-sm text-content-muted" role="status">Loading attendance…</p>
-                } @else if (panel.error) {
-                  <p class="m-0 text-ui-sm text-[var(--ds-error)]" role="alert">{{ panel.error }}</p>
-                } @else if (!panel.rows.length) {
-                  <p class="m-0 text-ui-sm text-content-muted">Nobody has joined this class yet.</p>
-                } @else {
-                  <table class="w-full border-collapse text-ui-sm">
-                    <caption class="sr-only">Attendance for {{ liveClass.title }}</caption>
-                    <thead>
-                      <tr class="border-b border-border text-left">
-                        <th scope="col" class="py-1 pr-3">Learner</th>
-                        <th scope="col" class="py-1 pr-3 text-right">Sessions</th>
-                        <th scope="col" class="py-1 pr-3 text-right">Minutes</th>
-                        <th scope="col" class="py-1">First joined</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (row of panel.rows; track row.userId) {
-                        <tr class="border-b border-border">
-                          <td class="py-1 pr-3">{{ learnerName(row.userId) }}</td>
-                          <td class="py-1 pr-3 text-right">{{ row.sessions }}</td>
-                          <td class="py-1 pr-3 text-right">{{ minutes(row.totalSeconds) }}</td>
-                          <td class="py-1">{{ row.firstJoinedAt | date: 'short' }}</td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                }
+          <dl class="m-0 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            @for (
+              stat of [
+                { label: 'Streaming now', value: liveCount(), unit: 'active rooms', icon: 'sensors', tone: 'bg-ink text-badge' },
+                { label: "Today's lineup", value: laterToday(), unit: 'upcoming', icon: 'schedule', tone: 'bg-[color-mix(in_srgb,var(--ds-badge)_30%,transparent)] text-content' },
+                { label: 'Replay library', value: replays().length, unit: 'recordings', icon: 'video_library', tone: 'border border-border bg-surface text-content' },
+              ];
+              track stat.label
+            ) {
+              <div class="flex items-center gap-3 rounded-2xl bg-surface-alt p-4">
+                <span class="material-symbols-outlined flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[20px]" [class]="stat.tone" aria-hidden="true">{{ stat.icon }}</span>
+                <div class="flex flex-col">
+                  <dt class="text-ui-2xs text-content-muted">{{ stat.label }}</dt>
+                  <dd class="m-0 font-display text-ui-md font-bold tabular-nums">{{ stat.value }} {{ stat.unit }}</dd>
+                </div>
               </div>
             }
+          </dl>
+        </header>
+
+        <div data-testid="featured">
+          @if (featured(); as top) {
+            <app-live-class-card
+              [liveClass]="top.liveClass"
+              [hostName]="hostName(top.liveClass.createdBy)"
+              [isManager]="isManager"
+              [busy]="busyId() === top.liveClass.id"
+              [attendanceOpen]="attendance()?.classId === top.liveClass.id"
+              [featured]="top.kind"
+              (statusChange)="setStatus(top.liveClass, $event)"
+              (attendanceToggle)="toggleAttendance(top.liveClass)"
+            >
+              <ng-container *ngTemplateOutlet="attendancePanel; context: { $implicit: top.liveClass }" />
+            </app-live-class-card>
+          } @else {
+            <div class="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-5">
+              <div class="flex flex-col gap-1">
+                <span class="w-fit rounded-full bg-surface-alt px-3 py-1 text-ui-2xs font-bold text-content-muted">Nothing live</span>
+                <h2 class="m-0 font-display text-ui-lg font-bold">
+                  {{ classes().length ? 'Nothing live or coming up' : 'No live classes to show.' }}
+                </h2>
+              </div>
+              <div class="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
+                <div class="flex aspect-video max-h-80 w-full items-center justify-center rounded-2xl bg-ink sm:col-span-7">
+                  <span class="material-symbols-outlined text-[48px] text-badge" aria-hidden="true">videocam_off</span>
+                </div>
+                <div class="flex flex-col gap-3 sm:col-span-5">
+                  <p class="m-0 rounded-2xl bg-surface-alt p-4 text-ui-sm">
+                    @if (isManager) {
+                      Schedule a class from the Live classes section of one of your courses.
+                    } @else {
+                      Classes for your courses will appear here.
+                    }
+                  </p>
+                  <a class="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-ink px-5 text-ui-sm font-semibold text-on-ink no-underline" [routerLink]="routes.courses">
+                    <span class="material-symbols-outlined text-[18px] text-badge" aria-hidden="true">videocam</span>
+                    Browse courses
+                  </a>
+                </div>
+              </div>
+            </div>
           }
-        </li>
-      }
-    </ul>
+        </div>
+
+        <div class="flex flex-col gap-3" data-testid="cards">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+            <h2 class="m-0 font-display text-ui-lg font-bold">Upcoming and replay sessions</h2>
+            @if (isManager) {
+              <label class="flex items-center gap-2 text-ui-sm text-content-muted">
+                Show
+                <select
+                  class="rounded-full border border-border bg-surface px-3 py-2 text-ui-sm text-content"
+                  [value]="timeFilter()"
+                  (change)="setTimeFilter($any($event.target).value)"
+                >
+                  <option value="upcoming">Upcoming and live</option>
+                  <option value="past">Past and canceled</option>
+                  <option value="all">All</option>
+                </select>
+              </label>
+            } @else {
+              <span class="text-ui-sm tabular-nums text-content-muted">{{ visible().length + visibleReplays().length }} sessions</span>
+            }
+          </div>
+          <ul class="m-0 grid list-none grid-cols-1 items-stretch gap-4 p-0 md:grid-cols-2">
+            @for (liveClass of visible(); track liveClass.id) {
+              <li>
+                <app-live-class-card
+              [liveClass]="liveClass"
+              [hostName]="hostName(liveClass.createdBy)"
+              [isManager]="isManager"
+              [busy]="busyId() === liveClass.id"
+              [attendanceOpen]="attendance()?.classId === liveClass.id"
+              (statusChange)="setStatus(liveClass, $event)"
+              (attendanceToggle)="toggleAttendance(liveClass)"
+            >
+              <ng-container *ngTemplateOutlet="attendancePanel; context: { $implicit: liveClass }" />
+            </app-live-class-card>
+              </li>
+            }
+            @for (replay of visibleReplays(); track replay.id) {
+              <li class="rounded-3xl border border-border bg-surface flex flex-col justify-between gap-4 p-4">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface-alt text-content-muted" aria-hidden="true">play_circle</span>
+                  <div class="flex min-w-0 flex-col">
+                    <p class="m-0 text-ui-2xs font-semibold text-content-muted">
+                      Replay · {{ replay.scheduledStart | date: 'EEE d MMM' }}
+                      @if (replay.courseCategory) {
+                        · {{ replay.courseCategory }}
+                      }
+                    </p>
+                    <h3 class="m-0 font-display text-ui-md font-bold">{{ replay.title }}</h3>
+                    @if (hostName(replay.hostId); as host) {
+                      <p class="m-0 text-ui-sm text-content-muted">Hosted by {{ host }}</p>
+                    }
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 border-t border-border pt-3">
+                  <span class="truncate text-ui-sm text-content-muted">{{ replay.courseTitle }}</span>
+                  @if (safeLink(replay.url); as url) {
+                    <a
+                      class="ds-btn-secondary shrink-0 [--ds-btn-height:38px]"
+                      [href]="url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      [attr.aria-label]="'Watch replay of ' + replay.title"
+                    >Watch replay</a>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+          @if (!visible().length && !visibleReplays().length) {
+            <p class="rounded-3xl border border-border bg-surface m-0 p-5 text-ui-sm text-content-muted">Nothing else scheduled yet.</p>
+          }
+        </div>
+      </div>
+
+      <aside class="flex flex-col gap-5 xl:col-span-4">
+        <app-week-calendar [classes]="classes()" [replays]="replays()" [now]="now()" />
+        <app-class-prep [liveClass]="next()?.liveClass ?? null" [resources]="resources()" />
+      </aside>
+    </div>
   }
 </section>
+
+<ng-template #attendancePanel let-liveClass>
+  @if (attendance(); as panel) {
+    @if (panel.classId === liveClass.id) {
+      <div [id]="'attendance-' + liveClass.id" class="rounded-card border border-border p-3">
+        @if (panel.loading) {
+          <p class="m-0 text-ui-sm text-content-muted" role="status">Loading attendance…</p>
+        } @else if (panel.error) {
+          <p class="m-0 text-ui-sm text-[var(--ds-error)]" role="alert">{{ panel.error }}</p>
+        } @else if (!panel.rows.length) {
+          <p class="m-0 text-ui-sm text-content-muted">Nobody has joined this class yet.</p>
+        } @else {
+          <table class="w-full border-collapse text-ui-sm">
+            <caption class="sr-only">Attendance for {{ liveClass.title }}</caption>
+            <thead>
+              <tr class="border-b border-border text-left">
+                <th scope="col" class="py-1 pr-3">Learner</th>
+                <th scope="col" class="py-1 pr-3 text-right">Sessions</th>
+                <th scope="col" class="py-1 pr-3 text-right">Minutes</th>
+                <th scope="col" class="py-1">First joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of panel.rows; track row.userId) {
+                <tr class="border-b border-border">
+                  <td class="py-1 pr-3">{{ learnerName(row.userId) }}</td>
+                  <td class="py-1 pr-3 text-right">{{ row.sessions }}</td>
+                  <td class="py-1 pr-3 text-right">{{ minutes(row.totalSeconds) }}</td>
+                  <td class="py-1">{{ row.firstJoinedAt | date: 'short' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+  }
+</ng-template>

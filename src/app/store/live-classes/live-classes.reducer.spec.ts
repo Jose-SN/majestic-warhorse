@@ -40,3 +40,13 @@ describe('liveClassesReducer upcoming list', () => {
     expect(state.upcoming).toEqual(classes);
   });
 });
+
+describe('liveClassesReducer replays', () => {
+  it('is busy while replays load and settles on success or failure', () => {
+    const loading = liveClassesReducer(initialLiveClassesState, LiveClassesActions.loadReplays());
+    expect(loading.busy).toBeTrue();
+    expect(liveClassesReducer(loading, LiveClassesActions.loadReplaysSuccess({ replays: [] })).busy).toBeFalse();
+    const failed = liveClassesReducer(loading, LiveClassesActions.loadReplaysFailure({ error: 'nope' }));
+    expect(failed).toEqual(jasmine.objectContaining({ busy: false, error: 'nope' }));
+  });
+});

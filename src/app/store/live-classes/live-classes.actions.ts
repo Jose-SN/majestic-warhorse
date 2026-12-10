@@ -6,6 +6,7 @@ import {
   ILiveClassInput,
   ILiveClassPoll,
   ILiveClassRecording,
+  ILiveClassReplay,
   ILiveClassResource,
   LiveClassStatus,
   ModerationAction,
@@ -27,6 +28,10 @@ export const LiveClassesActions = createActionGroup({
     'Load Managed': emptyProps(),
     'Load Managed Success': props<{ classes: IManagedLiveClass[] }>(),
     'Load Managed Failure': props<{ error: string }>(),
+
+    'Load Replays': emptyProps(),
+    'Load Replays Success': props<{ replays: ILiveClassReplay[] }>(),
+    'Load Replays Failure': props<{ error: string }>(),
 
     'Load Attendance': props<{ id: string }>(),
     'Load Attendance Success': props<{ attendance: ILiveClassAttendance[] }>(),

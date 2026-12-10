@@ -10,6 +10,7 @@ import {
   IManagedLiveClass,
   ILiveClassPoll,
   ILiveClassRecording,
+  ILiveClassReplay,
   ILiveClassResource,
   LiveClassStatus,
   ModerationAction,
@@ -62,6 +63,18 @@ export class LiveClassesFacade {
       LiveClassesActions.loadManagedSuccess.type,
       LiveClassesActions.loadManagedFailure.type,
       (action) => action['classes'] as IManagedLiveClass[]
+    );
+  }
+
+  /** Recordings the current user may watch. */
+  loadReplays(): Observable<ILiveClassReplay[]> {
+    return runAction(
+      this.store,
+      this.actions$,
+      LiveClassesActions.loadReplays(),
+      LiveClassesActions.loadReplaysSuccess.type,
+      LiveClassesActions.loadReplaysFailure.type,
+      (action) => action['replays'] as ILiveClassReplay[]
     );
   }
 

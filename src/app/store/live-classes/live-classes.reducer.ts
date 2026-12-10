@@ -10,6 +10,7 @@ export const liveClassesReducer = createReducer(
     LiveClassesActions.loadUpcoming,
     LiveClassesActions.loadByCourse,
     LiveClassesActions.loadManaged,
+    LiveClassesActions.loadReplays,
     LiveClassesActions.schedule,
     LiveClassesActions.setStatus,
     LiveClassesActions.join,
@@ -26,6 +27,7 @@ export const liveClassesReducer = createReducer(
   on(
     LiveClassesActions.loadByCourseSuccess,
     LiveClassesActions.loadManagedSuccess,
+    LiveClassesActions.loadReplaysSuccess,
     LiveClassesActions.scheduleSuccess,
     LiveClassesActions.setStatusSuccess,
     LiveClassesActions.joinSuccess,
@@ -36,6 +38,7 @@ export const liveClassesReducer = createReducer(
     LiveClassesActions.loadUpcomingFailure,
     LiveClassesActions.loadByCourseFailure,
     LiveClassesActions.loadManagedFailure,
+    LiveClassesActions.loadReplaysFailure,
     LiveClassesActions.scheduleFailure,
     LiveClassesActions.setStatusFailure,
     LiveClassesActions.joinFailure,

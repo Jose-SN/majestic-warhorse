@@ -7,12 +7,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LiveClassesFacade } from 'src/app/store/live-classes/live-classes.facade';
 import {
   ILiveClassAttendance,
+  ILiveClassReplay,
+  ILiveClassResource,
   IManagedLiveClass,
   LiveClassStatus,
 } from 'src/app/services/api-service/live-classes-api.service';
@@ -20,7 +22,18 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 
+import { LiveClassCardComponent } from './live-class-card/live-class-card.component';
+import { WeekCalendarComponent } from './week-calendar/week-calendar.component';
+import { ClassPrepComponent } from './class-prep/class-prep.component';
+import { buildIcs, categoryPills, matchesFilter, pickFeatured, safeLink } from './live-classes.view-model';
+
 type TimeFilter = 'upcoming' | 'past' | 'all';
+
+const PROGRAMMES: Record<string, string> = {
+  'Kids & Youth': 'child_care',
+  'Sunday School': 'auto_stories',
+  'Online Class': 'laptop_mac',
+};
 
 interface AttendancePanel {
   classId: string;
@@ -38,7 +51,7 @@ interface AttendancePanel {
  */
 @Component({
   selector: 'app-live-classes',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, NgTemplateOutlet, RouterLink, LiveClassCardComponent, WeekCalendarComponent, ClassPrepComponent],
   templateUrl: './live-classes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -46,6 +59,7 @@ export class LiveClassesComponent implements OnInit {
   private readonly facade = inject(LiveClassesFacade);
   private readonly commonService = inject(CommonService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
 
   readonly routes = DASHBOARD_NAV_ROUTES;
   readonly isManager = this.commonService.adminRoleType.includes(
@@ -59,15 +73,53 @@ export class LiveClassesComponent implements OnInit {
   readonly busyId = signal<string | null>(null);
   readonly attendance = signal<AttendancePanel | null>(null);
 
+  readonly replays = signal<ILiveClassReplay[]>([]);
+  readonly resources = signal<ILiveClassResource[]>([]);
+  readonly category = signal<string | null>(null);
+  readonly now = signal(Date.now());
+  readonly search = toSignal(this.commonService.getCommonSearchText(), { initialValue: '' });
+  readonly safeLink = safeLink;
+
+  readonly pillOptions = computed(() => [
+    { name: null as string | null, label: 'All classes', icon: 'grid_view' },
+    ...categoryPills([...this.classes(), ...this.replays()], Object.keys(PROGRAMMES)).map((name) => ({
+      name: name as string | null,
+      label: name,
+      icon: PROGRAMMES[name] ?? 'label',
+    })),
+  ]);
+  readonly liveCount = computed(() => this.classes().filter((c) => c.status === 'live').length);
+  readonly laterToday = computed(() => {
+    const now = this.now();
+    const today = new Date(now).toDateString();
+    return this.classes().filter((c) => {
+      const start = new Date(c.scheduledStart);
+      return c.status === 'scheduled' && start.getTime() > now && start.toDateString() === today;
+    }).length;
+  });
+
+  /** Ignores search and pills, so the "Before class" resources stay put while filtering. */
+  readonly next = computed(() => pickFeatured(this.classes(), this.now()));
+  readonly featured = computed(() =>
+    pickFeatured(this.classes().filter((c) => this.matches(c, c.createdBy)), this.now())
+  );
+
   readonly visible = computed(() => {
     const filter = this.timeFilter();
-    const list = this.classes();
-    if (filter === 'all') return list;
-    return list.filter((c) => (filter === 'upcoming') === this.isUpcoming(c));
+    const featuredId = this.featured()?.liveClass.id;
+    return this.classes().filter(
+      (c) =>
+        c.id !== featuredId &&
+        (filter === 'all' || (filter === 'upcoming') === this.isUpcoming(c)) &&
+        this.matches(c, c.createdBy)
+    );
   });
+
+  readonly visibleReplays = computed(() => this.replays().filter((r) => this.matches(r, r.hostId)));
 
   ngOnInit(): void {
     this.load();
+    this.loadReplays();
   }
 
   load(): void {
@@ -78,11 +130,13 @@ export class LiveClassesComponent implements OnInit {
     }
     this.loading.set(true);
     this.error.set(null);
+    this.now.set(Date.now());
     const source$ = this.isManager ? this.facade.loadManaged() : this.facade.loadUpcoming(userId);
     source$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (classes) => {
         this.classes.set(classes);
         this.loading.set(false);
+        this.loadResources();
       },
       error: (err) => {
         this.error.set(err?.message || 'Could not load live classes');
@@ -105,7 +159,7 @@ export class LiveClassesComponent implements OnInit {
         next: (updated) => {
           this.busyId.set(null);
           this.classes.update((list) =>
-            list.map((c) => (c.id === updated.id ? { ...c, ...updated, courseTitle: c.courseTitle } : c))
+            list.map((c) => (c.id === updated.id ? { ...c, ...updated, courseTitle: c.courseTitle, courseCategory: c.courseCategory } : c))
           );
         },
         error: (err) => {
@@ -137,18 +191,53 @@ export class LiveClassesComponent implements OnInit {
       });
   }
 
-  canJoin(liveClass: IManagedLiveClass): boolean {
-    return liveClass.status === 'scheduled' || liveClass.status === 'live';
+  /** '' when the user is not in the list loaded at login. */
+  hostName(userId: string | null | undefined): string {
+    const user = this.commonService.allUsersList.find((u) => u.id === userId);
+    return user ? user.name || [user.first_name, user.last_name].filter(Boolean).join(' ') : '';
   }
 
   learnerName(userId: string): string {
-    const user = this.commonService.allUsersList.find((u) => u.id === userId);
-    const name = user ? user.name || [user.first_name, user.last_name].filter(Boolean).join(' ') : '';
-    return name || user?.contact?.email || `Learner ${userId.slice(0, 8)}`;
+    const email = this.commonService.allUsersList.find((u) => u.id === userId)?.contact?.email;
+    return this.hostName(userId) || email || `Learner ${userId.slice(0, 8)}`;
+  }
+
+  addToCalendar(): void {
+    const blob = new Blob([buildIcs(this.classes(), new Date())], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = this.document.createElement('a');
+    link.href = url;
+    link.download = 'live-classes.ics';
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   minutes(totalSeconds: number): number {
     return Math.round(totalSeconds / 60);
+  }
+
+  private matches(
+    item: { title: string; courseTitle?: string | null; courseCategory?: string | null },
+    hostId: string | null | undefined
+  ): boolean {
+    return matchesFilter(item, this.hostName(hostId), this.search(), this.category());
+  }
+
+  /** A failure only hides the replays; the class list has its own error state. */
+  private loadReplays(): void {
+    this.facade
+      .loadReplays()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (replays) => this.replays.set(replays), error: () => this.replays.set([]) });
+  }
+
+  private loadResources(): void {
+    const id = this.next()?.liveClass.id;
+    if (!id) return;
+    this.facade
+      .loadResources(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (resources) => this.resources.set(resources), error: () => this.resources.set([]) });
   }
 
   private isUpcoming(liveClass: IManagedLiveClass): boolean {

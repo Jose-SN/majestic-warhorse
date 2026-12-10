@@ -122,6 +122,18 @@ export class LiveClassesEffects {
     )
   );
 
+  loadReplays$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LiveClassesActions.loadReplays),
+      mergeMap(() =>
+        this.api.getReplays().pipe(
+          map((replays) => LiveClassesActions.loadReplaysSuccess({ replays })),
+          catchError((error) => of(LiveClassesActions.loadReplaysFailure({ error: getErrorMessage(error) })))
+        )
+      )
+    )
+  );
+
   // -- resources -----------------------------------------------------------
 
   loadResources$ = createEffect(() =>
