@@ -463,12 +463,12 @@
                   <p class="m-0 line-clamp-2 text-ui-sm text-content-muted">{{ item.subtitle }}</p>
                 }
                 <a
-                  class="mt-auto inline-flex min-h-10 items-center gap-1 self-start rounded-pill border border-border bg-surface-alt px-4 text-ui-sm font-semibold text-content hover:border-primary"
+                  class="ds-btn-primary mt-auto gap-1 self-start"
                   [routerLink]="routes.courseDetailsFor(item.id)"
                   [attr.aria-label]="'View course: ' + item.title"
                 >
                   View course
-                  <span class="material-symbols-outlined text-ui-title text-link" aria-hidden="true">arrow_forward</span>
+                  <span class="material-symbols-outlined text-ui-title" aria-hidden="true">arrow_forward</span>
                 </a>
               </div>
             </li>
@@ -772,7 +772,7 @@
         </div>
       </div>
       <a
-        class="ds-btn-secondary w-full"
+        class="ds-btn-primary w-full"
         [routerLink]="routes.courseDetailsFor(course.id)"
         [attr.aria-label]="(isManager || course.state === 'completed' ? 'Open course: ' : course.state === 'new' ? 'Start course: ' : 'Continue lesson: ') + course.title"
       >

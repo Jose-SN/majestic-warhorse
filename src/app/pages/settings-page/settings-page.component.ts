@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { canManageBranding } from 'src/app/shared/utils/session-role.util';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { AccountSettingsComponent } from '../account-settings/account-settings.component';
 import { CustomizeAppComponent } from '../customize-app/customize-app.component';
 import { PrivacySettingsComponent } from '../privacy-settings/privacy-settings.component';
@@ -19,6 +21,7 @@ export type SettingsTab = 'account' | 'customize' | 'privacy';
 export class SettingsPageComponent implements OnInit, OnDestroy {
   readonly activeTab = signal<SettingsTab>('account');
   private destroy$ = new Subject<void>();
+  private readonly session = inject(SessionFacade);
 
   constructor(
     private route: ActivatedRoute,
@@ -27,7 +30,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
   ) {}
 
   get showCustomizeTab(): boolean {
-    return this.commonService.loginedUserInfo?.role === 'organization';
+    return canManageBranding(this.commonService.loginedUserInfo?.role, this.session.loginType());
   }
 
   ngOnInit(): void {
