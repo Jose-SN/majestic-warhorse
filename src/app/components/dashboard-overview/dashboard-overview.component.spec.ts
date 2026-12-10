@@ -238,4 +238,30 @@ describe('DashboardOverviewComponent', () => {
     expect(el.querySelector('[data-testid="streak-chip"]')?.textContent).toContain('12 day streak');
     expect(el.textContent).toContain('12.5h');
   });
+
+  describe('accessibility', () => {
+    it('gives each landmark region its own name', async () => {
+      const el = await setup('student');
+      const names = [...el.querySelectorAll('section[aria-labelledby], [role="region"]')].map((region) =>
+        region.getAttribute('aria-label') ??
+        region.getAttribute('aria-labelledby')
+      );
+
+      expect(new Set(names).size).toBe(names.length);
+    });
+
+    it('starts every link name with its visible label', async () => {
+      const el = await setup('student');
+      const links = [...el.querySelectorAll<HTMLAnchorElement>('a[aria-label]')];
+
+      expect(links.length).toBeGreaterThan(0);
+      links.forEach((link) => {
+        const visible = (link.textContent ?? '').split(/\s+/).filter((word) => word && !word.includes('_')).join(' ');
+        const label = link.getAttribute('aria-label') ?? '';
+        expect(label.toLowerCase().startsWith(visible.toLowerCase().split(' ').slice(0, 2).join(' ')))
+          .withContext(`"${label}" vs visible "${visible}"`)
+          .toBeTrue();
+      });
+    });
+  });
 });

@@ -1,6 +1,7 @@
 <section class="dashboard-container">
-  <div
+  <aside
     class="dashboard-left border-r border-border bg-surface"
+    aria-label="Sidebar"
     [ngClass]="{ active: isMobileNav, 'is-collapsed': sidebarCollapsed }"
   >
     <app-dashboard-sidepanel
@@ -8,7 +9,7 @@
       [collapsed]="sidebarCollapsed"
       (collapsedChange)="sidebarCollapsed = $event"
     ></app-dashboard-sidepanel>
-  </div>
+  </aside>
 
   <div class="dashboard-right" [class.has-technical-backdrop]="showTechnicalBackdrop">
     @if (showTechnicalBackdrop) {
@@ -18,10 +19,10 @@
       </div>
     }
     <app-banner></app-banner>
-    <app-search-profile (mobNavchild)="btnMobileMenu()"></app-search-profile>
-    <div class="common-container">
+    <app-search-profile role="banner" (mobNavchild)="btnMobileMenu()"></app-search-profile>
+    <main class="common-container">
       <router-outlet></router-outlet>
-    </div>
+    </main>
   </div>
 
   <nav class="dashboard-mobile-nav border-t border-border bg-surface" aria-label="Mobile navigation">

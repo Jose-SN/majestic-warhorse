@@ -27,6 +27,9 @@ html[data-theme='dark'] {
   --ds-ai-fg: #ffffff;
   /* Accent text on dark surfaces: the raw accent is under 4.5:1 there. */
   --ds-link: color-mix(in srgb, var(--ds-primary) 45%, #ffffff);
+  /* Text-safe variants of the category colours (same as the base in dark). */
+  --ds-cat-green-fg: var(--ds-cat-green);
+  --ds-cat-orange-fg: var(--ds-cat-orange);
   --ds-primary-soft: color-mix(in srgb, var(--ds-primary) 22%, var(--ds-surface));
   --ds-cat-blue: #60a5fa;
   --ds-cat-violet: #a78bfa;
@@ -45,7 +48,10 @@ html[data-theme='light'] {
   --ds-hero-gradient: linear-gradient(100deg, #ece6ff 0%, #f3efff 55%, #fbfaff 100%);
   --ds-ai-gradient: linear-gradient(135deg, #e9e3ff 0%, #f6f3ff 100%);
   --ds-ai-fg: var(--ds-text);
-  --ds-link: var(--ds-primary);
+  /* Darkened so accent text keeps 4.5:1 on white and on primary-soft. */
+  --ds-link: color-mix(in srgb, var(--ds-primary) 85%, #000000);
+  --ds-cat-green-fg: #047857;
+  --ds-cat-orange-fg: #c2410c;
   --ds-primary-soft: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface));
   --ds-cat-blue: #3b82f6;
   --ds-cat-blue-soft: #e8f0ff;

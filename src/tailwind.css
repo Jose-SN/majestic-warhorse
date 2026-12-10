@@ -51,6 +51,8 @@
   --color-badge: var(--ds-badge);
   /* Accent-coloured text/links (readable per theme) and text on bg-ai. */
   --color-link: var(--ds-link);
+  --color-cat-green-fg: var(--ds-cat-green-fg);
+  --color-cat-orange-fg: var(--ds-cat-orange-fg);
   --color-on-ai: var(--ds-ai-fg);
 
   /* rounded-card (bento cards) · rounded-tile (nested tiles, video, list cards)

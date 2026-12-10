@@ -101,7 +101,7 @@
               @if (tile.delta; as delta) {
                 <p
                   class="m-0 flex items-center gap-1 text-ui-2xs font-semibold"
-                  [class]="tile.id === 'streak' ? 'text-cat-orange' : delta.positive ? 'text-cat-green' : 'text-live'"
+                  [class]="tile.id === 'streak' ? 'text-cat-orange-fg' : delta.positive ? 'text-cat-green-fg' : 'text-live'"
                 >
                   <span class="material-symbols-outlined text-ui-base" aria-hidden="true">{{
                     tile.id === 'streak' ? 'local_fire_department' : delta.positive ? 'arrow_upward' : 'arrow_downward'
@@ -144,7 +144,7 @@
                     [class]="focus.imageUrl ? 'object-cover' : 'object-contain p-8 opacity-60'"
                   />
                 </div>
-                <span class="self-start rounded-pill bg-cat-green-soft px-2 py-0.5 text-ui-2xs font-semibold text-cat-green">
+                <span class="self-start rounded-pill bg-cat-green-soft px-2 py-0.5 text-ui-2xs font-semibold text-cat-green-fg">
                   {{ stateLabel(focus.state) }}
                 </span>
                 <h3 class="m-0 break-words font-display text-ui-base font-semibold">{{ focus.title }}</h3>
@@ -174,7 +174,6 @@
                   <a
                     class="flex h-full min-w-0 items-center gap-3 rounded-tile border border-border bg-surface-alt p-tile text-content no-underline hover:border-primary"
                     [routerLink]="routes.courseDetailsFor(course.id)"
-                    [attr.aria-label]="'Continue ' + course.title + ', ' + course.percent + '% complete'"
                   >
                     <span class="h-12 w-12 shrink-0 overflow-hidden rounded-icon bg-surface-alt">
                       <img
@@ -220,7 +219,7 @@
                   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span
                       class="self-start rounded-pill px-2 py-0.5 text-ui-2xs font-semibold"
-                      [class]="item.kind === 'live-class' ? 'bg-primary-soft text-link' : 'bg-cat-green-soft text-cat-green'"
+                      [class]="item.kind === 'live-class' ? 'bg-primary-soft text-link' : 'bg-cat-green-soft text-cat-green-fg'"
                     >{{ item.kind === 'live-class' ? 'LIVE' : 'QUIZ' }}</span>
                     <h3 class="m-0 break-words font-display text-ui-sm font-semibold">{{ item.title }}</h3>
                     <p class="m-0 text-ui-2xs text-content-muted">{{ item.startsAt ? activityTime(item) : item.detail }}</p>
@@ -443,7 +442,7 @@
       <div
         class="-mx-1 overflow-x-auto px-1 pb-2 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0"
         role="region"
-        aria-labelledby="dashboard-recommendations-heading"
+        aria-label="Recommended courses"
         tabindex="0"
       >
         <ul class="m-0 flex list-none snap-x snap-mandatory gap-gutter p-0 lg:grid lg:grid-cols-4">
@@ -775,7 +774,7 @@
       <a
         class="ds-btn-secondary w-full"
         [routerLink]="routes.courseDetailsFor(course.id)"
-        [attr.aria-label]="(isManager || course.state === 'completed' ? 'Open ' : course.state === 'new' ? 'Start ' : 'Continue ') + course.title"
+        [attr.aria-label]="(isManager || course.state === 'completed' ? 'Open course: ' : course.state === 'new' ? 'Start course: ' : 'Continue lesson: ') + course.title"
       >
         @if (isManager || course.state === 'completed') {
           Open course
