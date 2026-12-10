@@ -18,15 +18,10 @@ import { Subject, filter, takeUntil } from 'rxjs';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import {
   DASHBOARD_NAV_ROUTES,
   isDashboardNavActive,
 } from 'src/app/pages/dashboard/dashboard-routes.config';
-import {
-  ActivityFeedItem,
-  DASHBOARD_DEMO_ACTIVITY_FEED,
-} from 'src/app/components/dashboard-overview/data/dashboard-demo.data';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { ThemeService } from 'src/app/core/theme/theme.service';
 import { AppThemeMode, ThemeOption } from 'src/app/core/theme/theme.model';
@@ -47,10 +42,8 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   /** The home page has its own greeting, so the desktop bar shows no title there. */
   readonly isHomeRoute = signal(false);
   public userMenuOpen = false;
-  public activityFeedOpen = false;
   public themeMenuOpen = false;
   readonly isMobileViewport = signal(false);
-  readonly activityFeedItems = signal<ActivityFeedItem[]>([]);
   public themeOptions: ThemeOption[] = [];
   readonly activeTheme = signal<AppThemeMode>('dark');
   readonly mobNavchild = output<void>();
@@ -63,14 +56,12 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 1024px)') : null;
 
   readonly userMenuRef = viewChild<ElementRef<HTMLElement>>('userMenu');
-  readonly notificationMenuRef = viewChild<ElementRef<HTMLElement>>('notificationMenu');
   readonly themeMenuRef = viewChild<ElementRef<HTMLElement>>('themeMenu');
 
   constructor(
     private session: SessionFacade,
     private logoutService: LogoutService,
     public commonService: CommonService,
-    public demoModeService: DemoModeService,
     private router: Router,
     private brandingService: BrandingService,
     private themeService: ThemeService
@@ -100,21 +91,6 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe((event) => this.updateRouteContext(event.urlAfterRedirects));
-
-    this.commonService
-      .getActivityFeed$()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((items) => {
-        this.activityFeedItems.set(items ?? []);
-      });
-
-    this.demoModeService.demoMode$.pipe(takeUntil(this.destroy$)).subscribe((isDemo) => {
-      if (isDemo) {
-        const feed = structuredClone(DASHBOARD_DEMO_ACTIVITY_FEED);
-        this.activityFeedItems.set(feed);
-        this.commonService.setActivityFeed(feed);
-      }
-    });
 
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
       this.brandLogo.set(
@@ -236,7 +212,6 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
   toggleUserMenu(event: Event): void {
     event.stopPropagation();
-    this.closeActivityFeed();
     this.closeThemeMenu();
     this.userMenuOpen = !this.userMenuOpen;
   }
@@ -245,29 +220,9 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
     this.userMenuOpen = false;
   }
 
-  toggleActivityFeed(event: Event): void {
-    event.stopPropagation();
-    this.closeUserMenu();
-    this.closeThemeMenu();
-    this.activityFeedOpen = !this.activityFeedOpen;
-
-    if (
-      this.activityFeedOpen &&
-      this.demoModeService.isDemoMode &&
-      !this.activityFeedItems().length
-    ) {
-      this.activityFeedItems.set(structuredClone(DASHBOARD_DEMO_ACTIVITY_FEED));
-    }
-  }
-
-  closeActivityFeed(): void {
-    this.activityFeedOpen = false;
-  }
-
   toggleThemeMenu(event: Event): void {
     event.stopPropagation();
     this.closeUserMenu();
-    this.closeActivityFeed();
     this.themeMenuOpen = !this.themeMenuOpen;
   }
 
@@ -288,13 +243,6 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
       const menu = this.userMenuRef()?.nativeElement;
       if (menu && !menu.contains(target)) {
         this.userMenuOpen = false;
-      }
-    }
-
-    if (this.activityFeedOpen) {
-      const notifications = this.notificationMenuRef()?.nativeElement;
-      if (notifications && !notifications.contains(target)) {
-        this.activityFeedOpen = false;
       }
     }
 
@@ -337,10 +285,6 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
   setInputSearch(): void {
     this.commonService.setCommonSearchText(this.searchText);
-  }
-
-  toggleDemoMode(): void {
-    this.demoModeService.toggleDemoMode();
   }
 
   private withCacheBust(url: string, version?: string): string {

@@ -8,7 +8,6 @@ import { TOASTER_MESSAGE_TYPE } from '../toaster/toaster-info';
 import { IConfirmOptions, IModelInfo } from 'src/app/components/common-dialog/model/popupmodel';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { isActiveStatus } from 'src/app/models/user-status.model';
-import { ActivityFeedItem } from 'src/app/components/dashboard-overview/data/dashboard-demo.data';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Injectable({
@@ -27,7 +26,6 @@ export class CommonService {
   /** Pending resolver for the current confirm dialog, if one is open. */
   private confirmResolver?: (result: boolean) => void;
   private commonSearchText: Subject<string> = new BehaviorSubject('');
-  private activityFeed$ = new BehaviorSubject<ActivityFeedItem[]>([]);
   private userProfile$ = new BehaviorSubject<UserModel | null>(null);
   public onlineStatusChanged = new EventEmitter<boolean>();
   constructor(
@@ -173,17 +171,5 @@ export class CommonService {
   }
   getCommonSearchText(){
     return this.commonSearchText.asObservable();
-  }
-
-  setActivityFeed(items: ActivityFeedItem[]): void {
-    this.activityFeed$.next(Array.isArray(items) ? items : []);
-  }
-
-  getActivityFeed(): ActivityFeedItem[] {
-    return this.activityFeed$.value;
-  }
-
-  getActivityFeed$() {
-    return this.activityFeed$.asObservable();
   }
 }

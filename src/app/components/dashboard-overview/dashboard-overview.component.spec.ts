@@ -40,7 +40,7 @@ describe('DashboardOverviewComponent', () => {
     demoMode$ = new BehaviorSubject(false);
 
     commonService = Object.assign(
-      jasmine.createSpyObj<CommonService>('CommonService', ['getCommonSearchText', 'setActivityFeed']),
+      jasmine.createSpyObj<CommonService>('CommonService', ['getCommonSearchText']),
       { loginedUserInfo: { id: 'u1', role, firstName: 'Ada' }, adminRoleType: ['organization', 'teacher'] }
     );
     commonService.getCommonSearchText.and.returnValue(of(''));

@@ -7,7 +7,6 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
 import { ThemeService } from 'src/app/core/theme/theme.service';
 import { NotificationBellComponent } from 'src/app/components/notification-bell/notification-bell.component';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { CommonSearchProfileComponent } from './common-search-profile.component';
 
@@ -30,12 +29,10 @@ describe('CommonSearchProfileComponent', () => {
           useValue: {
             loginedUserInfo: { id: 'u1', role: 'student', firstName: 'Ada' },
             decodeUrl: (value: string) => value,
-            getActivityFeed$: () => of([]),
             getUserProfile$: () => of(null),
             transformText: (value: string) => value,
           },
         },
-        { provide: DemoModeService, useValue: { demoMode$: of(false), isDemoMode: false, isDemoLoading: false } },
         {
           provide: BrandingService,
           useValue: { branding$: of({ appName: 'PetaxAI Learning' }), displayLogoUrl: () => 'assets/logo.svg' },

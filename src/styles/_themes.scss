@@ -299,7 +299,6 @@ html[data-theme='light'] {
   .login-card,
   .signup-card,
   .theme-holder__popup,
-  .notification-holder__popup,
   .approval-grid-page__list-row,
   .approval-grid-page__stat,
   .ap-page,
@@ -364,7 +363,6 @@ html[data-theme='light'] {
   }
 
   .activity-item,
-  .notification-holder__popup,
   .hologram-profile-btn,
   .course-glass-card__badge {
     background: var(--ds-background) !important;
@@ -398,7 +396,6 @@ html[data-theme='light'] {
   .login-card__footer p,
   .signup-card__footer p,
   .theme-holder__option-text small,
-  .notification-holder__empty small,
   [class*='__muted'],
   [class*='text-muted'],
   [class*='__subtitle'],
@@ -414,7 +411,6 @@ html[data-theme='light'] {
   .org-picker-card__title,
   .signup-hero__title,
   .theme-holder__popup-head h3,
-  .notification-holder__popup-head h3,
   .customize-app__card-title,
   .approval-grid-page__header-text h2,
   .approval-grid-page__list-user-text h3,
@@ -437,8 +433,6 @@ html[data-theme='light'] {
   /* Sidepanel / nav — replace glass wash with solid light surfaces */
   .dashboard-left,
   .theme-holder__trigger,
-  .notification-holder__trigger,
-  .demo-mode-btn,
   .role-btn,
   .signup-role,
   .customize-app__preset,
@@ -532,15 +526,12 @@ html[data-theme='light'] {
   }
 
   .approval-grid-page__list-head,
-  .approval-grid-page__empty,
-  .notification-holder__empty,
-  .notification-holder__item {
+  .approval-grid-page__empty {
     color: var(--ds-text, #0f172a) !important;
     background: var(--ds-surface, #ffffff) !important;
     border-color: var(--ds-border, #e2e8f0) !important;
   }
 
-  .notification-holder__item small,
   .approval-grid-page__header-meta .is-muted,
   .approval-grid-page__stat p:first-child,
   .approval-grid-page__stat small {
@@ -552,8 +543,7 @@ html[data-theme='light'] {
   .login-card,
   .signup-card,
   .customize-app__card,
-  .theme-holder__popup,
-  .notification-holder__popup {
+  .theme-holder__popup {
     border: 1px solid var(--ds-border, #e2e8f0) !important;
   }
 
@@ -704,8 +694,7 @@ html[data-theme='light'][data-skin='sand'] {
   }
 
   /* White text is unreadable on yellow. */
-  .bg-badge,
-  .notification-holder__badge {
+  .bg-badge {
     color: var(--ds-ink) !important;
   }
 }

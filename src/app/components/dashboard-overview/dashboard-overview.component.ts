@@ -5,7 +5,6 @@ import {
   DestroyRef,
   OnInit,
   computed,
-  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -287,12 +286,6 @@ export class DashboardOverviewComponent implements OnInit {
   readonly activityPeak = computed(() =>
     Math.max(1, ...(this.view().courseActivity?.days.map((day) => day.count) ?? []))
   );
-
-  constructor() {
-    effect(() => {
-      this.commonService.setActivityFeed(structuredClone(this.view().activity));
-    });
-  }
 
   ngOnInit(): void {
     // Leaving demo mode refreshes live data; the store subscriptions re-derive the view.
