@@ -2,8 +2,6 @@
 @use "mixins";
 @use "typography";
 
-@import '~css-star-rating/css/star-rating.min.css';
-
 /* Global typography utilities (Inter scale) — once, not per-component */
 @include typography.typography-utilities;
 

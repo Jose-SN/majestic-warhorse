@@ -1,0 +1,134 @@
+<section class="lh">
+  <header class="lh__header">
+    <h1 class="lh__heading">Learning history</h1>
+    <p class="lh__subhead">Your courses, quiz results and certificates in one place.</p>
+  </header>
+
+  @if (loading() && !history()) {
+    <p class="lh__status">Loading your history…</p>
+  } @else if (error()) {
+    <p class="lh__status lh__status--error">{{ error() }}</p>
+  } @else if (history(); as h) {
+    <div class="lh__stats">
+      <div class="lh__stat">
+        <span class="lh__stat-value">{{ h.stats.coursesEnrolled }}</span>
+        <span class="lh__stat-label">Courses enrolled</span>
+      </div>
+      <div class="lh__stat">
+        <span class="lh__stat-value">{{ h.stats.coursesCompleted }}</span>
+        <span class="lh__stat-label">Courses completed</span>
+      </div>
+      <div class="lh__stat">
+        <span class="lh__stat-value">{{ h.stats.assessmentsPassed }}/{{ h.stats.assessmentsTaken }}</span>
+        <span class="lh__stat-label">Quizzes passed</span>
+      </div>
+      <div class="lh__stat">
+        <span class="lh__stat-value">{{ h.stats.averageScorePercent }}%</span>
+        <span class="lh__stat-label">Average score</span>
+      </div>
+      <div class="lh__stat">
+        <span class="lh__stat-value">{{ h.stats.certificatesEarned }}</span>
+        <span class="lh__stat-label">Certificates</span>
+      </div>
+    </div>
+
+    <div class="lh__grid">
+      <div class="lh__col">
+        <h2 class="lh__section-title">Course progress</h2>
+        @if (!h.courses.length) {
+          <p class="lh__empty">You haven't enrolled in any courses yet.</p>
+        } @else {
+          <ul class="lh__courses">
+            @for (course of h.courses; track course.courseId) {
+              <li class="lh__course">
+                <a class="lh__course-link" [routerLink]="['/course-details', course.courseId]">
+                  <div class="lh__course-head">
+                    <span class="lh__course-title">{{ course.courseTitle || 'Untitled course' }}</span>
+                    @if (course.completed) {
+                      <span class="lh__badge lh__badge--done">Completed</span>
+                    }
+                  </div>
+                  <div class="lh__progress" role="progressbar"
+                       [attr.aria-valuenow]="course.completionPercent"
+                       aria-valuemin="0" aria-valuemax="100">
+                    <span class="lh__progress-fill" [style.width.%]="course.completionPercent"></span>
+                  </div>
+                  <span class="lh__course-meta">
+                    {{ course.completedLessons }}/{{ course.totalLessons }} lessons · {{ course.completionPercent }}%
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+
+        <h2 class="lh__section-title">Assessment results</h2>
+        @if (!h.assessments.length) {
+          <p class="lh__empty">No quiz attempts yet.</p>
+        } @else {
+          <ul class="lh__attempts">
+            @for (attempt of h.assessments; track attempt.attemptId) {
+              <li class="lh__attempt">
+                <span class="lh__attempt-main">
+                  <span class="lh__attempt-title">{{ attempt.assessmentTitle || 'Assessment' }}</span>
+                  <span class="lh__attempt-course">{{ attempt.courseTitle }}</span>
+                </span>
+                <span class="lh__attempt-score">
+                  @if (attempt.scorePercent !== null) {
+                    <span class="lh__badge"
+                          [class.lh__badge--done]="attempt.passed"
+                          [class.lh__badge--fail]="attempt.passed === false">
+                      {{ attempt.scorePercent }}%
+                    </span>
+                  } @else {
+                    <span class="lh__badge">{{ attempt.status }}</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="lh__col">
+        <h2 class="lh__section-title">Certificates</h2>
+        @if (!h.certificates.length) {
+          <p class="lh__empty">No certificates earned yet.</p>
+        } @else {
+          <ul class="lh__certs">
+            @for (cert of h.certificates; track cert.id) {
+              <li class="lh__cert">
+                <span class="material-symbols-outlined lh__cert-icon" aria-hidden="true">workspace_premium</span>
+                <span class="lh__cert-body">
+                  <span class="lh__cert-title">{{ cert.courseTitle || 'Course' }}</span>
+                  <span class="lh__cert-meta">{{ cert.serial }} · {{ formatDate(cert.issuedAt) }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+
+        <h2 class="lh__section-title">Activity</h2>
+        @if (!h.timeline.length) {
+          <p class="lh__empty">Nothing here yet.</p>
+        } @else {
+          <ul class="lh__timeline">
+            @for (event of h.timeline; track $index) {
+              <li class="lh__event">
+                <span class="material-symbols-outlined lh__event-icon" aria-hidden="true">
+                  {{ timelineIcon(event.type) }}
+                </span>
+                <span class="lh__event-body">
+                  <span class="lh__event-title">{{ event.title }}</span>
+                  <span class="lh__event-meta">
+                    @if (event.detail) {<span>{{ event.detail }} · </span>}{{ formatDate(event.at) }}
+                  </span>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+</section>

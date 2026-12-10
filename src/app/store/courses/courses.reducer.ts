@@ -67,8 +67,10 @@ export const coursesReducer = createReducer(
     savingStatus: true,
     error: null,
   })),
+  // Saving/updating a status changes the list, so mark it stale for the next read.
   on(CoursesActions.saveCourseStatusSuccess, CoursesActions.updateCourseStatusSuccess, (state) => ({
     ...state,
+    statusLoaded: false,
     savingStatus: false,
     error: null,
   })),
@@ -90,6 +92,7 @@ export const coursesReducer = createReducer(
   on(CoursesActions.loadCourseStatusListSuccess, (state, { statuses }) => ({
     ...state,
     courseStatusList: statuses,
+    statusLoaded: true,
     loadingStatus: false,
     error: null,
   })),

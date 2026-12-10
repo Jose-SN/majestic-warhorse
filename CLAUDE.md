@@ -59,6 +59,29 @@ This repo is developed on Windows (PowerShell). Per `.cursor/rules/windows-shell
 
 These apply to **new and changed code**. Don't mass-migrate existing code to match — adopt per file as you touch it.
 
+**Incremental migration (when you touch a file).** When you edit a file for a task, bring the parts you are already changing up to the current patterns, in the same change:
+
+- **Styling** → Tailwind utilities + `--ds-*` semantic tokens per [`STYLING.md`](STYLING.md). Replace hardcoded hex and the touched component SCSS/inline styles; prefer utilities over new `*.component.scss`.
+- **Data access** → the `component → facade → store → effect → *-api.service` call path below. If the file you are editing still injects an `*-api.service` (or `Store`) directly, route it through the feature facade.
+
+Scope it to what the task already touches and its immediate surroundings — this does not license rewriting unrelated code in the file (see *Surgical changes*). Preserve the existing design and behavior exactly; a styling migration must not change colours, spacing, or interaction states. Keep the diff reviewable and verify the build/tests. If a full migration of the touched area would balloon the diff or risk behavior, do the task, migrate what is safe, and note what remains rather than forcing it.
+
+**Detailed rules.** Read the matching `.cursor/rules/*.mdc` before editing the area it covers:
+
+- [`.cursor/rules/core-engineering.mdc`](.cursor/rules/core-engineering.mdc) — naming, secrets/config, dependency direction, errors, dependency policy. *(always)*
+- [`.cursor/rules/refactoring-and-reuse.mdc`](.cursor/rules/refactoring-and-reuse.mdc) — refactoring workflow and DRY/reuse. *(always)*
+- [`.cursor/rules/typescript.mdc`](.cursor/rules/typescript.mdc) — TS strictness, runtime validation at boundaries, early returns.
+- [`.cursor/rules/angular-state-rxjs.mdc`](.cursor/rules/angular-state-rxjs.mdc) — signals, NgRx, and RxJS hygiene around the call path above.
+- [`.cursor/rules/styling-accessibility.mdc`](.cursor/rules/styling-accessibility.mdc) — Tailwind + `--ds-*` tokens + Angular Material and WCAG 2.1 AA (see also [`STYLING.md`](STYLING.md)).
+- [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc) — Karma/Jasmine, colocated specs, behavior coverage.
+- [`.cursor/rules/performance.mdc`](.cursor/rules/performance.mdc) — bundle size, lazy routes, client cache.
+- [`.cursor/rules/documentation.mdc`](.cursor/rules/documentation.mdc) — JSDoc, feature READMEs, Last verified dates.
+- [`.cursor/rules/infrastructure.mdc`](.cursor/rules/infrastructure.mdc) — Cloudflare Workers deploy and GitHub Actions CI.
+- [`.cursor/rules/mobile.mdc`](.cursor/rules/mobile.mdc) — Capacitor conventions (forward guidance; mobile is the next priority).
+- [`.cursor/rules/windows-shell-scripts.mdc`](.cursor/rules/windows-shell-scripts.mdc) — Windows/PowerShell shell conventions.
+
+These adapt the applicable subset of the reference set in `docs/project-x-reference/rules/` to this repo. The reference set's backend, database, GCP/OpenTofu/Docker, and PrimeNG/Nx mobile-UI rules do not apply here.
+
 **NgRx call path (mandatory).** Data flows one direction only:
 
 ```

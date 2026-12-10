@@ -1,0 +1,34 @@
+---
+description: Dependency policy, Prettier/ESLint, Context7 usage, and supply-chain hygiene
+globs: "**/package.json,**/package-lock.json,**/.prettierrc*,**/eslint.config.*,**/tsconfig*.json"
+---
+
+# Dependencies & Context7
+
+## Version truth
+
+Inspect `package.json` once per task. Current stack highlights:
+
+- Node ≥24.18.0
+- Frontend: Angular 21.2.x, TS ~5.9 (pinned — do not upgrade with backend), Tailwind 4.2, PrimeNG 21.1, Capacitor 8.3, RxJS 7.8, Nx 22.7
+- Backend: Encore 1.58.x (`encore.dev`), TS 6 `tsc` plus `@typescript/native` ~7, ES2024, Prisma 7.7, Better Auth 1.7, Vitest 5 with Vite 7 peer, zod 4
+
+Use Context7 MCP only for targeted, version-specific API/config questions — not broad doc loading.
+
+## Dependency policy
+
+- Package manager: **npm** with canonical lockfiles (`backend/package-lock.json`, `frontend/package-lock.json`) — no competing lockfiles.
+- No unrelated major upgrades; no duplicate libraries; verify consumers before removing deps.
+- Do not add a dependency if the stack already solves the problem cleanly.
+- No private/unstable APIs without explicit approval.
+
+## Formatting
+
+- Prettier 3 (`frontend/.prettierrc`) — default formatter; ESLint owns correctness/architecture.
+- Do not introduce competing formatters.
+
+## Supply chain
+
+Vulnerability scanning, lockfile integrity, pinned CI actions for security-sensitive steps, image scanning where CI exists. SBOM/provenance when platform supports and value exists — no compliance theater without consumers.
+
+Ask before adding dependencies.

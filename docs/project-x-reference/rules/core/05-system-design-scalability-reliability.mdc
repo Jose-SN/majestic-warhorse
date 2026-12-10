@@ -1,0 +1,30 @@
+---
+description: Scalability, reliability, and DR tradeoffs — use when designing queues/caching/backpressure, evaluating SPOFs, health/readiness, cost, or disaster recovery
+globs: backend/infra-config/**
+---
+
+# System Design & Reliability
+
+Process: understand problem → verify applicability → evaluate tradeoffs → select simplest sufficient solution. Do not treat patterns as a checklist.
+
+## Project X context
+
+- Encore.ts monolith with service boundaries; Postgres + Prisma; Redis for distributed lease/rate-limit (existing); Encore Pub/Sub for async; GCP deployment.
+- Prefer modular monolith before speculative service splits.
+- Prefer DB atomicity/idempotency before distributed locks.
+
+## When relevant, evaluate
+
+Scalability, availability, SPOFs, failure isolation, latency/throughput, consistency, queues/events, caching, backpressure, circuit breakers, graceful degradation, webhooks.
+
+Never custom-build consensus. No Kafka/GraphQL/microservice patterns unless already in use and task-specific.
+
+## Operations
+
+- Health: liveness vs readiness (`backend/services/health/`).
+- Graceful shutdown; bounded worker concurrency; incident visibility via structured logs/metrics.
+- Cost awareness: GCP, Pub/Sub, DB, provider APIs, storage, telemetry volume.
+
+## Disaster recovery
+
+Backups, restore testing, RPO/RTO, documented recovery for DB and OpenTofu state (when adopted). Backup existence ≠ verified restore.

@@ -1,0 +1,98 @@
+---
+description: TypeScript strictness and typing conventions for frontend and backend
+globs: "**/*.ts,**/*.tsx"
+---
+
+# TypeScript
+
+## Baseline (installed / target)
+
+- Frontend: TypeScript ~5.9, `strict: true`, Angular strict templates/injection. **Intentionally pinned** — do not upgrade frontend TypeScript as part of backend work; Angular/tooling compatibility currently blocks a frontend TS 7 move.
+- Backend: inspect `backend/package.json` — `typescript` is `@typescript/typescript6` (~6) for `tsc` (`npm run typecheck`); `@typescript/native` is ~7.0. Treat them as distinct compilers. `tsconfig` target/lib is ES2024. Do not assume a single "backend TypeScript 7" toolchain. Upgrade `tsconfig` and the relevant packages together when performing a compiler migration.
+- Do not enable `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, or similar repo-wide without dedicated migration.
+
+## Required practices
+
+- Precise public API types; treat untrusted runtime values as `unknown` until validated.
+- Discriminated unions and exhaustive switches where they prevent invalid states.
+- Type-only imports when useful. Prefer one statement per module with inline `type` (`import { Store, type Action } from '@ngrx/store'`). Import path grouping is TypeScript Organize Imports, not an ESLint sort plugin.
+- Typed domain errors — no raw string throws.
+
+## Control flow
+
+Prefer early returns and guard clauses over nested `if`/`else` or deep callback braces. Exit the skip/invalid path first so the remaining body is the happy path at one indentation level. Single-line guards may omit braces (`if (!item) return false;`); braces are required when the body is not on the same line.
+
+```typescript
+// Avoid
+function applyChange(state: State, event: Event): State {
+  if (event.resource === 'industry') {
+    const item = normalize(event.data);
+    if (item) {
+      return add(state, item);
+    }
+  }
+  return state;
+}
+
+// Prefer
+function applyChange(state: State, event: Event): State {
+  if (event.resource !== 'industry') {
+    return state;
+  }
+  const item = normalize(event.data);
+  if (!item) {
+    return state;
+  }
+  return add(state, item);
+}
+```
+
+For RxJS, flatten nested `exhaustMap`/`switchMap` pipes the same way: register the listener, then keep each helper a single step with an early skip (`filter`, `return EMPTY`) rather than nesting another pipe inside.
+
+## Runtime validation principle
+
+TypeScript provides compile-time safety only. Runtime data from untrusted or external sources must be validated at the appropriate trust boundary.
+
+- **Backend API Requests**: Use **Encore native validation** (`encore.dev/validate` branded types `MinLen`, `MaxLen`, `Min`, `Max`). Encore validates requests at the boundary before executing controller logic.
+- **Frontend UI Inputs**: Use **Angular typed reactive forms & validators** (`Validators.required`, `Validators.maxLength(...)`).
+- Do not maintain duplicate runtime validation layers for contracts already owned by Encore or Angular.
+
+Preferred flow for external/untyped runtime data:
+
+```text
+unknown external value
+→ resource/size bounds where appropriate
+→ boundary validation (Encore native validation / adapter checks)
+→ trusted typed value
+→ business logic
+```
+
+Do not cast unknown external data with unsafe assertions (`value as SomeType`) unless it has passed a trustworthy validation boundary.
+
+## Validation ownership
+
+| Boundary | Canonical owner |
+| -------- | ---------------- |
+| Encore API request | Encore native validation (`encore.dev/validate`) — see `backend/11-api-contracts-versioning` |
+| Angular form interaction | Angular typed forms / validators — see `frontend/30-angular` |
+| External/untyped runtime payload | Boundary adapter validation |
+| Domain/business invariant | Domain/service logic |
+| Authorization invariant | Server-side authorization — see `backend/12-security-authorization` |
+| Database integrity | Prisma/PostgreSQL constraints where appropriate |
+| Compile-time correctness | TypeScript types |
+
+Do not validate the same invariant independently in multiple places unless each layer protects a different trust or integrity boundary. Defense in depth is good; duplicated sources of truth are not.
+
+## Avoid
+
+- `any`, unsafe/double assertions, broad `!`, `@ts-ignore`, `@ts-nocheck`, broad lint suppressions.
+- Unrelated strictness migrations during normal tasks.
+- Redundant runtime validation layers duplicating working Encore endpoint validation or Angular form schemas.
+- Treating structurally valid data (UUID, `accountId`) as authorized — see `backend/12-security-authorization`.
+
+
+## Version split
+
+Frontend (~5.9) and backend (TS 6 `tsc` plus optional native TS 7) intentionally differ. Match the `tsconfig` and installed `typescript` package of the workspace you edit. Do not assume shared compiler options, `lib`, or target across workspaces.
+
+When sharing types or contract interfaces across the stack, stay compatible with the **frontend** compiler — the lower common denominator. Do not introduce backend-only newer syntax into shared frontend-consumed code without an explicit compatibility plan.

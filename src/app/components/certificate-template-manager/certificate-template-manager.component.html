@@ -1,0 +1,54 @@
+<section class="cat-mgr">
+  <header class="cat-mgr__head">
+    <h2 class="cat-mgr__title">Certificate template</h2>
+    <p class="cat-mgr__desc">
+      Eligibility comes from each course’s completion rules. This template controls how issued
+      certificates read on screen and when printed.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <p class="cat-mgr__status" role="status">Loading template…</p>
+  } @else if (draft) {
+    <div class="cert-tpl__grid">
+      <label>
+        <span>Title</span>
+        <input type="text" class="cat-mgr__input" [(ngModel)]="draft.title" name="certTitle" />
+      </label>
+      <label>
+        <span>Subtitle</span>
+        <input type="text" class="cat-mgr__input" [(ngModel)]="draft.subtitle" name="certSub" />
+      </label>
+      <label>
+        <span>Signatory name</span>
+        <input type="text" class="cat-mgr__input" [(ngModel)]="draft.signatory_name" name="certSig" />
+      </label>
+      <label>
+        <span>Signatory title</span>
+        <input
+          type="text"
+          class="cat-mgr__input"
+          [(ngModel)]="draft.signatory_title"
+          name="certSigTitle"
+        />
+      </label>
+      <label class="cert-tpl__full">
+        <span>Footer note</span>
+        <textarea
+          class="cat-mgr__input cert-tpl__textarea"
+          rows="2"
+          [(ngModel)]="draft.footer_note"
+          name="certFooter"
+        ></textarea>
+      </label>
+    </div>
+    <button
+      type="button"
+      class="cat-mgr__btn cat-mgr__btn--primary"
+      [disabled]="saving()"
+      (click)="save()"
+    >
+      {{ saving() ? 'Saving…' : 'Save template' }}
+    </button>
+  }
+</section>

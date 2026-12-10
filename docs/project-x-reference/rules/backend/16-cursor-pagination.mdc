@@ -1,0 +1,22 @@
+---
+description: Cursor/keyset pagination — reuse shared/pagination helpers instead of copying decode boilerplate
+globs:
+  - backend/shared/pagination/**
+  - backend/**/*cursor*.util.ts
+  - backend/shared/bank-cc/display-name-cursor.util.ts
+---
+
+# Cursor pagination
+
+Before adding cursor encode/decode logic for a list endpoint:
+
+1. Check [`backend/shared/pagination`](../../../backend/shared/pagination) first.
+2. Use `encodeCursorPayload` / `decodeCursorPayload` for opaque base64url JSON tokens.
+3. Use `decodeVersionedCursor` when the payload is versioned Zod schema with `queryHash` — do not copy the decode/validate boilerplate.
+4. Use `computeQueryHash` (or `buildDisplayNameQueryHash` for display-name lists) to bind cursors to the active filter/sort request.
+5. Use `resolvePageLimit`, `slicePageWithHasMore`, and `buildNextCursor` for bounded pages.
+6. In Encore APIs, use `shared/pagination/cursor-http-error.ts` to map only `CursorCodecError` to `invalidArgument`; unexpected errors must propagate.
+
+Bank/credit-card table lists share their multi-sort cursor in [`backend/shared/bank-cc/list-table-cursor.util.ts`](../../../backend/shared/bank-cc/list-table-cursor.util.ts).
+
+Domain modules own Zod cursor schemas and keyset `WHERE`/`ORDER BY` builders. Shared pagination owns token mechanics, page bounds, and the Encore HTTP error adapter.

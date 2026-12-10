@@ -1,0 +1,125 @@
+@use '../../../styles/typography';
+
+.rp {
+  padding: 24px;
+  margin: 0 auto;
+}
+
+.rp__header {
+  margin-bottom: 20px;
+}
+
+.rp__heading {
+  @include typography.type-h5;
+  color: var(--ds-text);
+  margin: 0 0 4px;
+}
+
+.rp__subhead {
+  @include typography.type-body-small;
+  color: var(--ds-text-muted);
+  margin: 0;
+}
+
+.rp__status {
+  @include typography.type-body;
+  color: var(--ds-text-muted);
+
+  &--error {
+    color: var(--ds-danger);
+  }
+}
+
+.rp__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.rp__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-surface);
+}
+
+.rp__stat-value {
+  @include typography.type-h5;
+  @include typography.type-weight-bold;
+  color: var(--ds-primary);
+}
+
+.rp__stat-label {
+  @include typography.type-caption;
+  color: var(--ds-text-muted);
+}
+
+.rp__empty {
+  @include typography.type-body-small;
+  color: var(--ds-text-muted);
+}
+
+.rp__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-surface);
+}
+
+.rp__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  th {
+    @include typography.type-caption;
+    @include typography.type-weight-bold;
+    color: var(--ds-text-muted);
+  }
+
+  td {
+    @include typography.type-body-small;
+    color: var(--ds-text);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.rp__num {
+  text-align: right;
+}
+
+.rp__course-link {
+  color: var(--ds-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.rp__badge {
+  @include typography.type-caption;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ds-surface-alt);
+  color: var(--ds-text-muted);
+  text-transform: capitalize;
+
+  &--live {
+    background: color-mix(in srgb, var(--ds-success) 18%, transparent);
+    color: var(--ds-success);
+  }
+}

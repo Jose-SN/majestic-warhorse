@@ -1,0 +1,54 @@
+import { Injectable, inject } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, exhaustMap, map, of, switchMap } from 'rxjs';
+import { CertificatesApiService } from 'src/app/services/api-service/certificates-api.service';
+import { getErrorMessage } from 'src/app/store/iam/iam.utils';
+import { CertificatesActions } from './certificates.actions';
+
+@Injectable()
+export class CertificatesEffects {
+  private readonly actions$ = inject(Actions);
+  private readonly certificatesApi = inject(CertificatesApiService);
+
+  loadMine$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CertificatesActions.loadMine),
+      switchMap(({ userId }) =>
+        this.certificatesApi.getMine(userId).pipe(
+          map((certificates) => CertificatesActions.loadMineSuccess({ certificates })),
+          catchError((error) =>
+            of(CertificatesActions.loadMineFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  check$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CertificatesActions.check),
+      switchMap(({ userId, courseId }) =>
+        this.certificatesApi.check(userId, courseId).pipe(
+          map((eligibility) => CertificatesActions.checkSuccess({ eligibility })),
+          catchError((error) =>
+            of(CertificatesActions.checkFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  issue$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CertificatesActions.issue),
+      exhaustMap(({ userId, courseId }) =>
+        this.certificatesApi.issue(userId, courseId).pipe(
+          map((certificate) => CertificatesActions.issueSuccess({ certificate })),
+          catchError((error) =>
+            of(CertificatesActions.issueFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+}

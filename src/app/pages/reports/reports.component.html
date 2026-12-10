@@ -1,0 +1,86 @@
+<section class="rp">
+  <header class="rp__header">
+    <h1 class="rp__heading">Reports</h1>
+    <p class="rp__subhead">Reach and assessment performance across your courses.</p>
+  </header>
+
+  @if (loading() && !report()) {
+    <p class="rp__status">Loading report…</p>
+  } @else if (error()) {
+    <p class="rp__status rp__status--error">{{ error() }}</p>
+  } @else if (report(); as r) {
+    <div class="rp__stats">
+      <div class="rp__stat">
+        <span class="rp__stat-value">{{ r.summary.totalCourses }}</span>
+        <span class="rp__stat-label">Courses</span>
+      </div>
+      <div class="rp__stat">
+        <span class="rp__stat-value">{{ r.summary.publishedCourses }}</span>
+        <span class="rp__stat-label">Published</span>
+      </div>
+      <div class="rp__stat">
+        <span class="rp__stat-value">{{ r.summary.totalEnrolments }}</span>
+        <span class="rp__stat-label">Enrolments</span>
+      </div>
+      <div class="rp__stat">
+        <span class="rp__stat-value">{{ r.summary.totalCertificates }}</span>
+        <span class="rp__stat-label">Certificates</span>
+      </div>
+      <div class="rp__stat">
+        <span class="rp__stat-value">{{ r.summary.averageScorePercent }}%</span>
+        <span class="rp__stat-label">Avg score</span>
+      </div>
+      <div class="rp__stat">
+        <span class="rp__stat-value">{{ r.summary.passRatePercent }}%</span>
+        <span class="rp__stat-label">Pass rate</span>
+      </div>
+    </div>
+
+    @if (!r.courses.length) {
+      <p class="rp__empty">No courses to report on yet.</p>
+    } @else {
+      <div class="rp__table-wrap">
+        <table class="rp__table">
+          <thead>
+            <tr>
+              <th scope="col">Course</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="rp__num">Enrolled</th>
+              <th scope="col" class="rp__num">Certificates</th>
+              <th scope="col" class="rp__num">Quizzes</th>
+              <th scope="col" class="rp__num">Attempts</th>
+              <th scope="col" class="rp__num">Avg score</th>
+              <th scope="col" class="rp__num">Pass rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (course of r.courses; track course.courseId) {
+              <tr>
+                <td>
+                  <a class="rp__course-link" [routerLink]="['/course-details', course.courseId]">
+                    {{ course.courseTitle || 'Untitled course' }}
+                  </a>
+                </td>
+                <td>
+                  <span class="rp__badge" [class.rp__badge--live]="course.status === 'published'">
+                    {{ course.status }}
+                  </span>
+                </td>
+                <td class="rp__num">{{ course.enrolledCount }}</td>
+                <td class="rp__num">{{ course.certificatesIssued }}</td>
+                <td class="rp__num">{{ course.assessmentCount }}</td>
+                <td class="rp__num">{{ course.gradedAttempts }}</td>
+                <td class="rp__num">
+                  @if (course.gradedAttempts > 0) { {{ course.avgScorePercent }}% } @else { — }
+                </td>
+                <td class="rp__num">
+                  @if (course.gradedAttempts > 0) { {{ course.passRatePercent }}% } @else { — }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>

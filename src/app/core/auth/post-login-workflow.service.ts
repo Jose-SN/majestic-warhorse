@@ -13,6 +13,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { mapOrganizationToUserShape, mapUserToLegacy } from 'src/app/shared/utils/user-mapper.util';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { SessionFacade } from 'src/app/store/session/session.facade';
+import { AppDataBootstrapService } from 'src/app/shared/services/app-data-bootstrap.service';
 
 export type LoginType = 'user' | 'organization';
 export type RoleIntent = 'teacher' | 'student';
@@ -35,7 +36,8 @@ export class PostLoginWorkflowService {
     private assignTeacherService: AssignTeacherService,
     private rosterRegistration: RosterRegistrationService,
     private brandingService: BrandingService,
-    private session: SessionFacade
+    private session: SessionFacade,
+    private appDataBootstrap: AppDataBootstrapService
   ) {}
 
   /** Run the full post-login workflow per UI_WORKFLOW.md Flow 0 + 0b. */
@@ -44,11 +46,20 @@ export class PostLoginWorkflowService {
 
     if (loginType === 'organization') {
       this.persistOrganizationSession(jwt, profile, authProvider);
-      await this.brandingService.reloadForOrganization();
-      await this.iam.loadUsers().then((users) => {
-        this.commonService.allUsersList = users || [];
-      }).catch(() => {});
+      // Enter the dashboard immediately. Branding and the user list are not
+      // required to render it, so load them in the background — a slow or
+      // unanswered request here must not block navigation.
       this.router.navigate(['/dashboard']);
+      void this.brandingService.reloadForOrganization();
+      void this.iam
+        .loadUsers()
+        .then((users) => {
+          this.commonService.allUsersList = users || [];
+        })
+        .catch(() => {});
+      // Warm courses, status and rosters into the store so the dashboard has
+      // data on first login. On a hard refresh AppComponent does this instead.
+      this.appDataBootstrap.loadCoreData();
       return;
     }
 
@@ -171,6 +182,10 @@ export class PostLoginWorkflowService {
     await this.iam.loadUsers().then((users) => {
       this.commonService.allUsersList = users || [];
     }).catch(() => {});
+
+    // Warm courses and status into the store so the dashboard has data on first
+    // login. On a hard refresh AppComponent does this instead.
+    this.appDataBootstrap.loadCoreData();
 
     await this.loadUserPermissions(organizationId, userId);
 

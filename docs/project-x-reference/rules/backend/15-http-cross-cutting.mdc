@@ -1,0 +1,49 @@
+---
+description: Colocated audit logs, HTTP rate limits, operation metrics, and resource permissions — use when adding or changing Encore HTTP APIs, feature datatypes, or resource-limits.ts
+globs: backend/services/api/**/*.rate-limit.ts,backend/services/api/**/*-encore-metrics.ts,backend/services/api/**/permissions-*.ts,backend/services/api/resource-limits.ts,backend/shared/rate-limit/**,backend/shared/audit/**,backend/shared/permissions/**,backend/shared/observability/**
+alwaysApply: false
+---
+
+# HTTP cross-cutting (audit, rate limit, metrics, permissions)
+
+An Encore `api()` surface is incomplete until these four are considered. Shared code lives in `backend/shared/`; feature files sit next to the datatype. Full detail: `core/07-idempotency-rate-limiting`, `core/09-observability-logging`, `backend/12-security-authorization`. Module READMEs: `shared/rate-limit`, `shared/observability`, `shared/audit`, `shared/permissions`.
+
+| Concern | Colocated file | How it boots |
+| --- | --- | --- |
+| **Rate limit** | `{feature}.rate-limit.ts` → `defineRateLimit` | Side-effect import from `backend/services/api/resource-limits.ts` (loaded by `encore.service.ts`) |
+| **Metrics** | `{feature}-encore-metrics.ts` → `createResourceOperationMetrics` | Same `resource-limits.ts` import. `withRequestContext` increments by **rate-limit `resource` name** |
+| **Permissions** | `permissions-{datatype}.ts` next to the feature → `registerPermissionRoutes` on import | Catalog only today. **Do not** add `requireResourcePermissions` to `encore.service.ts` unless explicitly requested |
+| **Audit log** | `shared/audit` `recordDataChange` for data CUD; `bestEffortAuditWriter` for auth/encryption | Data rows use `category: data`. Auth rows stay `category: auth` |
+
+Same `resource` string on the limiter and the CounterGroup (`status` / `status_operation_total`). HTTP default: **100 req / 60s** per `{accountId}:{session.id}`. Redis down → **503** (fail closed); over budget → **429**. Wait-mode (`google-api`, `open-ai`) is **call-site only** — HTTP middleware never sleeps.
+
+```ts
+defineRateLimit({
+  resource: "status",
+  mode: "reject",
+  max: 100,
+  windowSeconds: 60,
+  pathPrefixes: ["/api/statuses"],
+});
+export const statusOperationTotal = createResourceOperationMetrics(
+  "status",
+  "status_operation_total",
+);
+```
+
+## Do
+
+- Import **both** the `*.rate-limit.ts` and `*-encore-metrics.ts` from `resource-limits.ts` when adding a user-facing HTTP prefix.
+- Keep permission catalogs next to live features; `shared/permissions/datatypes/` is only a holding folder for `services-old`.
+- Shape HTTP/socket payloads with `permissions.shape*` after the service returns. UUID presence is not access.
+- Wrap production audit writers with `bestEffortAuditWriter`. Failed `audit_logs` inserts must not fail login, key ops, or signup.
+- Use `noopAuditWriter` in tests. Pass scalars in audit `metadata` (no nested objects, tokens, keys, or blobs).
+
+## Don't
+
+- Register wait-mode configs as HTTP reject middleware.
+- Hand-roll Redis `INCR` for HTTP APIs or a second metrics collector.
+- Import `shared-old/utils/access/permissions`.
+- Data create/update/delete writes `audit_logs` through `recordDataChange` in the mutation transaction. Auth and encryption stay best-effort and `category: auth`.
+- Rename Encore metric names or GCP `jsonPayload.message` values without updating `backend/infra-config/gcp/`.
+- Put HTTP reject limits on `/api/auth/*`, `/health*`, or `/` — those prefixes are already exempt. Client-observability ingest consumes the limiter itself.

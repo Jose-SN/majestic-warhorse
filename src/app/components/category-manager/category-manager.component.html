@@ -1,0 +1,77 @@
+<section class="cat-mgr">
+  <header class="cat-mgr__head">
+    <h2 class="cat-mgr__title">Course categories</h2>
+    <p class="cat-mgr__desc">
+      Manage the categories instructors can tag courses with. Names are unique within your
+      organisation.
+    </p>
+  </header>
+
+  <form class="cat-mgr__add" (submit)="$event.preventDefault(); add()">
+    <input
+      type="text"
+      class="cat-mgr__input"
+      placeholder="New category name"
+      [ngModel]="newName()"
+      (ngModelChange)="newName.set($event)"
+      name="newCategory"
+      maxlength="80"
+      aria-label="New category name"
+    />
+    <button type="submit" class="cat-mgr__btn cat-mgr__btn--primary" [disabled]="!canAdd()">
+      Add
+    </button>
+  </form>
+
+  @if (loading()) {
+    <p class="cat-mgr__status" role="status" aria-live="polite">Loading categories…</p>
+  } @else if (categories().length === 0) {
+    <p class="cat-mgr__status">No categories yet. Add the first one above.</p>
+  } @else {
+    <ul class="cat-mgr__list">
+      @for (category of categories(); track category.id) {
+        <li class="cat-mgr__row">
+          @if (editingId() === category.id) {
+            <input
+              type="text"
+              class="cat-mgr__input cat-mgr__input--inline"
+              [ngModel]="editName()"
+              (ngModelChange)="editName.set($event)"
+              name="editCategory"
+              maxlength="80"
+              aria-label="Category name"
+            />
+            <div class="cat-mgr__row-actions">
+              <button type="button" class="cat-mgr__btn cat-mgr__btn--primary" [disabled]="busy()" (click)="saveEdit(category)">
+                Save
+              </button>
+              <button type="button" class="cat-mgr__btn cat-mgr__btn--ghost" (click)="cancelEdit()">
+                Cancel
+              </button>
+            </div>
+          } @else if (pendingDeleteId() === category.id) {
+            <span class="cat-mgr__row-name">Delete "{{ category.name }}"?</span>
+            <div class="cat-mgr__row-actions">
+              <button type="button" class="cat-mgr__btn cat-mgr__btn--danger" [disabled]="busy()" (click)="confirmDelete(category)">
+                Delete
+              </button>
+              <button type="button" class="cat-mgr__btn cat-mgr__btn--ghost" (click)="cancelDelete()">
+                Cancel
+              </button>
+            </div>
+          } @else {
+            <span class="cat-mgr__row-name">{{ category.name }}</span>
+            <div class="cat-mgr__row-actions">
+              <button type="button" class="cat-mgr__icon-btn" (click)="startEdit(category)" [attr.aria-label]="'Rename ' + category.name">
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              </button>
+              <button type="button" class="cat-mgr__icon-btn cat-mgr__icon-btn--danger" (click)="askDelete(category)" [attr.aria-label]="'Delete ' + category.name">
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

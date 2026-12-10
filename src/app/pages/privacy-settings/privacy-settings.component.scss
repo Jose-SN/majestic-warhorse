@@ -1,0 +1,88 @@
+@use '../../../styles/typography';
+
+.pv {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+}
+
+.pv__card {
+  padding: 20px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-surface);
+
+  &--danger {
+    border-color: color-mix(in srgb, var(--ds-danger) 40%, var(--ds-border));
+  }
+}
+
+.pv__title {
+  @include typography.type-body;
+  @include typography.type-weight-bold;
+  color: var(--ds-text);
+  margin: 0 0 8px;
+}
+
+.pv__text {
+  @include typography.type-body-small;
+  color: var(--ds-text-muted);
+  margin: 0 0 16px;
+}
+
+.pv__btn {
+  @include typography.type-button;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &--danger {
+    background: var(--ds-danger);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--ds-text);
+  }
+}
+
+.pv__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pv__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  span {
+    @include typography.type-body-small;
+    color: var(--ds-text);
+  }
+
+  input {
+    padding: 8px 10px;
+    border: 1px solid var(--ds-border);
+    border-radius: 8px;
+    background: var(--ds-background);
+    color: var(--ds-text);
+  }
+}
+
+.pv__confirm-actions {
+  display: flex;
+  gap: 8px;
+}

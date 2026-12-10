@@ -1,0 +1,7 @@
+@use '../category-manager/category-manager.component.scss';
+
+.cat-mgr__subtitle {
+  font-size: var(--ds-text-sm);
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+}

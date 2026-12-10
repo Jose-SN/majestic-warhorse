@@ -8,6 +8,14 @@
     >
       Course
     </li>
+    <li
+      role="tab"
+      [attr.aria-selected]="activeTab === 'quizzes'"
+      [class.is-active]="activeTab === 'quizzes'"
+      (click)="setActiveTab('quizzes')"
+    >
+      Quizzes
+    </li>
     @if (isOrganization || loginedUserRole === 'teacher') {
       <li
         role="tab"
@@ -38,6 +46,14 @@
         Answers
       </li>
     }
+    <li
+      role="tab"
+      [attr.aria-selected]="activeTab === 'ai'"
+      [class.is-active]="activeTab === 'ai'"
+      (click)="setActiveTab('ai')"
+    >
+      AI study
+    </li>
   </ul>
 
   @if (activeTab === 'course') {
@@ -56,9 +72,25 @@
             @for (video of [activeVideoInfo]; track video.id || video.fileURL) {
               <app-video-player
                 [videoUrl]="video.fileURL"
+                [startPosition]="resumePosition"
                 (videoDuration)="videoDurationHandler($event)"
                 (videoStatusUpdate)="videoStatusUpdateHandler($event)">
               </app-video-player>
+            }
+            @if (showLockedOverlay) {
+              <div class="cd-locked-overlay">
+                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                <p class="cd-locked-overlay__title">This is a paid course</p>
+                <p class="cd-locked-overlay__price">{{ priceLabel }}</p>
+                <button
+                  type="button"
+                  class="cd-locked-overlay__buy"
+                  [disabled]="enrolling"
+                  (click)="purchase()"
+                >
+                  {{ enrolling ? 'Processing…' : 'Buy to unlock' }}
+                </button>
+              </div>
             }
           </div>
 
@@ -93,6 +125,39 @@
           </div>
         </div>
 
+        @if (showEnrolPanel) {
+          <div class="cd-enrol-panel">
+            <div class="cd-enrol-panel__info">
+              @if (isPaidCourse) {
+                <span class="cd-enrol-panel__label">Paid course</span>
+                <span class="cd-enrol-panel__price">{{ priceLabel }}</span>
+              } @else {
+                <span class="cd-enrol-panel__label">Free course</span>
+                <span class="cd-enrol-panel__hint">Enrol to track your progress.</span>
+              }
+            </div>
+            @if (isPaidCourse) {
+              <button
+                type="button"
+                class="cd-enrol-panel__btn"
+                [disabled]="enrolling"
+                (click)="purchase()"
+              >
+                {{ enrolling ? 'Processing…' : 'Buy course' }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="cd-enrol-panel__btn"
+                [disabled]="enrolling"
+                (click)="enroll()"
+              >
+                {{ enrolling ? 'Enrolling…' : 'Enrol now' }}
+              </button>
+            }
+          </div>
+        }
+
         @if (descriptionHtml) {
           <div class="cd-description">
             <p [innerHTML]="descriptionHtml"></p>
@@ -110,12 +175,17 @@
       <aside class="cd-lessons">
         <h3 class="cd-section-title">Lesson List</h3>
         <div class="cd-lesson-list">
-          @for (chapterDetails of selectedCourseInfo.chapterDetails; track chapterDetails.id; let i = $index) {
-            <div
-              class="cd-lesson-item"
-              [class.active]="chapterDetails.id === activeChapter.id"
-              [class.is-open]="isChapterExpanded(chapterDetails, i)">
-              <button type="button" class="cd-lesson-item__head" (click)="openCourseAccordian(chapterDetails, i)">
+          @for (group of lessonGroups; track group.title) {
+            @if (group.title) {
+              <h4 class="cd-lesson-module">{{ group.title }}</h4>
+            }
+            @for (chapterDetails of group.chapters; track chapterDetails.id) {
+              @let i = globalChapterIndex(chapterDetails);
+              <div
+                class="cd-lesson-item"
+                [class.active]="chapterDetails.id === activeChapter.id"
+                [class.is-open]="isChapterExpanded(chapterDetails, i)">
+                <button type="button" class="cd-lesson-item__head" (click)="openCourseAccordian(chapterDetails, i)">
                 <span class="cd-lesson-ring">
                   <svg viewBox="0 0 36 36" aria-hidden="true">
                     <circle class="cd-lesson-ring__track" cx="18" cy="18" r="15" fill="none" stroke-width="3"/>
@@ -145,7 +215,8 @@
                   }
                 </div>
               </div>
-            </div>
+              </div>
+            }
           }
         </div>
 
@@ -209,6 +280,193 @@
           </div>
         </div>
 
+        @if (certificateEligibility) {
+          <div class="cd-certificate">
+            <h3 class="cd-section-title">Certificate</h3>
+            @if (certificateEligibility.issued && certificateEligibility.certificate) {
+              <p class="cd-certificate__status">
+                Issued &middot; Serial {{ certificateEligibility.certificate.serial }}
+              </p>
+              <button type="button" class="cd-notes__btn" (click)="printCertificate()">
+                Print certificate
+              </button>
+            } @else {
+              <p class="cd-certificate__progress-label">
+                {{ certificateEligibility.completionPercent }}% complete
+                (need {{ certificateEligibility.requiredPercent }}%)
+              </p>
+              <div
+                class="cd-certificate__bar"
+                role="progressbar"
+                [attr.aria-valuenow]="certificateEligibility.completionPercent"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <span
+                  class="cd-certificate__bar-fill"
+                  [style.width.%]="certificateEligibility.completionPercent"
+                ></span>
+              </div>
+              @if (certificateEligibility.requiresAssessment && !certificateEligibility.assessmentMet) {
+                <p class="cd-certificate__note">An assessment must be passed to qualify.</p>
+              }
+              <button
+                type="button"
+                class="cd-notes__btn"
+                [disabled]="!certificateEligibility.eligible || claimingCertificate"
+                (click)="claimCertificate()"
+              >
+                {{ claimingCertificate ? 'Issuing...' : 'Get certificate' }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (isCourseAuthor) {
+          <div class="cd-instructor-bar">
+            <button type="button" class="cd-notes__btn" (click)="openBulkEnroll()">
+              <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+              Assign students
+            </button>
+          </div>
+        }
+
+        <app-course-live-classes
+          [courseId]="selectedCourseInfo.id"
+          [canManage]="isCourseAuthor"
+        ></app-course-live-classes>
+
+        <div class="cd-announcements">
+          <h3 class="cd-section-title">Announcements</h3>
+
+          @if (isCourseAuthor) {
+            <div class="cd-notes-compose">
+              <input
+                type="text"
+                class="cd-announcements__title-input"
+                placeholder="Announcement title"
+                [(ngModel)]="newAnnouncementTitle"
+              />
+              <textarea
+                class="cd-notes-compose__input"
+                rows="2"
+                placeholder="Write an announcement for enrolled learners..."
+                [(ngModel)]="newAnnouncementBody"
+              ></textarea>
+              <div class="cd-notes-compose__actions">
+                <button
+                  type="button"
+                  class="cd-notes__btn"
+                  [disabled]="!newAnnouncementTitle.trim() || !newAnnouncementBody.trim()"
+                  (click)="postAnnouncement()"
+                >
+                  Post announcement
+                </button>
+              </div>
+            </div>
+          }
+
+          @for (announcement of announcements; track announcement.id) {
+            <article class="cd-announcement-item">
+              <div class="cd-announcement-item__head">
+                <h4 class="cd-announcement-item__title">{{ announcement.title }}</h4>
+                @if (isCourseAuthor) {
+                  <button
+                    type="button"
+                    class="cd-announcement-item__delete"
+                    (click)="deleteAnnouncement(announcement.id)"
+                    aria-label="Delete announcement"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M3 6h18M8 6V4h8v2m-1 0v14H9V6"/>
+                    </svg>
+                  </button>
+                }
+              </div>
+              <p class="cd-announcement-item__body">{{ announcement.body }}</p>
+            </article>
+          } @empty {
+            <p class="cd-notes-empty">No announcements yet.</p>
+          }
+        </div>
+
+        <div class="cd-notes">
+          <h3 class="cd-section-title">My notes</h3>
+
+          <div class="cd-notes-compose">
+            <textarea
+              rows="3"
+              placeholder="Write a note for this lesson..."
+              [(ngModel)]="newNoteText"
+              aria-label="New note"
+            ></textarea>
+            <div class="cd-notes-compose__actions">
+              <button
+                type="button"
+                class="cd-notes__btn"
+                [disabled]="!newNoteText.trim()"
+                (click)="addNote()"
+              >
+                Add note
+              </button>
+            </div>
+          </div>
+
+          <div class="cd-bookmark-compose">
+            <input
+              type="text"
+              placeholder="Bookmark label (optional)"
+              [(ngModel)]="newBookmarkLabel"
+              aria-label="Bookmark label"
+            />
+            <button type="button" class="cd-notes__btn cd-notes__btn--ghost" (click)="addBookmark()">
+              <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+              Bookmark this moment
+            </button>
+          </div>
+
+          @if (lessonBookmarks.length) {
+            <ul class="cd-bookmark-list">
+              @for (bookmark of lessonBookmarks; track bookmark.id) {
+                <li class="cd-bookmark-item">
+                  <button type="button" class="cd-bookmark-item__jump" (click)="jumpToBookmark(bookmark)">
+                    <span class="cd-bookmark-item__time">{{ formatBookmarkTime(bookmark.positionSeconds) }}</span>
+                    <span class="cd-bookmark-item__label">{{ bookmark.content || 'Bookmark' }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="cd-bookmark-item__delete"
+                    [attr.aria-label]="'Delete bookmark'"
+                    (click)="deleteNote(bookmark.id)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (lessonNotes.length) {
+            <ul class="cd-note-list">
+              @for (note of lessonNotes; track note.id) {
+                <li class="cd-note-item">
+                  <p class="cd-note-item__text">{{ note.content }}</p>
+                  <button
+                    type="button"
+                    class="cd-note-item__delete"
+                    [attr.aria-label]="'Delete note'"
+                    (click)="deleteNote(note.id)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="cd-notes-empty">No notes for this lesson yet.</p>
+          }
+        </div>
+
         <div class="cd-discussions">
           <h3 class="cd-section-title">Community Discussions</h3>
           <div class="cd-discussion-list">
@@ -270,6 +528,15 @@
     </div>
   }
 
+  @if (activeTab === 'quizzes') {
+    <div class="cd-tab-panel" role="tabpanel">
+      <app-assessments
+        [courseId]="selectedCourseInfo.id"
+        [canManage]="isCourseAuthor"
+      ></app-assessments>
+    </div>
+  }
+
   @if (activeTab === 'questionnaire') {
     <div class="cd-tab-panel" role="tabpanel">
       <app-questionnaire [courseId]="selectedCourseInfo.id"></app-questionnaire>
@@ -286,5 +553,34 @@
     <div class="cd-tab-panel" role="tabpanel">
       <app-assessment-answers [courseId]="selectedCourseInfo.id"></app-assessment-answers>
     </div>
+  }
+
+  @if (activeTab === 'ai' && selectedCourseInfo.id) {
+    <div class="cd-tab-panel" role="tabpanel">
+      <app-ai-study-panel
+        [courseId]="selectedCourseInfo.id"
+        [lessons]="aiLessons"
+        [isStaff]="isCourseAuthor"
+      ></app-ai-study-panel>
+    </div>
+  }
+
+  @if (checkoutOpen && selectedCourseInfo.id && checkoutUserId) {
+    <app-checkout-dialog
+      [courseId]="selectedCourseInfo.id"
+      [courseTitle]="selectedCourseInfo.courseTitle || ''"
+      [userId]="checkoutUserId"
+      [organizationId]="checkoutOrganizationId"
+      (paid)="onCheckoutPaid()"
+      (closed)="onCheckoutClosed()"
+    ></app-checkout-dialog>
+  }
+
+  @if (showBulkEnroll && selectedCourseInfo.id) {
+    <app-course-bulk-enroll-drawer
+      [courseId]="selectedCourseInfo.id"
+      [courseTitle]="selectedCourseInfo.courseTitle || ''"
+      (closed)="closeBulkEnroll()"
+    ></app-course-bulk-enroll-drawer>
   }
 </div>

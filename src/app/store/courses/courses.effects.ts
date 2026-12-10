@@ -62,6 +62,20 @@ export class CoursesEffects {
     )
   );
 
+  setCourseLifecycle$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CoursesActions.setCourseLifecycle),
+      exhaustMap(({ payload }) =>
+        this.coursesApi.setCourseLifecycle(payload).pipe(
+          map((response) => CoursesActions.setCourseLifecycleSuccess({ course: response?.data ?? response })),
+          catchError((error) =>
+            of(CoursesActions.setCourseLifecycleFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
   deleteCourse$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CoursesActions.deleteCourse),

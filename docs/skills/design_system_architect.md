@@ -58,7 +58,7 @@ Validated on Dashboard Overview. Apply the same fonts, backgrounds, and text col
 | Org accent | `BrandingService` → `--ds-primary` (customized color) |
 | Calm-mode CSS | `src/styles/_themes.scss` (global — **not** component SCSS) |
 | Glass cards | `@mixin dashboard-glass-card` in `src/styles/_dashboard-scale.scss` |
-| Dashboard reference | `dashboard-overview` + `dashboard-reference.scss` |
+| Dashboard reference | `dashboard-overview` (Tailwind utilities + `ds-card` / `ds-btn-*`) |
 
 Import mixins from a page with:
 

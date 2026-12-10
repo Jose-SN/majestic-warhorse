@@ -4,17 +4,17 @@ export const DEFAULT_BRAND_LOGO = 'assets/images/petaxai-learning-logo.svg';
 export const DEFAULT_BRAND_ICON = 'assets/images/petaxai-learning-icon.svg';
 export const DEFAULT_BRAND_FAVICON = DEFAULT_BRAND_ICON;
 
-/** Canonical brand gradient used across the product. */
+/** Canonical brand gradient used across the product (Cool Slate & Cobalt). */
 export const BRAND_GRADIENT =
-  'linear-gradient(135deg, #ff6b2c 0%, #ab0063 50%, #4a0084 100%)';
+  'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)';
 
 const baseSurfaces = {
-  surface: '#0F1115',
-  surfaceContainer: '#171A20',
-  surfaceContainerLow: '#030304',
-  onSurface: '#FFFFFF',
+  surface: '#141414',
+  surfaceContainer: '#1E293B',
+  surfaceContainerLow: '#0F172A',
+  onSurface: '#F1F5F9',
   onSurfaceVariant: '#94A3B8',
-  outline: '#1E293B',
+  outline: '#334155',
 } as const;
 
 /**
@@ -23,15 +23,15 @@ const baseSurfaces = {
  */
 export const DEFAULT_THEME_COLORS: BrandingThemeColors = {
   ...baseSurfaces,
-  primary: '#ffb59a',
-  primaryContainer: '#ff6b2c',
-  secondary: '#ffb0cc',
-  secondaryContainer: '#ab0063',
-  tertiary: '#dcb8ff',
-  tertiaryContainer: '#4a0084',
-  gradientStart: '#ff6b2c',
-  gradientMid: '#ab0063',
-  gradientEnd: '#4a0084',
+  primary: '#93B4F8',
+  primaryContainer: '#2563EB',
+  secondary: '#94a3b8',
+  secondaryContainer: '#1E40AF',
+  tertiary: '#8eb1d9',
+  tertiaryContainer: '#2e4156',
+  gradientStart: '#2563EB',
+  gradientMid: '#1D4ED8',
+  gradientEnd: '#1E40AF',
 };
 
 export const DEFAULT_APP_BRANDING: AppBranding = {

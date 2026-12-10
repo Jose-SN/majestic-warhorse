@@ -17,6 +17,8 @@
           <span class="is-muted">
             @if (activeTab() === 'account') {
               Account profile
+            } @else if (activeTab() === 'privacy') {
+              Data & privacy
             } @else {
               App branding
             }
@@ -28,7 +30,6 @@
     <div class="approval-grid-page__header-actions">
       <ul
         class="settings-page__tabs"
-        [class.settings-page__tabs--single]="!showCustomizeTab"
         role="tablist"
         aria-label="Settings sections"
       >
@@ -50,6 +51,14 @@
             Customize
           </li>
         }
+        <li
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'privacy'"
+          [class.is-active]="activeTab() === 'privacy'"
+          (click)="setTab('privacy')"
+        >
+          Privacy
+        </li>
       </ul>
     </div>
 
@@ -58,6 +67,8 @@
         <app-account-settings />
       } @else if (activeTab() === 'customize' && showCustomizeTab) {
         <app-customize-app [embedded]="true" />
+      } @else if (activeTab() === 'privacy') {
+        <app-privacy-settings />
       }
     </div>
   </div>

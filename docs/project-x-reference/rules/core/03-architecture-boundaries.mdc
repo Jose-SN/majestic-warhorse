@@ -1,0 +1,42 @@
+---
+description: Module and domain boundaries — use when adding services/libs, changing dependency direction, splitting features, or preventing cross-layer leakage
+---
+
+# Architecture Boundaries
+
+## Ownership
+
+- Backend: one Encore service per `backend/services/<group>/<name>/` with `encore.service.ts`.
+- Frontend: apps are shells; cross-app logic in `frontend/libs/shared-services/` (data/state/API) and `frontend/libs/shared-ui/` (components).
+- Do not invent new top-level repos or parallel structures without explicit approval.
+
+## Feature documentation (ownership)
+
+Meaningful features with non-obvious business rules, authorization, APIs, data flow, integrations, async behavior, configuration, or operational requirements maintain concise Markdown documentation.
+
+- **Feature-local:** `README.md` at the owning feature/service/module root (e.g. `backend/services/core/mail/README.md`, feature folder under `frontend/apps/` or `frontend/libs/`).
+- **Cross-feature:** `docs/architecture/`, `docs/decisions/`, `docs/integrations/`, `docs/operations/` — not duplicated per feature.
+- **Not required** for every component, helper, controller, or trivial CRUD surface.
+- **Do not duplicate** Prisma schemas, OpenAPI/Encore contracts, or source into Markdown — link to sources of truth.
+- **Update or remove** docs when behavior or architecture changes; no stale docs beside the canonical implementation.
+
+## Dependency direction
+
+- Transport (controllers) → domain/services → persistence/adapters.
+- Business logic out of transport glue and raw Prisma calls where a service layer already exists.
+- Integration/provider code behind registries/adapters — no provider `if/else` in domain services (mail, cloud-storage pattern).
+- Generated code (`encore.gen/`, Prisma client, Encore TS client) is downstream of sources.
+
+## Public surfaces
+
+- Small, explicit public APIs per module.
+- No database model types leaking into external API contracts — map to DTOs.
+- No Angular/Encore/Prisma types crossing unrelated domain boundaries.
+
+## Abstractions
+
+Introduce interfaces/wrappers only when they solve a real boundary (testing seam, multi-provider, cross-process). One implementation ≠ interface.
+
+## Cycles
+
+No dependency cycles between services, libs, or barrel files. Nx direction: `apps/*` → `libs/*`; `shared-ui` may depend on `shared-services`, not reverse.

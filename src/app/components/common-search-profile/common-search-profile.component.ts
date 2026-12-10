@@ -13,6 +13,7 @@ import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 
 import { NavigationEnd, Router } from '@angular/router';
+import { NotificationBellComponent } from 'src/app/components/notification-bell/notification-bell.component';
 import { Subject, filter, takeUntil } from 'rxjs';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { LogoutService } from 'src/app/core/auth/logout.service';
@@ -21,7 +22,7 @@ import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
 import {
   ActivityFeedItem,
-  DASHBOARD_DEMO_DATA,
+  DASHBOARD_DEMO_ACTIVITY_FEED,
 } from 'src/app/components/dashboard-overview/data/dashboard-demo.data';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { ThemeService } from 'src/app/core/theme/theme.service';
@@ -29,7 +30,7 @@ import { AppThemeMode, ThemeOption } from 'src/app/core/theme/theme.model';
 
 @Component({
   selector: 'app-search-profile',
-  imports: [FormsModule],
+  imports: [FormsModule, NotificationBellComponent],
   templateUrl: './common-search-profile.component.html',
   styleUrl: './common-search-profile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,10 +77,15 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const info = (this.commonService.loginedUserInfo ?? {}) as UserModel;
-    info.profileImage = this.commonService.decodeUrl(
-      (info.profileImage || info.profile_image) ?? ''
-    );
+    // Clone: loginedUserInfo comes from the (frozen) session store, so build a
+    // new object rather than mutating it in place.
+    const source = (this.commonService.loginedUserInfo ?? {}) as UserModel;
+    const info: UserModel = {
+      ...source,
+      profileImage: this.commonService.decodeUrl(
+        (source.profileImage || source.profile_image) ?? ''
+      ),
+    };
     this.loginedUserInfo.set(info);
     this.updateRouteContext(this.router.url);
     this.router.events
@@ -98,7 +104,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
 
     this.demoModeService.demoMode$.pipe(takeUntil(this.destroy$)).subscribe((isDemo) => {
       if (isDemo) {
-        const feed = structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed);
+        const feed = structuredClone(DASHBOARD_DEMO_ACTIVITY_FEED);
         this.activityFeedItems.set(feed);
         this.commonService.setActivityFeed(feed);
       }
@@ -244,7 +250,7 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
       this.demoModeService.isDemoMode &&
       !this.activityFeedItems().length
     ) {
-      this.activityFeedItems.set(structuredClone(DASHBOARD_DEMO_DATA.insights.activityFeed));
+      this.activityFeedItems.set(structuredClone(DASHBOARD_DEMO_ACTIVITY_FEED));
     }
   }
 

@@ -1,0 +1,228 @@
+@use '../../../styles/typography';
+
+.lh {
+  padding: 24px;
+  margin: 0 auto;
+}
+
+.lh__header {
+  margin-bottom: 20px;
+}
+
+.lh__heading {
+  @include typography.type-h5;
+  color: var(--ds-text);
+  margin: 0 0 4px;
+}
+
+.lh__subhead {
+  @include typography.type-body-small;
+  color: var(--ds-text-muted);
+  margin: 0;
+}
+
+.lh__status {
+  @include typography.type-body;
+  color: var(--ds-text-muted);
+
+  &--error {
+    color: var(--ds-error);
+  }
+}
+
+.lh__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.lh__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-surface);
+}
+
+.lh__stat-value {
+  @include typography.type-h5;
+  @include typography.type-weight-bold;
+  color: var(--ds-primary);
+}
+
+.lh__stat-label {
+  @include typography.type-caption;
+  color: var(--ds-text-muted);
+}
+
+.lh__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.lh__col {
+  min-width: 0;
+}
+
+.lh__section-title {
+  @include typography.type-body;
+  @include typography.type-weight-bold;
+  color: var(--ds-text);
+  margin: 20px 0 10px;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.lh__empty {
+  @include typography.type-body-small;
+  color: var(--ds-text-muted);
+  margin: 0 0 8px;
+}
+
+.lh__courses,
+.lh__attempts,
+.lh__certs,
+.lh__timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lh__course-link {
+  display: block;
+  padding: 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-surface);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--ds-surface-alt);
+  }
+}
+
+.lh__course-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lh__course-title {
+  @include typography.type-body-small;
+  @include typography.type-weight-bold;
+  color: var(--ds-text);
+}
+
+.lh__progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ds-surface-alt);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.lh__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ds-primary);
+}
+
+.lh__course-meta,
+.lh__attempt-course {
+  @include typography.type-caption;
+  color: var(--ds-text-muted);
+}
+
+.lh__attempt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-surface);
+}
+
+.lh__attempt-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lh__attempt-title {
+  @include typography.type-body-small;
+  @include typography.type-weight-bold;
+  color: var(--ds-text);
+}
+
+.lh__badge {
+  @include typography.type-caption;
+  @include typography.type-weight-bold;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ds-surface-alt);
+  color: var(--ds-text);
+  white-space: nowrap;
+
+  &--done {
+    background: color-mix(in srgb, var(--ds-success) 18%, transparent);
+    color: var(--ds-success);
+  }
+
+  &--fail {
+    background: color-mix(in srgb, var(--ds-error) 18%, transparent);
+    color: var(--ds-error);
+  }
+}
+
+.lh__cert,
+.lh__event {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-surface);
+}
+
+.lh__cert-icon,
+.lh__event-icon {
+  color: var(--ds-primary);
+  flex: 0 0 auto;
+}
+
+.lh__cert-body,
+.lh__event-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lh__cert-title,
+.lh__event-title {
+  @include typography.type-body-small;
+  @include typography.type-weight-bold;
+  color: var(--ds-text);
+}
+
+.lh__cert-meta,
+.lh__event-meta {
+  @include typography.type-caption;
+  color: var(--ds-text-muted);
+}

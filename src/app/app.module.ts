@@ -1,4 +1,5 @@
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
+import { GlobalErrorHandler } from './core/errors/global-error-handler';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -34,6 +35,21 @@ import { ChatEffects } from './store/chat/chat.effects';
 import { MailEffects } from './store/mail/mail.effects';
 import { FileDownloadEffects } from './store/file-download/file-download.effects';
 import { HealthCheckEffects } from './store/health-check/health-check.effects';
+import { TeacherStudentMapEffects } from './store/teacher-student-map/teacher-student-map.effects';
+import { EnrollmentEffects } from './store/enrollment/enrollment.effects';
+import { NotesEffects } from './store/notes/notes.effects';
+import { AnnouncementsEffects } from './store/announcements/announcements.effects';
+import { CertificatesEffects } from './store/certificates/certificates.effects';
+import { AssessmentsEffects } from './store/assessments/assessments.effects';
+import { NotificationsEffects } from './store/notifications/notifications.effects';
+import { LearningHistoryEffects } from './store/learning-history/learning-history.effects';
+import { QuestionBanksEffects } from './store/question-banks/question-banks.effects';
+import { ReportingEffects } from './store/reporting/reporting.effects';
+import { PrivacyEffects } from './store/privacy/privacy.effects';
+import { PaymentsEffects } from './store/payments/payments.effects';
+import { LiveClassesEffects } from './store/live-classes/live-classes.effects';
+import { CategoryEffects } from './store/category/category.effects';
+import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -79,6 +95,21 @@ import { HealthCheckEffects } from './store/health-check/health-check.effects';
       MailEffects,
       FileDownloadEffects,
       HealthCheckEffects,
+      TeacherStudentMapEffects,
+      EnrollmentEffects,
+      NotesEffects,
+      AnnouncementsEffects,
+      CertificatesEffects,
+      AssessmentsEffects,
+      NotificationsEffects,
+      LearningHistoryEffects,
+      QuestionBanksEffects,
+      ReportingEffects,
+      PrivacyEffects,
+      PaymentsEffects,
+      LiveClassesEffects,
+      CategoryEffects,
+      AiLearningEffects,
     ]),
     ...(environment.production
       ? []
@@ -102,6 +133,7 @@ import { HealthCheckEffects } from './store/health-check/health-check.effects';
       useClass: HeaderInterceptors,
       multi: true,
     },
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
     DatePipe,
   ],
   bootstrap: [AppComponent],

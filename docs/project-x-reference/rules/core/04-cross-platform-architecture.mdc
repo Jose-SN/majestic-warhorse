@@ -1,0 +1,39 @@
+---
+description: Cross-platform web/iOS/Android — use when changing API contracts, mobile/web parity, deep links, i18n, client compatibility, or shared client behavior
+---
+
+# Cross-Platform Architecture
+
+Project X targets web (`frontend/apps/web/`), iOS, and Android (`frontend/apps/mobile/` + native projects).
+
+## Authority
+
+- Backend authoritative for business rules, authorization, billing amounts, and data integrity.
+- Clients provide UX validation only — hiding UI is not security.
+
+## Compatibility
+
+- APIs/contracts must support independently deployed clients; account for older native app versions (`ClientVersionPolicy` patterns).
+- Deep links and Universal/App Links must remain stable across releases.
+- Payload sizes and mobile latency: paginate, defer heavy work, avoid unbounded lists.
+
+## Shared before runtime
+
+Share domain vocabulary, API contracts (Encore-generated client), design-token semantics, and behavioral specs before sharing implementation between web and mobile.
+
+## Browser & native
+
+- Test web first; native plugins require device/emulator verification.
+- Graceful capability detection — degrade when plugin unavailable.
+- Timestamps: store/transmit canonical UTC/ISO; format for locale in UI.
+
+## Internationalization
+
+- Backend stores canonical locale-neutral values.
+- Client handles presentation (currency, dates, numbers, translations).
+- Never store localized display strings as authoritative data.
+- Plan for pluralization, text expansion, RTL when product requires.
+
+## Theme (target)
+
+User preference: `system | light | dark | black`. Resolved: `light | dark | black` (system follows OS, never resolves to black). Persist preference; single theme owner (`BlackModeService` / canonical successor); components consume semantic tokens, not per-component theme branching.

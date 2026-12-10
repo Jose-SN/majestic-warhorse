@@ -1,0 +1,25 @@
+@use '../category-manager/category-manager.component.scss';
+
+.cert-tpl__grid {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-4);
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--ds-text-muted);
+  }
+}
+
+.cert-tpl__full {
+  grid-column: 1 / -1;
+}
+
+.cert-tpl__textarea {
+  height: auto;
+  min-height: 4rem;
+  padding: 0.5rem 0.75rem;
+}

@@ -1,0 +1,25 @@
+<section class="cat-mgr">
+  <header class="cat-mgr__head">
+    <h2 class="cat-mgr__title">Roles and permissions</h2>
+    <p class="cat-mgr__desc">
+      Configurable roles from the course backend catalog. Assign roles on the People screen.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <p class="cat-mgr__status" role="status">Loading catalog…</p>
+  } @else {
+    <h3 class="cat-mgr__subtitle">Roles</h3>
+    <ul class="cat-mgr__list">
+      @for (role of roles(); track $index) {
+        <li class="cat-mgr__row">{{ label(role) }}</li>
+      }
+    </ul>
+    <h3 class="cat-mgr__subtitle">Permissions</h3>
+    <ul class="cat-mgr__list">
+      @for (perm of permissions(); track $index) {
+        <li class="cat-mgr__row">{{ label(perm) }}</li>
+      }
+    </ul>
+  }
+</section>

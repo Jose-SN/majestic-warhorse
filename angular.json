@@ -26,6 +26,8 @@
             "assets": ["src/favicon.ico", "src/assets", "src/manifest.webmanifest"],
             "styles": [
               "src/styles/styles.scss",
+              "src/tailwind.css",
+              "node_modules/css-star-rating/css/star-rating.min.css",
               "node_modules/ngx-toastr/toastr.css",
               "node_modules/ngx-spinner/animations/ball-clip-rotate-pulse.css"
             ],
@@ -54,8 +56,8 @@
                 },
                 {
                   "type": "allScript",
-                  "maximumWarning": "4mb",
-                  "maximumError": "4.5mb"
+                  "maximumWarning": "4.5mb",
+                  "maximumError": "5mb"
                 },
                 {
                   "type": "all",

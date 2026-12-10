@@ -1,0 +1,513 @@
+---
+description: Authoritative frontend architecture — web/mobile separation, feature-first ownership, file placement, dependency direction
+globs: frontend/apps/web/src/**/*,frontend/apps/mobile/src/**/*,frontend/libs/**/*,frontend/apps/web/project.json,frontend/apps/mobile/project.json,frontend/nx.json,frontend/tsconfig*.json
+---
+
+# Frontend Architecture
+
+## Authority and scope
+
+This rule is the source of truth for frontend ownership, folder structure,
+dependency direction, and placement of extracted code. The web dashboard tree is the current standard (feature `*-page` / `*-table` /
+`*-popup`, page-owned list chrome, Tailwind + tokens). Do not restart SCSS or
+folder-migration work. Mobile still migrates incrementally.
+
+Detailed application guides:
+
+- Web: `frontend/apps/web/README.md`.
+- Mobile: `frontend/apps/mobile/README.md` and
+  `frontend/37-mobile-ui-architecture`.
+
+Other rules remain authoritative for implementation details:
+
+- **Both apps** follow cross-cutting frontend rules (`30`–`34`, `32`, `quality/50`) unless an app-specific rule specializes.
+- **Web-only:** `frontend/38-web-wcag-aa-accessibility` (WCAG 2.1 AA for `apps/web/`).
+- **Web-only:** `frontend/39-web-listing-split-popup-ui` (listing / split / popup click and chip parity).
+- **Mobile-only:** `frontend/37-mobile-ui-architecture`, `frontend/35-capacitor-mobile` (override generic web tree guidance for `apps/mobile/`).
+
+- `frontend/30-angular` and `frontend/31-angular-signals`: Angular components and signals.
+- `frontend/32-angular-tailwind-ui-accessibility`: Tailwind, tokens, themes, PrimeNG styling (web and mobile).
+- `frontend/33-angular-state-rxjs`: state and async ownership.
+- `frontend/34-angular-22-readiness`: modernization constraints.
+- `frontend/35-capacitor-mobile`: native projects and Capacitor behavior.
+- `quality/50-testing-quality`: tests and test placement.
+
+Do not treat an old folder name as precedent for new code. Use the trees in this rule.
+
+## Application and library boundaries
+
+Web and mobile are separate applications with the same architectural vocabulary,
+not mirrored implementations:
+
+```text
+frontend/
+  apps/
+    web/
+    mobile/
+  libs/
+    shared-ui/
+    shared-services/
+```
+
+- Web must not import mobile; mobile must not import web.
+- Both applications may depend on `shared-ui` and `shared-services`.
+- `shared-ui` may depend on `shared-services`; `shared-services` must not depend on
+  `shared-ui`.
+- Libraries must not import application code.
+- Similar names or UX do not justify sharing an implementation. Share only stable,
+  genuinely cross-app code.
+- `shared-ui` is a cross-app Angular UI boundary, not necessarily a generic design
+  system; domain-aware UI may live there when both apps genuinely use it.
+- Keep iOS, Android, Capacitor, and native plugin concerns within the mobile boundary
+  and follow `frontend/35-capacitor-mobile`.
+
+The core rule's description of applications as shells means they are deployment and
+composition boundaries. App-specific feature UI and orchestration still belong in
+the owning app; only stable cross-app responsibilities move to libraries.
+
+Target dependency direction:
+
+```text
+web ─────┬──> shared-ui ──> shared-services
+         └────────────────> shared-services
+mobile ──┬──> shared-ui
+         └────────────────> shared-services
+```
+
+No reverse edges or cycles, including cycles hidden by barrel exports.
+
+## Web UI structure (canonical for new web work)
+
+Web dashboard UX is list/table + popup + split oriented. Domain tables and screen
+orchestration live under `features/<feature>/`. Shared chrome lives under
+`components/`. Do not recreate removed buckets (`reusable-table/`, `popup-panel/`,
+`main-files/`, `components/table/tables/`, `selects-old/`).
+
+```text
+apps/web/src/app/
+
+  components/                          # Domain-neutral UI; must not import features/*
+    table/
+      table/                           # `<table-frame>`; layout: 'extended' | 'compact'
+      table-content/                   # row body slots (#bodyTemplate, …)
+      table-header/                    # mode: 'filter' | 'sort-only' | 'none'
+      shared/
+      saved-filter-chips/              # My Desk chips on list pages; *-page composes before *-table
+      top-table-action-bar/            # page subtitle + route actions; hide while split open
+      selection-bar/                   # selected-items-bar + group-edit-selected-bar
+    main-top-bar/                      # full-width section header (TASKS/MAIL, search, add); not nav sidebar
+    side-compact-view/                 # list|detail split shell; project [splitLeft] / [splitRight]; not @shared-ui
+    side-table-panel/                  # card chrome around list/table; usually [splitLeft]; not *-side-panel
+    bottom-action-bar/                 # detail-pane footer pill row; composed by features/*/*-bottom-bar
+    buttons/
+      labeled-add-button/              # web labeled create pill (header + split-right)
+      bottom-action-button/            # split/detail footer pill (mail-bottom-bar, task-bottom-bar)
+      selection-action-button/         # one table selection-bar action (icon + label)
+      side-panel-action-button/        # split: pop-out + close
+      popup-action-button/             # overlay icon action (back, close, trash, export)
+      # archive visibility: `@shared-ui/actions/archive-visibility`
+    linked-panel-strip/                # web adapter for shared labeled panel tabs; not field values
+    contact-mention/
+    file-viewer/                       # view-file/ orchestrator + view-* kind viewers
+    popup/
+      popup-panel/                     # overlay stack host (<app-popup-panel>)
+      popup-side-panel/                # overlay left: 280px, back, type name, trail
+      popup-main-panel/                # overlay right: title, extra actions, close
+      spreadsheet-popup/
+    inputs/
+      dropdown/                        # reusable-dropdown / reusable-select shell
+      selects/                         # domain selects (no selects-old)
+      filters/
+      text/
+    input-display/
+      pills/
+      text/                            # display-text
+    mail/                              # web mail chrome replicas (@shared-ui stays for mobile)
+
+  features/
+    <feature>/
+      <feature>-page/                  # route chrome: main-top-bar, top-table-action-bar, table XOR split
+      <feature>-table/                 # domain list table (<table-frame> + header/content)
+      <feature>-popup/                 # overlay orchestrator (PopupPanelService)
+      <feature>-side-panel/            # split [splitRight] orchestrator (header, strip, tabs); not side-table-panel
+      <feature>-tabs/                  # tab bodies for popup/split (compose other *-table via inputs)
+      <feature>.routes.ts              # lazy dashboard route entry
+      # other feature-specific popups, embed tables, header services, …
+
+  pages/dashboard/                     # app shell: sidebar + content outlet + drawer
+    content/                           # outlet; overlay deep-links only (e.g. /vendor/:id)
+
+  popup-loaders.ts                     # dynamic popup component loaders (app root)
+  core/                                # bootstrap, guards, global infra
+```
+
+Create only the folders a feature uses. Do not generate empty boilerplate.
+
+### Web folder responsibilities
+
+- **`components/`:** Table frame, split/popup chrome, inputs, display shells, action bars.
+  Must not import from `features/*` orchestrators (pages, popups, side panels).
+- **`features/<feature>/`:** Route pages, domain tables, popups, split wiring, tab bodies,
+  feature routes, and feature-only embed tables (e.g. `rooms-table`, `contact-list-popup-table`).
+  May import `components/`. Business rules stay in facades/services (`@shared-services`).
+- **`core/`:** Application-wide infrastructure (session bootstrap, root guards, environment).
+- **App shell:** Sidebar and account menu live in `components/layout/`; dashboard host
+  in `pages/dashboard/`. Do not add new dashboard product UI under root `pages/` except
+  platform admin and legal/marketing pages. Settings, roles, profile, and home are
+  page-owned (see list chrome below).
+- **Page-owned list chrome:** List and settings-family routes render `main-top-bar` and
+  `top-table-action-bar` inside `features/*/*-page` (not in `ContentComponent`), including
+  `/home`, `/settings`, `/roles`, `/profile`, and `/profile/:id` via `syncListPageHeader`.
+  Use `usesPageOwnedListChrome(url)` in `components/main-top-bar/page-owned-list-chrome.util.ts`
+  as the single gate; the dashboard shell must not duplicate header, action bar, or table
+  filter reset for those URLs. Overlay deep-links such as `/vendor/:id` may keep
+  `pages/dashboard/content/` header chrome. New dashboard list routes copy an existing
+  `*-page` (tasks, documents, vendors). Do not add product UI under root `pages/` except
+  platform admin and legal/marketing.
+- **Split vs shell:** App shell = `pages/dashboard/` + `components/layout/`. Page chrome =
+  `main-top-bar`, `top-table-action-bar`, `saved-filter-chips`. Split geometry =
+  `side-compact-view` (`[splitLeft]` list, `[splitRight]` detail). Generic table pane
+  chrome = `side-table-panel`. Feature detail wiring = `features/*/*-side-panel` (different
+  layer). “Side” here means side-by-side panes, not the nav sidebar.
+
+### List page pattern (extended table)
+
+Reference: `features/tasks/task-page/`, `features/documents/document-page/`, and peer
+`*-page/` folders.
+
+```text
+*-page/
+  main-top-bar
+  top-table-action-bar          # hide while split is open
+  saved-filter-chips            # My Desk saved filters; above table, before *-table (not inside table-frame)
+  *-table/                      # <table-frame layout="extended">
+```
+
+Domain `*-table/` components may keep `#headerTemplate` when extra header columns exist;
+otherwise prefer `table-header/` + `table-content/`. When split opens, chip placement is
+`*-page`-specific (some pages move My Desk chips into the compact left header).
+
+### Filter / select dropdown chrome
+
+One search field and one entity list-row style. Bind complete strings from
+`apps/web/src/app/styles/filter-panel-chrome.classes.ts` (`FILTER_PANEL_SEARCH_*`,
+`FILTER_ENTITY_OPTION_ROW_CLASS`, `filterEntityOptionStateClasses()`). Start new filters
+from `basic-filter`. Do not paste a second search-input class string. Grouped profile /
+topic / category chips may stay domain layouts (they are not list rows).
+
+### Mega-popup collaborators
+
+Object and vendor popups keep tab HTML in `panels/*` (`OBJECT_POPUP_VIEW` /
+`VENDOR_POPUP_VIEW`). Persist/create/attach/image I/O lives in colocated write services;
+related-panel fetch in load services. Do not grow the host with new persist/attach logic.
+Extract remaining UI/sync only when review size still blocks.
+
+Shared complete class strings live in `apps/web/src/app/styles/*.classes.ts`, named by
+concern. Do not add `leftover-*` files. Table-frame host piercing belongs in
+`table-frame-chrome.classes.ts`.
+
+### Styling and accessibility (web)
+
+Follow `frontend/32-angular-tailwind-ui-accessibility` and
+`frontend/38-web-wcag-aa-accessibility`. New web UI uses semantic tokens, page-owned
+chrome, and the filter contract above. Overlay CSS stays in `styles.scss` / `tailwind.css`.
+
+### Split view pattern (web only)
+
+Use `components/side-compact-view/` — not `@shared-ui` `split-screen-layout/`. Mail and
+tasks compose split on `mail-page` and `task-page`.
+
+```text
+*-page/
+  main-top-bar                    # full width when split closed; Tasks hides it while split is open
+  top-table-action-bar            # full width; hidden while split open
+  side-compact-view/              # split closed: [splitLeft] fills width; [splitRight] hidden
+    [splitLeft]  side-table-panel
+                   [paneHeader] split-feature-header (feature title/actions)
+                   list content (*-table compact)
+                   [paneFooter] split-pane-search; add-action-fab floats above
+    [splitRight] features/<feature>/*-side-panel/
+                   side-panel-action-button, linked-panel-strip
+                   *-tabs/ (+ side-table-panel around tab tables where used)
+```
+
+- **`side-compact-view` + `side-table-panel`:** shared two-pane geometry and card chrome.
+  Features project list/detail content; the shell does not import feature facades.
+- **`split-feature-header` / `split-pane-search` / shared `add-action-fab`:** feature-agnostic
+  pane header/footer. Header clones mobile section-header default geometry (full-bleed bar,
+  white title, translucent toolbar). The add FAB floats above a full-width footer search.
+  Tasks supplies flag/filter/sort/archive actions, search wiring, and the add action.
+- **`side-table-panel` vs `mail-side-panel` / `task-side-panel`:** `side-table-panel` is
+  neutral list/tab **chrome** under `components/`. `*-side-panel` is the feature **detail
+  orchestrator** on `[splitRight]` (not the same component).
+- **`linked-panel-strip`:** switches the right pane tab body only via the shared labeled strip; not Profile/Topic/Vendor field rows.
+- **Footer:** list-pane search lives in `[paneFooter]`. Detail actions compose
+  `bottom-action-bar` + `bottom-action-button` (mail footer; Tasks header).
+- **Tasks split left list:** `tasks-table` `tableLayout="compact"` + `tasks-table-compact.util`;
+  `task-side-panel` on `[splitRight]`. Do not duplicate `task-tabs/` in new split panels.
+  Split Files uses `files-tab` `embedLayout="split"` (All Files/Expiring, in-tab search,
+  Add Files). Popup Files keeps the compact Files toolbar.
+
+Do not port web split trees to `apps/mobile/`.
+
+### Popup pattern
+
+- Host: `components/popup/popup-panel/` (sibling of router on `AppComponent`).
+- Matching overlays: `popup-side-panel` + `popup-main-panel` + feature orchestrator under
+  `features/<feature>/*-popup/`.
+- Loaders: `apps/web/src/app/popup-loaders.ts`.
+- Custom chrome (do not force generic panels): user, saved-filters, spreadsheet, select popups;
+  profile left scroll; document viewer right; mail compose main.
+
+### Web table modes
+
+- **Layout** (`components/table/table/`): `'extended'` | `'compact'`. Engine: `<table-frame>`.
+- **Header** (`table-header/`): `'filter'` | `'sort-only'` | `'none'`. Legacy on domain tables:
+  `headerMode: 'filter' | 'text'` (`'text'` → `'sort-only'` or `'none'`).
+- **Listing / split / popup clicks, chips, edit mode:** `frontend/39-web-listing-split-popup-ui`.
+
+## Mobile application structure
+
+Mobile does not use the web `components/` + `main-files/` tree. Its feature-first
+structure uses responsibility-named folders and Mobile-specific shell/shared
+boundaries:
+
+```text
+app/
+  app.component.*
+  app.config.ts
+  app.routes.ts
+  features/
+    <feature>/
+      <feature>.routes.ts
+      <name>-page/
+      <responsibility>/       # e.g. task-screen/, task-tabs/, task-sheets/
+      state/
+      services/
+      utils/
+      types/
+  shared/
+    components/
+    directives/
+    services/
+      platform/
+    types/
+    utils/
+  shell/
+    components/
+    dashboard/
+    services/
+  services/
+  guards/
+  plugins/
+    native-core/
+  components/                # Temporary integration bridges only; no new UI
+```
+
+### Mobile folder responsibilities
+
+- **`features/<feature>/`:** product capabilities as vertical slices. Route/list
+  pages use direct `*-page/` folders; screens, tables, tabs, sheets, and pickers use
+  direct responsibility-named folders rather than generic `pages/`, `ui/`, or
+  `components/` wrappers.
+- **`shared/`:** domain-neutral Mobile components, directives, platform adapters,
+  types, and utilities. Shared code must not import a feature.
+- **`shell/`:** the persistent app frame: dashboard composition, global hosts, and
+  services coordinating headers, bottom bars, navigation, search, and selection.
+- **`services/` and `guards/`:** application-wide workflows and route guards. A
+  feature-specific service remains inside its feature.
+- **`plugins/native-core/`:** low-level Capacitor/native plugin contracts and
+  implementations. App-facing adapters normally live in `shared/services/platform/`.
+
+Create only folders backed by real code. Do not add new UI to the transitional root
+`components/` folder or recreate root-level `pages/` or `utils/` catch-alls. The
+detailed Mobile ownership and UI vocabulary are authoritative in
+`frontend/37-mobile-ui-architecture`.
+
+## Pages, routes, and feature ownership
+
+### Web
+
+- Dashboard list routes: `features/<feature>/<feature>.routes.ts` + `loadChildren` from
+  dashboard routing; page chrome in `features/<feature>/*-page/`.
+- Domain tables: `features/<feature>/*-table/` (or named embed table in the owning feature).
+- Popup orchestrators: `features/<feature>/*-popup/` using `PopupPanelService`.
+- Split orchestrators: `features/<feature>/*-side-panel/` composed from `*-page/`.
+- Tab bodies reused by popup and split: `features/<feature>/*-tabs/` — compose domain tables
+  via inputs; do not reimplement tables inside tab folders.
+- Keep `app.routes.ts` focused on bootstrap, auth, shell, redirects, and feature entry points.
+
+Visual form does not determine ownership: generic overlay frame → `components/popup/popup-panel/`;
+task tab content → `features/tasks/task-tabs/`; task popup wiring → `features/tasks/task-popup/`.
+
+### Mobile
+
+- Route/list orchestration belongs directly under the owning feature in a semantic
+  `*-page/` folder, such as `tasks-page/` or `documents-page/`; do not add an
+  intermediate `pages/` wrapper.
+- Detail/create orchestration belongs in a responsibility-specific `*-screen/`
+  folder when that name reflects the Mobile interaction model.
+- Feature tables, tabs, sheets, selectors, and pickers live in direct
+  responsibility-named folders under the feature.
+- Keep `<feature>.routes.ts` at the feature root when the feature owns routes.
+
+### Both
+
+- Prefer lazy feature route entry points where useful; do not create artificial lazy
+  boundaries for trivial screens.
+- Web orchestrators may compose feature and shared UI; `components/` must not import
+  `features/*` orchestrators.
+- Mobile page/screen orchestrators may compose feature and shared components. Shared
+  components must not import features, and lower-level feature components must not
+  depend upward on route orchestration.
+
+If a lower-level component needs an orchestrator-owned type, helper, or service, move
+that dependency to the narrowest legitimate feature or `components/` owner instead of
+importing upward.
+
+## Placement decision
+
+Place code with the narrowest owner that serves every real consumer:
+
+| Reuse and responsibility                             | Web location                                | Mobile location                                              |
+| ---------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------ |
+| Used by one screen orchestrator                      | Colocate with that `*-page` / `*-popup`     | Colocate with the owning `*-page/` or `*-screen/`             |
+| Used by multiple entry points in one feature         | `features/<feature>/` subfolder             | Direct responsibility folder under `features/<feature>/`     |
+| Domain UI consumed by another feature                | Owning feature folder, small explicit API   | Owning feature's concrete stable capability                  |
+| Cross-feature UI primitive (table, popup, inputs)    | `components/<role>/`                        | `shared/components/<role>/`                                  |
+| Domain list table shared across features             | Owning `features/<domain>/*-table/`         | Owning feature table; shared only when domain-neutral         |
+| Screen orchestrator (popup, split layout wiring)     | `features/<feature>/*-page/` or `*-popup/`  | `features/<feature>/<name>-page/` or `*-screen/`              |
+| Stable UI used by web and mobile                     | `libs/shared-ui/src/<domain-or-primitive>/` | same                                                         |
+| Stable data/state/API/service code used by both apps | `libs/shared-services/src/<domain>/`        | same                                                         |
+| App-wide lifecycle or workflow                       | `core/`                                     | root `services/`, `guards/`, or root configuration            |
+| Persistent application frame                        | app layout owner                            | `shell/`                                                     |
+| Mobile/browser/native adapter                        | —                                           | `shared/services/platform/` or `plugins/native-core/`         |
+
+Dependency-injection lifetime does not decide placement. `providedIn: 'root'` does
+not make a document, mail, or task service a `core` service.
+
+Web features must not deep-import another feature's internals; use the owning
+feature's small explicit API when a real dependency is intentional. Mobile may
+deliberately import another feature's concrete stable screen, table, sheet, or
+picker without an app-local barrel. In both apps, move genuinely domain-neutral
+responsibilities to the app's shared component owner, and never let shared
+primitives import features.
+
+Across projects, use the canonical library aliases rather than raw workspace paths.
+Do not create app-local re-export wrappers merely to preserve a misleading legacy
+path; temporary migration shims require an explicit removal path.
+
+## Component extraction and composition
+
+The reuse/extraction threshold is defined by `core/02-code-reuse-dry` and the UI
+rules. This rule determines the extracted component's owner.
+
+- Extract around a cohesive responsibility, repeated behavior, accessible interaction,
+  independent lifecycle, or useful testing seam—not line count alone.
+- Keep orchestrator-specific children beside the orchestrator; do not promote them
+  pre-emptively.
+- Keep feature-specific UI inside the feature even when it uses generic app-shared
+  primitives.
+- Generic shared UI should receive data and emit intent through a small public API.
+  It must not depend on page types, feature routes, feature-private state, `Store`, or the backend.
+- A page composes UI and calls the feature facade for shared server state. It does not
+  call HTTP services, `Store`, actions, or load methods. See `frontend/33-angular-state-rxjs`.
+- Generic Web `components/` and Mobile `shared/components/` UI should receive data
+  and emit intent through a small component API; it must not depend on Web
+  `features/*` orchestrators, feature routes, or feature-private state.
+- Keep route/query orchestration and screen-level composition in `features/*/*-page/`
+  (Web) or the owning `*-page/`/`*-screen/` (Mobile).
+- Do not extract wrappers that only rename markup, forward every input, or re-export
+  another component.
+- Colocate a component's template, necessary styles, and tests with the component.
+  Follow the Angular, styling, accessibility, signals, state, and testing rules when
+  implementing or modernizing it.
+
+Examples are illustrative, not an exhaustive feature list:
+
+- Generic table mechanics → `components/table/`; documents list →
+  `features/documents/document-table/`; tasks list → `features/tasks/task-table/`.
+- Generic popup framing → `components/popup/popup-panel/` plus
+  `popup-side-panel` / `popup-main-panel` on matching overlays; leave custom
+  chrome for user, saved-filters, spreadsheet, select popups, profile left, document
+  viewer, and mail compose main. Task popup orchestrator →
+  `features/tasks/task-popup/`; task tab bodies → `features/tasks/task-tabs/`.
+- Mobile document picker that understands Documents → Mobile
+  `features/documents/mobile-document-picker/`, even when another feature composes it.
+- Vendor logo/avatar genuinely used by both apps → `libs/shared-ui/src/vendor/`.
+- Capacitor or native bridge implementation → the mobile platform/native owner, not
+  web `components/` or a generic shared UI folder.
+
+### Task feature example (web)
+
+Representative layout (folders exist; do not mass-move in unrelated PRs):
+
+```text
+apps/web/src/app/
+  features/tasks/
+    task-page/                         # /dashboard/tasks[?filter=recurring]
+    task-table/                        # extended + compact list; task-open-target.util
+    task-side-panel/                   # split right orchestrator
+    task-bottom-bar/
+    task-popup/
+    task-tabs/                         # tasks-tab, files-tab, contacts-tab, …
+    tasks.routes.ts
+```
+
+`task-table/` stays in `features/tasks/` because it is reused beyond the `/tasks`
+route. Tab components compose domain tables from other features (`document-table`,
+`contact-table`, …) via inputs (`headerMode`, `tableView`, `isPopupMode`, etc.) — they
+do not own those table implementations.
+
+### Task feature example (mobile)
+
+The corresponding Mobile feature uses direct responsibility folders such as
+`tasks-page/`, `task-screen/`, `task-tabs/`, and `task-sheets/`. See the Mobile README
+and `frontend/37-mobile-ui-architecture`; do not copy the Web tree one-for-one.
+
+## Shared libraries
+
+Organize shared-library source by domain or cohesive primitive, not by a growing
+global layer bucket. Keep the generated Encore client under
+`shared-services/src/client/`.
+
+Do not create a new Nx library solely to make the tree look pure. Add one only when
+it provides a real ownership, public API, dependency, build, or test boundary.
+
+When extending an existing legacy domain, do not create a parallel second owner just
+to match the target tree. Either keep a focused change with the current canonical
+owner or migrate that domain cohesively when migration is explicitly in scope.
+
+## Placement of new code
+
+Web list/popup chrome, Tailwind tokens, and page-owned headers are **already the
+standard**. New and rewritten web files follow the tree above. Do not reopen
+component-SCSS or leftover-partial migrations.
+
+Mobile (and platform-admin / legal pages under `pages/`) still move toward the
+target only when that domain is in scope — not during unrelated feature work.
+
+- Substantially rewritten code moves toward the target when safe and in scope.
+- Do not turn an ordinary feature/fix into an unrelated repository-wide move.
+- Prefer **`git mv`** over delete + create so history follows renames.
+- Canonical replacement first: migrate consumers, validate, then remove old paths
+  and temporary shims.
+- Preserve behavior and public contracts unless a deliberate change says otherwise.
+
+### Web legacy → target (summary)
+
+| Legacy | Target |
+| ------ | ------ |
+| `components/reusable-table/` | `components/table/` |
+| `components/reusable-table/tables/<domain>-table/` | `features/<domain>/*-table/` |
+| `components/layout/top-bar/` | `components/main-top-bar/` |
+| `components/popup-panel/` | `components/popup/popup-panel/` |
+| `popup-panel/popups/<domain>-popup/` | `features/<domain>/<name>-popup/` (host stays `components/popup/popup-panel/`) |
+| `reusable-table/tables/tasks-table/` | `features/tasks/task-table/` |
+| `inputs/reusable-dropdown/` | `components/inputs/selects/`, `filters/` |
+| `files-bars/selected-items-bar`, `group-edit-selected-bar` | `components/table/top-table-action-bar/` |
+| `components/profiles/` | `features/profiles/` |
+
+Full mapping: `frontend/apps/web/README.md`.
+
+Future features not named in this rule use the same ownership and dependency tests.

@@ -372,9 +372,8 @@ Commented-out sidenav links for Assign / Invite (`dashboard-sidepanel.component.
 
 ## 10. Change detection
 
-- **`ChangeDetectionStrategy.OnPush`:** only `CommonDialogComponent` (`common-dialog.component.ts` L30).
+- **`ChangeDetectionStrategy.OnPush`:** `CommonDialogComponent` (`common-dialog.component.ts` L30) and the home dashboard (`DashboardOverviewComponent`: signals, view model built in `dashboard-overview.view-model.ts`).
 - **Default change detection** elsewhere, including large trees:
-  - Dashboard overview (stat widgets, recommendation carousel, subscribed course grid)
   - Courses grid
   - Questionnaire / assessment lists
   - Directory / approval roster lists
@@ -707,8 +706,6 @@ Bases:
 | AI Mode placeholder | `ai-mode.component.ts` L68–69 | |
 | Demo fixtures | `dashboard-demo.data.ts`, `course-details` demo | Not HTTP mocks |
 | Assign/Invite nav commented | `dashboard-sidepanel.component.html` | |
-| Beginner badge hardcoded in live merge | `dashboard-overview.component.ts` | Product placeholder |
-
 **Grep note:** no `TODO` / `FIXME` markers were found under `src/app` at exploration time; stubs use comments like “Placeholder until AI backend is wired” instead.
 
 ---

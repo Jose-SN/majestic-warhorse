@@ -12,6 +12,14 @@
             <span class="material-symbols-outlined" aria-hidden="true">{{ isEditMode ? 'edit' : 'edit_note' }}</span>
             {{ isEditMode ? 'Edit Mode' : 'Creator Mode' }}
           </div>
+          @if (isEditMode) {
+            <span
+              class="course-status-chip"
+              [class]="'course-status-chip course-status-chip--' + (mainCourseInfo.status || 'draft')"
+            >
+              {{ mainCourseInfo.status || 'draft' }}
+            </span>
+          }
         </div>
         <h1 class="course-forge-editor__title">
           {{ isEditMode ? 'Edit Course' : 'Create Course' }}
@@ -26,6 +34,16 @@
       </header>
 
       <div class="course-forge-form">
+        @if (draftRestored) {
+          <div class="forge-draft-banner" role="status">
+            <span class="material-symbols-outlined" aria-hidden="true">history</span>
+            <p>Draft restored from your last session.</p>
+            <button type="button" class="forge-draft-banner__discard" (click)="discardDraft()">
+              Discard draft
+            </button>
+          </div>
+        }
+
         <!-- Main course info -->
         <div class="forge-section">
           <div class="forge-field forge-field--underline">
@@ -34,9 +52,14 @@
               id="course-title"
               type="text"
               placeholder="Course name"
+              required
               [(ngModel)]="mainCourseInfo.courseTitle"
+              #titleCtrl="ngModel"
             />
           </div>
+          @if (titleCtrl.invalid && (titleCtrl.touched || submitAttempted)) {
+            <p class="forge-field__error">Course title is required.</p>
+          }
 
           <div class="forge-field forge-field--underline">
             <label for="course-description">Description</label>
@@ -44,7 +67,38 @@
               id="course-description"
               rows="4"
               placeholder="Describe the course objectives and outcomes"
+              required
               [(ngModel)]="mainCourseInfo.courseDescription"
+              #descCtrl="ngModel"
+            ></textarea>
+          </div>
+          @if (descCtrl.invalid && (descCtrl.touched || submitAttempted)) {
+            <p class="forge-field__error">Course description is required.</p>
+          }
+
+          <div class="forge-field forge-field--underline">
+            <label for="course-category">Category</label>
+            <input
+              id="course-category"
+              type="text"
+              list="course-category-options"
+              placeholder="e.g. Frontend, Data science (optional)"
+              [(ngModel)]="mainCourseInfo.category"
+            />
+            <datalist id="course-category-options">
+              @for (option of categoryOptions(); track option.id) {
+                <option [value]="option.name"></option>
+              }
+            </datalist>
+          </div>
+
+          <div class="forge-field forge-field--underline">
+            <label for="course-objectives">Learning objectives</label>
+            <textarea
+              id="course-objectives"
+              rows="3"
+              placeholder="What learners will be able to do. One objective per line (optional)."
+              [(ngModel)]="mainCourseInfo.learningObjectives"
             ></textarea>
           </div>
 
@@ -78,6 +132,103 @@
               }}
             </p>
           </div>
+
+          <div class="forge-field forge-field--access">
+            <span id="course-price-label" class="forge-field__label">Pricing</span>
+            <div class="forge-access" role="group" aria-labelledby="course-price-label">
+              <button
+                type="button"
+                class="forge-access__btn"
+                [class.is-active]="mainCourseInfo.priceModel !== 'paid'"
+                (click)="onPriceModelChange('free')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
+                <span>Free</span>
+              </button>
+              <button
+                type="button"
+                class="forge-access__btn"
+                [class.is-active]="mainCourseInfo.priceModel === 'paid'"
+                (click)="onPriceModelChange('paid')"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">paid</span>
+                <span>Paid</span>
+              </button>
+            </div>
+            @if (mainCourseInfo.priceModel === 'paid') {
+              <div class="forge-price-fields">
+                <div class="forge-field forge-field--underline">
+                  <label for="course-price-amount">Price</label>
+                  <input
+                    id="course-price-amount"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    [(ngModel)]="mainCourseInfo.priceAmount"
+                  />
+                </div>
+                <div class="forge-field forge-field--underline">
+                  <label for="course-price-currency">Currency</label>
+                  <input
+                    id="course-price-currency"
+                    type="text"
+                    maxlength="3"
+                    placeholder="USD"
+                    [(ngModel)]="mainCourseInfo.priceCurrency"
+                  />
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (prerequisiteOptions.length) {
+            <div class="forge-field forge-field--access">
+              <span id="course-prereq-label" class="forge-field__label">Prerequisites</span>
+              <p class="forge-access__hint">
+                Learners must complete these courses before they can enrol.
+              </p>
+              <div class="forge-prereq-list" role="group" aria-labelledby="course-prereq-label">
+                @for (course of prerequisiteOptions; track course.id) {
+                  <label class="forge-prereq-item">
+                    <input
+                      type="checkbox"
+                      [checked]="isPrerequisiteSelected(course.id)"
+                      (change)="togglePrerequisite(course.id, $any($event.target).checked)"
+                    />
+                    <span>{{ course.courseTitle }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="forge-field forge-field--access">
+            <span id="course-completion-label" class="forge-field__label">Completion rule</span>
+            <p class="forge-access__hint">
+              How much of the course a learner must finish to complete it and earn a certificate.
+            </p>
+            <div class="forge-completion">
+              <div class="forge-field forge-field--underline forge-completion__percent">
+                <label for="course-completion-percent">Minimum lessons completed (%)</label>
+                <input
+                  id="course-completion-percent"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  [(ngModel)]="mainCourseInfo.completionMinPercent"
+                />
+              </div>
+              <label class="forge-completion__assessment">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="mainCourseInfo.completionRequiresAssessment"
+                />
+                <span>Also require a graded assessment</span>
+              </label>
+            </div>
+          </div>
         </div>
 
         <!-- Cover image -->
@@ -106,6 +257,9 @@
               [color]="'#488aff'"
             ></progress-bar>
           }
+          @if (submitAttempted && !mainCourseInfo.courseCoverImage.trim()) {
+            <p class="forge-field__error">A cover image is required.</p>
+          }
         </div>
 
         <!-- Chapter Details -->
@@ -120,6 +274,12 @@
               Add Chapter
             </button>
           </div>
+
+          <datalist id="module-suggestions">
+            @for (title of existingModuleTitles; track title) {
+              <option [value]="title"></option>
+            }
+          </datalist>
 
           <div class="curriculum-chapters">
             @for (chapter of courseChapterList; track $index; let parentIndex = $index) {
@@ -141,8 +301,13 @@
                     [id]="'chapter-title-' + parentIndex"
                     type="text"
                     placeholder="Introduction to Signal Analysis"
+                    required
                     [(ngModel)]="chapter.chapterTitle"
+                    #chapterTitleCtrl="ngModel"
                   />
+                  @if (chapterTitleCtrl.invalid && (chapterTitleCtrl.touched || submitAttempted)) {
+                    <p class="curriculum-field__error">Chapter title is required.</p>
+                  }
                 </div>
 
                 <div class="curriculum-field curriculum-field--full">
@@ -153,6 +318,17 @@
                     placeholder="Explain what will be covered in this video module"
                     [(ngModel)]="chapter.chapterDescription"
                   ></textarea>
+                </div>
+
+                <div class="curriculum-field curriculum-field--full">
+                  <label [for]="'chapter-module-' + parentIndex">Module (optional)</label>
+                  <input
+                    [id]="'chapter-module-' + parentIndex"
+                    type="text"
+                    placeholder="Group chapters under a module, e.g. Getting started"
+                    [(ngModel)]="chapter.moduleTitle"
+                    [attr.list]="'module-suggestions'"
+                  />
                 </div>
 
                 <div class="curriculum-videos">
@@ -213,7 +389,9 @@
                                   [id]="'video-url-' + parentIndex + '-' + videoIndex"
                                   type="text"
                                   placeholder="YouTube, Vimeo, Zoom, or video URL"
+                                  required
                                   [(ngModel)]="item.fileURL"
+                                  #videoUrlCtrl="ngModel"
                                 />
                                 <input
                                   type="file"
@@ -229,6 +407,9 @@
                               </div>
                               @if (item.completedPercentage && +item.completedPercentage !== 100) {
                                 <progress-bar [progress]="item.completedPercentage || '0'" [color]="'#488aff'"></progress-bar>
+                              }
+                              @if (videoUrlCtrl.invalid && (videoUrlCtrl.touched || submitAttempted)) {
+                                <p class="curriculum-field__error">A video URL or upload is required.</p>
                               }
                             </div>
                             <div class="curriculum-field curriculum-field--full">
@@ -426,6 +607,73 @@
         </div>
         <div class="preview-pane__actions">
           @if (isEditMode) {
+            <div class="lifecycle-actions" role="group" aria-label="Course status">
+              @if (mainCourseInfo.status !== 'published') {
+                <button
+                  type="button"
+                  class="lifecycle-btn lifecycle-btn--publish"
+                  [disabled]="isPublishing || isDeleting"
+                  (click)="changeLifecycle('published')"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">publish</span>
+                  Publish
+                </button>
+              }
+              @if (mainCourseInfo.status === 'published') {
+                <button
+                  type="button"
+                  class="lifecycle-btn"
+                  [disabled]="isPublishing || isDeleting"
+                  (click)="changeLifecycle('draft')"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>
+                  Unpublish
+                </button>
+              }
+              @if (mainCourseInfo.status === 'archived') {
+                <button
+                  type="button"
+                  class="lifecycle-btn"
+                  [disabled]="isPublishing || isDeleting"
+                  (click)="changeLifecycle('draft')"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
+                  Restore to draft
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="lifecycle-btn"
+                  [disabled]="isPublishing || isDeleting"
+                  (click)="changeLifecycle('archived')"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+                  Archive
+                </button>
+              }
+            </div>
+          }
+          @if (!isEditMode) {
+            <button
+              type="button"
+              class="draft-save-btn"
+              [disabled]="isPublishing || isDeleting"
+              (click)="saveDraft()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">save</span>
+              Save locally
+            </button>
+            <button
+              type="button"
+              class="draft-save-btn"
+              [disabled]="!isFormValid() || isPublishing || isDeleting"
+              (click)="saveButtonClick('draft')"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+              Save as draft
+            </button>
+          }
+          @if (isEditMode) {
             <button
               type="button"
               class="delete-course-btn"
@@ -447,12 +695,12 @@
             class="publish-btn"
             [disabled]="!isFormValid() || isPublishing || isDeleting"
             [attr.aria-busy]="isPublishing"
-            (click)="saveButtonClick()">
+            (click)="saveButtonClick(isEditMode ? undefined : 'published')">
             @if (isPublishing) {
               <span class="publish-btn__spinner" aria-hidden="true"></span>
               {{ isEditMode ? 'Saving...' : 'Publishing...' }}
             } @else if (isEditMode) {
-              Save Changes
+              Save changes
               <span class="material-symbols-outlined" aria-hidden="true">save</span>
             } @else {
               Publish course

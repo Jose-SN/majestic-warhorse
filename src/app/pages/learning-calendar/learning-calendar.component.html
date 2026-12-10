@@ -1,0 +1,54 @@
+<div class="lcal">
+  <header class="lcal__header">
+    <h1 class="lcal__heading">Learning calendar</h1>
+    <p class="lcal__subhead">Your upcoming and live classes.</p>
+  </header>
+
+  @if (loading()) {
+    <p class="lcal__status">Loading your classes…</p>
+  } @else if (classes().length === 0) {
+    <div class="lcal__empty">
+      <span class="lcal__empty-icon material-symbols-outlined" aria-hidden="true">event_upcoming</span>
+      <h3>No upcoming classes</h3>
+      <p>Live classes for the courses you're enrolled in will appear here.</p>
+    </div>
+  } @else {
+    <ul class="lcal__list">
+      @for (item of classes(); track item.id) {
+        <li class="lcal__item" [class.is-live]="item.status === 'live'">
+          <div class="lcal__when">
+            <span class="lcal__day">{{ dayLabel(item.scheduledStart) }}</span>
+            <span class="lcal__time">{{ timeLabel(item.scheduledStart) }}</span>
+          </div>
+
+          <div class="lcal__body">
+            <div class="lcal__title-row">
+              <h3 class="lcal__title">{{ item.title }}</h3>
+              @if (item.status === 'live') {
+                <span class="lcal__badge lcal__badge--live">Live now</span>
+              }
+            </div>
+            @if (item.description) {
+              <p class="lcal__desc">{{ item.description }}</p>
+            }
+          </div>
+
+          <div class="lcal__actions">
+            @if (canJoin(item)) {
+              <button
+                type="button"
+                class="lcal__join"
+                [disabled]="joiningId() === item.id"
+                (click)="join(item)"
+              >
+                {{ joiningId() === item.id ? 'Joining…' : 'Join' }}
+              </button>
+            } @else {
+              <span class="lcal__ended">{{ item.status }}</span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

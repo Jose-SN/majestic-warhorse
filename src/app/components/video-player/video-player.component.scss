@@ -20,6 +20,68 @@ video {
   background: #000;
 }
 
+.vp-file {
+  position: relative;
+  width: 100%;
+  height: 440px;
+
+  video {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.vp-speed {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(3, 3, 4, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+
+  &__label {
+    font-size: 0.6875rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-right: 2px;
+  }
+
+  &__btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 0.6875rem;
+    color: rgba(255, 255, 255, 0.85);
+    background: transparent;
+    cursor: pointer;
+
+    &.is-active {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+
+    &:hover:not(.is-active) {
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+}
+
+.vp-file:hover .vp-speed,
+.vp-file:focus-within .vp-speed,
+.vp-embed:hover .vp-speed,
+.vp-embed:focus-within .vp-speed {
+  opacity: 1;
+}
+
 .vp-embed {
   position: relative;
   background: #000;

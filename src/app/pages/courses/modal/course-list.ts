@@ -16,6 +16,23 @@ export interface ICourseList {
   chapterDetails: ChapterDetail[];
   organization_id?: string;
   access?: 'public' | 'private';
+  status?: 'draft' | 'published' | 'archived';
+  learningObjectives?: string;
+  category?: string;
+  priceModel?: 'free' | 'paid';
+  priceAmount?: number;
+  priceCurrency?: string;
+  prerequisiteIds?: string[];
+  modules?: ICourseModule[];
+  completionMinPercent?: number;
+  completionRequiresAssessment?: boolean;
+}
+
+export interface ICourseModule {
+  id: string;
+  courseId?: string;
+  title: string;
+  position: number;
 }
 
 export interface ChapterDetail {
@@ -23,6 +40,9 @@ export interface ChapterDetail {
   attachments: IAttachmentObjectInfo[];
   chapterTitle: string;
   chapterDescription?: string;
+  moduleId?: string | null;
+  module?: string | null;
+  position?: number;
   files: string[];
   createdBy?: CreatedBy;
   creation_date: Date;

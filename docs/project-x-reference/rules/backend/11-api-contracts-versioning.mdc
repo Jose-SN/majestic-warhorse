@@ -1,0 +1,37 @@
+---
+description: API contracts, versioning, and generated client synchronization
+globs: backend/services/**/*.ts,frontend/libs/shared-services/src/client/**,backend/shared/**/*.ts
+---
+
+# API Contracts & Versioning
+
+Versioning is first-class; do not bump API version for internal refactors alone.
+
+## Breaking vs compatible
+
+Breaking: removals/renames, incompatible types/nullability, optional→required, enum semantic changes, pagination/auth/error shape changes, identifier/timestamp/ordering changes.
+
+Prefer additive evolution. Enum additions may break exhaustive clients — document and coordinate.
+
+## Clients
+
+- Web, iOS, Android deploy independently; backend must tolerate old clients or version intentionally.
+- Regenerate Encore client: `npm run gen --prefix backend` → `frontend/libs/shared-services/src/client/client.ts` (post-processed). Edit contract source only; never hand-edit generated client.
+- API version ≠ app version ≠ database schema version.
+
+## Events & webhooks
+
+Pub/Sub payloads and inbound webhooks crossing deployment boundaries follow the same compatibility rules as HTTP APIs.
+
+## REST shape
+
+Plural resource nouns, precise status codes, stable error schema (`code`, `message`, `details`). Business logic version-independent; thin transport adapters when needed.
+
+## Request validation ownership
+
+Encore typed Request/Response objects and Encore native validation (`encore.dev/validate`, Encore API schema) are the canonical runtime contract for inbound API requests.
+
+Do not duplicate that contract with parallel runtime validation schemas on endpoints.
+
+Generated Encore client types give end-to-end compile-time type safety on the frontend — Encore runtime validation enforces boundary constraints on the backend.
+

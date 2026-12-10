@@ -28,6 +28,36 @@ import { fileDownloadReducer } from './file-download/file-download.reducer';
 import { FileDownloadState } from './file-download/file-download.state';
 import { healthCheckReducer } from './health-check/health-check.reducer';
 import { HealthCheckState } from './health-check/health-check.state';
+import { teacherStudentMapReducer } from './teacher-student-map/teacher-student-map.reducer';
+import { TeacherStudentMapState } from './teacher-student-map/teacher-student-map.state';
+import { enrollmentReducer } from './enrollment/enrollment.reducer';
+import { EnrollmentState } from './enrollment/enrollment.state';
+import { notesReducer } from './notes/notes.reducer';
+import { NotesState } from './notes/notes.state';
+import { announcementsReducer } from './announcements/announcements.reducer';
+import { AnnouncementsState } from './announcements/announcements.state';
+import { certificatesReducer } from './certificates/certificates.reducer';
+import { CertificatesState } from './certificates/certificates.state';
+import { aiLearningReducer } from './ai-learning/ai-learning.reducer';
+import { AiLearningState } from './ai-learning/ai-learning.state';
+import { assessmentsReducer } from './assessments/assessments.reducer';
+import { AssessmentsState } from './assessments/assessments.state';
+import { notificationsReducer } from './notifications/notifications.reducer';
+import { NotificationsState } from './notifications/notifications.state';
+import { learningHistoryReducer } from './learning-history/learning-history.reducer';
+import { LearningHistoryState } from './learning-history/learning-history.state';
+import { questionBanksReducer } from './question-banks/question-banks.reducer';
+import { QuestionBanksState } from './question-banks/question-banks.state';
+import { reportingReducer } from './reporting/reporting.reducer';
+import { ReportingState } from './reporting/reporting.state';
+import { privacyReducer } from './privacy/privacy.reducer';
+import { PrivacyState } from './privacy/privacy.state';
+import { paymentsReducer } from './payments/payments.reducer';
+import { PaymentsState } from './payments/payments.state';
+import { liveClassesReducer } from './live-classes/live-classes.reducer';
+import { LiveClassesState } from './live-classes/live-classes.state';
+import { categoryReducer } from './category/category.reducer';
+import { CategoryState } from './category/category.state';
 
 /**
  * Root store. Only the `session` slice is persisted (hydrated from and mirrored
@@ -49,6 +79,21 @@ export interface AppState {
   mail: MailState;
   fileDownload: FileDownloadState;
   healthCheck: HealthCheckState;
+  teacherStudentMap: TeacherStudentMapState;
+  enrollment: EnrollmentState;
+  notes: NotesState;
+  announcements: AnnouncementsState;
+  certificates: CertificatesState;
+  aiLearning: AiLearningState;
+  assessments: AssessmentsState;
+  notifications: NotificationsState;
+  learningHistory: LearningHistoryState;
+  questionBanks: QuestionBanksState;
+  reporting: ReportingState;
+  privacy: PrivacyState;
+  payments: PaymentsState;
+  liveClasses: LiveClassesState;
+  category: CategoryState;
 }
 
 export const reducers: ActionReducerMap<AppState> = {
@@ -66,6 +111,21 @@ export const reducers: ActionReducerMap<AppState> = {
   mail: mailReducer,
   fileDownload: fileDownloadReducer,
   healthCheck: healthCheckReducer,
+  teacherStudentMap: teacherStudentMapReducer,
+  enrollment: enrollmentReducer,
+  notes: notesReducer,
+  announcements: announcementsReducer,
+  certificates: certificatesReducer,
+  aiLearning: aiLearningReducer,
+  assessments: assessmentsReducer,
+  notifications: notificationsReducer,
+  learningHistory: learningHistoryReducer,
+  questionBanks: questionBanksReducer,
+  reporting: reportingReducer,
+  privacy: privacyReducer,
+  payments: paymentsReducer,
+  liveClasses: liveClassesReducer,
+  category: categoryReducer,
 };
 
 export const metaReducers: MetaReducer<AppState>[] = [sessionPersistenceMetaReducer];

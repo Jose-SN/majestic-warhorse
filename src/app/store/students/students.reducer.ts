@@ -11,9 +11,10 @@ export const studentsReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(StudentsActions.loadStudentsSuccess, (state, { response }) => ({
+  on(StudentsActions.loadStudentsSuccess, (state, { key, response }) => ({
     ...state,
-    students: rosterRowsFrom(response),
+    rowsByKey: { ...state.rowsByKey, [key]: rosterRowsFrom(response) },
+    loadedKeys: state.loadedKeys.includes(key) ? state.loadedKeys : [...state.loadedKeys, key],
     loading: false,
     error: null,
   })),
@@ -28,8 +29,10 @@ export const studentsReducer = createReducer(
     saving: true,
     error: null,
   })),
+  // A new student changes the roster: drop the loaded marks so the next read re-fetches.
   on(StudentsActions.saveStudentSuccess, (state) => ({
     ...state,
+    loadedKeys: [],
     saving: false,
     error: null,
   })),
@@ -44,8 +47,10 @@ export const studentsReducer = createReducer(
     approving: true,
     error: null,
   })),
+  // Approval moves rows between statuses, so every cached set is now stale.
   on(StudentsActions.approveStudentSuccess, StudentsActions.approveStudentsBulkSuccess, (state) => ({
     ...state,
+    loadedKeys: [],
     approving: false,
     error: null,
   })),

@@ -5,12 +5,13 @@ import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.c
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AccountSettingsComponent } from '../account-settings/account-settings.component';
 import { CustomizeAppComponent } from '../customize-app/customize-app.component';
+import { PrivacySettingsComponent } from '../privacy-settings/privacy-settings.component';
 
-export type SettingsTab = 'account' | 'customize';
+export type SettingsTab = 'account' | 'customize' | 'privacy';
 
 @Component({
     selector: 'app-settings-page',
-    imports: [AccountSettingsComponent, CustomizeAppComponent],
+    imports: [AccountSettingsComponent, CustomizeAppComponent, PrivacySettingsComponent],
     templateUrl: './settings-page.component.html',
     styleUrl: './settings-page.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -53,6 +54,11 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
         return;
       }
 
+      if (tab === 'privacy') {
+        this.activeTab.set('privacy');
+        return;
+      }
+
       void this.router.navigate([DASHBOARD_NAV_ROUTES.settings, defaultTab], { replaceUrl: true });
     });
   }
@@ -61,6 +67,7 @@ export class SettingsPageComponent implements OnInit, OnDestroy {
     if (tab === 'customize' && !this.showCustomizeTab) {
       return;
     }
+    // 'privacy' and 'account' are available to every role.
     if (this.activeTab() === tab) {
       return;
     }

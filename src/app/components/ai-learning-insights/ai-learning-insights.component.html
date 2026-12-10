@@ -1,0 +1,278 @@
+<div class="flex flex-col gap-4 text-content" [attr.aria-busy]="busy()">
+  <label class="flex items-center gap-2 text-ui-sm">
+    <input type="checkbox" [formControl]="withAi" />
+    Add AI suggestions (labelled as estimates)
+  </label>
+
+  @if (error()) {
+    <p class="m-0 text-ui-sm text-[var(--ds-error)]" role="alert">{{ error() }}</p>
+  }
+
+  @if (mode() === 'learner') {
+    <button type="button" class="ds-btn-primary self-start" [disabled]="busy()" (click)="loadInsights()">
+      {{ insights() ? 'Refresh my progress' : 'Show my progress' }}
+    </button>
+
+    @if (insights(); as i) {
+      <section class="flex flex-col gap-3" aria-labelledby="ai-measured-title">
+        <h4 id="ai-measured-title" class="m-0 text-ui-md font-semibold">
+          Measured results
+          <span class="ml-2 rounded-full border border-border px-2 py-0.5 text-ui-2xs font-normal text-content-muted">
+            From your records
+          </span>
+        </h4>
+        <p class="m-0 text-ui-base">
+          {{ i.measured.lessonsCompleted }} of {{ i.measured.lessonsTotal }} lessons completed
+          ({{ i.measured.completionPercent }}%).
+        </p>
+
+        @if (i.measured.assessments.length) {
+          <table class="w-full border-collapse text-ui-sm">
+            <caption class="sr-only">Your assessment results</caption>
+            <thead>
+              <tr class="border-b border-border text-left">
+                <th scope="col" class="py-1 pr-2">Assessment</th>
+                <th scope="col" class="py-1 pr-2">Best</th>
+                <th scope="col" class="py-1 pr-2">Pass mark</th>
+                <th scope="col" class="py-1">Attempts</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of i.measured.assessments; track a.assessmentId) {
+                <tr class="border-b border-border">
+                  <td class="py-1 pr-2">{{ a.title }}</td>
+                  <td class="py-1 pr-2">{{ a.bestPercent ?? '—' }}%</td>
+                  <td class="py-1 pr-2">{{ a.passMarkPercent }}%</td>
+                  <td class="py-1">{{ a.attempts }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+
+        <div>
+          <p class="m-0 mb-1 text-ui-sm font-semibold">Knowledge gaps</p>
+          @if (i.measured.knowledgeGaps.length) {
+            <ul class="m-0 flex flex-col gap-1 pl-5 text-ui-sm">
+              @for (g of i.measured.knowledgeGaps; track g.type + g.refId) {
+                <li>
+                  <span class="font-semibold">{{ gapLabels[g.type] }}:</span> {{ g.label }}
+                  <span class="text-content-muted">— {{ g.detail }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="m-0 text-ui-sm text-content-muted">No gaps found in your recorded results.</p>
+          }
+        </div>
+
+        @if (i.measured.adaptivePath.length) {
+          <div>
+            <p class="m-0 mb-1 text-ui-sm font-semibold">Your next steps</p>
+            <ol class="m-0 flex flex-col gap-1 pl-5 text-ui-sm">
+              @for (s of i.measured.adaptivePath; track s.order) {
+                <li>
+                  {{ s.label }} <span class="text-content-muted">— {{ s.reason }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+        }
+
+        @if (aiStatusText(i.aiStatus); as msg) {
+          <p class="m-0 text-ui-sm text-content-muted" role="status">{{ msg }}</p>
+        }
+        @if (i.aiGenerated; as ai) {
+          <app-ai-answer
+            feature="insights"
+            [courseId]="courseId()"
+            [text]="ai.text"
+            [citations]="ai.citations"
+            [notice]="ai.notice"
+            [grounded]="ai.grounded"
+          />
+        }
+        <p class="m-0 text-ui-2xs text-content-muted">{{ i.notice }}</p>
+      </section>
+    }
+
+    <section class="flex flex-col gap-3 border-t border-border pt-4" aria-labelledby="ai-plan-title">
+      <h4 id="ai-plan-title" class="m-0 text-ui-md font-semibold">Revision planner</h4>
+      <form class="flex flex-wrap items-end gap-3" [formGroup]="planForm" (ngSubmit)="buildPlan()">
+        <label class="flex flex-col gap-1 text-ui-sm">
+          Days
+          <input
+            type="number"
+            min="1"
+            max="30"
+            class="w-24 rounded-card border border-border bg-surface p-2"
+            formControlName="days"
+            aria-describedby="ai-plan-error"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-ui-sm">
+          Minutes per day
+          <input
+            type="number"
+            min="10"
+            max="240"
+            class="w-28 rounded-card border border-border bg-surface p-2"
+            formControlName="minutesPerDay"
+            aria-describedby="ai-plan-error"
+          />
+        </label>
+        <button type="submit" class="ds-btn-primary" [disabled]="busy()">Build plan</button>
+      </form>
+      @if (planForm.touched && planForm.invalid) {
+        <p id="ai-plan-error" class="m-0 text-ui-sm text-[var(--ds-error)]">
+          Choose 1–30 days and 10–240 minutes per day.
+        </p>
+      }
+
+      @if (plan(); as p) {
+        @if (p.measured.sessions.length) {
+          <ol class="m-0 flex list-none flex-col gap-2 p-0">
+            @for (s of p.measured.sessions; track s.day) {
+              <li class="rounded-card border border-border p-3 text-ui-sm">
+                <p class="m-0 font-semibold">Day {{ s.day }} · {{ s.minutes }} min</p>
+                <ul class="m-0 pl-5">
+                  @for (item of s.items; track $index) {
+                    <li>{{ item.label }} <span class="text-content-muted">({{ gapLabels[item.type] }})</span></li>
+                  }
+                </ul>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="m-0 text-ui-sm text-content-muted">Nothing to revise yet — your recorded results show no gaps.</p>
+        }
+        @if (aiStatusText(p.aiStatus); as msg) {
+          <p class="m-0 text-ui-sm text-content-muted" role="status">{{ msg }}</p>
+        }
+        @if (p.aiGenerated; as ai) {
+          <app-ai-answer
+            feature="revision_plan"
+            [courseId]="courseId()"
+            [text]="ai.text"
+            [citations]="ai.citations"
+            [notice]="ai.notice"
+            [grounded]="ai.grounded"
+          />
+        }
+        <p class="m-0 text-ui-2xs text-content-muted">{{ p.notice }}</p>
+      }
+    </section>
+  } @else {
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="ds-btn-primary" [disabled]="busy()" (click)="loadClassInsights()">
+        {{ classInsights() ? 'Refresh class insights' : 'Show class insights' }}
+      </button>
+      <button type="button" class="ds-btn-secondary" [attr.aria-expanded]="showReports()" (click)="toggleReports()">
+        {{ showReports() ? 'Hide AI reports' : 'Reported AI responses' }}
+      </button>
+    </div>
+
+    @if (classInsights(); as c) {
+      <section class="flex flex-col gap-3" aria-labelledby="ai-class-title">
+        <h4 id="ai-class-title" class="m-0 text-ui-md font-semibold">
+          Class results
+          <span class="ml-2 rounded-full border border-border px-2 py-0.5 text-ui-2xs font-normal text-content-muted">
+            Measured · anonymous
+          </span>
+        </h4>
+        <p class="m-0 text-ui-base">
+          {{ c.measured.enrolledLearners }} enrolled learners · {{ c.measured.classQuestionCount }} class questions
+        </p>
+
+        @if (c.measured.assessments.length) {
+          <table class="w-full border-collapse text-ui-sm">
+            <caption class="sr-only">Assessment results across the class</caption>
+            <thead>
+              <tr class="border-b border-border text-left">
+                <th scope="col" class="py-1 pr-2">Assessment</th>
+                <th scope="col" class="py-1 pr-2">Learners</th>
+                <th scope="col" class="py-1 pr-2">Average</th>
+                <th scope="col" class="py-1">Pass rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of c.measured.assessments; track a.assessmentId) {
+                <tr class="border-b border-border">
+                  <td class="py-1 pr-2">{{ a.title }}</td>
+                  <td class="py-1 pr-2">{{ a.learners }}</td>
+                  <td class="py-1 pr-2">{{ a.averagePercent ?? '—' }}{{ a.averagePercent !== null ? '%' : '' }}</td>
+                  <td class="py-1">{{ a.passRatePercent ?? '—' }}{{ a.passRatePercent !== null ? '%' : '' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+
+        @if (c.measured.mostMissedQuestions.length) {
+          <div>
+            <p class="m-0 mb-1 text-ui-sm font-semibold">Most-missed questions</p>
+            <ol class="m-0 flex flex-col gap-1 pl-5 text-ui-sm">
+              @for (q of c.measured.mostMissedQuestions; track q.questionId) {
+                <li>
+                  {{ q.prompt }}
+                  <span class="text-content-muted">
+                    — {{ q.missRatePercent }}% missed of {{ q.answered }} ({{ q.assessmentTitle }})
+                  </span>
+                </li>
+              }
+            </ol>
+          </div>
+        }
+
+        @if (c.measured.lessons.length) {
+          <div>
+            <p class="m-0 mb-1 text-ui-sm font-semibold">Lesson completions</p>
+            <ul class="m-0 flex flex-col gap-1 pl-5 text-ui-sm">
+              @for (l of c.measured.lessons; track l.fileId) {
+                <li>{{ l.chapterTitle }} › {{ l.fileName }}: {{ l.learnersCompleted }} completed</li>
+              }
+            </ul>
+          </div>
+        }
+
+        @if (aiStatusText(c.aiStatus); as msg) {
+          <p class="m-0 text-ui-sm text-content-muted" role="status">{{ msg }}</p>
+        }
+        @if (c.aiGenerated; as ai) {
+          <app-ai-answer
+            feature="instructor_insights"
+            [courseId]="courseId()"
+            [text]="ai.text"
+            [citations]="ai.citations"
+            [notice]="ai.notice"
+            [grounded]="ai.grounded"
+          />
+        }
+        <p class="m-0 text-ui-2xs text-content-muted">{{ c.notice }}</p>
+      </section>
+    }
+
+    @if (showReports()) {
+      <section class="flex flex-col gap-2" aria-labelledby="ai-reports-title">
+        <h4 id="ai-reports-title" class="m-0 text-ui-md font-semibold">Reported AI responses</h4>
+        @if (reports().length) {
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            @for (r of reports(); track r.id) {
+              <li class="rounded-card border border-border p-3 text-ui-sm">
+                <p class="m-0 font-semibold">{{ r.feature }} · {{ r.reason }} · {{ r.status }}</p>
+                @if (r.comment) {
+                  <p class="m-0">{{ r.comment }}</p>
+                }
+                @if (r.responseExcerpt) {
+                  <p class="m-0 whitespace-pre-wrap text-content-muted">{{ r.responseExcerpt }}</p>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="m-0 text-ui-sm text-content-muted">No reports for this course.</p>
+        }
+      </section>
+    }
+  }
+</div>

@@ -147,9 +147,10 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
     this.logoutService.logOutApplication();
   }
   openCourseDetailsPage(selectedCourse: ICourseList) {
-    this.dashboardService.setCourseDetailsInfo({
-      selectedCourse: selectedCourse,
-      showCourseDetail: true,
+    // Navigate by id so the details page survives refresh and deep links; the
+    // course is passed in state as a fast path to skip a re-fetch when present.
+    void this.router.navigate([DASHBOARD_NAV_ROUTES.courseDetailsFor(selectedCourse.id)], {
+      state: { selectedCourse },
     });
   }
   async fetchDashboardOverview() {

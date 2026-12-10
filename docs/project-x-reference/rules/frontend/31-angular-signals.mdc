@@ -1,0 +1,27 @@
+---
+description: Signal-first Angular state for local and derived UI state
+globs: frontend/apps/**/*.ts,frontend/libs/**/*.ts
+---
+
+# Angular Signals
+
+Signal-first on Angular 21; compatible with future 22.
+
+## Prefer
+
+- `signal()`, `computed()` for local/derived UI state.
+- `input()`, `input.required()`, `output()`, `model()` for component API.
+- Signal queries where supported.
+
+## Effects
+
+- `effect()` sparingly for genuine side effects (DOM, non-reactive interop).
+- Never use effects as state-propagation machinery — use `computed()`.
+
+## Rules
+
+- Component-local synchronous UI state → signals.
+- Derived state → `computed()`; do not duplicate state across signal and field.
+- Existing `@Input()`/`@Output()`/`ngOnChanges` in untouched files are acceptable until those files are substantially changed.
+
+Do not replace working RxJS with signals merely because signals are newer.

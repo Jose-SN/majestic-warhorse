@@ -11,6 +11,12 @@
   overflow: hidden;
 }
 
+.cd-instructor-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--ds-space-4);
+}
+
 @media screen and (max-width: 1024px) {
   :host {
     display: block;

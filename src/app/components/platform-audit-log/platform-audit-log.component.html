@@ -1,0 +1,26 @@
+<section class="cat-mgr">
+  <header class="cat-mgr__head">
+    <h2 class="cat-mgr__title">Audit log</h2>
+    <p class="cat-mgr__desc">Recent administrative actions in your organisation (newest first).</p>
+  </header>
+
+  @if (loading()) {
+    <p class="cat-mgr__status" role="status">Loading audit entries…</p>
+  } @else if (rows().length === 0) {
+    <p class="cat-mgr__status">No audit entries yet.</p>
+  } @else {
+    <ul class="cat-mgr__list">
+      @for (row of rows(); track row.id) {
+        <li class="cat-mgr__row">
+          <div>
+            <strong>{{ row.action }}</strong>
+            @if (row.summary) {
+              <span> — {{ row.summary }}</span>
+            }
+          </div>
+          <small class="cat-mgr__meta">{{ row.created_at || '' }}</small>
+        </li>
+      }
+    </ul>
+  }
+</section>

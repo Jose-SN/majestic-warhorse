@@ -7,9 +7,10 @@ import { IModelInfo } from './components/common-dialog/model/popupmodel';
 import { CommonDialogComponent } from './components/common-dialog/common-dialog.component';
 import { COMPONENT_NAME } from './constants/popup-constants';
 import { FileViwerComponent } from './components/file-viwer/file-viwer.component';
-import { AssignTeachersComponent } from './components/assign-teachers/assign-teachers.component';
+import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { AppContextService } from './core/app-context.service';
 import { SessionFacade } from './store/session/session.facade';
+import { AppDataBootstrapService } from './shared/services/app-data-bootstrap.service';
 import { DashboardService } from './pages/dashboard/dashboard.service';
 import {
   HealthCheckService,
@@ -43,6 +44,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private commonService: CommonService,
     private appContext: AppContextService,
     private session: SessionFacade,
+    private appDataBootstrap: AppDataBootstrapService,
     private dashboardService: DashboardService,
     private healthCheckService: HealthCheckService,
     private brandingService: BrandingService,
@@ -62,6 +64,8 @@ export class AppComponent implements OnInit, OnDestroy {
     // One-time health check on app load only
     this.healthCheckService.checkOnAppLoad().pipe(takeUntil(this.destroy$)).subscribe();
 
+    // Resolve the application id (app/get) once — every API request needs the
+    // x-app-id header, and login needs it before it can run. Cached in the store.
     this.appContext.ensureAppId().catch((error) => {
       console.error('Error loading application context:', error);
     });
@@ -83,8 +87,16 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.closeModel();
       });
+    // Already signed in on a hard refresh: warm the shared data in the store so
+    // pages read from it instead of each fetching on their own. On a fresh login
+    // the post-login workflow does the same. loadUsers is deduped in IamFacade.
     if (this.session.isAuthenticated()) {
+      // User list (users/get-for-users): needed by dashboard, rosters, approvals.
       this.dashboardService.getAllUsers();
+      // Warm the shared store data. On a fresh login the post-login workflow
+      // does the same, since this component is already alive and ngOnInit
+      // won't run again.
+      this.appDataBootstrap.loadCoreData();
     }
   }
 
@@ -103,8 +115,8 @@ export class AppComponent implements OnInit, OnDestroy {
       case COMPONENT_NAME.FILE_VIEWER:
         componentName = FileViwerComponent;
         break;
-      case COMPONENT_NAME.ASSIGN_TEACHER:
-        componentName = AssignTeachersComponent;
+      case COMPONENT_NAME.CONFIRM:
+        componentName = ConfirmDialogComponent;
         break;
     }
     this.commonDialogComponent().loadComponent(componentName, { popupModelInfo: modelInfo });
@@ -118,6 +130,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   closeModel() {
+    // If a confirm dialog is open and the user closed it via the header X,
+    // treat it as a cancel. No-op when nothing is pending.
+    this.commonService.settleConfirm(false);
     this.isDialogOpen.set(!this.isDialogOpen());
     this.popupModelInfo.set({} as IModelInfo);
   }

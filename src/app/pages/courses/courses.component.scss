@@ -127,6 +127,18 @@
   }
 }
 
+.courses-select {
+  min-height: 40px;
+  padding: var(--ds-space-2, 8px) var(--ds-space-4, 16px);
+  @include mixins.border-radius(2px);
+  border: 1px solid var(--ds-border, var(--mc-outline-variant));
+  background: var(--ds-surface-alt, var(--mc-surface-container-low));
+  color: var(--ds-text, var(--mc-on-surface));
+  @include typography.type-body-small;
+  @include typography.type-weight-medium;
+  cursor: pointer;
+}
+
 .courses-filter-tabs {
   list-style: none;
   margin: 0;
@@ -255,6 +267,26 @@
     &.is-private {
       border-color: color-mix(in srgb, var(--ds-primary, #ff6b2c) 45%, var(--ds-border, var(--mc-outline-variant)));
       background: color-mix(in srgb, var(--ds-primary, #ff6b2c) 16%, var(--ds-surface, var(--mc-surface)));
+      color: var(--ds-primary, #ff6b2c);
+    }
+  }
+
+  &__lifecycle {
+    position: absolute;
+    top: 48px;
+    left: 16px;
+    padding: 4px 12px;
+    @include mixins.border-radius(2px);
+    border: 1px solid var(--ds-border, var(--mc-outline-variant));
+    background: var(--ds-surface-alt, var(--ds-surface, var(--mc-surface)));
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
+    letter-spacing: normal;
+    text-transform: capitalize;
+    color: var(--ds-text-muted, var(--mc-on-surface-variant));
+
+    &--draft {
+      border-color: color-mix(in srgb, var(--ds-primary, #ff6b2c) 45%, var(--ds-border, var(--mc-outline-variant)));
       color: var(--ds-primary, #ff6b2c);
     }
   }

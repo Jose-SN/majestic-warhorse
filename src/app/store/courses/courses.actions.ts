@@ -29,6 +29,11 @@ export const CoursesActions = createActionGroup({
     'Update Course Success': props<{ course: any }>(),
     'Update Course Failure': props<{ error: string }>(),
 
+    'Set Course Lifecycle': props<{ payload: { id: string; status: 'draft' | 'published' | 'archived' } }>(),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    'Set Course Lifecycle Success': props<{ course: any }>(),
+    'Set Course Lifecycle Failure': props<{ error: string }>(),
+
     'Delete Course': props<{ courseId: string }>(),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     'Delete Course Success': props<{ response: any }>(),

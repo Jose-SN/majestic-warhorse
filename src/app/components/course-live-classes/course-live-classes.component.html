@@ -1,0 +1,104 @@
+<section class="clc">
+  <div class="clc__header">
+    <h3 class="clc__heading">Live classes</h3>
+    @if (canManage()) {
+      <button type="button" class="clc__add" (click)="toggleForm()">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        Schedule class
+      </button>
+    }
+  </div>
+
+  @if (canManage() && showForm()) {
+    <form class="clc__form" [formGroup]="form" (ngSubmit)="schedule()">
+      <label class="clc__field">
+        <span class="clc__label">Title</span>
+        <input type="text" formControlName="title" placeholder="e.g. Week 1 live session" />
+        @if (form.controls.title.invalid && form.controls.title.touched) {
+          <span class="clc__error">A title is required.</span>
+        }
+      </label>
+
+      <div class="clc__row">
+        <label class="clc__field">
+          <span class="clc__label">Starts</span>
+          <input type="datetime-local" formControlName="scheduledStart" />
+          @if (form.controls.scheduledStart.invalid && form.controls.scheduledStart.touched) {
+            <span class="clc__error">A start time is required.</span>
+          }
+        </label>
+        <label class="clc__field">
+          <span class="clc__label">Ends (optional)</span>
+          <input type="datetime-local" formControlName="scheduledEnd" />
+        </label>
+      </div>
+
+      <label class="clc__field">
+        <span class="clc__label">Description (optional)</span>
+        <textarea formControlName="description" rows="2"></textarea>
+      </label>
+
+      <div class="clc__form-actions">
+        <button type="button" class="clc__btn clc__btn--ghost" (click)="toggleForm()">Cancel</button>
+        <button type="submit" class="clc__btn clc__btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Scheduling…' : 'Schedule' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="clc__status">Loading classes…</p>
+  } @else if (classes().length === 0) {
+    <p class="clc__status">No live classes for this course yet.</p>
+  } @else {
+    <ul class="clc__list">
+      @for (item of classes(); track item.id) {
+        <li class="clc__item">
+          <div class="clc__item-body">
+            <span class="clc__item-title">{{ item.title }}</span>
+            <span class="clc__item-when">{{ whenLabel(item.scheduledStart) }}</span>
+          </div>
+          <div class="clc__item-actions">
+            @if (item.status === 'live') {
+              <span class="clc__live">Live</span>
+            }
+            @if (canJoin(item)) {
+              <button
+                type="button"
+                class="clc__btn clc__btn--primary"
+                [disabled]="joiningId() === item.id"
+                (click)="join(item)"
+              >
+                {{ joiningId() === item.id ? 'Joining…' : 'Join' }}
+              </button>
+            } @else {
+              <span class="clc__status-tag">{{ item.status }}</span>
+            }
+            @if (canManage() && item.status !== 'canceled') {
+              <button
+                type="button"
+                class="clc__btn clc__btn--ghost"
+                [attr.aria-expanded]="manageId() === item.id"
+                (click)="toggleManage(item.id)"
+              >
+                {{ manageId() === item.id ? 'Hide tools' : 'Manage' }}
+              </button>
+              <button
+                type="button"
+                class="clc__btn clc__btn--ghost"
+                aria-label="Cancel class"
+                (click)="cancel(item)"
+              >
+                Cancel
+              </button>
+            }
+          </div>
+          @if (canManage() && manageId() === item.id) {
+            <app-live-class-manage [classId]="item.id" />
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

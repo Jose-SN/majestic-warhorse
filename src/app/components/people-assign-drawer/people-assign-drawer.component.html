@@ -1,0 +1,77 @@
+<div class="assign-drawer" role="dialog" aria-modal="true" [attr.aria-label]="title">
+  <div class="assign-drawer__scrim" (click)="close()"></div>
+
+  <aside class="assign-drawer__panel">
+    <header class="assign-drawer__head">
+      <div>
+        <h2 class="assign-drawer__title">{{ title }}</h2>
+        <p class="assign-drawer__subtitle">for {{ contextName }}</p>
+      </div>
+      <button type="button" class="assign-drawer__close" (click)="close()" aria-label="Close">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="assign-drawer__search">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input
+        type="text"
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+        placeholder="Search by name or email"
+        aria-label="Search the roster"
+      />
+    </div>
+
+    <div class="assign-drawer__body">
+      @if (loading()) {
+        <div class="assign-drawer__empty" role="status" aria-live="polite">
+          <div class="assign-drawer__spinner" aria-hidden="true"></div>
+          <p>Loading roster…</p>
+        </div>
+      } @else if (filteredCandidates().length === 0) {
+        <div class="assign-drawer__empty">
+          <span class="material-symbols-outlined" aria-hidden="true">group_off</span>
+          <p>No {{ candidateKind === 'teacher' ? 'teachers' : 'students' }} to assign.</p>
+        </div>
+      } @else {
+        <ul class="assign-drawer__list">
+          @for (user of filteredCandidates(); track getId(user) || $index) {
+            <li class="assign-drawer__row" [class.is-selected]="isSelected(user)">
+              <label class="assign-drawer__row-label">
+                <input
+                  type="checkbox"
+                  [checked]="isSelected(user)"
+                  (change)="toggle(user)"
+                  [attr.aria-label]="'Assign ' + getName(user)"
+                />
+                <img class="assign-drawer__avatar" [src]="getAvatar(user)" [alt]="getName(user)" />
+                <span class="assign-drawer__row-text">
+                  <span class="assign-drawer__row-name">{{ getName(user) }}</span>
+                  <span class="assign-drawer__row-email">{{ getEmail(user) || '—' }}</span>
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <footer class="assign-drawer__foot">
+      <span class="assign-drawer__count">{{ selectedIds().length }} selected</span>
+      <div class="assign-drawer__actions">
+        <button type="button" class="assign-drawer__btn assign-drawer__btn--ghost" (click)="close()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="assign-drawer__btn assign-drawer__btn--primary"
+          [disabled]="!hasChanges() || saving()"
+          (click)="save()"
+        >
+          {{ saving() ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </footer>
+  </aside>
+</div>

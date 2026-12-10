@@ -4,8 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { DashboardSidepanelComponent } from 'src/app/components/dashboard-sidepanel/dashboard-sidepanel.component';
-import { DashboardService } from './dashboard.service';
-import { ICourseList } from '../courses/modal/course-list';
 import { Subject, filter, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
@@ -37,7 +35,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   constructor(
     private session: SessionFacade,
-    private dashboardService: DashboardService,
     private commonService: CommonService,
     private router: Router,
     private assignTeacherService: AssignTeacherService
@@ -71,13 +68,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       )
       .subscribe((event) => this.currentUrl.set(event.urlAfterRedirects));
 
-    this.dashboardService
-      .getCourseDetailsInfo()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((courseInfo: { [key: string]: boolean | ICourseList }) => {
-        this.handleCourseDetailsView(courseInfo);
-      });
-
     const loginedUserData = this.commonService.loginedUserInfo;
     const organizationId = this.session.organizationId() || loginedUserData?.organization_id || '';
 
@@ -105,21 +95,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  private handleCourseDetailsView(showCourseView: {
-    [key: string]: boolean | ICourseList;
-  }) {
-    const showCourseDetail = showCourseView['showCourseDetail'] as boolean;
-    const selectedCourse = showCourseView['selectedCourse'] as ICourseList;
-
-    if (showCourseDetail && selectedCourse) {
-      this.router.navigate([DASHBOARD_NAV_ROUTES.courseDetails], {
-        state: { selectedCourse },
-      });
-    } else {
-      this.router.navigate([DASHBOARD_NAV_ROUTES.courses]);
-    }
-  }
-
   btnMobileMenu() {
     this.isMobileNav = !this.isMobileNav;
   }
@@ -142,11 +117,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
           url.includes(DASHBOARD_NAV_ROUTES.more) ||
           url.includes(DASHBOARD_NAV_ROUTES.settings) ||
           url.includes(DASHBOARD_NAV_ROUTES.pricing) ||
-          url.includes(DASHBOARD_NAV_ROUTES.library) ||
-          url.includes(DASHBOARD_NAV_ROUTES.approval)
+          url.includes(DASHBOARD_NAV_ROUTES.library)
         );
       case 'network':
-        return url.includes(DASHBOARD_NAV_ROUTES.directory);
+        return url.includes(DASHBOARD_NAV_ROUTES.people);
       default:
         return false;
     }

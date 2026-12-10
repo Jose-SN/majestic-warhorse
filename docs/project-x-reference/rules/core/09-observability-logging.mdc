@@ -1,0 +1,39 @@
+---
+description: Structured logging, correlation, metrics, and redaction — use when adding/changing loggers, metrics, alerts, multi-step flows, or observability contracts
+globs: backend/shared/observability/**,backend/**/*-encore-metrics.ts,backend/services/api/resource-limits.ts,frontend/libs/shared-services/**/logger/**,frontend/libs/shared-services/**/observability/**
+---
+
+# Observability & Logging
+
+Project-wide; one application-owned contract per runtime.
+
+## Backend (Encore 1.57+)
+
+- `createLogger({ service, operation, ... })` from `backend/shared/observability/` → `encore.dev/log` → GCP Cloud Logging.
+- No competing Winston/Datadog/OTel collectors/Sentry in Encore services.
+- Phase logging for multi-step flows: `phaseStarted` / `phaseCompleted` / `phaseFailed`.
+- RED at API boundaries; USE for pools/queues. Alert/metric field names in `backend/infra-config/gcp/` are contracts — don't rename without updating infra config.
+
+Colocate HTTP CUD counters as `{feature}-encore-metrics.ts` using `createResourceOperationMetrics(resource, "{resource}_operation_total")`. Side-effect import that file from `backend/services/api/resource-limits.ts`. `withRequestContext` looks up the incrementer by the **rate-limit `resource` name** and labels `operation` + `result` (`success` | `error` | `partial`). Shared must not import features.
+
+Do **not** register these from `resource-limits.ts` (owners increment them): `open-ai-encore-metrics.ts`, `client-observability-encore-metrics.ts`, `socket-encore-metrics.ts`. Checklist with rate limit/permissions/audit: `backend/15-http-cross-cutting`.
+
+## Frontend
+
+- `AppLoggerService` in components/services/effects; global `ErrorHandler` for unexpected errors.
+- No scattered production `console.*` in `apps/` or `libs/` (ESLint enforced).
+- Client telemetry never exposes GCP/backend credentials; batch/sample where appropriate.
+
+## Correlation
+
+Propagate `x-correlation-id`, trace/request/operation/job IDs. Avoid duplicate logging at every layer.
+
+## Scheduled executions
+
+Where applicable, log operation/run identifiers, duration, success/failure outcome, retry information, and relevant tenant/account context without leaking PII or secrets. See `backend/13-jobs-integrations.mdc`.
+
+## Redact always
+
+Passwords, tokens, cookies, auth headers, Stripe secrets, payment data, raw provider/webhook payloads, unnecessary PII.
+
+Use `redactLogFields()` for dynamic context. Log IDs and counts, not payloads.
