@@ -29,9 +29,36 @@ describe('LiveClassCardComponent', () => {
     for (const label of ['Start', 'Cancel class', 'Attendance']) expect(manager).toContain(label);
   });
 
-  it('writes "Live now" as text and omits an unknown host', () => {
+  it('gives the featured card calendar and copy-link buttons that emit', () => {
+    TestBed.configureTestingModule({ imports: [LiveClassCardComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(LiveClassCardComponent);
+    fixture.componentRef.setInput('liveClass', {
+      id: 'a', courseId: 'c', title: 'Fractions', scheduledStart: '2026-12-10T10:00:00Z', status: 'scheduled', provider: 'demo',
+    });
+    fixture.componentRef.setInput('featured', 'next');
+    fixture.detectChanges();
+    const emitted: string[] = [];
+    fixture.componentInstance.calendar.subscribe(() => emitted.push('calendar'));
+    fixture.componentInstance.copyLink.subscribe(() => emitted.push('copy'));
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLButtonElement>('[aria-label="Add Fractions to calendar"]')!.click();
+    el.querySelector<HTMLButtonElement>('[aria-label="Copy link to Fractions"]')!.click();
+    expect(emitted).toEqual(['calendar', 'copy']);
+
+    fixture.componentRef.setInput('linkCopied', true);
+    fixture.detectChanges();
+    expect(el.querySelector('[aria-label="Link copied for Fractions"]')).not.toBeNull();
+  });
+
+  it('leaves the buttons off compact cards and finished classes', () => {
+    expect(render().querySelector('[aria-label="Add Fractions to calendar"]')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(render({ status: 'ended' }, { featured: 'next' }).querySelector('[aria-label="Add Fractions to calendar"]')).toBeNull();
+  });
+
+  it('writes "LIVE NOW" as text and omits an unknown host', () => {
     const live = text(render({ status: 'live' }, { featured: 'live' }));
-    expect(live).toContain('Live now');
+    expect(live).toContain('LIVE NOW');
     expect(live).not.toContain('Hosted by');
   });
 });

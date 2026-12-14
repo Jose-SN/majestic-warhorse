@@ -43,8 +43,8 @@ describe('ThemeService sand mode', () => {
 
     expect(root.getAttribute('data-theme')).toBe('light');
     expect(root.getAttribute('data-skin')).toBe('sand');
-    expect(token('--ds-background')).toBe('#F2EFEA');
-    expect(token('--ds-primary')).toBe('#22252B');
+    expect(token('--ds-background')).toBe('#F4F1EA');
+    expect(token('--ds-primary')).toBe('#18191C');
   });
 
   it('leaves nothing behind when switching back to light', () => {
@@ -66,7 +66,7 @@ describe('ThemeService sand mode', () => {
     branding$.next(branding);
     await Promise.resolve();
 
-    expect(token('--ds-primary')).toBe('#22252B');
+    expect(token('--ds-primary')).toBe('#18191C');
   });
 
   it('restores a stored sand choice', () => {

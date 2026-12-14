@@ -21,6 +21,7 @@ import {
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.config';
+import { ThemeService } from 'src/app/core/theme/theme.service';
 
 import { LiveClassCardComponent } from './live-class-card/live-class-card.component';
 import { WeekCalendarComponent } from './week-calendar/week-calendar.component';
@@ -58,6 +59,7 @@ interface AttendancePanel {
 export class LiveClassesComponent implements OnInit {
   private readonly facade = inject(LiveClassesFacade);
   private readonly commonService = inject(CommonService);
+  private readonly themeService = inject(ThemeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
 
@@ -72,6 +74,8 @@ export class LiveClassesComponent implements OnInit {
   readonly timeFilter = signal<TimeFilter>('upcoming');
   readonly busyId = signal<string | null>(null);
   readonly attendance = signal<AttendancePanel | null>(null);
+  /** Class whose link was last copied (its button shows a check). */
+  readonly copiedId = signal<string | null>(null);
 
   readonly replays = signal<ILiveClassReplay[]>([]);
   readonly resources = signal<ILiveClassResource[]>([]);
@@ -203,13 +207,32 @@ export class LiveClassesComponent implements OnInit {
   }
 
   addToCalendar(): void {
-    const blob = new Blob([buildIcs(this.classes(), new Date())], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = 'live-classes.ics';
-    link.click();
-    URL.revokeObjectURL(url);
+    this.downloadIcs(this.classes(), 'live-classes.ics');
+  }
+
+  addClassToCalendar(liveClass: IManagedLiveClass): void {
+    this.downloadIcs([liveClass], 'live-class.ics');
+  }
+
+  /** Copies the in-app class page (access is checked there), never the meeting URL. */
+  copyClassLink(liveClass: IManagedLiveClass): void {
+    const url = this.document.location.origin + this.routes.liveClassFor(liveClass.id);
+    const clipboard = this.document.defaultView?.navigator.clipboard;
+    const failed = () =>
+      this.commonService.openToaster({ message: 'Could not copy the link', messageType: TOASTER_MESSAGE_TYPE.ERROR });
+    if (!clipboard) {
+      failed();
+      return;
+    }
+    clipboard.writeText(url).then(() => this.copiedId.set(liveClass.id), failed);
+  }
+
+  setSearch(value: string): void {
+    this.commonService.setCommonSearchText(value);
+  }
+
+  useSandTheme(): void {
+    this.themeService.setTheme('sand');
   }
 
   minutes(totalSeconds: number): number {
@@ -245,6 +268,16 @@ export class LiveClassesComponent implements OnInit {
     if (liveClass.status !== 'scheduled') return false;
     const end = new Date(liveClass.scheduledEnd || liveClass.scheduledStart).getTime();
     return Number.isNaN(end) || end >= Date.now();
+  }
+
+  private downloadIcs(classes: IManagedLiveClass[], fileName: string): void {
+    const blob = new Blob([buildIcs(classes, new Date())], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = this.document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   private patchAttendance(classId: string, patch: Partial<AttendancePanel>): void {

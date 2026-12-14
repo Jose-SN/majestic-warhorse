@@ -1,180 +1,182 @@
-<div class="dashboard-inner">
-  <header class="courses-page-header">
-    <div class="courses-page-header__intro">
-      <h1 class="courses-page-header__title">Courses</h1>
-      <p class="courses-page-header__subtitle">
-        Browse and manage courses for your organization.
-      </p>
-    </div>
-
-    <div class="courses-page-header__controls">
-      @if (["organization", "teacher"].includes(loginedUserPrivilege)) {
-        <button type="button" class="courses-upload-btn" (click)="navigateToCourseUpload()">
-          <img src="assets/images/icon-file-upload.svg" alt="" class="courses-upload-btn__icon" aria-hidden="true" />
-          Upload Course
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <header class="ds-card flex min-w-0 flex-col gap-gutter-tile">
+    <div class="flex flex-wrap items-start justify-between gap-gutter-tile">
+      <div class="flex min-w-0 flex-col gap-2">
+        <h1 class="m-0 font-display text-ui-xl font-bold leading-tight tracking-tight">Courses</h1>
+        <p class="m-0 text-ui-base text-content-muted">Browse and manage courses for your organization.</p>
+      </div>
+      @if (isAuthor) {
+        <button type="button" class="ds-btn-primary w-full gap-2 sm:w-auto" (click)="navigateToCourseUpload()">
+          <span class="material-symbols-outlined text-ui-lg" aria-hidden="true">upload</span>
+          Upload course
         </button>
       }
+    </div>
 
-      <ul class="courses-filter-tabs" role="tablist" aria-label="Course filters">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-tile">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter courses by progress">
         @for (filter of filterList; track filter) {
-          <li
-            role="tab"
-            [attr.aria-selected]="activeFilterTab === filter"
-            [class.active]="activeFilterTab === filter"
-            (click)="setActiveFilterTab(filter)"
-          >
+          <button type="button" class="ds-pill" [attr.aria-pressed]="activeFilterTab === filter" (click)="setActiveFilterTab(filter)">
             {{ filter }}
-          </li>
+          </button>
         }
-      </ul>
-
-      @if (isAuthor) {
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        @if (isAuthor) {
+          <select
+            class="min-h-9 rounded-pill border border-border bg-surface px-3 text-ui-sm text-content"
+            [ngModel]="statusFilter()"
+            (ngModelChange)="setStatusFilter($event)"
+            aria-label="Filter by status"
+          >
+            <option value="all">All statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+            <option value="archived">Archived</option>
+          </select>
+        }
         <select
-          class="courses-select"
-          [ngModel]="statusFilter()"
-          (ngModelChange)="setStatusFilter($event)"
-          aria-label="Filter by status"
+          class="min-h-9 rounded-pill border border-border bg-surface px-3 text-ui-sm text-content"
+          [ngModel]="sortBy()"
+          (ngModelChange)="setSortBy($event)"
+          aria-label="Sort courses"
         >
-          <option value="all">All statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-          <option value="archived">Archived</option>
+          <option value="newest">Newest</option>
+          <option value="title">Title A to Z</option>
+          <option value="progress">Progress</option>
         </select>
-      }
-
-      <select
-        class="courses-select"
-        [ngModel]="sortBy()"
-        (ngModelChange)="setSortBy($event)"
-        aria-label="Sort courses"
-      >
-        <option value="newest">Newest</option>
-        <option value="title">Title A to Z</option>
-        <option value="progress">Progress</option>
-      </select>
+      </div>
     </div>
   </header>
 
-  <div class="courses-page-body">
-    @if (coursesLoading()) {
-      <div class="courses-empty-state courses-empty-state--loading">
-        <div class="courses-empty-state__spinner" aria-hidden="true"></div>
-        <h3>Loading Courses</h3>
-        <p>Loading your courses…</p>
-      </div>
-    } @else if (courseList().length === 0) {
-      <div class="courses-empty-state">
-        <span class="courses-empty-state__icon material-symbols-outlined" aria-hidden="true">menu_book</span>
-        <h3>No Courses Available</h3>
-        <p>We couldn't find any courses in the system yet.</p>
-        <ul>
-          <li>No courses have been uploaded yet</li>
-          <li>There was an issue fetching data from the server</li>
-          <li>Your search filters are too restrictive</li>
-        </ul>
-      </div>
-    } @else {
-      @if (displayCourseList() | searchFilter: searchText() : 'COURSE' : activeFilterTab; as filteredList) {
-        @if (filteredList.length > 0) {
-          <div class="courses-grid">
-            @for (course of filteredList; track course.id || $index) {
-              <article class="course-glass-card">
-                <div class="course-glass-card__media" (click)="openCourseDetailsPage(course)">
-                  <img [src]="course.courseCoverImage" [alt]="course.courseTitle || 'Course cover'" />
-                  <div class="course-glass-card__media-fade" aria-hidden="true"></div>
-                  @if (course.courseStatusLevel) {
-                    <span class="course-glass-card__badge">{{ course.courseStatusLevel }}</span>
-                  }
-                  <span
-                    class="course-glass-card__access"
-                    [class.is-private]="course.access === 'private'"
-                  >
-                    {{ course.access === 'private' ? 'Private' : 'Public' }}
+  @if (coursesLoading()) {
+    <ul class="m-0 grid list-none gap-gutter p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" aria-hidden="true">
+      @for (slot of [1, 2, 3, 4]; track slot) {
+        <li class="h-72 rounded-card bg-surface-alt motion-safe:animate-pulse"></li>
+      }
+    </ul>
+    <p class="sr-only" role="status">Loading courses…</p>
+  } @else if (courseList().length === 0) {
+    <ng-container *ngTemplateOutlet="emptyState; context: {
+      icon: 'menu_book',
+      title: 'No courses available',
+      text: 'We couldn\'t find any courses yet.',
+      tips: ['No courses have been uploaded yet', 'There was an issue fetching data from the server', 'Your search filters are too restrictive']
+    }" />
+  } @else {
+    @if (displayCourseList() | searchFilter: searchText() : 'COURSE' : activeFilterTab; as filteredList) {
+      @if (filteredList.length > 0) {
+        <ul class="m-0 grid list-none gap-gutter p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          @for (course of filteredList; track course.id || $index) {
+            <li data-testid="course-card" class="ds-card flex min-w-0 flex-col gap-2 p-tile">
+              <div class="relative aspect-video overflow-hidden rounded-icon bg-surface-alt">
+                @if (course.courseCoverImage) {
+                  <img [src]="course.courseCoverImage" alt="" aria-hidden="true" class="h-full w-full object-cover" />
+                } @else {
+                  <span class="material-symbols-outlined flex h-full w-full items-center justify-center text-5xl text-content-muted" aria-hidden="true">menu_book</span>
+                }
+                <span class="absolute left-2 top-2 rounded-pill bg-surface px-2 py-0.5 text-ui-2xs font-semibold text-content">
+                  {{ course.access === 'private' ? 'Private' : 'Public' }}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                @if (course.courseStatusLevel) {
+                  <span class="rounded-pill px-2 py-0.5 text-ui-2xs font-semibold" [class]="statusChipClass(course.courseStatusLevel)">
+                    {{ course.courseStatusLevel }}
                   </span>
-                  @if (isAuthor && course.status && course.status !== 'published') {
-                    <span
-                      class="course-glass-card__lifecycle"
-                      [class]="'course-glass-card__lifecycle course-glass-card__lifecycle--' + course.status"
-                    >
-                      {{ course.status }}
-                    </span>
-                  }
-                </div>
+                }
+                @if (isAuthor && course.status && course.status !== 'published') {
+                  <span class="rounded-pill bg-cat-orange-soft px-2 py-0.5 text-ui-2xs font-semibold text-cat-orange-fg">
+                    {{ course.status === 'draft' ? 'Draft' : 'Archived' }}
+                  </span>
+                }
+                @if (course.averageRating) {
+                  <span class="ml-auto inline-flex items-center gap-0.5 text-ui-sm font-semibold tabular-nums">
+                    <span class="material-symbols-outlined text-ui-md text-cat-amber" aria-hidden="true">star</span>
+                    <span class="sr-only">Rating</span>
+                    {{ course.averageRating }}
+                  </span>
+                }
+              </div>
 
-                <div class="course-glass-card__body">
-                  <div class="course-glass-card__head">
-                    <h3 (click)="openCourseDetailsPage(course)">{{ course.courseTitle }}</h3>
-                    @if (course.averageRating) {
-                      <div class="course-glass-card__rating">
-                        <span class="material-symbols-outlined" aria-hidden="true">star</span>
-                        <span>{{ course.averageRating }}</span>
-                      </div>
-                    }
-                  </div>
+              <h3 class="m-0 break-words font-display text-ui-base font-semibold">
+                <button
+                  type="button"
+                  class="cursor-pointer border-0 bg-transparent p-0 text-left font-display text-ui-base font-semibold text-content hover:underline"
+                  (click)="openCourseDetailsPage(course)"
+                >{{ course.courseTitle }}</button>
+              </h3>
+              <p class="m-0 text-ui-sm text-content-muted">
+                Course by
+                {{ course.createdBy.firstName || course.createdBy.first_name }}
+                {{ course.createdBy.lastName || course.createdBy.last_name }}
+              </p>
 
-                  <div class="course-glass-card__author-row">
-                    <p class="course-glass-card__author">
-                      Course by
-                      {{ course.createdBy.firstName || course.createdBy.first_name }}
-                      {{ course.createdBy.lastName || course.createdBy.last_name }}
-                    </p>
-                    @if (course.courseStatusLevel) {
-                      <span
-                        class="course-glass-card__status"
-                        [ngClass]="'course-glass-card__status--' + course.courseStatusLevel.toLowerCase()"
-                      >
-                        {{ course.courseStatusLevel }}
-                      </span>
-                    }
-                  </div>
-
-                  <div class="course-glass-card__progress">
-                    <div class="course-glass-card__progress-labels">
-                      <span>Progress</span>
-                      <span>{{ course.completionPercent || '0%' }}</span>
-                    </div>
-                    <div class="course-glass-card__progress-track">
-                      <span [style.width]="course.completionPercent || '0%'"></span>
-                    </div>
+              <div class="mt-auto flex flex-col gap-1.5 pt-1">
+                <div class="flex items-center justify-between text-ui-sm text-content-muted">
+                  <span>
                     @if (course.chapterDetails?.length) {
-                      <p class="course-glass-card__lessons">
-                        Lessons {{ course.chapterCompletedCount || 0 }}/{{ course.chapterDetails.length }}
-                      </p>
+                      Lessons {{ course.chapterCompletedCount || 0 }}/{{ course.chapterDetails.length }}
+                    } @else {
+                      Progress
                     }
-                  </div>
-
-                  <div class="course-glass-card__actions">
-                    <button type="button" class="course-glass-card__cta" (click)="openCourseDetailsPage(course)">
-                      Open Course
-                    </button>
-                    @if (["organization", "teacher"].includes(loginedUserPrivilege)) {
-                      <button
-                        type="button"
-                        class="course-glass-card__menu"
-                        (click)="openEditCourse(course, $event)"
-                        aria-label="Edit course"
-                      >
-                        <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-                      </button>
-                    }
-                  </div>
+                  </span>
+                  <span class="font-semibold tabular-nums text-content">{{ progress(course) }}%</span>
                 </div>
-              </article>
-            }
-          </div>
-        } @else {
-          <div class="courses-empty-state">
-            <span class="courses-empty-state__icon material-symbols-outlined" aria-hidden="true">search_off</span>
-            <h3>No Matching Courses</h3>
-            <p>We couldn't find any courses matching your search criteria.</p>
-            <ul>
-              <li>Adjusting your search terms</li>
-              <li>Clearing the search filter</li>
-              <li>Selecting a different category</li>
-            </ul>
-          </div>
-        }
+                <div
+                  class="h-1.5 overflow-hidden rounded-pill bg-border"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-valuenow]="progress(course)"
+                  [attr.aria-label]="course.courseTitle + ' progress'"
+                >
+                  <div class="h-full rounded-pill bg-primary" [style.width.%]="progress(course)"></div>
+                </div>
+              </div>
+
+              <div class="mt-1 flex items-center gap-2">
+                <button type="button" class="ds-btn-primary gap-2" (click)="openCourseDetailsPage(course)">
+                  Open course
+                  <span class="material-symbols-outlined text-ui-lg" aria-hidden="true">arrow_forward</span>
+                </button>
+                @if (isAuthor) {
+                  <button
+                    type="button"
+                    class="ds-icon-btn-lg ml-auto"
+                    [attr.aria-label]="'Edit ' + course.courseTitle"
+                    title="Edit course"
+                    (click)="openEditCourse(course, $event)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <ng-container *ngTemplateOutlet="emptyState; context: {
+          icon: 'search_off',
+          title: 'No matching courses',
+          text: 'We couldn\'t find any courses matching your search.',
+          tips: ['Adjust your search terms', 'Clear the search filter', 'Choose a different filter']
+        }" />
       }
     }
-  </div>
+  }
 </div>
+
+<ng-template #emptyState let-icon="icon" let-title="title" let-text="text" let-tips="tips">
+  <section class="ds-card flex flex-col items-center gap-2 py-10 text-center">
+    <span class="material-symbols-outlined flex h-12 w-12 items-center justify-center rounded-icon bg-primary-soft text-ui-xl text-link" aria-hidden="true">{{ icon }}</span>
+    <h2 class="m-0 font-display text-ui-title font-bold">{{ title }}</h2>
+    <p class="m-0 text-ui-sm text-content-muted">{{ text }}</p>
+    <ul class="m-0 mt-1 flex list-none flex-col gap-1 p-0 text-ui-sm text-content-muted">
+      @for (tip of tips; track tip) {
+        <li>{{ tip }}</li>
+      }
+    </ul>
+  </section>
+</ng-template>

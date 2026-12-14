@@ -47,7 +47,7 @@ export class WeekCalendarComponent {
     const classes = this.classes().filter((c) => c.status !== 'canceled');
     const listed = new Set(classes.map((c) => c.id));
     return [
-      ...classes.map((c) => ({ id: c.id, title: c.title, start: c.scheduledStart, note: c.status === 'live' ? 'Live now' : '' })),
+      ...classes.map((c) => ({ id: c.id, title: c.title, start: c.scheduledStart, note: c.status === 'live' ? 'Live' : '' })),
       ...this.replays()
         .filter((r) => !listed.has(r.liveClassId))
         .map((r) => ({ id: r.id, title: r.title, start: r.scheduledStart, note: 'Replay' })),

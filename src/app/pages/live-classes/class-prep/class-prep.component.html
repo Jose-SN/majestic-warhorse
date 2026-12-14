@@ -1,21 +1,24 @@
-<section class="rounded-3xl border border-border bg-surface flex flex-col gap-4 p-5">
+<section class="flex flex-col gap-block rounded-card border border-border bg-surface p-bento">
   <div class="flex items-center justify-between gap-2">
-    <h2 class="m-0 font-display text-ui-md font-bold">Pre-class prep</h2>
-    <span class="rounded-full bg-surface-alt px-3 py-1 text-ui-2xs font-medium tabular-nums">{{ links().length }} items</span>
+    <h2 class="m-0 font-display text-ui-md font-bold">Pre-Class Prep</h2>
+    <span class="ds-chip ds-chip-md ds-chip-tile font-medium tabular-nums">{{ links().length }} {{ links().length === 1 ? 'item' : 'items' }}</span>
   </div>
   @if (liveClass() && links().length) {
-    <ul class="m-0 flex list-none flex-col gap-3 p-0">
+    <ul class="m-0 flex list-none flex-col gap-gutter-tile p-0">
       @for (resource of links(); track resource.id) {
-        <li class="flex flex-col gap-2 rounded-2xl bg-surface-alt p-4">
-          <span class="font-display text-ui-base font-bold">{{ resource.title }}</span>
+        <li class="flex flex-col gap-gutter-tile rounded-tile bg-surface-alt p-bento-sm">
+          <h3 class="m-0 font-display text-ui-base font-bold text-content">{{ resource.title }}</h3>
           <div class="flex items-center justify-between gap-2">
-            <span class="truncate text-ui-2xs text-content-muted">{{ liveClass()!.title }}</span>
-            <a class="shrink-0 text-ui-sm font-semibold" [href]="resource.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open ' + resource.title">Open</a>
+            <span class="ds-chip ds-chip-surface min-w-0 px-2.5 py-1 text-ui-2xs font-medium">
+              <span class="material-symbols-outlined text-ui-control" aria-hidden="true">videocam</span>
+              <span class="truncate">{{ liveClass()!.title }}</span>
+            </span>
+            <a class="shrink-0 text-ui-sm font-semibold text-content" [href]="resource.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open ' + resource.title">Open</a>
           </div>
         </li>
       }
     </ul>
   } @else {
-    <p class="m-0 rounded-2xl bg-surface-alt p-4 text-ui-sm text-content-muted">Resources for your next class will show here.</p>
+    <p class="m-0 rounded-tile bg-surface-alt p-bento-sm text-ui-sm text-content-muted">Resources for your next class will show here.</p>
   }
 </section>

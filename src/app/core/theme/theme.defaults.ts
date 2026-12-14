@@ -32,18 +32,24 @@ export const LIGHT_THEME_SURFACES: ThemeSurfacePalette = {
   shadowCard: 'none',
 };
 
-/** Sand uses this in place of the organisation accent. */
-export const SAND_ACCENT = '#22252B';
+/** Sand uses this in place of the organisation accent (the mockup's ink). */
+export const SAND_ACCENT = '#18191C';
 
-/** Sand: warm light surfaces. Rendered as a skin on top of the light theme. */
+/**
+ * Sand: warm light surfaces, rendered as a skin on top of the light theme.
+ * Values are the "Warm Bento" mockup palette
+ * (docs/petaxai-laerning 2.0/design/live class.html): canvas, card, tile, ink,
+ * ink-muted, border-soft, accent-red. Gold and the red variants live in the
+ * Sand block of src/styles/_themes.scss.
+ */
 export const SAND_THEME_SURFACES: ThemeSurfacePalette = {
-  surfaceContainerLow: '#F2EFEA',
+  surfaceContainerLow: '#F4F1EA',
   surface: '#FFFFFF',
-  surfaceContainer: '#F4F2EE',
-  onSurface: '#22252B',
-  onSurfaceVariant: '#5F636B',
-  outline: '#E9E5DE',
-  ink: '#22252B',
+  surfaceContainer: '#F6F4EE',
+  onSurface: '#18191C',
+  onSurfaceVariant: '#52555C',
+  outline: '#E7E3DA',
+  ink: '#18191C',
   onInk: '#FFFFFF',
   live: '#E11D48',
   shadowCard: 'none',

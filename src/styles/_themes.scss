@@ -37,6 +37,15 @@ html[data-theme='dark'] {
   --ds-cat-orange: #fb923c;
   --ds-cat-green: #34d399;
   --ds-badge: #f87171;
+  /* Highlight (selected day, tags, icon accents) and live variants (badges, chips). */
+  --ds-highlight: var(--ds-cat-amber);
+  --ds-highlight-soft: var(--ds-cat-amber-soft);
+  --ds-on-highlight: var(--ds-background);
+  --ds-live-soft: color-mix(in srgb, var(--ds-live) 18%, var(--ds-surface));
+  --ds-live-strong: var(--ds-live);
+  --ds-on-live: #ffffff;
+  /* Active nav icon on the ink pill (ink is light here, so no gold). */
+  --ds-nav-active-icon: var(--ds-on-ink);
   --ds-cat-blue-soft: color-mix(in srgb, var(--ds-cat-blue) 18%, var(--ds-surface));
   --ds-cat-violet-soft: color-mix(in srgb, var(--ds-cat-violet) 18%, var(--ds-surface));
   --ds-cat-amber-soft: color-mix(in srgb, var(--ds-cat-amber) 18%, var(--ds-surface));
@@ -64,6 +73,13 @@ html[data-theme='light'] {
   --ds-cat-green: #10b981;
   --ds-cat-green-soft: #dcfce7;
   --ds-badge: #ef4444;
+  --ds-highlight: var(--ds-cat-amber);
+  --ds-highlight-soft: var(--ds-cat-amber-soft);
+  --ds-on-highlight: var(--ds-ink);
+  --ds-live-soft: color-mix(in srgb, var(--ds-live) 12%, var(--ds-surface));
+  --ds-live-strong: color-mix(in srgb, var(--ds-live) 82%, #000000);
+  --ds-on-live: #ffffff;
+  --ds-nav-active-icon: var(--ds-highlight);
   /* Accent-filled primary buttons (PetaxAI mockup), white label. */
   --ds-btn-primary-bg: var(--ds-primary);
   --ds-btn-primary-fg: #ffffff;
@@ -163,9 +179,6 @@ html[data-theme='light'] {
   .pricing-page__billing-btn.is-active,
   .pricing-card__badge,
   .pricing-trial__icon,
-  .courses-upload-btn,
-  .course-glass-card__cta,
-  .courses-filter-tabs li.active,
   .library-page__upload-btn,
   .library-usage__avatar,
   .approval-grid-page__approve-btn,
@@ -209,7 +222,6 @@ html[data-theme='light'] {
 
   .customize-app__card,
   .ds-card,
-  .course-glass-card,
   .library-stats__card,
   [class*='__card']:hover {
     transform: none !important;
@@ -332,7 +344,6 @@ html[data-theme='light'] {
   .customize-app__card,
   .pricing-card,
   .pricing-trial,
-  .courses-empty-state,
   .library-stats__card,
   .library-table-wrap,
   .library-card,
@@ -347,11 +358,6 @@ html[data-theme='light'] {
     background: var(--ds-surface, #ffffff) !important;
   }
 
-  .courses-filter-tabs {
-    background: var(--ds-surface-alt, #e2e8f0) !important;
-    border-color: var(--ds-border, #cbd5e1) !important;
-  }
-
   .pricing-card.is-featured,
   .pricing-trial {
     background: color-mix(in srgb, var(--ds-primary, #ff6b2c) 8%, var(--ds-surface, #ffffff)) !important;
@@ -363,8 +369,7 @@ html[data-theme='light'] {
   }
 
   .activity-item,
-  .hologram-profile-btn,
-  .course-glass-card__badge {
+  .hologram-profile-btn {
     background: var(--ds-background) !important;
   }
 
@@ -419,8 +424,6 @@ html[data-theme='light'] {
   .library-stats__value,
   .library-preview__head h2,
   .library-card h3,
-  .courses-page-header__title,
-  .course-glass-card__head h3,
   .pricing-page__title,
   .pricing-card__name,
   .pricing-card__amount,
@@ -464,7 +467,6 @@ html[data-theme='light'] {
   .customize-app__btn--ghost,
   .pricing-card__cta--secondary,
   .pricing-card__cta--ghost,
-  .course-glass-card__menu,
   .library-page__btn-secondary,
   .library-user-filter__trigger,
   .library-user-filter__clear,
@@ -662,31 +664,46 @@ html[data-theme='light'] {
   }
 }
 
-/* ── Sand: warm skin on the light theme. Surface tokens come from ThemeService. ── */
+/*
+ * ── Sand: warm skin on the light theme (docs/petaxai-laerning 2.0/design/live class.html) ──
+ * Full Warm Bento palette (canvas, card, tile, ink, gold, live red).
+ * SAND_THEME_SURFACES writes the same surface hexes inline at runtime.
+ */
 html[data-theme='light'][data-skin='sand'] {
-  --ds-highlight: #ffcb1f;
-  --ds-link: #22252b;
-  --ds-primary-soft: #ebe7df;
+  /* Warm Bento palette from live class.html. Surfaces also written by SAND_THEME_SURFACES. */
+  --ds-background: #f4f1ea;
+  --ds-surface: #ffffff;
+  --ds-surface-alt: #f6f4ee;
+  --ds-border: #e7e3da;
+  --ds-text: #18191c;
+  --ds-text-muted: #52555c;
+  --ds-ink: #18191c;
+  --ds-on-ink: #ffffff;
+  --ds-primary: #18191c;
+  --ds-live: #e11d48;
+  --ds-highlight: #f5c428;
+  --ds-highlight-soft: #fef7db;
+  --ds-on-highlight: var(--ds-ink);
+  --ds-on-live: #ffffff;
+  --ds-live-strong: #be123c;
+  --ds-live-soft: #ffe4e6;
+  --ds-link: var(--ds-ink);
+  --ds-primary-soft: var(--ds-highlight-soft);
   --ds-badge: var(--ds-highlight);
-  --ds-card-padding: 24px;
 
-  /* Cards separate by surface contrast alone; inputs keep their edge. */
-  .ds-card,
-  .cat-mgr,
-  .customize-app__card,
-  .course-glass-card,
-  .library-stats__card,
-  .pricing-card,
-  .approval-grid-page__stat,
-  .approval-grid-page__list,
-  .bg-surface.border {
-    border-color: transparent !important;
-    box-shadow: none !important;
-  }
+  /* Buttons: ink pill with a gold icon; secondary is a borderless tile. */
+  --ds-btn-height: 40px;
+  --ds-btn-font-size: var(--text-ui-control);
+  --ds-btn-primary-bg: var(--ds-ink);
+  --ds-btn-primary-fg: var(--ds-on-ink);
+  --ds-btn-primary-icon: var(--ds-highlight);
+  --ds-btn-secondary-bg: var(--ds-surface-alt);
+  --ds-btn-secondary-border: transparent;
+  --ds-btn-secondary-hover-bg: var(--ds-border);
+  --ds-btn-secondary-hover-border: transparent;
 
   /* Active navigation and tabs: charcoal pill, yellow label. */
   .side-nav a[aria-current='page'],
-  .courses-filter-tabs li.active,
   .settings-page__tabs li.is-active {
     background: var(--ds-ink) !important;
     color: var(--ds-highlight) !important;

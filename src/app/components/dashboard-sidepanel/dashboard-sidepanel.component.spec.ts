@@ -79,6 +79,34 @@ describe('DashboardSidepanelComponent', () => {
     );
   const moreButton = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('[data-testid="nav-more-toggle"]')!;
 
+  it('collapses to round icons that keep their names, with an expand button', () => {
+    const el = setup();
+    fixture.componentRef.setInput('collapsed', true);
+    fixture.detectChanges();
+    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('[data-testid="nav-main"] a'));
+    expect(links.length).toBe(7);
+    // Labels stay for screen readers and tooltips name each icon.
+    expect(links.every((a) => a.querySelector('.sr-only') && a.title && a.classList.contains('rounded-pill'))).toBeTrue();
+    expect(el.querySelector('[aria-label="Expand sidebar"]')).not.toBeNull();
+    expect(el.querySelector('button[aria-label="Upgrade to Pro"]')).not.toBeNull();
+  });
+
+  it('expands with the same rounded items, visible labels and a collapse button', () => {
+    const el = setup();
+    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('[data-testid="nav-main"] a'));
+    expect(links.every((a) => !a.querySelector('.sr-only') && !a.title && a.classList.contains('rounded-pill'))).toBeTrue();
+    expect(el.querySelector('[aria-label="Collapse sidebar"]')).not.toBeNull();
+    expect(el.querySelector('section[aria-label="Upgrade to Pro"]')?.textContent).toContain('Get more AI features');
+  });
+
+  it('remembers a collapse from the toggle', () => {
+    const el = setup();
+    const changes: boolean[] = [];
+    fixture.componentInstance.collapsedChange.subscribe((value) => changes.push(value));
+    el.querySelector<HTMLButtonElement>('[aria-label="Collapse sidebar"]')!.click();
+    expect(changes).toEqual([true]);
+  });
+
   it('lists the learner navigation in mockup order', () => {
     expect(labels(setup(), 'nav-main')).toEqual([
       'Home',

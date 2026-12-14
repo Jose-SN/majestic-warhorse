@@ -28,6 +28,9 @@ refactor is needed.
 | To change                          | Edit                                                            |
 | ---------------------------------- | --------------------------------------------------------------- |
 | Light / dark surfaces, ink, live   | `LIGHT_THEME_SURFACES` / `DARK_THEME_SURFACES` in `src/app/core/theme/theme.defaults.ts` |
+| Sand surfaces, ink, live           | `SAND_THEME_SURFACES` / `SAND_ACCENT` in `theme.defaults.ts`    |
+| Sand gold, red variants, buttons   | `html[data-theme='light'][data-skin='sand']` block in `src/styles/_themes.scss` |
+| Control sizes (buttons, pills, chips, icon buttons) | `--ds-action-*`, `--ds-pill-*`, `--ds-chip-*`, `--ds-icon-btn-*` in `_variables.scss` |
 | Default accent (cobalt)            | `DEFAULT_THEME_COLORS.primaryContainer` in `src/app/core/branding/branding.defaults.ts` (orgs can override) |
 | Pre-boot colours, radii, fonts, spacing, type scale | `src/styles/_variables.scss` `:root`                |
 | Button fills                       | `--ds-btn-primary-*` / `--ds-btn-secondary-*` in `_variables.scss` (per theme in `_themes.scss`) |
@@ -37,6 +40,12 @@ The current system is "PetaxAI violet": canvas `#F7F7FB`, card `#FFFFFF`,
 tile `#F6F8FB`, hairline `#ECEBF5`, ink `#0F172A`, muted `#475569`, accent
 `#6B4EFF` (5.0:1 on white), live `#E11D48`. Depth comes from surface contrast plus a 1px border;
 the light theme's card shadow is `none`.
+
+The Sand skin is the "Warm Bento" palette from
+`docs/petaxai-laerning 2.0/design/live class.html`: canvas `#F4F1EA`, card
+`#FFFFFF`, tile `#F6F4EE`, border `#E7E3DA`, ink `#18191C`, muted `#52555C`,
+gold `#F5C428` / soft `#FEF7DB`, red `#E11D48` / strong `#BE123C` / soft
+`#FFE4E6`. Cards keep their 1px border.
 
 ## Semantic utilities
 
@@ -63,6 +72,8 @@ Colours (prefix with `bg-`, `text-`, or `border-`):
 | `link`          | `--ds-link`          | Accent-coloured text and links (use instead of `text-primary`, which is under 4.5:1 on dark surfaces) |
 | `cat-green-fg`, `cat-orange-fg` | `--ds-cat-*-fg` | Text in those colours (the base colours are for icons and fills; they fail 4.5:1 on white) |
 | `on-ai`         | `--ds-ai-fg`         | Text on a `bg-ai` surface                    |
+| `highlight`, `highlight-soft`, `on-highlight` | `--ds-highlight*` | Selected day, tags, icon accents on ink (gold in Sand) |
+| `live-soft`, `live-strong`, `on-live` | `--ds-live-*` | Soft live pill (`bg-live-soft text-live-strong`), text on a `bg-live` chip |
 
 Gradient surfaces: `bg-hero` (`--ds-hero-gradient`, dashboard hero card) and
 `bg-ai` (`--ds-ai-gradient`, AI assistant card). Both have light, dark and
@@ -85,7 +96,9 @@ Typography:
 - `font-mono tabular-nums` (JetBrains Mono) for timers and inline numeric metrics.
 - Type scale: `text-ui-2xs` (11px), `text-ui-sm` (12px), `text-ui-base` (14px),
   `text-ui-md` (16px), `text-ui-title` (18px), `text-ui-lg` (20px),
-  `text-ui-xl` (24px). Greeting = `text-ui-xl font-bold tracking-tight`; card
+  `text-ui-xl` (24px), plus role sizes `text-ui-control` (13px, buttons and
+  pills), `text-ui-card-title` (15px, list-card titles) and `text-ui-section`
+  (17px, section headings). Greeting = `text-ui-xl font-bold tracking-tight`; card
   title = `text-ui-md`/`text-ui-title font-bold`; sub-card = `text-ui-base font-semibold`.
 
 Layout:
@@ -93,18 +106,40 @@ Layout:
 | Utility                    | Value (mobile / ≥1024px) | Use                       |
 | -------------------------- | ------------------------ | ------------------------- |
 | `max-w-page-max`           | 1440px                   | Page container            |
-| `p-page` / `px-page`       | 16px / 24px              | Outer page padding        |
+| `p-page` / `p-page-lg`     | 16px / 24px              | Outer page padding        |
 | `gap-gutter`               | 20px                     | Between main cards        |
 | `gap-gutter-tile`          | 12px                     | Between nested tiles      |
-| `p-card`                   | 20px / 24px              | Main card padding (`.ds-card`) |
+| `gap-block` / `p-block`    | 16px                     | Inside a card (mockup gap-4) |
+| `p-card` / `p-card-lg`     | 20px / 24px              | Main card padding (`.ds-card`) |
 | `p-tile`                   | 12px / 16px              | Nested tile padding       |
+| `p-bento`                  | 20px                     | Compact bento cards (featured, calendar, prep) |
+| `p-bento-sm`               | 16px                     | List cards (session cards) |
+| `p-stat`                   | 14px                     | Stat tiles                |
 
 The older roles (`pl-inset`, `gap-cluster`, `px-cell-x`, `p-section`, `p-panel`)
 still exist.
 
 Buttons: `.ds-btn-primary` is an accent pill with white text in the light and
 dark themes (gradient in the signature theme);
-`.ds-btn-secondary` uses the tile fill with ink text.
+`.ds-btn-secondary` uses the tile fill with ink text. In Sand both are 40px with
+13px text, the primary icon is gold, and the secondary has no border.
+
+Controls (defined with `@utility` in `src/tailwind.css`, so they beat the global
+SCSS). Each control is shape + size + tone, and the three never set the same
+property, so any combination works. Weight comes from `font-medium`,
+`font-semibold` or `font-bold`.
+
+| Control | Classes | Use |
+| ------- | ------- | --- |
+| Action button | `ds-action` + `ds-action-md` (10/20px, 13px), `-join` (10/16px, 13px), `-sm` (6/16px, 12px) or `-xs` (6/14px, 13px) + `ds-action-ink`, `-tile`, `-outline` or `-highlight` | Join live classroom, Start, Watch replay, Ask AI Guide |
+| Filter pill | `ds-pill`, selected with `aria-pressed="true"` | Category filters |
+| Chip | `ds-chip` + `ds-chip-sm` (2/10px, 11px), `-md` (4/12px, 12px) or `-lg` (6/14px, 12px) + `ds-chip-live`, `-live-soft`, `-tile`, `-surface`, `-highlight` or `-overlay` | Status, counts, tags |
+| Icon button | `ds-icon-btn` (28px, outlined) or `ds-icon-btn-lg` (36px, tile) | Calendar arrows, card toolbars |
+
+```html
+<button class="ds-action ds-action-sm ds-action-ink font-semibold">Join</button>
+<span class="ds-chip ds-chip-sm ds-chip-live-soft font-semibold">Live</span>
+```
 
 Example:
 

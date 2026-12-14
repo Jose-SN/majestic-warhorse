@@ -91,19 +91,23 @@
   width: var(--ds-sidebar, 280px);
   flex-shrink: 0;
   align-self: stretch;
-  padding: 24px 16px;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 4px 0 24px color-mix(in srgb, var(--ds-primary) 8%, transparent);
+  /* Floats on the page canvas: the nav card and pills carry the edges (sidepanel). */
+  padding: var(--ds-page-padding) var(--ds-space-4, 16px) var(--ds-page-padding) var(--ds-page-padding);
+  border-right: 0;
+  box-shadow: none;
   background: var(--ds-background, var(--bg-left-panel));
   @include mixins.flex(flex, column, null, null);
   min-height: 0;
   overflow: hidden;
   transition: width 0.22s ease, max-width 0.22s ease, padding 0.22s ease;
 
+  /* Icon rail: a 72px column after the page padding. */
   &.is-collapsed {
-    width: 84px;
-    max-width: 84px;
-    padding: 16px 10px;
+    width: calc(72px + var(--ds-page-padding));
+    max-width: calc(72px + var(--ds-page-padding));
+    padding: var(--ds-page-padding) 0 var(--ds-page-padding) var(--ds-page-padding);
+    /* The account menu opens beside the rail; do not clip it. */
+    overflow: visible;
   }
 }
 
@@ -159,6 +163,15 @@
     zoom: var(--dashboard-scale);
     height: calc(100vh / var(--dashboard-scale));
     max-height: calc(100vh / var(--dashboard-scale));
+  }
+
+  .dashboard-right.is-live-classes-route {
+    padding: 0;
+
+    app-banner,
+    app-search-profile {
+      display: none;
+    }
   }
 }
 

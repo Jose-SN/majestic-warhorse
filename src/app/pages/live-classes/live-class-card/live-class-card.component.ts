@@ -10,7 +10,7 @@ import { DASHBOARD_NAV_ROUTES } from 'src/app/pages/dashboard/dashboard-routes.c
   imports: [DatePipe, NgTemplateOutlet, RouterLink],
   templateUrl: './live-class-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block h-full [--ds-btn-height:38px]' },
+  host: { class: 'block h-full' },
 })
 export class LiveClassCardComponent {
   readonly liveClass = input.required<IManagedLiveClass>();
@@ -19,9 +19,15 @@ export class LiveClassCardComponent {
   readonly busy = input(false);
   readonly attendanceOpen = input(false);
   readonly featured = input<'live' | 'next' | null>(null);
+  /** The page just copied this class's link (shows a check on the button). */
+  readonly linkCopied = input(false);
 
   readonly statusChange = output<LiveClassStatus>();
   readonly attendanceToggle = output<void>();
+  /** Featured card: save this one class to the calendar. */
+  readonly calendar = output<void>();
+  /** Featured card: copy the in-app class page link. */
+  readonly copyLink = output<void>();
 
   readonly routes = DASHBOARD_NAV_ROUTES;
 

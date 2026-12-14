@@ -54,6 +54,15 @@
   --color-cat-green-fg: var(--ds-cat-green-fg);
   --color-cat-orange-fg: var(--ds-cat-orange-fg);
   --color-on-ai: var(--ds-ai-fg);
+  /* Highlight (gold in Sand) and live variants: live chips, dots, soft pills. */
+  --color-highlight: var(--ds-highlight);
+  --color-highlight-soft: var(--ds-highlight-soft);
+  --color-on-highlight: var(--ds-on-highlight);
+  --color-live-soft: var(--ds-live-soft);
+  --color-live-strong: var(--ds-live-strong);
+  --color-on-live: var(--ds-on-live);
+  /* Icon of the active (ink) nav item. */
+  --color-nav-active-icon: var(--ds-nav-active-icon);
 
   /* rounded-card (bento cards) · rounded-tile (nested tiles, video, list cards)
      · rounded-icon (icon squares, thumbnails) · rounded-pill (chips, buttons). */
@@ -75,6 +84,9 @@
   --text-ui-title: var(--text-ui-title);
   --text-ui-lg: var(--text-ui-lg);
   --text-ui-xl: var(--text-ui-xl);
+  --text-ui-control: var(--text-ui-control);
+  --text-ui-card-title: var(--text-ui-card-title);
+  --text-ui-section: var(--text-ui-section);
 
   /* Named spacing roles → pl-inset, gap-cluster, px-cell-x, p-section, p-panel. */
   --spacing-inset: var(--spacing-inset);
@@ -85,10 +97,17 @@
 
   /* Layout grid → p-page, gap-gutter, gap-gutter-tile, p-card, p-tile. */
   --spacing-page: var(--ds-page-padding);
+  --spacing-page-lg: var(--ds-page-padding-lg);
   --spacing-gutter: var(--ds-gutter);
   --spacing-gutter-tile: var(--ds-gutter-tile);
+  --spacing-block: var(--ds-block);
   --spacing-card: var(--ds-card-padding);
+  --spacing-card-lg: var(--ds-card-padding-lg);
   --spacing-tile: var(--ds-tile-padding);
+  /* p-bento (compact bento cards) · p-bento-sm (list cards) · p-stat (stat tiles). */
+  --spacing-bento: var(--ds-bento-padding);
+  --spacing-bento-sm: var(--ds-bento-sm-padding);
+  --spacing-stat: var(--ds-stat-padding);
 
   /* max-w-page-max (not `page`: max-w-* resolves --spacing-page first) */
   --container-page-max: var(--ds-page-max);
@@ -101,4 +120,250 @@
 
 @utility bg-ai {
   background-image: var(--ds-ai-gradient);
+}
+
+/*
+ * ── Controls (Warm Bento kit) ──
+ * Every value is a --ds-* token (_variables.scss sizes, _themes.scss colours).
+ * Each control is shape + size + tone; the three never set the same property,
+ * so any combination works regardless of utility order. Weight comes from
+ * font-medium / font-semibold / font-bold.
+ *
+ *   ds-action ds-action-md|-sm|-xs ds-action-ink|-tile|-outline|-highlight
+ *   ds-pill  (filter pill; aria-pressed="true" = selected)
+ *   ds-chip ds-chip-sm|-md|-lg ds-chip-live|-live-soft|-tile|-surface|-highlight|-overlay
+ *     (a chip may take plain padding/text utilities instead of a size)
+ *   ds-icon-btn | ds-icon-btn-lg
+ */
+@utility ds-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-control-gap);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-full);
+  font-family: var(--font-family);
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    opacity var(--ds-motion-fast) ease-out,
+    background-color var(--ds-motion-fast) ease-out;
+
+  & .material-symbols-outlined {
+    font-size: var(--ds-control-icon-size);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility ds-action-md {
+  padding: var(--ds-action-pad-y) var(--ds-action-pad-x);
+  font-size: var(--ds-action-font);
+}
+
+/* Full-width join (mockup: py-2.5 px-4, 13px). */
+@utility ds-action-join {
+  padding: var(--ds-action-pad-y) var(--ds-action-join-pad-x);
+  font-size: var(--ds-action-font);
+}
+
+/* Compact header action (pill-height, control-size text). */
+@utility ds-action-xs {
+  padding: var(--ds-chip-lg-pad-y) var(--ds-chip-lg-pad-x);
+  font-size: var(--ds-action-font);
+}
+
+@utility ds-action-sm {
+  padding: var(--ds-action-sm-pad-y) var(--ds-action-sm-pad-x);
+  font-size: var(--ds-action-sm-font);
+}
+
+@utility ds-action-ink {
+  background-color: var(--ds-ink);
+  color: var(--ds-on-ink);
+
+  & .material-symbols-outlined {
+    color: var(--ds-highlight);
+  }
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+}
+
+@utility ds-action-tile {
+  background-color: var(--ds-surface-alt);
+  color: var(--ds-text);
+
+  &:hover:not(:disabled) {
+    background-color: var(--ds-border);
+  }
+}
+
+@utility ds-action-outline {
+  background-color: var(--ds-surface);
+  border-color: var(--ds-border);
+  color: var(--ds-text);
+
+  &:hover:not(:disabled) {
+    background-color: var(--ds-surface-alt);
+  }
+}
+
+@utility ds-action-highlight {
+  background-color: var(--ds-highlight);
+  color: var(--ds-on-highlight);
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+}
+
+@utility ds-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-control-gap);
+  padding: var(--ds-pill-pad-y) var(--ds-pill-pad-x);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-full);
+  background-color: var(--ds-surface);
+  color: var(--ds-text);
+  font-family: var(--font-family);
+  font-size: var(--ds-pill-font);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+
+  & .material-symbols-outlined {
+    font-size: var(--ds-control-icon-size);
+    color: var(--ds-text-muted);
+  }
+
+  &:hover {
+    background-color: var(--ds-surface-alt);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--ds-ink);
+    border-color: var(--ds-ink);
+    color: var(--ds-on-ink);
+  }
+
+  &[aria-pressed='true'] .material-symbols-outlined {
+    color: var(--ds-highlight);
+  }
+}
+
+@utility ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-control-gap);
+  border-radius: var(--ds-radius-full);
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@utility ds-chip-sm {
+  padding: var(--ds-chip-pad-y) var(--ds-chip-pad-x);
+  font-size: var(--ds-chip-font);
+}
+
+@utility ds-chip-md {
+  padding: var(--ds-chip-md-pad-y) var(--ds-chip-md-pad-x);
+  font-size: var(--ds-chip-md-font);
+}
+
+@utility ds-chip-lg {
+  padding: var(--ds-chip-lg-pad-y) var(--ds-chip-lg-pad-x);
+  font-size: var(--ds-chip-lg-font);
+}
+
+@utility ds-chip-live {
+  background-color: var(--ds-live);
+  color: var(--ds-on-live);
+}
+
+@utility ds-chip-live-soft {
+  background-color: var(--ds-live-soft);
+  color: var(--ds-live-strong);
+}
+
+@utility ds-chip-tile {
+  background-color: var(--ds-surface-alt);
+  color: var(--ds-text);
+}
+
+@utility ds-chip-surface {
+  background-color: var(--ds-surface);
+  color: var(--ds-text);
+}
+
+@utility ds-chip-highlight {
+  background-color: var(--ds-highlight);
+  color: var(--ds-on-highlight);
+}
+
+/* Label over the dark video frame. */
+@utility ds-chip-overlay {
+  background-color: color-mix(in srgb, var(--ds-ink) 80%, transparent);
+  color: var(--ds-on-ink);
+}
+
+@utility ds-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-icon-btn-size);
+  height: var(--ds-icon-btn-size);
+  padding: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-full);
+  background-color: transparent;
+  color: var(--ds-text);
+  cursor: pointer;
+
+  & .material-symbols-outlined {
+    font-size: var(--ds-control-icon-size);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--ds-surface-alt);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+/* Larger round tile button (card toolbar). */
+@utility ds-icon-btn-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-icon-btn-lg-size);
+  height: var(--ds-icon-btn-lg-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background-color: var(--ds-surface-alt);
+  color: var(--ds-text);
+  cursor: pointer;
+
+  & .material-symbols-outlined {
+    font-size: var(--ds-control-icon-size);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--ds-border);
+  }
 }

@@ -1,11 +1,11 @@
-<section class="rounded-3xl border border-border bg-surface flex flex-col gap-4 p-5" aria-label="Weekly schedule">
+<section class="flex flex-col gap-block rounded-card border border-border bg-surface p-bento" aria-label="Weekly schedule">
   <div class="flex items-center justify-between">
-    <h2 class="m-0 text-ui-md font-semibold">{{ selected() | date: 'MMMM y' }}</h2>
-    <div class="flex gap-1">
-      <button type="button" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-surface p-0 text-content" aria-label="Previous week" (click)="move(-1)">
+    <h2 class="m-0 font-display text-ui-md font-bold">{{ selected() | date: 'MMMM y' }}</h2>
+    <div class="flex gap-1.5">
+      <button type="button" class="ds-icon-btn" aria-label="Previous week" (click)="move(-1)">
         <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
       </button>
-      <button type="button" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-surface p-0 text-content" aria-label="Next week" (click)="move(1)">
+      <button type="button" class="ds-icon-btn" aria-label="Next week" (click)="move(1)">
         <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
       </button>
     </div>
@@ -15,31 +15,38 @@
     @for (day of days(); track day.getTime()) {
       <button
         type="button"
-        class="flex min-h-11 cursor-pointer flex-col items-center gap-1 rounded-full border-0 bg-transparent px-0 py-1 text-ui-2xs text-content-muted"
+        class="flex min-h-11 cursor-pointer flex-col items-center gap-1.5 rounded-pill border-0 bg-transparent px-0 py-0 text-ui-2xs text-content-muted"
         [attr.aria-pressed]="isSelected(day)"
         [attr.aria-label]="day | date: 'fullDate'"
         (click)="select(day)"
       >
         <span aria-hidden="true">{{ day | date: 'EEE' }}</span>
         <span
-          class="flex h-8 w-8 items-center justify-center rounded-full text-ui-sm tabular-nums"
-          [class]="isSelected(day) ? 'bg-badge font-bold text-ink' : 'bg-surface-alt text-content'"
+          class="flex size-8 items-center justify-center rounded-pill text-ui-sm tabular-nums"
+          [class]="isSelected(day) ? 'bg-highlight font-bold text-on-highlight' : 'bg-surface-alt font-medium text-content'"
           aria-hidden="true"
         >{{ day | date: 'd' }}</span>
       </button>
     }
   </div>
 
-  <ul class="m-0 flex list-none flex-col gap-2 border-t border-border p-0 pt-3">
+  <ul class="m-0 flex list-none flex-col gap-gutter-tile border-t border-border p-0 pt-3">
     @for (entry of entries(); track entry.id) {
       <li class="flex items-center gap-3">
-        <span class="h-2 w-2 shrink-0 rounded-full" [class]="entry.note === 'Live now' ? 'bg-[var(--ds-error)]' : 'bg-badge'" aria-hidden="true"></span>
+        <span
+          class="size-2 shrink-0 rounded-pill"
+          [class]="entry.note === 'Live' ? 'bg-live' : entry.note === 'Replay' ? 'bg-border' : 'bg-highlight'"
+          aria-hidden="true"
+        ></span>
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="truncate text-ui-sm font-semibold">{{ entry.title }}</span>
-          <span class="text-ui-2xs text-content-muted">{{ entry.start | date: 'h:mm a' }}</span>
+          <span class="truncate text-ui-control font-semibold text-content">{{ entry.title }}</span>
+          <span class="text-ui-sm tabular-nums text-content-muted">{{ entry.start | date: 'h:mm a' }}</span>
         </span>
         @if (entry.note) {
-          <span class="shrink-0 rounded-full bg-surface-alt px-3 py-1 text-ui-2xs font-semibold" [class.text-[var(--ds-error)]]="entry.note === 'Live now'">{{ entry.note }}</span>
+          <span
+            class="ds-chip ds-chip-sm"
+            [class]="entry.note === 'Live' ? 'ds-chip-live-soft font-semibold' : 'ds-chip-tile font-medium'"
+          >{{ entry.note }}</span>
         }
       </li>
     } @empty {

@@ -54,6 +54,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return isDashboardNavActive(this.currentUrl(), DASHBOARD_TECHNICAL_BACKDROP_SEGMENTS);
   }
 
+  get isLiveClassesRoute(): boolean {
+    return isDashboardNavActive(this.currentUrl(), ['live-classes']);
+  }
+
   ngOnInit(): void {
     if (this.session.needsOrgPicker()) {
       this.router.navigate(['/org-picker']);

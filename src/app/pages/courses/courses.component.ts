@@ -16,8 +16,8 @@ import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
   selector: 'app-courses',
   imports: [FormsModule, CommonModule, SearchFilterPipe, StarRatingModule],
   templateUrl: './courses.component.html',
-  styleUrl: './courses.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class CoursesComponent implements OnInit, OnDestroy {
   public profileUrl: string = '';
@@ -121,6 +121,23 @@ export class CoursesComponent implements OnInit, OnDestroy {
 
   setSortBy(sort: 'newest' | 'title' | 'progress'): void {
     this.sortBy.set(sort);
+  }
+
+  /** Completion as 0–100 for the progress bar. */
+  progress(course: ICourseList): number {
+    return Math.min(100, Math.max(0, this.percentValue(course.completionPercent)));
+  }
+
+  /** Chip colours for the learner status level (New / Progress / Completed). */
+  statusChipClass(level: string): string {
+    switch (level.toLowerCase()) {
+      case 'completed':
+        return 'bg-cat-green-soft text-cat-green-fg';
+      case 'progress':
+        return 'bg-cat-amber-soft text-content';
+      default:
+        return 'bg-primary-soft text-link';
+    }
   }
 
   private percentValue(percent?: string): number {

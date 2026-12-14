@@ -105,6 +105,10 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --text-ui-title: 18px;
   --text-ui-lg: 20px;
   --text-ui-xl: 24px;
+  /* Role sizes: buttons and pills · list-card titles · section headings. */
+  --text-ui-control: 13px;
+  --text-ui-card-title: 15px;
+  --text-ui-section: 17px;
 
   /* ─── Named spacing roles (uploaded reference) ─── */
   --spacing-inset: 0.5rem;
@@ -170,9 +174,13 @@ $titilliumWeb-regular: typography.$font-family-primary;
 
   /* Layout grid: outer page padding, bento gutters, card / tile padding */
   --page-padding: 16px;
+  --page-padding-lg: 24px;
   --gutter: 20px;
   --gutter-tile: 12px;
+  /* 16px stacks inside a card (mockup gap-4 / p-4). */
+  --block: 16px;
   --card-padding: 20px;
+  --card-padding-lg: 24px;
   --tile-padding: 12px;
 
   --shadow-orange: 0 0 24px rgba(255, 107, 44, 0.5);
@@ -210,6 +218,39 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-btn-secondary-fg: var(--ds-text);
   --ds-btn-secondary-border: var(--ds-border);
 
+  /*
+   * Control sizing for the ds-action / ds-pill / ds-chip / ds-icon-btn
+   * utilities (src/tailwind.css). Change a size here and every control follows.
+   */
+  --ds-action-pad-y: 10px;
+  --ds-action-pad-x: 20px;
+  --ds-action-font: var(--text-ui-control);
+  /* Full-width join: same height as md, narrower sides (mockup py-2.5 px-4). */
+  --ds-action-join-pad-x: 16px;
+  --ds-action-sm-pad-y: 6px;
+  --ds-action-sm-pad-x: 16px;
+  --ds-action-sm-font: var(--text-ui-sm);
+  --ds-pill-pad-y: 8px;
+  --ds-pill-pad-x: 16px;
+  --ds-pill-font: var(--text-ui-control);
+  --ds-chip-pad-y: 2px;
+  --ds-chip-pad-x: 10px;
+  --ds-chip-font: var(--text-ui-2xs);
+  --ds-chip-md-pad-y: 4px;
+  --ds-chip-md-pad-x: 12px;
+  --ds-chip-md-font: var(--text-ui-sm);
+  --ds-chip-lg-pad-y: 6px;
+  --ds-chip-lg-pad-x: 14px;
+  --ds-chip-lg-font: var(--text-ui-sm);
+  --ds-control-gap: 6px;
+  --ds-control-icon-size: 16px;
+  --ds-icon-btn-size: 28px;
+  --ds-icon-btn-lg-size: 36px;
+  /* Bento card padding (cards that stay compact at every width), list cards, stat tiles. */
+  --ds-bento-padding: 20px;
+  --ds-bento-sm-padding: 16px;
+  --ds-stat-padding: 14px;
+
   --ds-radius-sm: var(--radius-sm);
   --ds-radius-md: var(--radius-md);
   --ds-radius-card: var(--radius-card);
@@ -230,9 +271,12 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-space-11: 96px;
   --ds-page-max: var(--page-max-width);
   --ds-page-padding: var(--page-padding);
+  --ds-page-padding-lg: var(--page-padding-lg);
   --ds-gutter: var(--gutter);
   --ds-gutter-tile: var(--gutter-tile);
+  --ds-block: var(--block);
   --ds-card-padding: var(--card-padding);
+  --ds-card-padding-lg: var(--card-padding-lg);
   --ds-tile-padding: var(--tile-padding);
   --ds-sidebar: var(--sidebar-width);
   --ds-header: var(--header-height);
@@ -323,7 +367,8 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --dashboard-accent-cyan: #3b82f6;
   --dashboard-accent-magenta: #ab0063;
   --dashboard-glass: rgba(15, 17, 21, 0.72);
-  --dashboard-scale: 0.6705882353;
+  /* App shell zoom on desktop (>=1025px): 100% browser zoom shows what 80% did at scale 1. */
+  --dashboard-scale: 0.8;
   --login-scale: 0.8;
   --signup-scale: 0.5;
 }
