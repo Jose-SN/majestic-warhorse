@@ -1,5 +1,5 @@
 @if (draft) {
-  <div class="flex flex-col gap-gutter">
+  <form id="branding-form" class="flex flex-col gap-gutter" (submit)="$event.preventDefault(); save()">
     <div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
       <div class="flex flex-col gap-gutter lg:col-span-7">
         <section class="ds-card flex flex-col gap-5 p-bento" aria-labelledby="identity-heading">
@@ -11,9 +11,6 @@
             <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Branding actions">
               <button type="button" class="ds-action ds-action-md ds-action-tile" (click)="reset()" [disabled]="saving()">Reset</button>
               <button type="button" class="ds-action ds-action-md ds-action-outline" (click)="previewLive()" [disabled]="saving()">Preview</button>
-              <button type="button" class="ds-action ds-action-md ds-action-ink" (click)="save()" [disabled]="saving()" data-testid="save-branding">
-                {{ saving() ? 'Saving…' : 'Save changes' }}
-              </button>
             </div>
           </div>
 
@@ -160,9 +157,5 @@
         <p class="m-0 text-ui-2xs text-content-muted">Primary actions use the brand gradient. Secondary uses the organization's secondary color.</p>
       </aside>
     </div>
-
-    <app-category-manager></app-category-manager>
-    <app-certificate-template-manager></app-certificate-template-manager>
-    <app-platform-audit-log></app-platform-audit-log>
-  </div>
+  </form>
 }

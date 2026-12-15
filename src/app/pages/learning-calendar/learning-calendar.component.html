@@ -1,54 +1,181 @@
-<div class="lcal">
-  <header class="lcal__header">
-    <h1 class="lcal__heading">Learning calendar</h1>
-    <p class="lcal__subhead">Your upcoming and live classes.</p>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="relative w-full sm:w-72">
+      <input
+        type="search"
+        class="ds-input pr-10"
+        placeholder="Search classes and courses"
+        aria-label="Search calendar"
+        [value]="search()"
+        (input)="onSearch($any($event.target).value)"
+      />
+      <span class="material-symbols-outlined pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-content-muted" aria-hidden="true">search</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Calendar view">
+      @for (option of views; track option.id) {
+        <button type="button" class="ds-segment" [attr.aria-pressed]="view() === option.id" (click)="setView(option.id)">
+          {{ option.label }}
+        </button>
+      }
+    </div>
   </header>
 
   @if (loading()) {
-    <p class="lcal__status">Loading your classes…</p>
-  } @else if (classes().length === 0) {
-    <div class="lcal__empty">
-      <span class="lcal__empty-icon material-symbols-outlined" aria-hidden="true">event_upcoming</span>
-      <h3>No upcoming classes</h3>
-      <p>Live classes for the courses you're enrolled in will appear here.</p>
+    <div class="grid grid-cols-1 gap-gutter lg:grid-cols-12" aria-hidden="true">
+      <div class="h-96 rounded-card bg-surface motion-safe:animate-pulse lg:col-span-8"></div>
+      <div class="h-96 rounded-card bg-surface motion-safe:animate-pulse lg:col-span-4"></div>
     </div>
+    <p class="sr-only" role="status">Loading your classes…</p>
   } @else {
-    <ul class="lcal__list">
-      @for (item of classes(); track item.id) {
-        <li class="lcal__item" [class.is-live]="item.status === 'live'">
-          <div class="lcal__when">
-            <span class="lcal__day">{{ dayLabel(item.scheduledStart) }}</span>
-            <span class="lcal__time">{{ timeLabel(item.scheduledStart) }}</span>
+    <div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+      <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-8" aria-labelledby="calendar-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <h1 id="calendar-title" class="m-0 font-display text-ui-section font-bold" data-testid="calendar-title">{{ title() }}</h1>
+            <div class="flex items-center gap-1">
+              <button type="button" class="ds-icon-btn-lg border-0 bg-surface-alt" aria-label="Previous" (click)="step(-1)">
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+              </button>
+              <button type="button" class="ds-action ds-action-sm ds-action-tile" (click)="goToday()" data-testid="go-today">Today</button>
+              <button type="button" class="ds-icon-btn-lg border-0 bg-surface-alt" aria-label="Next" (click)="step(1)">
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
           </div>
 
-          <div class="lcal__body">
-            <div class="lcal__title-row">
-              <h3 class="lcal__title">{{ item.title }}</h3>
-              @if (item.status === 'live') {
-                <span class="lcal__badge lcal__badge--live">Live now</span>
+          <div class="flex flex-wrap items-center gap-3 text-ui-2xs font-semibold text-content-muted">
+            <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-pill bg-ink" aria-hidden="true"></span>Scheduled</span>
+            <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-pill bg-live-strong" aria-hidden="true"></span>Live now</span>
+            <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-pill bg-border" aria-hidden="true"></span>Finished</span>
+          </div>
+        </div>
+
+        @if (view() !== 'agenda') {
+          <div class="overflow-x-auto">
+            <div class="flex min-w-[640px] flex-col gap-2">
+              <div class="grid grid-cols-7 gap-2 pb-1 text-center text-ui-2xs font-semibold text-content-muted" aria-hidden="true">
+                @for (name of weekdays; track name) {
+                  <span>{{ name }}</span>
+                }
+              </div>
+              @for (week of rows(); track week[0].key) {
+                <div class="grid grid-cols-7 gap-2">
+                  @for (cell of week; track cell.key) {
+                    <button
+                      type="button"
+                      class="flex flex-col items-stretch gap-1 rounded-card border-2 p-2 text-left"
+                      [class]="cell.isToday ? 'min-h-24 border-ink bg-highlight-soft' : (selected().getTime() === cell.date.getTime() ? 'min-h-24 border-ink bg-surface-alt' : 'min-h-24 border-transparent bg-surface-alt hover:border-border')"
+                      [attr.aria-pressed]="selected().getTime() === cell.date.getTime()"
+                      [attr.aria-label]="cell.date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + ', ' + cell.items.length + (cell.items.length === 1 ? ' class' : ' classes')"
+                      data-testid="day-cell"
+                      (click)="selectDay(cell.date)"
+                    >
+                      <span class="flex items-center justify-between">
+                        @if (cell.isToday) {
+                          <span class="flex size-6 items-center justify-center rounded-pill bg-ink text-ui-2xs font-bold tabular-nums text-highlight">{{ cell.date.getDate() }}</span>
+                          <span class="text-ui-2xs font-bold">Today</span>
+                        } @else {
+                          <span class="text-ui-sm font-semibold tabular-nums" [class.text-content-muted]="!cell.inPeriod">{{ cell.date.getDate() }}</span>
+                        }
+                      </span>
+                      @for (item of cell.items.slice(0, 2); track item.id) {
+                        <span class="truncate rounded-tile px-1.5 py-0.5 text-ui-2xs font-semibold" [class]="pillClass(item)" [attr.title]="timeLabel(item.scheduledStart) + ' ' + item.title" data-testid="class-pill">{{ item.title }}</span>
+                      }
+                      @if (cell.items.length > 2) {
+                        <span class="text-ui-2xs font-semibold text-content-muted">+{{ cell.items.length - 2 }} more</span>
+                      }
+                    </button>
+                  }
+                </div>
               }
             </div>
-            @if (item.description) {
-              <p class="lcal__desc">{{ item.description }}</p>
-            }
           </div>
+        } @else {
+          @if (agendaGroups().length === 0) {
+            <p class="m-0 py-8 text-center text-ui-sm text-content-muted" data-testid="agenda-empty">No classes this month.</p>
+          } @else {
+            <ul class="m-0 flex list-none flex-col gap-4 p-0" data-testid="agenda">
+              @for (group of agendaGroups(); track group.key) {
+                <li class="flex flex-col gap-2">
+                  <h2 class="m-0 font-display text-ui-base font-bold">
+                    {{ group.date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) }}
+                  </h2>
+                  @for (item of group.items; track item.id) {
+                    <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5">
+                      <div class="flex min-w-0 flex-col">
+                        <span class="truncate text-ui-sm font-bold">{{ item.title }}</span>
+                        <span class="truncate text-ui-2xs text-content-muted">{{ item.courseTitle || item.description || 'Live class' }}</span>
+                      </div>
+                      <span class="shrink-0 font-mono text-ui-sm font-semibold tabular-nums">{{ timeLabel(item.scheduledStart) }}</span>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        }
+      </section>
 
-          <div class="lcal__actions">
-            @if (canJoin(item)) {
-              <button
-                type="button"
-                class="lcal__join"
-                [disabled]="joiningId() === item.id"
-                (click)="join(item)"
+      <aside class="flex flex-col gap-gutter lg:col-span-4">
+        <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="up-next-heading">
+          @if (upNext(); as next) {
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="ds-chip ds-chip-md inline-flex items-center gap-1 font-bold"
+                [class]="next.status === 'live' ? 'bg-live-soft text-live-strong' : 'bg-surface-alt'"
+                data-testid="up-next-label"
               >
-                {{ joiningId() === item.id ? 'Joining…' : 'Join' }}
-              </button>
-            } @else {
-              <span class="lcal__ended">{{ item.status }}</span>
-            }
+                <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+                {{ upNextLabel(next) }}
+              </span>
+              <span class="font-mono text-ui-sm font-semibold tabular-nums">{{ dayLabel(next.scheduledStart) }}, {{ timeLabel(next.scheduledStart) }}</span>
+            </div>
+            <div class="flex min-w-0 flex-col">
+              <h2 id="up-next-heading" class="m-0 truncate font-display text-ui-md font-bold" data-testid="up-next-title">{{ next.title }}</h2>
+              <span class="truncate text-ui-sm text-content-muted">{{ next.courseTitle || next.description || 'Live class' }}</span>
+            </div>
+            <button type="button" class="ds-action ds-action-md ds-action-ink w-full justify-center" [disabled]="joiningId() === next.id" (click)="join(next)" data-testid="join-next">
+              {{ joiningId() === next.id ? 'Joining…' : 'Join live classroom' }}
+            </button>
+          } @else {
+            <h2 id="up-next-heading" class="m-0 font-display text-ui-md font-bold">No upcoming classes</h2>
+            <p class="m-0 text-ui-sm text-content-muted">Live classes for the courses you're enrolled in will appear here.</p>
+          }
+        </section>
+
+        <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="agenda-heading">
+          <div class="flex flex-col">
+            <span class="text-ui-2xs font-semibold text-content-muted">Selected day</span>
+            <h2 id="agenda-heading" class="m-0 font-display text-ui-md font-bold" data-testid="selected-label">{{ selectedLabel() }}</h2>
           </div>
-        </li>
-      }
-    </ul>
+          @if (selectedItems().length === 0) {
+            <p class="m-0 text-ui-sm text-content-muted" data-testid="selected-empty">No classes on this day.</p>
+          } @else {
+            <div class="flex flex-col gap-2.5">
+              @for (item of selectedItems(); track item.id) {
+                <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5" data-testid="selected-item">
+                  <div class="flex min-w-0 flex-col">
+                    <span class="truncate text-ui-sm font-bold">{{ item.title }}</span>
+                    <span class="truncate text-ui-2xs text-content-muted">
+                      {{ item.courseTitle || item.description || 'Live class' }}
+                      @if (!canJoin(item)) { · {{ item.status }} }
+                    </span>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2">
+                    <span class="font-mono text-ui-sm font-semibold tabular-nums">{{ timeLabel(item.scheduledStart) }}</span>
+                    @if (canJoin(item)) {
+                      <button type="button" class="ds-action ds-action-sm ds-action-ink" [disabled]="joiningId() === item.id" (click)="join(item)">
+                        {{ joiningId() === item.id ? 'Joining…' : 'Join' }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </aside>
+    </div>
   }
 </div>

@@ -1,4 +1,5 @@
-<form [formGroup]="accountForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12" novalidate>
+<form id="account-form" [formGroup]="accountForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12" novalidate>
+  @if (section() === 'profile') {
   <section class="ds-card flex flex-col gap-5 p-bento lg:col-span-7" aria-labelledby="profile-heading">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
       <div class="flex items-center gap-4">
@@ -88,16 +89,41 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-      <button type="button" class="ds-action ds-action-md ds-action-tile" (click)="resetForm()">Reset</button>
-      <button type="submit" class="ds-action ds-action-md ds-action-ink" data-testid="save-account">Save changes</button>
+      <button type="button" class="ds-action ds-action-md ds-action-tile" (click)="resetForm()">Reset changes</button>
     </div>
   </section>
 
   <aside class="flex flex-col gap-gutter lg:col-span-5">
+    <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="status-heading">
+      <h2 id="status-heading" class="m-0 font-display text-ui-md font-bold">Account</h2>
+      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5">
+        <div class="flex flex-col">
+          <span class="text-ui-sm font-bold">Status</span>
+          <span class="text-ui-2xs text-content-muted">Last updated {{ lastAccessLabel }}</span>
+        </div>
+        <span
+          class="ds-chip ds-chip-md font-bold"
+          [class]="accountStatus.toLowerCase() === 'active' ? 'bg-cat-green-soft text-cat-green-fg' : 'bg-live-soft text-live-strong'"
+          data-testid="account-status"
+        >
+          {{ accountStatus }}
+        </span>
+      </div>
+      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5">
+        <div class="flex flex-col">
+          <span class="text-ui-sm font-bold">Role</span>
+          <span class="text-ui-2xs text-content-muted">Assigned by your organization</span>
+        </div>
+        <span class="ds-chip ds-chip-md bg-surface font-bold">{{ roleLabel }}</span>
+      </div>
+    </section>
+  </aside>
+  } @else {
+  <aside class="flex flex-col gap-gutter lg:col-span-7">
     <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="security-heading">
       <div>
-        <h2 id="security-heading" class="m-0 font-display text-ui-md font-bold">Sign-in and security</h2>
-        <p class="m-0 text-ui-sm text-content-muted">Leave both fields empty to keep your current password.</p>
+        <h2 id="security-heading" class="m-0 font-display text-ui-md font-bold">Change password</h2>
+        <p class="m-0 text-ui-sm text-content-muted">Choose a new password, then select Update password above.</p>
       </div>
 
       <div class="flex flex-col gap-1.5">
@@ -166,29 +192,6 @@
         }
       </div>
     </section>
-
-    <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="status-heading">
-      <h2 id="status-heading" class="m-0 font-display text-ui-md font-bold">Account</h2>
-      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5">
-        <div class="flex flex-col">
-          <span class="text-ui-sm font-bold">Status</span>
-          <span class="text-ui-2xs text-content-muted">Last updated {{ lastAccessLabel }}</span>
-        </div>
-        <span
-          class="ds-chip ds-chip-md font-bold"
-          [class]="accountStatus.toLowerCase() === 'active' ? 'bg-cat-green-soft text-cat-green-fg' : 'bg-live-soft text-live-strong'"
-          data-testid="account-status"
-        >
-          {{ accountStatus }}
-        </span>
-      </div>
-      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5">
-        <div class="flex flex-col">
-          <span class="text-ui-sm font-bold">Role</span>
-          <span class="text-ui-2xs text-content-muted">Assigned by your organization</span>
-        </div>
-        <span class="ds-chip ds-chip-md bg-surface font-bold">{{ roleLabel }}</span>
-      </div>
-    </section>
   </aside>
+  }
 </form>

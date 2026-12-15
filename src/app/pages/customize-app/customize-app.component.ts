@@ -14,18 +14,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { canManageBranding } from 'src/app/shared/utils/session-role.util';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
-import { CategoryManagerComponent } from 'src/app/components/category-manager/category-manager.component';
-import { CertificateTemplateManagerComponent } from 'src/app/components/certificate-template-manager/certificate-template-manager.component';
-import { PlatformAuditLogComponent } from 'src/app/components/platform-audit-log/platform-audit-log.component';
 
 @Component({
   selector: 'app-customize-app',
-  imports: [
-    FormsModule,
-    CategoryManagerComponent,
-    CertificateTemplateManagerComponent,
-    PlatformAuditLogComponent,
-  ],
+  imports: [FormsModule],
   templateUrl: './customize-app.component.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -174,6 +166,7 @@ export class CustomizeAppComponent implements OnInit, OnDestroy {
   }
 
   async save(): Promise<void> {
+    if (this.saving()) return;
     if (!this.draft.appName?.trim()) {
       this.toast('App name is required.', TOASTER_MESSAGE_TYPE.ERROR);
       return;

@@ -6,7 +6,7 @@ import { AuditApiService, AuditLogRow } from 'src/app/services/api-service/audit
   selector: 'app-platform-audit-log',
   standalone: true,
   templateUrl: './platform-audit-log.component.html',
-  styleUrl: './platform-audit-log.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlatformAuditLogComponent implements OnInit {

@@ -46,6 +46,12 @@
     color: var(--mc-on-surface-variant);
   }
 
+  &__section-title {
+    margin: 28px 0 12px;
+    @include typography.type-h3;
+    color: var(--mc-on-surface);
+  }
+
   &__grid {
     list-style: none;
     margin: 0;

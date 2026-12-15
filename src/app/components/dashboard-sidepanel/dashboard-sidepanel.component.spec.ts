@@ -23,9 +23,6 @@ describe('DashboardSidepanelComponent', () => {
     provider: 'jitsi',
   });
 
-  beforeEach(() => localStorage.removeItem('mw-sidebar-more'));
-  afterEach(() => localStorage.removeItem('mw-sidebar-more'));
-
   function setup(role = 'student', upcoming: ILiveClass[] | null = []): HTMLElement {
     liveClasses = jasmine.createSpyObj<LiveClassesFacade>('LiveClassesFacade', ['loadUpcoming'], {
       upcoming$: new BehaviorSubject(upcoming),
@@ -77,14 +74,12 @@ describe('DashboardSidepanelComponent', () => {
     Array.from(el.querySelectorAll(`[data-testid="${list}"] [data-testid="nav-label"]`)).map((node) =>
       node.textContent?.trim()
     );
-  const moreButton = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('[data-testid="nav-more-toggle"]')!;
-
   it('collapses to round icons that keep their names, with an expand button', () => {
     const el = setup();
     fixture.componentRef.setInput('collapsed', true);
     fixture.detectChanges();
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('[data-testid="nav-main"] a'));
-    expect(links.length).toBe(8);
+    expect(links.length).toBe(11);
     // Labels stay for screen readers and tooltips name each icon.
     expect(links.every((a) => a.querySelector('.sr-only') && a.title && a.classList.contains('rounded-pill'))).toBeTrue();
     expect(el.querySelector('[aria-label="Expand sidebar"]')).not.toBeNull();
@@ -116,6 +111,9 @@ describe('DashboardSidepanelComponent', () => {
       'Learning insights',
       'Certificates',
       'Assessments',
+      'Library',
+      'Learning calendar',
+      'Pricing',
       'Settings',
     ]);
   });
@@ -131,30 +129,17 @@ describe('DashboardSidepanelComponent', () => {
       'People',
       'Reports',
       'Assessments',
+      'Library',
+      'Learning calendar',
+      'Pricing',
       'Settings',
     ]);
   });
 
-  it('keeps More closed by default, then opens it and remembers', () => {
+  it('lists help links separately from main navigation', () => {
     const el = setup();
-    expect(moreButton(el).getAttribute('aria-expanded')).toBe('false');
-    expect(labels(el, 'nav-more')).toEqual([]);
-
-    moreButton(el).click();
-    fixture.detectChanges();
-
-    expect(moreButton(el).getAttribute('aria-expanded')).toBe('true');
-    expect(labels(el, 'nav-more')).toEqual(['Library', 'Learning calendar', 'Pricing', 'How it works', 'Website']);
-    expect(localStorage.getItem('mw-sidebar-more')).toBe('open');
-
-    moreButton(el).click();
-    expect(localStorage.getItem('mw-sidebar-more')).toBe('closed');
-  });
-
-  it('treats an unrecognised stored value as closed', () => {
-    localStorage.setItem('mw-sidebar-more', 'yes');
-
-    expect(moreButton(setup()).getAttribute('aria-expanded')).toBe('false');
+    expect(labels(el, 'nav-help')).toEqual(['How it works', 'Website']);
+    expect(el.querySelector('[data-testid="nav-more-toggle"]')).toBeNull();
   });
 
   it('badges Live classes with the upcoming count', () => {

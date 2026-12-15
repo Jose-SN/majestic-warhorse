@@ -6,7 +6,7 @@ import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { RegistrationPageService } from '../registration-page/registration-page.service';
 
 describe('AccountSettingsComponent', () => {
-  function create(user: Record<string, unknown>) {
+  function create(user: Record<string, unknown>, section: 'profile' | 'security' = 'profile') {
     const common = {
       loginedUserInfo: user,
       allUsersList: [],
@@ -23,8 +23,9 @@ describe('AccountSettingsComponent', () => {
       ],
     });
     const fixture = TestBed.createComponent(AccountSettingsComponent);
+    fixture.componentRef.setInput('section', section);
     fixture.detectChanges();
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return { fixture, common, el: fixture.nativeElement as HTMLElement };
   }
 
   const student = {
@@ -59,5 +60,25 @@ describe('AccountSettingsComponent', () => {
     fixture.componentInstance.onSubmit();
     fixture.detectChanges();
     expect(el.textContent).toContain('Please enter a valid mobile number.');
+  });
+
+  it('shows only the password fields in the security section', () => {
+    const { el } = create(student, 'security');
+    expect(el.querySelector('#password')).not.toBeNull();
+    expect(el.querySelector('#confirmPassword')).not.toBeNull();
+    expect(el.querySelector('#phone')).toBeNull();
+    expect(el.querySelector('#email')).toBeNull();
+  });
+
+  it('asks for a new password instead of saving an empty one', () => {
+    const { fixture, common } = create(student, 'security');
+    fixture.componentInstance.onSubmit();
+    expect(common.openToaster).toHaveBeenCalled();
+    expect(common.openToaster.calls.mostRecent().args[0].message).toContain('Enter a new password');
+  });
+
+  it('exposes the form id the settings header save button targets', () => {
+    const { el } = create(student);
+    expect(el.querySelector('form')?.id).toBe('account-form');
   });
 });

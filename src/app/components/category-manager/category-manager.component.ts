@@ -26,7 +26,7 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
   standalone: true,
   imports: [FormsModule],
   templateUrl: './category-manager.component.html',
-  styleUrl: './category-manager.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryManagerComponent implements OnInit {

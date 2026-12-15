@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, input, signal, viewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import type { Organization } from 'src/app/models/organization.model';
@@ -21,6 +21,9 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
   public getPasswordError: (arg1: FormGroup, arg2: string) => boolean;
   public isFieldInvalid: (arg1: FormGroup, arg2: string) => boolean | undefined;
   public isPasswordMismatch: (arg1: FormGroup, arg2: string, arg3: string) => boolean | null;
+
+  /** Profile details, or the password change; both save through the same form. */
+  readonly section = input<'profile' | 'security'>('profile');
 
   accountForm!: FormGroup;
   readonly profileUrl = signal('../../../../assets/images/img-placeholder.jpg');
@@ -122,7 +125,20 @@ export class AccountSettingsComponent implements OnInit, OnDestroy {
 
   onSubmit(): void {
     this.accountForm.markAllAsTouched();
-    if (!this.accountForm.valid) {
+    if (this.section() === 'security') {
+      const password = this.accountForm.get('password');
+      const confirm = this.accountForm.get('confirmPassword');
+      if (!password?.value) {
+        this.commonService.openToaster({
+          message: 'Enter a new password to update it.',
+          messageType: TOASTER_MESSAGE_TYPE.ERROR,
+        });
+        return;
+      }
+      if (password.invalid || confirm?.invalid || this.accountForm.errors?.['mismatch']) {
+        return;
+      }
+    } else if (!this.accountForm.valid) {
       return;
     }
 

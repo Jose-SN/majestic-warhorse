@@ -1,24 +1,19 @@
-<section class="cat-mgr">
-  <header class="cat-mgr__head">
-    <h2 class="cat-mgr__title">Audit log</h2>
-    <p class="cat-mgr__desc">Recent administrative actions in your organisation (newest first).</p>
-  </header>
-
+<section class="ds-card flex flex-col gap-3 p-bento" aria-label="Audit log">
   @if (loading()) {
-    <p class="cat-mgr__status" role="status">Loading audit entries…</p>
+    <p class="m-0 text-ui-sm text-content-muted" role="status">Loading audit entries…</p>
   } @else if (rows().length === 0) {
-    <p class="cat-mgr__status">No audit entries yet.</p>
+    <p class="m-0 text-ui-sm text-content-muted">No audit entries yet.</p>
   } @else {
-    <ul class="cat-mgr__list">
+    <ul class="m-0 flex list-none flex-col gap-2 p-0">
       @for (row of rows(); track row.id) {
-        <li class="cat-mgr__row">
-          <div>
-            <strong>{{ row.action }}</strong>
+        <li class="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-surface-alt p-3" data-testid="audit-row">
+          <div class="flex min-w-0 flex-col">
+            <strong class="text-ui-sm">{{ row.action }}</strong>
             @if (row.summary) {
-              <span> — {{ row.summary }}</span>
+              <span class="text-ui-2xs text-content-muted">{{ row.summary }}</span>
             }
           </div>
-          <small class="cat-mgr__meta">{{ row.created_at || '' }}</small>
+          <small class="font-mono text-ui-2xs text-content-muted">{{ row.created_at || '' }}</small>
         </li>
       }
     </ul>

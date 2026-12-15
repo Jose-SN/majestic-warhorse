@@ -19,7 +19,7 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
   standalone: true,
   imports: [FormsModule],
   templateUrl: './certificate-template-manager.component.html',
-  styleUrl: './certificate-template-manager.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CertificateTemplateManagerComponent implements OnInit {

@@ -27,7 +27,7 @@ describe('CommonSearchProfileComponent', () => {
         {
           provide: CommonService,
           useValue: {
-            loginedUserInfo: { id: 'u1', role: 'student', firstName: 'Ada' },
+            loginedUserInfo: { id: 'u1', role: 'student', firstName: 'Ada', contact: { email: 'ada@example.org', phone: '07990268510' } },
             decodeUrl: (value: string) => value,
             getUserProfile$: () => of(null),
             transformText: (value: string) => value,
@@ -78,5 +78,15 @@ describe('CommonSearchProfileComponent', () => {
       node.textContent?.replace('logout', '').trim()
     );
     expect(items).toEqual(['Account', 'Switch Organization', 'Log Out']);
+  });
+
+  it('shows who is signed in at the top of the account menu', () => {
+    el.querySelector<HTMLButtonElement>('button[aria-label="Open account menu"]')!.click();
+    fixture.detectChanges();
+    const details = el.querySelector('[data-testid="user-menu-details"]')?.textContent ?? '';
+    expect(details).toContain('Ada');
+    expect(details).toContain('student');
+    expect(details).toContain('ada@example.org');
+    expect(details).toContain('07990268510');
   });
 });

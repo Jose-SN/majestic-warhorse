@@ -3,9 +3,7 @@ import { SessionFacade } from 'src/app/store/session/session.facade';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   HostBinding,
-  HostListener,
   Input,
   OnDestroy,
   OnInit,
@@ -13,7 +11,6 @@ import {
   inject,
   input,
   signal,
-  viewChild,
   output,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -27,14 +24,10 @@ import {
   DASHBOARD_NAV_ROUTES,
   isDashboardNavActive,
 } from 'src/app/pages/dashboard/dashboard-routes.config';
-import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { AppService } from 'src/app/shared/services/app.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IModelInfo } from '../common-dialog/model/popupmodel';
-import { LogoutService } from 'src/app/core/auth/logout.service';
 import { BrandingService } from 'src/app/core/branding/branding.service';
-
-const MORE_STORAGE_KEY = 'mw-sidebar-more';
 
 interface SideNavItem {
   id: string;
@@ -68,6 +61,12 @@ function buildMainItems(role: string): SideNavItem[] {
         ]
       : [];
   const assessments = sideNavItem('assessments', 'Assessments', 'quiz', routes.assessments, active.assessments);
+  const tail = [
+    sideNavItem('library', 'Library', 'grid_view', routes.library, active.library),
+    sideNavItem('calendar', 'Learning calendar', 'calendar_month', routes.learningCalendar, active.learningCalendar),
+    sideNavItem('pricing', 'Pricing', 'payments', routes.pricing, active.pricing),
+    sideNavItem('settings', 'Settings', 'settings', routes.settings, active.settings),
+  ];
   return [
     sideNavItem('home', 'Home', 'home', routes.overview, active.overview),
     sideNavItem('courses', 'My courses', 'menu_book', routes.courses, active.courses),
@@ -77,16 +76,27 @@ function buildMainItems(role: string): SideNavItem[] {
     sideNavItem('certificates', 'Certificates', 'workspace_premium', routes.certificates, active.certificates),
     ...staff,
     assessments,
-    sideNavItem('settings', 'Settings', 'settings', routes.settings, active.settings),
+    ...tail,
   ];
 }
 
-const MORE_ITEMS: SideNavItem[] = [
-  sideNavItem('library', 'Library', 'grid_view', DASHBOARD_NAV_ROUTES.library, DASHBOARD_NAV_ACTIVE_SEGMENTS.library),
-  sideNavItem('calendar', 'Learning calendar', 'calendar_month', DASHBOARD_NAV_ROUTES.learningCalendar, DASHBOARD_NAV_ACTIVE_SEGMENTS.learningCalendar),
-  sideNavItem('pricing', 'Pricing', 'payments', DASHBOARD_NAV_ROUTES.pricing, DASHBOARD_NAV_ACTIVE_SEGMENTS.pricing),
-  sideNavItem('how-it-works', 'How it works', 'route', DASHBOARD_NAV_ROUTES.howItWorks, DASHBOARD_NAV_ACTIVE_SEGMENTS.howItWorks, false),
-  sideNavItem('website', 'Website', 'language', DASHBOARD_NAV_ROUTES.website, DASHBOARD_NAV_ACTIVE_SEGMENTS.website, false),
+const HELP_ITEMS: SideNavItem[] = [
+  sideNavItem(
+    'how-it-works',
+    'How it works',
+    'route',
+    DASHBOARD_NAV_ROUTES.howItWorks,
+    DASHBOARD_NAV_ACTIVE_SEGMENTS.howItWorks,
+    false
+  ),
+  sideNavItem(
+    'website',
+    'Website',
+    'language',
+    DASHBOARD_NAV_ROUTES.website,
+    DASHBOARD_NAV_ACTIVE_SEGMENTS.website,
+    false
+  ),
 ];
 
 @Component({
@@ -102,12 +112,9 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   readonly collapsedChange = output<boolean>();
   public mobMenu: boolean = false;
   public loginedUserPrivilege: string = '';
-  readonly loginedUserInfo = signal<UserModel>({} as UserModel);
-  public userMenuOpen = false;
   public currentYear: number = new Date().getFullYear();
   private destroy$ = new Subject<void>();
   public showAssigningPopup: boolean = false;
-  readonly brandLogo = signal('assets/images/petaxai-learning-logo.svg');
   readonly brandIcon = signal('assets/images/petaxai-learning-icon.svg');
   readonly appName = signal('PetaxAI Learning');
   /** Tracks the active URL so nav highlighting recomputes under OnPush. */
@@ -119,11 +126,8 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     return (this.upcomingClasses() ?? []).filter((liveClass) => isUpcomingLiveClass(liveClass, now)).length;
   });
   mainItems: SideNavItem[] = [];
-  readonly moreItems = MORE_ITEMS;
-  /** Anything other than the exact stored value 'open' reads as closed. */
-  readonly moreOpen = signal(localStorage.getItem(MORE_STORAGE_KEY) === 'open');
+  readonly helpItems = HELP_ITEMS;
 
-  readonly userMenuRef = viewChild<ElementRef<HTMLElement>>('userMenu');
   public popupModelInfo: IModelInfo = {
     title: 'Assign Teacher',
     isDynamicContent: true,
@@ -136,7 +140,6 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     public commonService: CommonService,
     private router: Router,
     public appService: AppService,
-    private logoutService: LogoutService,
     private brandingService: BrandingService
   ) {
     this.loginedUserPrivilege = this.commonService.loginedUserInfo?.role || '';
@@ -144,17 +147,6 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Clone: loginedUserInfo comes from the (frozen) session store, so build a
-    // new object rather than mutating it in place.
-    const source = (this.commonService.loginedUserInfo ?? {}) as UserModel;
-    const info: UserModel = {
-      ...source,
-      profileImage: this.commonService.decodeUrl(
-        (source.profileImage || source.profile_image) ?? ''
-      ),
-    };
-    this.loginedUserInfo.set(info);
-
     this.currentUrl.set(this.router.url);
     this.router.events
       .pipe(
@@ -164,29 +156,11 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       .subscribe((event) => this.currentUrl.set(event.urlAfterRedirects));
 
     this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((branding) => {
-      this.brandLogo.set(
-        this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt)
-      );
       this.brandIcon.set(
         this.withCacheBust(this.brandingService.displayFaviconUrl(branding), branding.updatedAt)
       );
       this.appName.set(branding.appName);
     });
-
-    this.commonService
-      .getUserProfile$()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((user) => {
-        if (!user) {
-          return;
-        }
-        this.loginedUserInfo.set({
-          ...user,
-          profileImage: this.commonService.decodeUrl(
-            (user.profileImage || user.profile_image) ?? ''
-          ),
-        });
-      });
 
     this.setCollapsed(this.session.sidebarCollapsed(), false);
     this.loadUpcomingClassesOnce();
@@ -206,11 +180,6 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       event.preventDefault();
       event.stopPropagation();
     }
-  }
-
-  toggleMore(): void {
-    this.moreOpen.update((open) => !open);
-    localStorage.setItem(MORE_STORAGE_KEY, this.moreOpen() ? 'open' : 'closed');
   }
 
   /** Fills the Live classes badge when no page has loaded the classes yet. */
@@ -258,132 +227,6 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       return;
     }
     this.session.setSidebarCollapsed(value);
-  }
-
-  get isOrganizationAccount(): boolean {
-    return (
-      this.session.loginType() === 'organization' ||
-      this.loginedUserInfo().role === 'organization'
-    );
-  }
-
-  get userAccountTypeLabel(): string {
-    return this.isOrganizationAccount ? 'Organization' : 'User';
-  }
-
-  get userDisplayName(): string {
-    const info = this.loginedUserInfo();
-    if (this.isOrganizationAccount) {
-      return info.name?.trim() || this.session.activeOrganizationName()?.trim() || '';
-    }
-
-    const first = (info.firstName || info.first_name || '').trim();
-    const last = (info.lastName || info.last_name || '').trim();
-    return [first, last].filter(Boolean).join(' ');
-  }
-
-  get userEmail(): string {
-    const info = this.loginedUserInfo();
-    return info.email || info.contact?.email || '';
-  }
-
-  get userPhone(): string {
-    const info = this.loginedUserInfo();
-    return info.phone || info.contact?.phone || '';
-  }
-
-  get userRoleLabel(): string {
-    return this.commonService.transformText(
-      this.loginedUserPrivilege || this.loginedUserInfo().role || ''
-    );
-  }
-
-  get hasProfileImage(): boolean {
-    const info = this.loginedUserInfo();
-    return !!(info.profileImage || info.profile_image)?.trim();
-  }
-
-  get profileImageUrl(): string {
-    const info = this.loginedUserInfo();
-    return info.profileImage || info.profile_image || this.brandLogo();
-  }
-
-  get userInitial(): string {
-    const source = this.userDisplayName || this.userEmail || 'U';
-    return source.charAt(0).toUpperCase();
-  }
-
-  get organizationName(): string {
-    const fromSession = this.session.activeOrganizationName()?.trim() || '';
-    if (fromSession) {
-      return fromSession;
-    }
-
-    if (this.isOrganizationAccount) {
-      return this.loginedUserInfo().name?.trim() || '';
-    }
-
-    return '';
-  }
-
-  get showSwitchOrganization(): boolean {
-    return !this.isOrganizationAccount && this.loginedUserPrivilege !== 'organization';
-  }
-
-  get hasDashboardPermission(): boolean {
-    return !this.disableListItems();
-  }
-
-  toggleUserMenu(event: Event): void {
-    event.stopPropagation();
-    this.userMenuOpen = !this.userMenuOpen;
-  }
-
-  closeUserMenu(): void {
-    this.userMenuOpen = false;
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.userMenuOpen) {
-      return;
-    }
-
-    const menu = this.userMenuRef()?.nativeElement;
-    if (menu && !menu.contains(event.target as Node)) {
-      this.userMenuOpen = false;
-    }
-  }
-
-  goToHowItWorks(): void {
-    this.closeUserMenu();
-    void this.router.navigate([DASHBOARD_NAV_ROUTES.howItWorks]);
-  }
-
-  goToWebsite(): void {
-    this.closeUserMenu();
-    void this.router.navigate([DASHBOARD_NAV_ROUTES.website]);
-  }
-
-  goToAccount(): void {
-    if (!this.hasDashboardPermission) {
-      return;
-    }
-    this.closeUserMenu();
-    void this.router.navigate([DASHBOARD_NAV_ROUTES.account]);
-  }
-
-  goToSwitchOrganization(): void {
-    if (!this.hasDashboardPermission) {
-      return;
-    }
-    this.closeUserMenu();
-    void this.router.navigate([DASHBOARD_NAV_ROUTES.switchOrg], { queryParams: { switch: true } });
-  }
-
-  logOut(): void {
-    this.closeUserMenu();
-    this.logoutService.logOutApplication();
   }
 
   onUpgradeToPro(): void {

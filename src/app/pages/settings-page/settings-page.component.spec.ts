@@ -3,64 +3,93 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { SettingsPageComponent } from './settings-page.component';
+import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 
-@Component({ selector: 'app-account-settings', template: '<p>account</p>' })
+@Component({ selector: 'app-account-settings', template: '<p>account-stub</p>' })
 class AccountStub {}
-@Component({ selector: 'app-org-permissions', template: '<p>permissions</p>' })
+@Component({ selector: 'app-org-permissions', template: '<p>permissions-stub</p>' })
 class PermissionsStub {}
-@Component({ selector: 'app-customize-app', template: '<p>customize</p>' })
+@Component({ selector: 'app-customize-app', template: '<p>customize-stub</p>' })
 class CustomizeStub {}
-@Component({ selector: 'app-privacy-settings', template: '<p>privacy</p>' })
+@Component({ selector: 'app-privacy-settings', template: '<p>privacy-stub</p>' })
 class PrivacyStub {}
+@Component({ selector: 'app-category-manager', template: '<p>categories-stub</p>' })
+class CategoriesStub {}
+@Component({ selector: 'app-certificate-template-manager', template: '<p>certificates-stub</p>' })
+class CertificatesStub {}
+@Component({ selector: 'app-platform-audit-log', template: '<p>activity-stub</p>' })
+class ActivityStub {}
 
 describe('SettingsPageComponent', () => {
   function create(tab: string | null, role: string) {
     const params$ = new BehaviorSubject(convertToParamMap(tab ? { tab } : {}));
     const navigate = jasmine.createSpy('navigate').and.resolveTo(true);
+    const logout = { logOutApplication: jasmine.createSpy('logOutApplication') };
+    const user = { role, first_name: 'Maya', last_name: 'Lin', contact: { email: 'maya@example.org' } };
     TestBed.configureTestingModule({
       imports: [SettingsPageComponent],
       providers: [
         { provide: ActivatedRoute, useValue: { paramMap: params$ } },
         { provide: Router, useValue: { navigate } },
-        { provide: CommonService, useValue: { loginedUserInfo: { role } } },
+        { provide: CommonService, useValue: { loginedUserInfo: user } },
         { provide: SessionFacade, useValue: { loginType: () => (role === 'organization' ? 'organization' : 'user') } },
+        { provide: LogoutService, useValue: logout },
       ],
     });
     TestBed.overrideComponent(SettingsPageComponent, {
-      set: { imports: [AccountStub, PermissionsStub, CustomizeStub, PrivacyStub] },
+      set: { imports: [AccountStub, PermissionsStub, CustomizeStub, PrivacyStub, CategoriesStub, CertificatesStub, ActivityStub] },
     });
     const fixture = TestBed.createComponent(SettingsPageComponent);
     fixture.detectChanges();
-    return { fixture, navigate, el: fixture.nativeElement as HTMLElement };
+    return { fixture, navigate, logout, el: fixture.nativeElement as HTMLElement };
   }
 
-  const tabLabels = (el: HTMLElement) =>
-    Array.from(el.querySelectorAll('[data-testid="settings-tab"]')).map((b) => b.textContent?.trim());
+  const labels = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('[data-testid="settings-tab-label"]')).map((b) => b.textContent?.trim());
 
-  it('shows all four sections to an organization', () => {
+  it('lists organization sections and account sections for an organization', () => {
     const { el } = create('account', 'organization');
-    const labels = tabLabels(el);
-    expect(labels.length).toBe(4);
-    ['Account & profile', 'Org permissions', 'White-label & app', 'Privacy & exports'].forEach((name, i) =>
-      expect(labels[i]).toContain(name)
+    const text = labels(el).join('|');
+    ['Roles and access', 'Branding', 'Course categories', 'Certificate template', 'Audit log', 'Profile', 'Security', 'Privacy and data'].forEach((name) =>
+      expect(text).toContain(name)
     );
+    expect(el.querySelector('[data-testid="members-link"]')).not.toBeNull();
   });
 
-  it('hides the organization-only sections from other roles', () => {
+  it('shows only account sections to other roles', () => {
     const { el } = create('account', 'student');
-    const labels = tabLabels(el).join('|');
-    expect(labels).toContain('Account & profile');
-    expect(labels).toContain('Privacy & exports');
-    expect(labels).not.toContain('Org permissions');
-    expect(labels).not.toContain('White-label');
+    const text = labels(el).join('|');
+    expect(text).toContain('Profile');
+    expect(text).toContain('Security');
+    expect(text).toContain('Privacy and data');
+    expect(text).not.toContain('Branding');
+    expect(text).not.toContain('Roles and access');
+    expect(el.querySelector('[data-testid="members-link"]')).toBeNull();
   });
 
-  it('renders the section named in the address and updates the title', () => {
-    const { el } = create('permissions', 'organization');
-    expect(el.textContent).toContain('permissions');
-    expect(el.querySelector('[data-testid="settings-title"]')?.textContent).toContain('Organization permissions');
+  it('summarizes the signed-in person in the profile card', () => {
+    const { el } = create('account', 'teacher');
+    const card = el.querySelector('[data-testid="profile-card"]')?.textContent ?? '';
+    expect(card).toContain('Maya Lin');
+    expect(card).toContain('maya@example.org');
+    expect(card).toContain('Teacher');
+  });
+
+  it('renders the section named in the address with its title and save action', () => {
+    const { el } = create('security', 'student');
+    expect(el.textContent).toContain('account-stub');
+    expect(el.querySelector('[data-testid="settings-title"]')?.textContent).toContain('Security');
+    const save = el.querySelector<HTMLButtonElement>('[data-testid="settings-save"]')!;
+    expect(save.textContent).toContain('Update password');
+    expect(save.getAttribute('form')).toBe('account-form');
+  });
+
+  it('has no header save on sections that save themselves', () => {
+    const { el } = create('categories', 'organization');
+    expect(el.textContent).toContain('categories-stub');
+    expect(el.querySelector('[data-testid="settings-save"]')).toBeNull();
   });
 
   it('sends a student away from an organization-only section', () => {
@@ -68,12 +97,19 @@ describe('SettingsPageComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/settings', 'account'], { replaceUrl: true });
   });
 
-  it('navigates to the chosen section', () => {
+  it('navigates to the chosen section and to the members page', () => {
     const { el, navigate } = create('account', 'organization');
-    const privacy = Array.from(el.querySelectorAll<HTMLButtonElement>('[data-testid="settings-tab"]')).find((b) =>
-      b.textContent?.includes('Privacy')
-    );
-    privacy?.click();
+    Array.from(el.querySelectorAll<HTMLButtonElement>('[data-testid="settings-tab"]'))
+      .find((b) => b.textContent?.includes('Privacy and data'))
+      ?.click();
     expect(navigate).toHaveBeenCalledWith(['/settings', 'privacy']);
+    el.querySelector<HTMLButtonElement>('[data-testid="members-link"]')!.click();
+    expect(navigate).toHaveBeenCalledWith(['/people']);
+  });
+
+  it('logs out from the sidebar', () => {
+    const { el, logout } = create('account', 'student');
+    el.querySelector<HTMLButtonElement>('[data-testid="log-out"]')!.click();
+    expect(logout.logOutApplication).toHaveBeenCalled();
   });
 });

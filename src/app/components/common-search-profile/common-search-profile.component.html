@@ -285,13 +285,22 @@
 
           @if (userMenuOpen) {
             <div
-              class="absolute right-0 top-full z-50 mt-2 flex w-56 flex-col gap-1 rounded-tile border border-border bg-surface p-2 shadow-lg"
+              class="absolute right-0 top-full z-50 mt-2 flex w-64 flex-col gap-1 rounded-tile border border-border bg-surface p-2 shadow-lg"
               role="menu"
             >
-              <div class="flex min-w-0 flex-col px-2 py-1">
+              <div class="flex min-w-0 flex-col gap-0.5 border-b border-border px-2 pb-2 pt-1" data-testid="user-menu-details">
                 <span class="truncate text-ui-base font-semibold text-content">{{ userDisplayName || 'Account' }}</span>
                 @if (userRoleLabel) {
                   <span class="text-ui-sm text-content-muted">{{ userRoleLabel }}</span>
+                }
+                @if (userEmail) {
+                  <span class="truncate text-ui-sm text-content-muted">{{ userEmail }}</span>
+                }
+                @if (userPhone) {
+                  <span class="truncate text-ui-sm text-content-muted">{{ userPhone }}</span>
+                }
+                @if (organizationName && organizationName !== userDisplayName) {
+                  <span class="truncate text-ui-sm font-semibold text-content">{{ organizationName }}</span>
                 }
               </div>
               <button type="button" role="menuitem" class="min-h-10 cursor-pointer rounded-icon border-0 bg-transparent px-2 text-left text-ui-base text-content hover:bg-surface-alt" (click)="goToAccount()">

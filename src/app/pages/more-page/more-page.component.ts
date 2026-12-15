@@ -33,7 +33,7 @@ export class MorePageComponent {
     return this.role === 'organization';
   }
 
-  get items(): MoreNavItem[] {
+  get primaryItems(): MoreNavItem[] {
     return [
       {
         id: 'account',
@@ -78,6 +78,11 @@ export class MorePageComponent {
         queryParams: { switch: true },
         visible: !this.isOrganization,
       },
+    ].filter((item) => item.visible);
+  }
+
+  get helpItems(): MoreNavItem[] {
+    return [
       {
         id: 'how-it-works',
         label: 'How it works',
@@ -92,6 +97,6 @@ export class MorePageComponent {
         route: DASHBOARD_NAV_ROUTES.website,
         visible: true,
       },
-    ].filter((item) => item.visible);
+    ];
   }
 }
