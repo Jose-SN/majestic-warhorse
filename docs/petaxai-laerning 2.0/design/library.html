@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Hybrid — Table + Upload + RAG Inspector — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'accent-red-dark': '#BE123C',
+              'accent-red-soft': '#FFE4E6',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../my-courses/MyCourses.html" title="My Courses" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">menu_book</span>
+            </a>
+            <a href="#" aria-current="page" title="Library &amp; RAG" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">folder_open</span>
+            </a>
+            <a href="../ai-mode-bento-hub/AIModeBentoHub.html" title="AI Tutor" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjho27sC2VcQ7tfeMBS-YL8XoEHW7Z9lMpXe5zhTKq6OaSZkDBRTOPlJHp1NFnUi69oIK_jjapfRI4lh0hSmDmcZOoefrnNfxVYus_6QswwU1xGYXE4jIwzjLJbXtAmezR99khcB4MetBTX0l6bAEsZFTmukaIL4oPP_jLuNhW9DNdlI0o0a7qXM8QSKUosK6QbB0RUc4UhtyzjVlWLLyvnwbyd_G1TTJ5NQlQUAdJELeYVBZclA" alt="Org Admin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main Hybrid Library Workspace -->
+      <main class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Header -->
+        <header class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <h1 class="font-display text-[24px] font-bold text-ink tracking-tight">Library &amp; RAG Knowledge Base</h1>
+            <p class="text-[13px] text-ink-muted">Upload and manage files, videos, and attachments—and inspect or toggle AI RAG indexing live.</p>
+          </div>
+  
+          <button type="button" class="px-5 py-2.5 rounded-full bg-ink text-white text-[13px] font-semibold inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-[17px] text-accent-gold">upload_file</span>
+            Upload Files
+          </button>
+        </header>
+  
+        <!-- Storage & Asset KPI Row (from Library 1) -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <div class="col-span-2 sm:col-span-1 bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1.5">
+            <span class="text-[12px] font-medium text-ink-muted">Storage Used</span>
+            <span class="font-display text-[20px] font-bold text-ink tabular-nums">14.8 / 100 GB</span>
+            <div class="w-full h-1.5 rounded-full bg-tile overflow-hidden">
+              <div class="h-full bg-ink rounded-full" style="width: 15%;"></div>
+            </div>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">RAG Indexed</span>
+            <span class="font-display text-[20px] font-bold text-emerald-dark tabular-nums">18 files</span>
+            <span class="text-[11px] text-ink-muted">642 vector chunks</span>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">Videos</span>
+            <span class="font-display text-[20px] font-bold text-ink tabular-nums">9</span>
+            <span class="text-[11px] text-ink-muted">11.2 GB</span>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">Documents</span>
+            <span class="font-display text-[20px] font-bold text-ink tabular-nums">24</span>
+            <span class="text-[11px] text-ink-muted">2.9 GB</span>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">Images &amp; Audio</span>
+            <span class="font-display text-[20px] font-bold text-ink tabular-nums">16</span>
+            <span class="text-[11px] text-ink-muted">0.7 GB</span>
+          </div>
+        </section>
+  
+        <!-- Drag & Drop Upload + RAG Indexing Toggle (from Library 1) -->
+        <section class="bg-card border-2 border-dashed border-border-soft rounded-3xl p-4 lg:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <span class="w-10 h-10 rounded-2xl bg-ink text-accent-gold flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">cloud_upload</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-display text-[14px] font-bold text-ink">Drag &amp; drop files, videos, or attachments here</span>
+              <span class="text-[12px] text-ink-muted">Max 500 MB · PDF, DOCX, PPTX, MP4/MOV, MP3, PNG/JPG</span>
+            </div>
+          </div>
+  
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-bold cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded text-emerald-dark focus:ring-0">
+              Index for AI / RAG
+            </label>
+            <select aria-label="Visibility" class="rounded-full bg-tile border border-border-soft px-4 py-2 text-[12px] font-semibold text-ink focus:border-ink focus:ring-0">
+              <option>Visibility: Organization</option>
+              <option>Visibility: Teachers Only</option>
+              <option>Visibility: Private</option>
+            </select>
+            <button type="button" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold">Browse Files</button>
+          </div>
+        </section>
+  
+        <!-- Split Workspace: Filterable File Table (Left 8 cols) + Live RAG Inspector (Right 4 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  
+          <!-- Left: Table & Filters (8 cols) -->
+          <section class="lg:col-span-8 bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" class="px-3 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold">All (49)</button>
+                <button type="button" class="px-3 py-1.5 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-bold">RAG Enabled</button>
+                <button type="button" class="px-3 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted hover:text-ink text-[12px] font-semibold">Videos</button>
+                <button type="button" class="px-3 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted hover:text-ink text-[12px] font-semibold">Documents</button>
+                <button type="button" class="px-3 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted hover:text-ink text-[12px] font-semibold">Attachments</button>
+              </div>
+  
+              <div class="relative w-full sm:w-52">
+                <input type="search" placeholder="Search files..." aria-label="Search library files" class="w-full pl-3.5 pr-9 py-1.5 rounded-full bg-tile border border-border-soft text-[12px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+                <span class="material-symbols-outlined text-[16px] text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              </div>
+            </div>
+  
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[640px]">
+                <thead>
+                  <tr class="border-b border-border-soft text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <th class="py-3 pr-3">File</th>
+                    <th class="py-3 px-2.5">Type</th>
+                    <th class="py-3 px-2.5">AI / RAG</th>
+                    <th class="py-3 px-2.5">Visibility</th>
+                    <th class="py-3 pl-2.5 text-right">Size</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-soft text-[13px]">
+                  <tr onclick="inspectFile(&#39;Week4_Attention_Heads_Lecture.mp4&#39;, &#39;MP4 Video · 418 MB · Dr. Elena Vance&#39;, true, &#39;64 vector chunks · 24,100 tokens&#39;, &#39;Cited 27 times by AI Tutor&#39;, &#39;Applied Transformer Lab&#39;)" class="bg-accent-gold-soft/50 cursor-pointer">
+                    <td class="py-3.5 pr-3">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-ink text-accent-gold flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[17px]">movie</span>
+                        </span>
+                        <div class="flex flex-col min-w-0">
+                          <span class="font-display font-bold text-ink truncate">Week4_Attention_Heads_Lecture.mp4</span>
+                          <span class="text-[11px] text-ink-muted">Dr. Elena Vance · Dec 12, 2026</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-2.5 font-mono text-[12px]">MP4</td>
+                    <td class="py-3.5 px-2.5"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">RAG Active</span></td>
+                    <td class="py-3.5 px-2.5 text-[12px] text-ink-muted">Organization</td>
+                    <td class="py-3.5 pl-2.5 text-right tabular-nums text-[12px]">418 MB</td>
+                  </tr>
+  
+                  <tr onclick="inspectFile(&#39;MEDITATION ON LEVITICUS 10.docx&#39;, &#39;DOCX Document · 21.6 KB · Jose SN&#39;, true, &#39;42 vector chunks · 11,400 tokens&#39;, &#39;Cited 14 times by AI Tutor&#39;, &#39;Abhihu Introduction&#39;)" class="hover:bg-tile/60 cursor-pointer">
+                    <td class="py-3.5 pr-3">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-accent-gold-soft text-ink flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[17px]">description</span>
+                        </span>
+                        <div class="flex flex-col min-w-0">
+                          <span class="font-display font-bold text-ink truncate">MEDITATION ON LEVITICUS 10.docx</span>
+                          <span class="text-[11px] text-ink-muted">Jose SN · Aug 11, 2026</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-2.5 font-mono text-[12px]">DOCX</td>
+                    <td class="py-3.5 px-2.5"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">RAG Active</span></td>
+                    <td class="py-3.5 px-2.5 text-[12px] text-ink-muted">Organization</td>
+                    <td class="py-3.5 pl-2.5 text-right tabular-nums text-[12px]">21.6 KB</td>
+                  </tr>
+  
+                  <tr onclick="inspectFile(&#39;Student_Onboarding_Checklist.pdf&#39;, &#39;PDF Attachment · 1.2 MB · Prof. Marcus Chen&#39;, false, &#39;0 chunks (Excluded from AI)&#39;, &#39;Not indexed for AI responses&#39;, &#39;Everyday Digital Skills&#39;)" class="hover:bg-tile/60 cursor-pointer">
+                    <td class="py-3.5 pr-3">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-tile border border-border-soft text-ink-muted flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[17px]">attach_file</span>
+                        </span>
+                        <div class="flex flex-col min-w-0">
+                          <span class="font-display font-bold text-ink truncate">Student_Onboarding_Checklist.pdf</span>
+                          <span class="text-[11px] text-ink-muted">Prof. Marcus Chen · Dec 8, 2026</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-2.5 font-mono text-[12px]">PDF</td>
+                    <td class="py-3.5 px-2.5"><span class="px-2.5 py-0.5 rounded-full bg-tile border border-border-soft text-ink-muted text-[11px] font-semibold">AI Off</span></td>
+                    <td class="py-3.5 px-2.5 text-[12px] text-ink-muted">Private</td>
+                    <td class="py-3.5 pl-2.5 text-right tabular-nums text-[12px]">1.2 MB</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+  
+          <!-- Right: Sticky RAG & File Inspector (4 cols, from Library 2) -->
+          <aside class="lg:col-span-4 bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-col min-w-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">RAG &amp; File Inspector</span>
+                <h2 id="ins-name" class="font-display text-[16px] font-bold text-ink truncate">Week4_Attention_Heads_Lecture.mp4</h2>
+                <span id="ins-meta" class="text-[11px] text-ink-muted">MP4 Video · 418 MB · Dr. Elena Vance</span>
+              </div>
+              <button type="button" class="w-8 h-8 rounded-full bg-accent-red-soft text-accent-red-dark flex items-center justify-center shrink-0" title="Delete File">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </div>
+  
+            <!-- Live File Preview Section -->
+            <div id="ins-preview-box" class="rounded-2xl bg-tile border border-border-soft overflow-hidden">
+              <div id="ins-preview-video" class="relative h-40">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCLG7Dkvg0ehTvvwakzZ8--YyUXIupK6xgpeMzvst9or8qIQJO93hBlFBQ7-_RFxFzsvic7ahHsKd2Ee9v-OXADUZQ1Nkg2DILyzL2oVjpFjUcsqiVJGIJ7IyhROhRwCKt19soiQ-f1vDbx9qgm0s3o54Z6CZesg6opSTlotyU0C1r_OBpdmO8P-PWzO18CmHLW1iNte9JnfpErDt62TzqBg-ERyHyR0bnYAjzWsM0oTw5FAA" alt="Video preview" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-ink/25 flex items-center justify-center">
+                  <button type="button" aria-label="Play video preview" class="w-11 h-11 rounded-full bg-white text-ink flex items-center justify-center shadow">
+                    <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                  </button>
+                </div>
+                <span class="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-ink text-white text-[11px] font-mono tabular-nums">24:10</span>
+              </div>
+              <div id="ins-preview-doc" class="hidden p-4 flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full bg-card border border-border-soft text-[11px] font-mono font-semibold text-ink" id="ins-doc-badge">DOCX · 12 pages</span>
+                  <span class="text-[11px] text-ink-muted">Preview excerpt</span>
+                </div>
+                <p id="ins-doc-excerpt" class="text-[12px] text-ink-muted leading-relaxed">
+                  &#34;Section 1 — Key themes comparing Leviticus 10 and Numbers 16, structured for group study and AI Q&amp;A retrieval.&#34;
+                </p>
+              </div>
+            </div>
+  
+            <div class="p-3.5 rounded-2xl bg-emerald-soft/70 border border-emerald-dark/20 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-bold text-ink">Use for AI &amp; RAG</span>
+                <span id="ins-chunks" class="text-[11px] text-emerald-dark font-semibold">64 vector chunks · 24,100 tokens</span>
+              </div>
+              <input id="ins-rag-toggle" type="checkbox" checked aria-label="Use file for RAG" class="w-5 h-5 rounded text-emerald-dark focus:ring-0">
+            </div>
+  
+            <div class="p-3.5 rounded-2xl bg-tile border border-border-soft flex flex-col gap-1">
+              <span class="text-[12px] font-bold text-ink">AI Tutor &amp; Quiz Citations</span>
+              <span id="ins-usage" class="text-[12px] text-ink-muted">Cited 27 times by AI Tutor</span>
+            </div>
+  
+            <div class="flex flex-col gap-2">
+              <span class="text-[12px] font-semibold text-ink">Attached Course</span>
+              <div class="flex flex-wrap gap-1.5">
+                <span id="ins-course" class="px-3 py-1 rounded-full bg-tile border border-border-soft text-[12px] font-medium text-ink">Applied Transformer Lab</span>
+                <button type="button" class="px-3 py-1 rounded-full bg-card border border-dashed border-border-soft text-[12px] font-semibold text-ink-muted hover:text-ink">+ Attach</button>
+              </div>
+            </div>
+  
+            <div class="flex items-center gap-2 pt-2 border-t border-border-soft">
+              <button type="button" class="flex-1 py-2 rounded-full bg-ink text-white text-[12px] font-semibold">Open Fullscreen</button>
+              <button type="button" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold">Download</button>
+            </div>
+          </aside>
+  
+        </div>
+      </main>
+    </div>
+  
+    <script>
+      function inspectFile(name, meta, ragOn, chunks, usage, course) {
+        document.getElementById('ins-name').textContent = name;
+        document.getElementById('ins-meta').textContent = meta;
+        document.getElementById('ins-rag-toggle').checked = ragOn;
+        document.getElementById('ins-chunks').textContent = chunks;
+        document.getElementById('ins-usage').textContent = usage;
+        document.getElementById('ins-course').textContent = course;
+  
+        const isVideo = name.toLowerCase().endsWith('.mp4');
+        document.getElementById('ins-preview-video').classList.toggle('hidden', !isVideo);
+        const docEl = document.getElementById('ins-preview-doc');
+        docEl.classList.toggle('hidden', isVideo);
+        docEl.classList.toggle('flex', !isVideo);
+        if (!isVideo) {
+          const isPdf = name.toLowerCase().endsWith('.pdf');
+          document.getElementById('ins-doc-badge').textContent = isPdf ? 'PDF · 4 pages' : 'DOCX · 12 pages';
+          document.getElementById('ins-doc-excerpt').textContent = isPdf
+            ? '"Onboarding Checklist: 1. Complete profile setup · 2. Join live orientation · 3. Review certificate verification guide."'
+            : '"Section 1 — Key themes comparing Leviticus 10 and Numbers 16, structured for group study and AI Q&A retrieval."';
+        }
+      }
+    </script>
+  
+  
+  </body></html>

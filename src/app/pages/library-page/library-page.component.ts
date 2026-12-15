@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   Subject,
   Subscription,
@@ -22,7 +22,6 @@ import {
   takeUntil,
 } from 'rxjs';
 import { DemoModeService } from 'src/app/shared/services/demo-mode.service';
-import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { UserModel } from '../login-page/model/user-model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
@@ -46,13 +45,12 @@ type UsageFilterOption = { id: LibraryUsageFilter; label: string };
 
 @Component({
   selector: 'app-library-page',
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './library-page.component.html',
-  styleUrl: './library-page.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LibraryPageComponent implements OnInit, OnDestroy {
-  readonly homeRoute = DASHBOARD_NAV_ROUTES.overview;
   readonly acceptAttr = LIBRARY_ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(',');
   readonly maxSizeLabel = '500 MB';
 
@@ -96,6 +94,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
 
   previewOpen = false;
   previewFile: LibraryFileItem | null = null;
+  /** File shown in the inspector panel; follows the list across reloads. */
+  selectedFile: LibraryFileItem | null = null;
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -375,6 +375,54 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       this.loadUsage();
     }
     this.toast('Upload complete', TOASTER_MESSAGE_TYPE.SUCCESS);
+  }
+
+  inspect(file: LibraryFileItem): void {
+    this.selectedFile = file;
+  }
+
+  /**
+   * What the ingest status means for AI answers. The Logic API reports ingest
+   * status only; chunk counts and per-file RAG switches are not exposed.
+   */
+  aiState(file: LibraryFileItem): { label: string; hint: string; chip: string; panel: string } {
+    switch (file.status) {
+      case 'ready':
+        return {
+          label: 'Indexed',
+          hint: 'The AI tutor can use this file',
+          chip: 'bg-cat-green-soft text-cat-green-fg',
+          panel: 'border-border bg-cat-green-soft text-cat-green-fg',
+        };
+      case 'processing':
+        return {
+          label: 'Indexing',
+          hint: 'Being prepared for the AI tutor',
+          chip: 'bg-highlight-soft text-on-highlight',
+          panel: 'border-border bg-highlight-soft',
+        };
+      case 'pending':
+        return {
+          label: 'Queued',
+          hint: 'Waiting to be indexed',
+          chip: 'bg-highlight-soft text-on-highlight',
+          panel: 'border-border bg-highlight-soft',
+        };
+      case 'failed':
+        return {
+          label: 'Failed',
+          hint: 'Indexing failed. Upload the file again',
+          chip: 'bg-live-soft text-live-strong',
+          panel: 'border-border bg-live-soft text-live-strong',
+        };
+      default:
+        return {
+          label: 'Not indexed',
+          hint: 'Not used for AI answers',
+          chip: 'bg-surface-alt text-content-muted',
+          panel: 'border-border bg-surface-alt',
+        };
+    }
   }
 
   openPreview(file: LibraryFileItem): void {
@@ -708,6 +756,8 @@ export class LibraryPageComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res) => {
           this.files = res.items;
+          this.selectedFile =
+            res.items.find((item) => item.id === this.selectedFile?.id) ?? res.items[0] ?? null;
           this.page = res.page;
           this.totalPages = res.totalPages;
           this.totalItems = res.totalItems;
