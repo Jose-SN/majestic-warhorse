@@ -3,11 +3,13 @@ import {
   Component,
   OnDestroy,
   OnInit,
+  computed,
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { SessionFacade } from 'src/app/store/session/session.facade';
+import { TeacherStudentMapFacade } from 'src/app/store/teacher-student-map/teacher-student-map.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
 import {
@@ -15,13 +17,19 @@ import {
   RosterDisplayUser,
 } from 'src/app/services/api-service/roster-display.service';
 import { ApproveTeacherService } from '../approval-list/approve-teacher.service';
-import { SearchFilterPipe } from 'src/app/shared/pipes/search-filter.pipe';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import {
   AssignContext,
-  PeopleAssignDrawerComponent,
-} from 'src/app/components/people-assign-drawer/people-assign-drawer.component';
+  PeopleAssignPanelComponent,
+} from 'src/app/components/people-assign-panel/people-assign-panel.component';
+import { initials, plural } from '../learning-shared/person.utils';
+import {
+  avatarTone,
+  matchesRosterSearch,
+  rosterEmail,
+  rosterName,
+} from 'src/app/shared/utils/roster-user.util';
 
 export type PeopleTab = 'teachers' | 'students';
 /** '' = all statuses. */
@@ -33,26 +41,30 @@ interface StatusOption {
 }
 
 /**
- * Unified People screen. Replaces the separate Directory and Approvals pages:
- * one list per role (teachers / students) with a status filter, inline approve
- * for pending rows, and an assign drawer in place of the old Manage pages.
+ * People screen (`/people/:tab`): a directory of teachers or students beside an
+ * inspector for the selected person. The inspector approves, suspends and
+ * reassigns. Both rosters load once with every status, so the role toggle and
+ * status filter switch instantly and the counts stay in step.
  */
 @Component({
   selector: 'app-people',
   standalone: true,
-  imports: [SearchFilterPipe, PeopleAssignDrawerComponent],
+  imports: [PeopleAssignPanelComponent],
   templateUrl: './people.component.html',
-  styleUrl: './people.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PeopleComponent implements OnInit, OnDestroy {
   readonly activeTab = signal<PeopleTab>('teachers');
   readonly statusFilter = signal<PeopleStatusFilter>('');
-  readonly rows = signal<RosterDisplayUser[]>([]);
+  readonly teachers = signal<RosterDisplayUser[]>([]);
+  readonly students = signal<RosterDisplayUser[]>([]);
   readonly loading = signal(true);
   readonly searchText = signal('');
   readonly approvingIds = signal<string[]>([]);
-  readonly drawerContext = signal<AssignContext | null>(null);
+  readonly selectedId = signal<string | null>(null);
+  /** Number of assignments per person id (a teacher's students, a student's teachers). */
+  private readonly assignmentCounts = signal<Map<string, number>>(new Map());
 
   readonly statusOptions: StatusOption[] = [
     { value: '', label: 'All' },
@@ -61,7 +73,42 @@ export class PeopleComponent implements OnInit, OnDestroy {
     { value: 'suspended', label: 'Suspended' },
   ];
 
+  readonly initials = initials;
+  readonly avatarTone = avatarTone;
+  readonly rosterName = rosterName;
+  readonly rosterEmail = rosterEmail;
+
+  /** Everyone on the active tab, before the status and search filters. */
+  readonly tabRows = computed(() => (this.activeTab() === 'teachers' ? this.teachers() : this.students()));
+
+  readonly pendingCount = computed(() => this.tabRows().filter((user) => this.isPending(user)).length);
+
+  readonly rows = computed(() => {
+    const status = this.statusFilter();
+    const term = this.searchText();
+    return this.tabRows().filter(
+      (user) => (!status || this.getStatus(user) === status) && matchesRosterSearch(user, term)
+    );
+  });
+
+  /** The person in the inspector: the chosen one, else the first row. */
+  readonly selected = computed(() => {
+    const rows = this.rows();
+    return rows.find((user) => this.getId(user) === this.selectedId()) ?? rows[0] ?? null;
+  });
+
+  /** The opposite roster, for the assignment panel. */
+  readonly candidates = computed(() => (this.activeTab() === 'teachers' ? this.students() : this.teachers()));
+
+  readonly assignContext = computed<AssignContext | null>(() => {
+    const user = this.selected();
+    return user && this.getStatus(user) === 'active'
+      ? { user, kind: this.activeTab() === 'teachers' ? 'teacher' : 'student' }
+      : null;
+  });
+
   private destroy$ = new Subject<void>();
+  private rosterLoaded = false;
 
   constructor(
     private session: SessionFacade,
@@ -69,6 +116,7 @@ export class PeopleComponent implements OnInit, OnDestroy {
     private dashboardService: DashboardService,
     private rosterDisplay: RosterDisplayService,
     private approveService: ApproveTeacherService,
+    private teacherStudentMap: TeacherStudentMapFacade,
     private route: ActivatedRoute,
     private router: Router
   ) {}
@@ -105,7 +153,11 @@ export class PeopleComponent implements OnInit, OnDestroy {
       }
 
       this.activeTab.set(tab);
-      void this.loadRoster();
+      this.selectedId.set(null);
+      if (!this.rosterLoaded) {
+        this.rosterLoaded = true;
+        void this.loadRoster();
+      }
     });
 
     this.commonService
@@ -118,48 +170,68 @@ export class PeopleComponent implements OnInit, OnDestroy {
   }
 
   setTab(tab: PeopleTab): void {
-    if (tab === 'teachers' && !this.showTeachersTab) {
-      return;
-    }
-    if (this.activeTab() === tab) {
+    if ((tab === 'teachers' && !this.showTeachersTab) || this.activeTab() === tab) {
       return;
     }
     void this.router.navigate([DASHBOARD_NAV_ROUTES.people, tab]);
   }
 
   setStatusFilter(value: PeopleStatusFilter): void {
-    if (this.statusFilter() === value) {
-      return;
-    }
     this.statusFilter.set(value);
-    void this.loadRoster();
+  }
+
+  select(user: RosterDisplayUser): void {
+    this.selectedId.set(this.getId(user));
   }
 
   private getDefaultTab(): PeopleTab {
     return this.showTeachersTab ? 'teachers' : 'students';
   }
 
+  /** Both rosters (every status) plus the assignment counts. */
   private async loadRoster(): Promise<void> {
     const orgId = this.session.organizationId() || '';
     if (!orgId) {
-      this.rows.set([]);
+      this.teachers.set([]);
+      this.students.set([]);
       this.loading.set(false);
       return;
     }
 
     this.loading.set(true);
-    const status = this.statusFilter();
     try {
-      const list =
-        this.activeTab() === 'teachers'
-          ? await this.rosterDisplay.loadTeachers(orgId, status)
-          : await this.rosterDisplay.loadStudents(orgId, status);
-      this.rows.set(list);
+      const [teachers, students, relationships] = await Promise.all([
+        this.showTeachersTab ? this.rosterDisplay.loadTeachers(orgId, '') : Promise.resolve([]),
+        this.rosterDisplay.loadStudents(orgId, ''),
+        this.teacherStudentMap.loadRelationships(true).catch(() => []),
+      ]);
+      this.teachers.set(teachers);
+      this.students.set(students);
+      this.assignmentCounts.set(this.countAssignments(relationships));
     } catch {
-      this.rows.set([]);
+      this.teachers.set([]);
+      this.students.set([]);
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private countAssignments(relationships: unknown[]): Map<string, number> {
+    const counts = new Map<string, number>();
+    const bump = (id: unknown) => {
+      if (typeof id === 'string' && id) counts.set(id, (counts.get(id) ?? 0) + 1);
+    };
+    for (const rel of relationships as Record<string, unknown>[]) {
+      bump(rel['teacher_id'] ?? rel['teacherId']);
+      bump(rel['student_id'] ?? rel['studentId']);
+    }
+    return counts;
+  }
+
+  /** Refresh only the assignment counts, after the inspector saves. */
+  async onAssignmentsSaved(): Promise<void> {
+    const relationships = await this.teacherStudentMap.loadRelationships(true).catch(() => []);
+    this.assignmentCounts.set(this.countAssignments(relationships));
   }
 
   // --- row display helpers ---
@@ -168,24 +240,10 @@ export class PeopleComponent implements OnInit, OnDestroy {
     return user.id || user.rosterRowId || '';
   }
 
-  getName(user: RosterDisplayUser): string {
-    const first = user.firstName || user.first_name || '';
-    const last = user.lastName || user.last_name || '';
-    return `${first} ${last}`.trim() || user.name?.trim() || 'Unknown';
-  }
-
-  getEmail(user: RosterDisplayUser): string {
-    return user.contact?.email || user.email || '';
-  }
-
+  /** The image to show, or '' when the person has none (an initials tile is used). */
   getAvatar(user: RosterDisplayUser): string {
-    const raw = this.commonService.decodeUrl(
-      (user.profileImage || user.profile_image) ?? ''
-    ) as string;
-    if (raw?.trim()) {
-      return raw;
-    }
-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(this.getName(user))}&background=ff6b2c&color=fff&size=128`;
+    const raw = this.commonService.decodeUrl((user.profileImage || user.profile_image) ?? '') as string;
+    return raw?.trim() ? raw : '';
   }
 
   getStatus(user: RosterDisplayUser): string {
@@ -197,12 +255,37 @@ export class PeopleComponent implements OnInit, OnDestroy {
     return status.charAt(0).toUpperCase() + status.slice(1);
   }
 
+  statusTone(user: RosterDisplayUser): string {
+    switch (this.getStatus(user)) {
+      case 'active':
+        return 'bg-cat-green-soft text-cat-green-fg';
+      case 'pending':
+        return 'bg-highlight-soft text-content';
+      default:
+        return 'bg-live-soft text-live-strong';
+    }
+  }
+
   isPending(user: RosterDisplayUser): boolean {
     return this.getStatus(user) === 'pending';
   }
 
   isApproving(user: RosterDisplayUser): boolean {
     return this.approvingIds().includes(user.rosterRowId || '');
+  }
+
+  /** "18 students" for a teacher, "2 teachers" for a student. */
+  assignedLabel(user: RosterDisplayUser): string {
+    const count = this.assignmentCounts().get(user.id || '') ?? 0;
+    return this.activeTab() === 'teachers' ? plural(count, 'student') : plural(count, 'teacher');
+  }
+
+  hasAssignments(user: RosterDisplayUser): boolean {
+    return (this.assignmentCounts().get(user.id || '') ?? 0) > 0;
+  }
+
+  roleLabel(): string {
+    return this.activeTab() === 'teachers' ? 'Organization instructor' : 'Enrolled student';
   }
 
   // --- actions ---
@@ -262,8 +345,8 @@ export class PeopleComponent implements OnInit, OnDestroy {
         : this.approveService.approveStudents([rosterRowId], [
             {
               rosterRowId,
-              email: this.getEmail(user),
-              name: this.getName(user),
+              email: rosterEmail(user),
+              name: rosterName(user),
             },
           ]);
 
@@ -288,17 +371,6 @@ export class PeopleComponent implements OnInit, OnDestroy {
 
   private clearApproving(rosterRowId: string): void {
     this.approvingIds.update((list) => list.filter((id) => id !== rosterRowId));
-  }
-
-  openAssign(user: RosterDisplayUser): void {
-    this.drawerContext.set({ user, kind: this.activeTab() === 'teachers' ? 'teacher' : 'student' });
-  }
-
-  onDrawerClosed(saved: boolean): void {
-    this.drawerContext.set(null);
-    if (saved) {
-      void this.loadRoster();
-    }
   }
 
   ngOnDestroy(): void {

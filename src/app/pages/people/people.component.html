@@ -1,175 +1,248 @@
-<div class="approval-grid-page people-page">
-  <div class="approval-grid-page__backdrop" aria-hidden="true">
-    <div class="approval-grid-page__technical-grid"></div>
-    <div class="approval-grid-page__glow approval-grid-page__glow--purple"></div>
-    <div class="approval-grid-page__glow approval-grid-page__glow--orange"></div>
-    <div class="approval-grid-page__scanline"></div>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <div class="relative w-full sm:w-72">
+    <input
+      #query
+      type="search"
+      class="ds-input rounded-pill bg-surface pr-10"
+      placeholder="Search teachers, students, email..."
+      aria-label="Search people"
+      [value]="searchText()"
+      (input)="searchText.set(query.value)"
+    />
+    <span
+      class="material-symbols-outlined pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ui-md text-content-muted"
+      aria-hidden="true"
+    >
+      search
+    </span>
   </div>
 
-  <div class="approval-grid-page__content">
-    <header class="approval-grid-page__header">
-      <div class="approval-grid-page__header-text">
-        <h2>People</h2>
-        <div class="approval-grid-page__header-meta">
-          <span class="material-symbols-outlined" aria-hidden="true">group</span>
-          <span>Members and approvals</span>
-          <span>|</span>
-          <span class="is-muted">
-            {{ activeTab() === 'teachers' ? 'Teachers' : 'Students' }}
-          </span>
-        </div>
+  <header class="ds-card flex flex-col gap-4 p-bento">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-col gap-0.5">
+        <h1 class="m-0 font-display text-ui-section font-bold">People and assignments</h1>
+        <p class="m-0 text-ui-sm text-content-muted">
+          Members, approvals, and teacher–student pairings across your organization.
+        </p>
       </div>
-    </header>
-
-    <div class="approval-grid-page__header-actions people-page__controls">
-      <ul class="people-page__tabs" role="tablist" aria-label="People sections">
+      <div class="flex items-center gap-2 text-ui-sm font-semibold tabular-nums">
         @if (showTeachersTab) {
-          <li
-            role="tab"
-            [attr.aria-selected]="activeTab() === 'teachers'"
-            [class.is-active]="activeTab() === 'teachers'"
+          <span class="ds-chip ds-chip-md border border-border bg-surface-alt">{{ teachers().length }} {{ teachers().length === 1 ? 'teacher' : 'teachers' }}</span>
+        }
+        <span class="ds-chip ds-chip-md border border-border bg-surface-alt">{{ students().length }} {{ students().length === 1 ? 'student' : 'students' }}</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+      <div class="inline-flex gap-1 rounded-pill border border-border bg-surface-alt p-1" role="group" aria-label="People sections">
+        @if (showTeachersTab) {
+          <button
+            type="button"
+            class="ds-segment rounded-pill bg-transparent px-4"
+            [attr.aria-pressed]="activeTab() === 'teachers'"
             (click)="setTab('teachers')"
           >
             Teachers
-          </li>
+          </button>
         }
-        <li
-          role="tab"
-          [attr.aria-selected]="activeTab() === 'students'"
-          [class.is-active]="activeTab() === 'students'"
+        <button
+          type="button"
+          class="ds-segment rounded-pill bg-transparent px-4"
+          [attr.aria-pressed]="activeTab() === 'students'"
           (click)="setTab('students')"
         >
           Students
-        </li>
-      </ul>
+        </button>
+      </div>
 
-      <div class="people-page__filters" role="group" aria-label="Filter by status">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
         @for (option of statusOptions; track option.value) {
           <button
             type="button"
-            class="people-page__filter"
-            [class.is-active]="statusFilter() === option.value"
+            class="ds-segment rounded-pill px-3.5"
+            [attr.aria-pressed]="statusFilter() === option.value"
             (click)="setStatusFilter(option.value)"
           >
-            {{ option.label }}
+            {{ option.label }}{{ option.value === 'pending' && pendingCount() ? ' (' + pendingCount() + ')' : '' }}
           </button>
         }
       </div>
     </div>
+  </header>
 
-    @if (loading()) {
-      <div
-        class="approval-grid-page__empty approval-grid-page__empty--loading"
-        role="status"
-        aria-live="polite"
-      >
-        <div class="approval-grid-page__spinner" aria-hidden="true"></div>
-        <h3>Loading People</h3>
-        <p>Loading the roster…</p>
-      </div>
-    } @else if (rows().length === 0) {
-      <div class="approval-grid-page__empty">
-        <span class="material-symbols-outlined" aria-hidden="true">groups</span>
-        <h3>No people found</h3>
-        <p>No {{ activeTab() }} match this filter yet.</p>
-      </div>
-    } @else {
-      @if (rows() | searchFilter: searchText() : 'USER_LIST'; as filteredList) {
-        @if (filteredList.length > 0) {
-          <div class="approval-grid-page__list approval-grid-page__list--roster">
-            <div class="approval-grid-page__list-head" aria-hidden="true">
-              <span>Name</span>
-              <span>Email</span>
-              <span>Status</span>
-              <span>Action</span>
-            </div>
+  @if (loading()) {
+    <div class="grid grid-cols-1 gap-gutter lg:grid-cols-12" aria-hidden="true">
+      <div class="h-72 rounded-card bg-surface motion-safe:animate-pulse lg:col-span-7"></div>
+      <div class="h-72 rounded-card bg-surface motion-safe:animate-pulse lg:col-span-5"></div>
+    </div>
+    <p class="sr-only" role="status">Loading the roster…</p>
+  } @else {
+    <div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+      <section class="ds-card flex flex-col gap-3 p-bento" [class]="canApprove ? 'lg:col-span-7' : 'lg:col-span-12'" aria-label="Directory">
+        @if (rows().length) {
+          <div class="hidden grid-cols-12 border-b border-border px-3 pb-2 text-ui-2xs font-semibold text-content-muted sm:grid" aria-hidden="true">
+            <span class="col-span-5">{{ activeTab() === 'teachers' ? 'Teacher' : 'Student' }}</span>
+            <span class="col-span-3">{{ activeTab() === 'teachers' ? 'Assigned students' : 'Assigned teachers' }}</span>
+            <span class="col-span-2">Status</span>
+            <span class="col-span-2 text-right">Action</span>
+          </div>
 
-            @for (person of filteredList; track getId(person) || $index) {
-              <div class="approval-grid-page__list-row approval-grid-page__list-row--roster">
-                <div class="approval-grid-page__list-user">
-                  <div class="approval-grid-page__avatar-wrap">
-                    <div class="approval-grid-page__avatar approval-grid-page__avatar--sm">
-                      <img [src]="getAvatar(person)" [alt]="getName(person)" />
-                    </div>
-                  </div>
-                  <div class="approval-grid-page__list-user-text">
-                    <h3>{{ getName(person) }}</h3>
-                    <p class="approval-grid-page__role">
-                      <span class="material-symbols-outlined" aria-hidden="true">
-                        {{ activeTab() === 'teachers' ? 'school' : 'person' }}
-                      </span>
-                      {{ activeTab() === 'teachers' ? 'Teacher' : 'Student' }}
-                    </p>
-                  </div>
+          <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+            @for (person of rows(); track getId(person) || $index) {
+              @let name = rosterName(person);
+              @let isSelected = selected() === person;
+              <li
+                data-testid="person-row"
+                class="flex flex-col gap-3 rounded-card p-3.5 transition-colors sm:grid sm:grid-cols-12 sm:items-center"
+                [class]="isSelected ? 'border-2 border-ink bg-highlight-soft' : 'border border-border bg-surface-alt hover:border-border-strong'"
+                (click)="canApprove && select(person)"
+              >
+                <button
+                  type="button"
+                  class="flex min-w-0 items-center gap-3 border-0 bg-transparent p-0 text-left text-content sm:col-span-5"
+                  [attr.aria-pressed]="isSelected"
+                  [attr.aria-label]="canApprove ? 'Open ' + name : null"
+                  [disabled]="!canApprove"
+                  (click)="select(person)"
+                >
+                  @if (getAvatar(person); as src) {
+                    <img class="size-10 shrink-0 rounded-pill border border-border object-cover" [src]="src" [alt]="name" />
+                  } @else {
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-pill font-display text-ui-sm font-bold" [class]="avatarTone(name)" aria-hidden="true">{{ initials(name) }}</span>
+                  }
+                  <span class="flex min-w-0 flex-col">
+                    <span class="truncate font-display text-ui-base font-bold">{{ name }}</span>
+                    <span class="truncate text-ui-sm text-content-muted">{{ rosterEmail(person) || 'No email' }}</span>
+                  </span>
+                </button>
+
+                <div class="flex items-center sm:col-span-3">
+                  <span
+                    class="ds-chip ds-chip-md border border-border bg-surface font-semibold tabular-nums"
+                    [class.text-content-muted]="!hasAssignments(person)"
+                  >
+                    {{ assignedLabel(person) }}
+                  </span>
                 </div>
 
-                <p class="approval-grid-page__list-email">{{ getEmail(person) || '—' }}</p>
+                <div class="sm:col-span-2">
+                  <span class="ds-chip ds-chip-sm font-bold" [class]="statusTone(person)">{{ getStatusLabel(person) }}</span>
+                </div>
 
-                <p
-                  class="approval-grid-page__list-status"
-                  [class.approval-grid-page__list-status--active]="getStatus(person) === 'active'"
-                  [class.approval-grid-page__list-status--pending]="getStatus(person) === 'pending'"
-                  [class.people-page__status--suspended]="getStatus(person) === 'suspended'"
-                >
-                  {{ getStatusLabel(person) }}
-                </p>
-
-                <div class="approval-grid-page__list-actions">
-                  @if (isPending(person) && canApprove) {
-                    <button
-                      type="button"
-                      class="approval-grid-page__list-manage-btn people-page__approve"
-                      [disabled]="isApproving(person)"
-                      (click)="approve(person)"
-                    >
-                      {{ isApproving(person) ? 'Approving…' : 'Approve' }}
-                      <span class="material-symbols-outlined" aria-hidden="true">check</span>
-                    </button>
-                  } @else if (getStatus(person) === 'active' && canApprove) {
-                    <button
-                      type="button"
-                      class="approval-grid-page__list-manage-btn"
-                      (click)="openAssign(person)"
-                    >
-                      Manage
-                      <span class="material-symbols-outlined" aria-hidden="true"
-                        >arrow_forward_ios</span
+                <div class="flex justify-end gap-1.5 sm:col-span-2">
+                  @if (canApprove) {
+                    @if (isPending(person)) {
+                      <button
+                        type="button"
+                        class="ds-action ds-action-sm bg-cat-green-soft font-bold text-cat-green-fg"
+                        [disabled]="isApproving(person)"
+                        (click)="approve(person); $event.stopPropagation()"
                       >
-                    </button>
-                    <button
-                      type="button"
-                      class="approval-grid-page__list-manage-btn people-page__suspend"
-                      [disabled]="isApproving(person)"
-                      (click)="suspend(person)"
-                    >
-                      Suspend
-                    </button>
-                  } @else if (getStatus(person) === 'suspended' && canApprove) {
-                    <button
-                      type="button"
-                      class="approval-grid-page__list-manage-btn people-page__approve"
-                      [disabled]="isApproving(person)"
-                      (click)="reactivate(person)"
-                    >
-                      Reactivate
-                    </button>
+                        {{ isApproving(person) ? 'Approving…' : 'Approve' }}
+                      </button>
+                    } @else if (getStatus(person) === 'suspended') {
+                      <button
+                        type="button"
+                        class="ds-action ds-action-sm bg-cat-green-soft font-bold text-cat-green-fg"
+                        [disabled]="isApproving(person)"
+                        (click)="reactivate(person); $event.stopPropagation()"
+                      >
+                        Reactivate
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="ds-action ds-action-sm font-semibold"
+                        [class]="isSelected ? 'ds-action-ink' : 'ds-action-outline'"
+                        [attr.aria-label]="(isSelected ? 'Assign for ' : 'Manage ') + name"
+                        (click)="select(person); $event.stopPropagation()"
+                      >
+                        {{ isSelected ? 'Assign' : 'Manage' }}
+                      </button>
+                    }
                   }
                 </div>
-              </div>
+              </li>
             }
+          </ul>
+        } @else if (tabRows().length) {
+          <div class="flex flex-col items-center gap-1 p-6 text-center">
+            <span class="material-symbols-outlined text-ui-lg text-content-muted" aria-hidden="true">search_off</span>
+            <h2 class="m-0 font-display text-ui-md font-bold">No matches</h2>
+            <p class="m-0 text-ui-sm text-content-muted">No one matches this filter or search. Try different terms.</p>
           </div>
         } @else {
-          <div class="approval-grid-page__empty">
-            <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
-            <h3>No matches</h3>
-            <p>We couldn't find anyone matching your search. Try different terms.</p>
+          <div class="flex flex-col items-center gap-1 p-6 text-center">
+            <span class="material-symbols-outlined text-ui-lg text-content-muted" aria-hidden="true">groups</span>
+            <h2 class="m-0 font-display text-ui-md font-bold">No people yet</h2>
+            <p class="m-0 text-ui-sm text-content-muted">No {{ activeTab() }} have joined yet.</p>
           </div>
         }
-      }
-    }
-  </div>
-</div>
+      </section>
 
-@if (drawerContext(); as context) {
-  <app-people-assign-drawer [context]="context" (closed)="onDrawerClosed($event)" />
-}
+      @if (canApprove && selected(); as person) {
+        @let name = rosterName(person);
+        <aside class="ds-card flex flex-col gap-4 p-bento lg:col-span-5" aria-label="Selected person">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              @if (getAvatar(person); as src) {
+                <img class="size-12 shrink-0 rounded-icon border border-border object-cover" [src]="src" [alt]="name" />
+              } @else {
+                <span class="flex size-12 shrink-0 items-center justify-center rounded-icon bg-ink font-display text-ui-md font-bold text-highlight" aria-hidden="true">{{ initials(name) }}</span>
+              }
+              <div class="flex min-w-0 flex-col">
+                <h2 class="m-0 truncate font-display text-ui-md font-bold" data-testid="inspector-name">{{ name }}</h2>
+                <span class="truncate text-ui-sm text-content-muted">{{ rosterEmail(person) || 'No email' }}</span>
+              </div>
+            </div>
+            <span class="ds-chip ds-chip-md font-bold" [class]="statusTone(person)">{{ getStatusLabel(person) }}</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 rounded-card border border-border bg-surface-alt p-3.5">
+            <div class="flex flex-col">
+              <span class="text-ui-2xs font-semibold text-content-muted">Role and access</span>
+              <span class="text-ui-sm font-bold">{{ roleLabel() }}</span>
+            </div>
+            @if (isPending(person)) {
+              <button
+                type="button"
+                class="ds-action ds-action-sm bg-cat-green-soft font-semibold text-cat-green-fg"
+                [disabled]="isApproving(person)"
+                (click)="approve(person)"
+              >
+                Approve
+              </button>
+            } @else if (getStatus(person) === 'suspended') {
+              <button
+                type="button"
+                class="ds-action ds-action-sm bg-cat-green-soft font-semibold text-cat-green-fg"
+                [disabled]="isApproving(person)"
+                (click)="reactivate(person)"
+              >
+                Reactivate
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="ds-action ds-action-sm bg-live-soft font-semibold text-live-strong"
+                data-testid="suspend"
+                [disabled]="isApproving(person)"
+                (click)="suspend(person)"
+              >
+                Suspend
+              </button>
+            }
+          </div>
+
+          @if (assignContext(); as context) {
+            <app-people-assign-panel [context]="context" [candidates]="candidates()" (saved)="onAssignmentsSaved()" />
+          } @else {
+            <p class="m-0 text-ui-sm text-content-muted">
+              Assignments open once {{ name }} is active.
+            </p>
+          }
+        </aside>
+      }
+    </div>
+  }
+</div>

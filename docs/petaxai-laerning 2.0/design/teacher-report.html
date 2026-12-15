@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports 3 — Org Impersonating Teacher Report — PetaxAI Learning</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#F4F1EA',
+            'card': '#FFFFFF',
+            'tile': '#F6F4EE',
+            'ink': '#18191C',
+            'ink-muted': '#52555C',
+            'accent-gold': '#F5C428',
+            'accent-gold-soft': '#FEF7DB',
+            'emerald-dark': '#047857',
+            'emerald-soft': '#ECFDF5',
+            'border-soft': '#E7E3DA',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased">
+  <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Slim Floating Icon-Rail Sidebar -->
+    <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-4 w-full">
+        <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+          <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">school</span>
+          </div>
+          <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+        </a>
+
+        <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[20px]">home</span>
+          </a>
+          <a href="../org-people-directory/PeopleDirectoryBento.html" title="People &amp; Assignments" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[20px]">group</span>
+          </a>
+          <a href="../reports-org-bento/OrgReportBento.html" aria-current="page" title="Reports (Impersonating)" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">supervised_user_circle</span>
+          </a>
+          <a href="../live-classes-bento/LiveClassesBento.html" title="Live Classes" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[20px]">videocam</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCSud_ZGB1GsfcNGrQEEVgNAV4AhZO2WTTLONQOQJFugi9R-vgz1VTH91Ub2xQm8HsdA8QLJmGOXYWNvmSmPdltEwTr4FKH_8j-ILBONDZegq1c9armdzbzd0iEaV2Yeck9erRpQO8PtREwG4IE8TR7lxtwbOuI4r0jWXb_CWjLUHosMzM8GlhkFfn_vLdfOAC-pDddhfqpWm4pGJhyTFS5nEpnApK7vHqJcA2YMPyVcfN2UJuUPg" alt="Org Admin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+      </div>
+    </aside>
+
+    <!-- Main Impersonation Report -->
+    <main class="flex-1 flex flex-col gap-5 min-w-0">
+
+      <!-- Active Impersonation Banner -->
+      <section class="bg-ink text-white rounded-3xl p-4 lg:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-accent-gold text-ink flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]">visibility</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-accent-gold">Organization Impersonation Active</span>
+            <span class="font-display text-[15px] font-bold text-white">Viewing Teacher Report as <span id="imp-banner-name">Dr. Elena Vance</span></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="teacher-switcher" class="text-[12px] text-white/80 font-medium">Switch Teacher:</label>
+          <select id="teacher-switcher" onchange="switchImpersonation(this.value)" class="rounded-full bg-white text-ink text-[12px] font-semibold px-4 py-2 border-0 focus:ring-2 focus:ring-accent-gold">
+            <option value="elena">Dr. Elena Vance (AI &amp; Python)</option>
+            <option value="marcus">Prof. Marcus Chen (Digital Skills)</option>
+            <option value="jose">Jose SN (Sunday School)</option>
+          </select>
+          <a href="../reports-org-bento/OrgReportBento.html" class="px-4 py-2 rounded-full bg-accent-gold text-ink text-[12px] font-bold hover:opacity-90 inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">logout</span>
+            Exit Impersonation
+          </a>
+        </div>
+      </section>
+
+      <!-- Impersonated Teacher Header -->
+      <header class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col gap-0.5">
+          <h1 id="imp-title" class="font-display text-[22px] font-bold text-ink tracking-tight">Dr. Elena Vance — Course &amp; Assessment Report</h1>
+          <p id="imp-sub" class="text-[13px] text-ink-muted">Read-only mirror of what this teacher sees in their Reports tab.</p>
+        </div>
+        <button type="button" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-[12px] font-semibold text-ink hover:bg-border-soft inline-flex items-center gap-1.5 w-fit">
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          Export Teacher CSV
+        </button>
+      </header>
+
+      <!-- 6 KPI Summary Cards (Dynamic per Impersonated Teacher) -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-ink-muted">Courses</span>
+          <span id="kpi-courses" class="font-display text-[24px] font-bold text-ink tabular-nums">6</span>
+        </div>
+        <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-ink-muted">Published</span>
+          <span id="kpi-published" class="font-display text-[24px] font-bold text-ink tabular-nums">5</span>
+        </div>
+        <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-ink-muted">Enrolments</span>
+          <span id="kpi-enrolled" class="font-display text-[24px] font-bold text-ink tabular-nums">284</span>
+        </div>
+        <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-ink-muted">Certificates</span>
+          <span id="kpi-certs" class="font-display text-[24px] font-bold text-ink tabular-nums">102</span>
+        </div>
+        <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-ink-muted">Avg Score</span>
+          <span id="kpi-score" class="font-display text-[24px] font-bold text-ink tabular-nums">88.3%</span>
+        </div>
+        <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-ink-muted">Pass Rate</span>
+          <span id="kpi-pass" class="font-display text-[24px] font-bold text-ink tabular-nums">93.5%</span>
+        </div>
+      </section>
+
+      <!-- Impersonated Teacher's Course Table -->
+      <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-[17px] font-bold text-ink">Courses &amp; Assessment Metrics</h2>
+          <span id="imp-table-count" class="text-[12px] text-ink-muted tabular-nums">3 primary courses shown</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="border-b border-border-soft text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                <th class="py-3 pr-4">Course</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right">Enrolled</th>
+                <th class="py-3 px-3 text-right">Certificates</th>
+                <th class="py-3 px-3 text-right">Quizzes</th>
+                <th class="py-3 px-3 text-right">Attempts</th>
+                <th class="py-3 px-3 text-right">Avg Score</th>
+                <th class="py-3 pl-3 text-right">Pass Rate</th>
+              </tr>
+            </thead>
+            <tbody id="imp-tbody" class="divide-y divide-border-soft text-[13px]">
+              <tr class="hover:bg-tile/60">
+                <td class="py-3.5 pr-4 font-display font-bold text-ink">Applied Transformer Lab</td>
+                <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Published</span></td>
+                <td class="py-3.5 px-3 text-right tabular-nums">142</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">64</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">8</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">418</td>
+                <td class="py-3.5 px-3 text-right tabular-nums font-semibold">89.2%</td>
+                <td class="py-3.5 pl-3 text-right tabular-nums font-bold text-emerald-dark">94%</td>
+              </tr>
+              <tr class="hover:bg-tile/60">
+                <td class="py-3.5 pr-4 font-display font-bold text-ink">Python for Data Science</td>
+                <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Published</span></td>
+                <td class="py-3.5 px-3 text-right tabular-nums">112</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">38</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">10</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">388</td>
+                <td class="py-3.5 px-3 text-right tabular-nums font-semibold">87.4%</td>
+                <td class="py-3.5 pl-3 text-right tabular-nums font-bold text-emerald-dark">92%</td>
+              </tr>
+              <tr class="hover:bg-tile/60">
+                <td class="py-3.5 pr-4 font-display font-bold text-ink">Backpropagation Basics</td>
+                <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Published</span></td>
+                <td class="py-3.5 px-3 text-right tabular-nums">30</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">0</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">4</td>
+                <td class="py-3.5 px-3 text-right tabular-nums">72</td>
+                <td class="py-3.5 px-3 text-right tabular-nums font-semibold">88.0%</td>
+                <td class="py-3.5 pl-3 text-right tabular-nums font-bold text-emerald-dark">95%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const TEACHER_DATA = {
+      elena: {
+        name: 'Dr. Elena Vance',
+        kpis: ['6', '5', '284', '102', '88.3%', '93.5%'],
+        rows: [
+          ['Applied Transformer Lab', 'Published', 142, 64, 8, 418, '89.2%', '94%'],
+          ['Python for Data Science', 'Published', 112, 38, 10, 388, '87.4%', '92%'],
+          ['Backpropagation Basics', 'Published', 30, 0, 4, 72, '88.0%', '95%'],
+        ]
+      },
+      marcus: {
+        name: 'Prof. Marcus Chen',
+        kpis: ['5', '5', '198', '75', '84.9%', '90.1%'],
+        rows: [
+          ['Everyday Digital Skills', 'Published', 118, 52, 6, 309, '85.6%', '91%'],
+          ['Majestic Onboarding Demo', 'Published', 64, 23, 4, 128, '83.1%', '89%'],
+          ['Be a part of Majestic', 'Published', 16, 0, 2, 32, '86.0%', '90%'],
+        ]
+      },
+      jose: {
+        name: 'Jose SN',
+        kpis: ['4', '3', '160', '41', '83.5%', '88.0%'],
+        rows: [
+          ['Abhihu Introduction', 'Published', 96, 41, 5, 214, '84.0%', '88%'],
+          ['Meditate on Levi 10 and Numbers 16', 'Published', 44, 0, 3, 88, '82.9%', '88%'],
+          ['Malaysia Tour Demo', 'Published', 20, 0, 2, 40, '83.6%', '88%'],
+        ]
+      }
+    };
+
+    function switchImpersonation(key) {
+      const d = TEACHER_DATA[key];
+      document.getElementById('imp-banner-name').textContent = d.name;
+      document.getElementById('imp-title').textContent = `${d.name} — Course & Assessment Report`;
+      const ids = ['kpi-courses', 'kpi-published', 'kpi-enrolled', 'kpi-certs', 'kpi-score', 'kpi-pass'];
+      ids.forEach((id, i) => { document.getElementById(id).textContent = d.kpis[i]; });
+      document.getElementById('imp-tbody').innerHTML = d.rows.map(r => `
+        <tr class="hover:bg-tile/60">
+          <td class="py-3.5 pr-4 font-display font-bold text-ink">${r[0]}</td>
+          <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">${r[1]}</span></td>
+          <td class="py-3.5 px-3 text-right tabular-nums">${r[2]}</td>
+          <td class="py-3.5 px-3 text-right tabular-nums">${r[3]}</td>
+          <td class="py-3.5 px-3 text-right tabular-nums">${r[4]}</td>
+          <td class="py-3.5 px-3 text-right tabular-nums">${r[5]}</td>
+          <td class="py-3.5 px-3 text-right tabular-nums font-semibold">${r[6]}</td>
+          <td class="py-3.5 pl-3 text-right tabular-nums font-bold text-emerald-dark">${r[7]}</td>
+        </tr>
+      `).join('');
+    }
+  </script>
+
+
+</body></html>
