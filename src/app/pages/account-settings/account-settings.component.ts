@@ -14,7 +14,7 @@ import { decodeText } from 'src/app/shared/utils/utils';
   selector: 'app-account-settings',
   imports: [ReactiveFormsModule],
   templateUrl: './account-settings.component.html',
-  styleUrl: './account-settings.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountSettingsComponent implements OnInit, OnDestroy {

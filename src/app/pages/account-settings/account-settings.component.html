@@ -1,295 +1,194 @@
-<div class="account-profile account-profile--split">
-  <div class="account-profile__ambient" aria-hidden="true">
-    <div class="account-profile__ambient-glow account-profile__ambient-glow--primary"></div>
-    <div class="account-profile__ambient-glow account-profile__ambient-glow--tertiary"></div>
-  </div>
-
-  <form [formGroup]="accountForm" (ngSubmit)="onSubmit()" class="account-profile__split-form">
-    <div class="account-profile__actions">
-      <button type="button" class="account-profile__reset" (click)="resetForm()">Reset</button>
-      <button class="account-profile__submit" type="submit">
-        <span class="material-symbols-outlined" aria-hidden="true">save</span>
-        Save changes
-      </button>
+<form [formGroup]="accountForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12" novalidate>
+  <section class="ds-card flex flex-col gap-5 p-bento lg:col-span-7" aria-labelledby="profile-heading">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+      <div class="flex items-center gap-4">
+        <img
+          [src]="profileUrl()"
+          alt="Profile picture"
+          class="size-16 rounded-icon border border-border object-cover"
+          data-testid="profile-photo"
+        />
+        <div class="flex flex-col">
+          <h2 id="profile-heading" class="m-0 font-display text-ui-md font-bold" data-testid="display-name">{{ displayName }}</h2>
+          <span class="text-ui-sm text-content-muted">{{ roleSubtitle }}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" class="ds-action ds-action-sm ds-action-tile" (click)="triggerFileInput()">Change photo</button>
+        <input
+          type="file"
+          #profileImageInput
+          id="profileImageInput"
+          formControlName="profileImage"
+          (change)="onFileSelected($event)"
+          accept="image/*"
+          class="sr-only"
+          tabindex="-1"
+          aria-label="Upload profile picture"
+        />
+      </div>
     </div>
 
-    <div class="account-profile__split">
-      <aside class="account-profile__identity">
-        <label class="account-profile__avatar-large" for="profileImageInput">
-          <div class="account-profile__avatar-gradient">
-            <div class="account-profile__avatar-frame">
-              <img [src]="profileUrl()" alt="Profile picture" />
-              <div class="account-profile__avatar-overlay">
-                <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
-              </div>
-            </div>
-          </div>
-          <span
-            class="account-profile__avatar-status"
-            [class.account-profile__avatar-status--warning]="accountStatus.toLowerCase() !== 'active'"
-            aria-hidden="true"
-          ></span>
-          <input
-            type="file"
-            #profileImageInput
-            id="profileImageInput"
-            formControlName="profileImage"
-            (change)="onFileSelected($event)"
-            accept="image/*"
-            class="hidden-file-input"
-            aria-label="Upload profile picture"
-          />
-        </label>
+    <div class="hidden" aria-hidden="true">
+      <input type="text" formControlName="role" tabindex="-1" />
+      <select formControlName="organization_id" tabindex="-1">
+        @for (org of organizationsList(); track org.id) {
+          <option [value]="org.id">{{ org.id }}</option>
+        }
+      </select>
+    </div>
 
-        <div class="account-profile__identity-name">
-          <h3>{{ displayName }}</h3>
-          <p>{{ roleSubtitle }}</p>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      @if (isAdminLogin && accountForm.get('role')?.value === 'organization') {
+        <div class="flex flex-col gap-1.5 sm:col-span-2">
+          <label for="organizationName" class="text-ui-sm font-semibold">Organization name</label>
+          <input type="text" id="organizationName" formControlName="name" class="ds-input" placeholder="Enter organization name" />
+          @if (isFieldInvalid(accountForm, 'name')) {
+            <span class="text-ui-2xs text-live-strong" role="alert">Organization name is required.</span>
+          }
         </div>
-
-        <div class="account-profile__identity-fields">
-          <div class="account-profile__stat-card account-profile__stat-card--tertiary">
-            <p class="account-profile__stat-label">Account Role</p>
-            <p class="account-profile__stat-value account-profile__stat-value--lg">{{ roleLabel }}</p>
-          </div>
-          <div class="account-profile__stat-card account-profile__stat-card--tertiary">
-            <p class="account-profile__stat-label">Organization</p>
-            <p class="account-profile__stat-value account-profile__stat-value--lg">{{ organizationDisplayName }}</p>
-          </div>
-          <div class="account-profile__stat-card account-profile__stat-card--tertiary">
-            <p class="account-profile__stat-label">Email</p>
-            <p class="account-profile__stat-value account-profile__stat-value--lg">{{ emailDisplay }}</p>
-          </div>
-          <!-- <div class="account-profile__identity-field">
-            <label>Role</label>
-            <input type="text" [value]="roleLabel" readonly disabled tabindex="-1" />
-          </div>
-          <div class="account-profile__identity-field">
-            <label>Organization</label>
-            <input type="text" [value]="organizationDisplayName" readonly disabled tabindex="-1" />
-          </div>
-          <div class="account-profile__identity-field">
-            <label>Email</label>
-            <input type="email" [value]="emailDisplay" readonly disabled tabindex="-1" />
-            <span class="account-profile__identity-hint">Email cannot be changed here</span>
-          </div> -->
+      } @else if (accountForm.get('role')?.value !== 'organization') {
+        <div class="flex flex-col gap-1.5">
+          <label for="firstname" class="text-ui-sm font-semibold">First name</label>
+          <input type="text" id="firstname" formControlName="firstName" class="ds-input" placeholder="Enter first name" />
+          @if (isFieldInvalid(accountForm, 'firstName')) {
+            <span class="text-ui-2xs text-live-strong" role="alert">First name is required.</span>
+          }
         </div>
-
-        <div class="account-profile__stat-cards">
-          <!-- <div class="account-profile__stat-card account-profile__stat-card--primary">
-            <div class="account-profile__stat-card-head">
-              <p>Account Status</p>
-              <div class="account-profile__stat-dots" aria-hidden="true">
-                <span></span><span></span><span></span>
-              </div>
-            </div>
-            <p class="account-profile__stat-value">Active // {{ systemId }}</p>
-          </div> -->
-          <div
-            class="account-profile__stat-card"
-            [class.account-profile__stat-card--success]="accountStatus.toLowerCase() === 'active'"
-            [class.account-profile__stat-card--warning]="accountStatus.toLowerCase() !== 'active'"
-          >
-            <p class="account-profile__stat-label">Account Status</p>
-            <p
-              class="account-profile__stat-value account-profile__stat-value--lg"
-              [class.account-profile__stat-value--success]="accountStatus.toLowerCase() === 'active'"
-              [class.account-profile__stat-value--warning]="accountStatus.toLowerCase() !== 'active'"
-            >
-              {{ accountStatus }}
-            </p>
-          </div>
-          <div class="account-profile__stat-card account-profile__stat-card--secondary">
-            <p class="account-profile__stat-label">Last Updated</p>
-            <p class="account-profile__stat-value account-profile__stat-value--lg">{{ lastAccessLabel }}</p>
-          </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="lastname" class="text-ui-sm font-semibold">Last name</label>
+          <input type="text" id="lastname" formControlName="lastName" class="ds-input" placeholder="Enter last name" />
         </div>
-      </aside>
+      }
 
-      <section class="account-profile__workspace">
-        <div class="account-profile__form-hidden" aria-hidden="true">
-          <input type="text" formControlName="role" tabindex="-1" />
-          <select formControlName="organization_id" tabindex="-1">
-            @for (org of organizationsList(); track org.id) {
-            <option [value]="org.id">{{ org.id }}</option>
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="email" class="text-ui-sm font-semibold">Email address</label>
+        <input type="email" id="email" formControlName="email" class="ds-input" aria-describedby="email-hint" />
+        <span id="email-hint" class="text-ui-2xs text-content-muted">Email cannot be changed here.</span>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="phone" class="text-ui-sm font-semibold">Phone number</label>
+        <input type="tel" id="phone" formControlName="phone" class="ds-input" placeholder="Enter mobile number" />
+        @if (isFieldInvalid(accountForm, 'phone')) {
+          <span class="text-ui-2xs text-live-strong" role="alert">
+            @if (accountForm.get('phone')?.errors?.['pattern']) {
+              Please enter a valid mobile number.
+            } @else {
+              Mobile number is required.
             }
-          </select>
-          <input type="email" formControlName="email" tabindex="-1" />
-        </div>
+          </span>
+        }
+      </div>
 
-        <div class="account-profile__workspace-inner">
-          <div class="account-profile__form-block">
-            <div class="account-profile__form-block-head">
-              <span class="account-profile__form-block-badge account-profile__form-block-badge--primary">01</span>
-              <h3>Basic Information</h3>
-              <div class="account-profile__form-block-line"></div>
-            </div>
-            <div class="account-profile__form-grid">
-              @if (isAdminLogin && accountForm.get('role')?.value === 'organization') {
-              <div class="account-profile__field account-profile__field--span-2">
-                <label for="organizationName">
-                  <span class="material-symbols-outlined" aria-hidden="true">business</span>
-                  Organization Name
-                </label>
-                <input
-                  type="text"
-                  id="organizationName"
-                  placeholder="Enter Organization Name"
-                  formControlName="name"
-                  class="terminal-input"
-                />
-                @if (isFieldInvalid(accountForm, 'name')) {
-                <span class="account-profile__field-error">Organization name is required.</span>
-                }
-              </div>
-              } @else if (accountForm.get('role')?.value !== 'organization') {
-              <div class="account-profile__field">
-                <label for="firstname">
-                  <span class="material-symbols-outlined" aria-hidden="true">person</span>
-                  First Name
-                </label>
-                <input
-                  type="text"
-                  id="firstname"
-                  placeholder="Enter First Name"
-                  formControlName="firstName"
-                  class="terminal-input"
-                />
-                @if (isFieldInvalid(accountForm, 'firstName')) {
-                <span class="account-profile__field-error">First name is required.</span>
-                }
-              </div>
-              <div class="account-profile__field">
-                <label for="lastname">
-                  <span class="material-symbols-outlined" aria-hidden="true">person</span>
-                  Last Name
-                </label>
-                <input
-                  type="text"
-                  id="lastname"
-                  placeholder="Enter Last Name"
-                  formControlName="lastName"
-                  class="terminal-input"
-                />
-                @if (isFieldInvalid(accountForm, 'lastName')) {
-                <span class="account-profile__field-error">Last name is required.</span>
-                }
-              </div>
-              }
-            </div>
-          </div>
-
-          <div class="account-profile__form-block">
-            <div class="account-profile__form-block-head">
-              <span class="account-profile__form-block-badge account-profile__form-block-badge--tertiary">02</span>
-              <h3>Contact Information</h3>
-              <div class="account-profile__form-block-line"></div>
-            </div>
-            <div class="account-profile__form-grid">
-              <div class="account-profile__field">
-                <label for="phone">
-                  <span class="material-symbols-outlined" aria-hidden="true">call</span>
-                  Mobile
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  placeholder="Enter Mobile Number"
-                  formControlName="phone"
-                  class="terminal-input"
-                  [class.has-error]="isFieldInvalid(accountForm, 'phone')"
-                />
-                @if (isFieldInvalid(accountForm, 'phone')) {
-                <span class="account-profile__field-error">
-                  @if (accountForm.get('phone')?.errors?.['pattern']) {
-                  Please enter a valid mobile number.
-                  } @else {
-                  Mobile number is required.
-                  }
-                </span>
-                }
-              </div>
-            </div>
-          </div>
-
-          <div class="account-profile__form-block">
-            <div class="account-profile__form-block-head">
-              <span class="account-profile__form-block-badge account-profile__form-block-badge--secondary">03</span>
-              <h3>Security Information</h3>
-              <div class="account-profile__form-block-line"></div>
-            </div>
-            <div class="account-profile__form-grid">
-              <div class="account-profile__field">
-                <label for="password">
-                  <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                  Password
-                </label>
-                <input
-                  [type]="showPassword ? 'text' : 'password'"
-                  id="password"
-                  placeholder="Enter password (optional)"
-                  formControlName="password"
-                  class="terminal-input"
-                />
-                <button
-                  type="button"
-                  class="password-toggle"
-                  (click)="togglePasswordVisibility()"
-                  [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
-                  [attr.title]="showPassword ? 'Hide password' : 'Show password'"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
-                </button>
-                @if (isFieldInvalid(accountForm, 'password')) {
-                <div class="suggestion-holder">
-                  @if (getPasswordError(accountForm, 'minlength')) {
-                  <span>Password must be at least 6 characters long.</span>
-                  }
-                  @if (getPasswordError(accountForm, 'uppercase')) {
-                  <span>Password must contain at least one uppercase letter.</span>
-                  }
-                  @if (getPasswordError(accountForm, 'lowercase')) {
-                  <span>Password must contain at least one lowercase letter.</span>
-                  }
-                  @if (getPasswordError(accountForm, 'number')) {
-                  <span>Password must contain at least one number.</span>
-                  }
-                  @if (getPasswordError(accountForm, 'special')) {
-                  <span>Password must contain at least one special character.</span>
-                  }
-                </div>
-                }
-              </div>
-              <div class="account-profile__field">
-                <label for="confirmPassword">
-                  <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
-                    Confirm Password
-                </label>
-                <input
-                  [type]="showConfirmPassword ? 'text' : 'password'"
-                  id="confirmPassword"
-                  placeholder="Confirm password"
-                  formControlName="confirmPassword"
-                  class="terminal-input"
-                  [class.has-error]="isPasswordMismatch(accountForm, 'password', 'confirmPassword') || (accountForm.errors?.['mismatch'] && (accountForm.get('password')?.touched || accountForm.get('confirmPassword')?.touched))"
-                />
-                <button
-                  type="button"
-                  class="password-toggle"
-                  (click)="toggleConfirmPasswordVisibility()"
-                  [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
-                  [attr.title]="showConfirmPassword ? 'Hide password' : 'Show password'"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</span>
-                </button>
-                @if (isPasswordMismatch(accountForm, 'password', 'confirmPassword') || (accountForm.errors?.['mismatch'] && (accountForm.get('password')?.touched || accountForm.get('confirmPassword')?.touched))) {
-                <span class="account-profile__field-error">Passwords do not match.</span>
-                }
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
+      <div class="flex flex-col gap-1.5">
+        <span class="text-ui-sm font-semibold">Organization</span>
+        <span class="ds-input flex items-center text-content-muted" data-testid="organization-name">{{ organizationDisplayName }}</span>
+      </div>
     </div>
-  </form>
-</div>
+
+    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+      <button type="button" class="ds-action ds-action-md ds-action-tile" (click)="resetForm()">Reset</button>
+      <button type="submit" class="ds-action ds-action-md ds-action-ink" data-testid="save-account">Save changes</button>
+    </div>
+  </section>
+
+  <aside class="flex flex-col gap-gutter lg:col-span-5">
+    <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="security-heading">
+      <div>
+        <h2 id="security-heading" class="m-0 font-display text-ui-md font-bold">Sign-in and security</h2>
+        <p class="m-0 text-ui-sm text-content-muted">Leave both fields empty to keep your current password.</p>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="password" class="text-ui-sm font-semibold">New password</label>
+        <div class="relative">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            class="ds-input pr-11"
+            placeholder="Enter a new password"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="absolute inset-y-0 right-2 flex cursor-pointer items-center border-0 bg-transparent px-1 text-content-muted hover:text-content"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+        @if (isFieldInvalid(accountForm, 'password')) {
+          <ul class="m-0 flex list-none flex-col gap-0.5 p-0 text-ui-2xs text-live-strong" role="alert">
+            @if (getPasswordError(accountForm, 'minlength')) {
+              <li>Use at least 6 characters.</li>
+            }
+            @if (getPasswordError(accountForm, 'uppercase')) {
+              <li>Add an uppercase letter.</li>
+            }
+            @if (getPasswordError(accountForm, 'lowercase')) {
+              <li>Add a lowercase letter.</li>
+            }
+            @if (getPasswordError(accountForm, 'number')) {
+              <li>Add a number.</li>
+            }
+            @if (getPasswordError(accountForm, 'special')) {
+              <li>Add a special character.</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="confirmPassword" class="text-ui-sm font-semibold">Confirm password</label>
+        <div class="relative">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            class="ds-input pr-11"
+            placeholder="Repeat the new password"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="absolute inset-y-0 right-2 flex cursor-pointer items-center border-0 bg-transparent px-1 text-content-muted hover:text-content"
+            (click)="toggleConfirmPasswordVisibility()"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+        @if (isPasswordMismatch(accountForm, 'password', 'confirmPassword') || (accountForm.errors?.['mismatch'] && (accountForm.get('password')?.touched || accountForm.get('confirmPassword')?.touched))) {
+          <span class="text-ui-2xs text-live-strong" role="alert">Passwords do not match.</span>
+        }
+      </div>
+    </section>
+
+    <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="status-heading">
+      <h2 id="status-heading" class="m-0 font-display text-ui-md font-bold">Account</h2>
+      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5">
+        <div class="flex flex-col">
+          <span class="text-ui-sm font-bold">Status</span>
+          <span class="text-ui-2xs text-content-muted">Last updated {{ lastAccessLabel }}</span>
+        </div>
+        <span
+          class="ds-chip ds-chip-md font-bold"
+          [class]="accountStatus.toLowerCase() === 'active' ? 'bg-cat-green-soft text-cat-green-fg' : 'bg-live-soft text-live-strong'"
+          data-testid="account-status"
+        >
+          {{ accountStatus }}
+        </span>
+      </div>
+      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5">
+        <div class="flex flex-col">
+          <span class="text-ui-sm font-bold">Role</span>
+          <span class="text-ui-2xs text-content-muted">Assigned by your organization</span>
+        </div>
+        <span class="ds-chip ds-chip-md bg-surface font-bold">{{ roleLabel }}</span>
+      </div>
+    </section>
+  </aside>
+</form>

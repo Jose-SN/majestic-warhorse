@@ -1,6 +1,6 @@
-import { createActionGroup, props } from '@ngrx/store';
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { CourseApiResponse, UserRoleOverview } from 'src/app/models/roster.model';
-import { UserRoleSavePayload } from 'src/app/services/api-service/user-role-api.service';
+import { ICapabilityMatrix, UserRoleSavePayload } from 'src/app/services/api-service/user-role-api.service';
 
 export const UserRoleActions = createActionGroup({
   source: 'User Role',
@@ -12,6 +12,10 @@ export const UserRoleActions = createActionGroup({
     'Load Permissions': props<{ organizationId: string; userId: string }>(),
     'Load Permissions Success': props<{ permissions: string[] }>(),
     'Load Permissions Failure': props<{ error: string }>(),
+
+    'Load Capability Matrix': emptyProps(),
+    'Load Capability Matrix Success': props<{ matrix: ICapabilityMatrix }>(),
+    'Load Capability Matrix Failure': props<{ error: string }>(),
 
     'Save Role': props<{ payload: UserRoleSavePayload }>(),
     'Save Role Success': props<{ response: CourseApiResponse<unknown> }>(),

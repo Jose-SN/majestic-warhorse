@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostBinding, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -17,7 +17,6 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { CategoryManagerComponent } from 'src/app/components/category-manager/category-manager.component';
 import { CertificateTemplateManagerComponent } from 'src/app/components/certificate-template-manager/certificate-template-manager.component';
 import { PlatformAuditLogComponent } from 'src/app/components/platform-audit-log/platform-audit-log.component';
-import { PlatformRolesCatalogComponent } from 'src/app/components/platform-roles-catalog/platform-roles-catalog.component';
 
 @Component({
   selector: 'app-customize-app',
@@ -26,19 +25,13 @@ import { PlatformRolesCatalogComponent } from 'src/app/components/platform-roles
     CategoryManagerComponent,
     CertificateTemplateManagerComponent,
     PlatformAuditLogComponent,
-    PlatformRolesCatalogComponent,
   ],
   templateUrl: './customize-app.component.html',
-  styleUrl: './customize-app.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomizeAppComponent implements OnInit, OnDestroy {
   readonly embedded = input(false);
-
-  @HostBinding('class.customize-app-host--embedded')
-  get embeddedHost(): boolean {
-    return this.embedded();
-  }
 
   readonly presets: BrandingPreset[] = BRANDING_PRESETS;
   draft!: AppBranding;

@@ -6,6 +6,8 @@ import { PrivacyFacade } from 'src/app/store/privacy/privacy.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
+import { downloadCsv } from '../reports/report-csv';
+import { attemptsToCsvRows } from './attempts-csv';
 
 /**
  * Account privacy controls (GDPR): export a copy of the data this platform
@@ -16,7 +18,7 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
   selector: 'app-privacy-settings',
   imports: [CommonModule, FormsModule],
   templateUrl: './privacy-settings.component.html',
-  styleUrl: './privacy-settings.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrivacySettingsComponent {
@@ -28,8 +30,33 @@ export class PrivacySettingsComponent {
   readonly confirmOpen = signal(false);
   confirmText = '';
 
+  /** What an export contains; mirrors the sources the backend reads. */
+  readonly dataCategories = [
+    { icon: 'school', label: 'Enrolments and progress', detail: 'Courses you joined and how far you got' },
+    { icon: 'quiz', label: 'Assessment attempts and answers', detail: 'Scores, timestamps and what you submitted' },
+    { icon: 'workspace_premium', label: 'Certificates', detail: 'Certificates you earned' },
+    { icon: 'sticky_note_2', label: 'Notes and bookmarks', detail: 'Your notes and favorite courses' },
+    { icon: 'notifications', label: 'Notifications and feedback', detail: 'Notifications sent to you and teacher feedback on your work' },
+  ] as const;
+
   private get userId(): string {
     return this.commonService.loginedUserInfo?.id ?? '';
+  }
+
+  /** Assessment attempts as a spreadsheet, built from the same export as the full archive. */
+  exportAttemptsCsv(): void {
+    if (!this.userId) {
+      this.toast('Please sign in first', TOASTER_MESSAGE_TYPE.ERROR);
+      return;
+    }
+    this.facade.exportData(this.userId).subscribe({
+      next: (data) => {
+        downloadCsv(`my-assessment-responses-${new Date().toISOString().slice(0, 10)}.csv`, attemptsToCsvRows(data));
+        this.toast('Your assessment responses have been downloaded', TOASTER_MESSAGE_TYPE.SUCCESS);
+      },
+      error: (err) =>
+        this.toast(err?.message ?? 'Could not export your responses', TOASTER_MESSAGE_TYPE.ERROR),
+    });
   }
 
   exportData(): void {

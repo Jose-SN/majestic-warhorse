@@ -1,75 +1,30 @@
-<div class="approval-grid-page settings-page">
-  <div class="approval-grid-page__backdrop" aria-hidden="true">
-    <div class="approval-grid-page__technical-grid"></div>
-    <div class="approval-grid-page__glow approval-grid-page__glow--purple"></div>
-    <div class="approval-grid-page__glow approval-grid-page__glow--orange"></div>
-    <div class="approval-grid-page__scanline"></div>
-  </div>
-
-  <div class="approval-grid-page__content">
-    <header class="approval-grid-page__header">
-      <div class="approval-grid-page__header-text">
-        <h2>Settings</h2>
-        <div class="approval-grid-page__header-meta">
-          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
-          <span>Account & branding</span>
-          <span>|</span>
-          <span class="is-muted">
-            @if (activeTab() === 'account') {
-              Account profile
-            } @else if (activeTab() === 'privacy') {
-              Data & privacy
-            } @else {
-              App branding
-            }
-          </span>
-        </div>
-      </div>
-    </header>
-
-    <div class="approval-grid-page__header-actions">
-      <ul
-        class="settings-page__tabs"
-        role="tablist"
-        aria-label="Settings sections"
-      >
-        <li
-          role="tab"
-          [attr.aria-selected]="activeTab() === 'account'"
-          [class.is-active]="activeTab() === 'account'"
-          (click)="setTab('account')"
-        >
-          Account
-        </li>
-        @if (showCustomizeTab) {
-          <li
-            role="tab"
-            [attr.aria-selected]="activeTab() === 'customize'"
-            [class.is-active]="activeTab() === 'customize'"
-            (click)="setTab('customize')"
-          >
-            Customize
-          </li>
-        }
-        <li
-          role="tab"
-          [attr.aria-selected]="activeTab() === 'privacy'"
-          [class.is-active]="activeTab() === 'privacy'"
-          (click)="setTab('privacy')"
-        >
-          Privacy
-        </li>
-      </ul>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <header class="ds-card flex flex-col gap-4 p-bento">
+    <div class="flex flex-col gap-0.5">
+      <h1 class="m-0 font-display text-ui-section font-bold" data-testid="settings-title">{{ current().title }}</h1>
+      <p class="m-0 text-ui-sm text-content-muted">{{ current().description }}</p>
     </div>
 
-    <div class="settings-page__panel" role="tabpanel">
-      @if (activeTab() === 'account') {
-        <app-account-settings />
-      } @else if (activeTab() === 'customize' && showCustomizeTab) {
-        <app-customize-app [embedded]="true" />
-      } @else if (activeTab() === 'privacy') {
-        <app-privacy-settings />
+    <div class="flex flex-wrap items-center gap-2 border-t border-border pt-3" role="group" aria-label="Settings sections">
+      @for (tab of tabs(); track tab.id) {
+        <button
+          type="button"
+          class="ds-segment"
+          data-testid="settings-tab"
+          [attr.aria-pressed]="activeTab() === tab.id"
+          (click)="setTab(tab.id)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">{{ tab.icon }}</span>
+          {{ tab.label }}
+        </button>
       }
     </div>
-  </div>
+  </header>
+
+  @switch (activeTab()) {
+    @case ('account') { <app-account-settings /> }
+    @case ('permissions') { <app-org-permissions /> }
+    @case ('customize') { <app-customize-app [embedded]="true" /> }
+    @case ('privacy') { <app-privacy-settings /> }
+  }
 </div>

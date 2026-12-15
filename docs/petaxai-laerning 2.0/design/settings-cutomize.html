@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings 3 — White-Label &amp; App Customization — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../my-courses/MyCourses.html" title="My Courses" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">menu_book</span>
+            </a>
+            <a href="../live-classes-bento/LiveClassesBento.html" title="Live Classes" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">videocam</span>
+            </a>
+            <a href="#" aria-current="page" title="Settings" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">settings</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFJpjA0kjsYUV2JSz5bOYJazVlKieJs5leNfoxHymF1gzRsexWxACrmis-ZVeB_r2vOcywofEHd76z5OQN3NTJP-r4UVayF6acotj6WNQptwUhpXX4NSHRbVpWEP7hSODP7Sso3gLutYNcPFQ5Pe2jgs_92mjOwjamgtiMeJjKX_81hpXIf0rIMyyKaeXGbUdMeeuhv_M-m1qfPsmbKlaci8hNtYebU62FwqC2tTW--jmiSXRH4w" alt="Org Admin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main White-Label Customization Studio -->
+      <main class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Settings Header & Sub-Navigation -->
+        <header class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <h1 class="font-display text-[24px] font-bold text-ink tracking-tight">White-Label &amp; App Customization</h1>
+              <p class="text-[13px] text-ink-muted">Customize the entire platform identity—brand name, domain, logo, palette, typography, and certificate seal.</p>
+            </div>
+            <button type="button" class="px-5 py-2.5 rounded-full bg-ink text-white text-[13px] font-semibold hover:opacity-90">Publish Brand Theme</button>
+          </div>
+  
+          <nav aria-label="Settings sections" class="flex flex-wrap items-center gap-2 pt-2 border-t border-border-soft">
+            <a href="../settings-account-bento/SettingsAccountBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">person</span>
+              Account &amp; Profile
+            </a>
+            <a href="../settings-permissions-bento/SettingsPermissionsBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">admin_panel_settings</span>
+              Org Permissions
+            </a>
+            <a href="#" aria-current="page" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-accent-gold">palette</span>
+              White-Label &amp; App
+            </a>
+            <a href="../settings-privacy-exports/SettingsPrivacyExportsBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">shield</span>
+              Privacy &amp; Exports
+            </a>
+          </nav>
+        </header>
+  
+        <!-- 2-Column White-Label Controls + Live App Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  
+          <!-- Left: Brand Controls (7 cols) -->
+          <section class="lg:col-span-7 bg-card border border-border-soft rounded-3xl p-5 lg:p-6 flex flex-col gap-5">
+            <h2 class="font-display text-[17px] font-bold text-ink">Brand Identity &amp; Domain</h2>
+  
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="wl-name" class="text-[12px] font-semibold text-ink">Platform Name</label>
+                <input id="wl-name" type="text" value="PetaxAI Academy" oninput="updateBrandPreview()" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[14px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="wl-domain" class="text-[12px] font-semibold text-ink">Custom Domain</label>
+                <input id="wl-domain" type="text" value="learn.petaxai.org" oninput="updateBrandPreview()" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[13px] font-mono text-ink focus:bg-card focus:border-ink focus:ring-0">
+              </div>
+            </div>
+  
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-ink text-accent-gold flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px]">school</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-[13px] font-bold text-ink">App Logo &amp; Favicon</span>
+                  <span class="text-[11px] text-ink-muted">SVG or transparent PNG · 512×512px</span>
+                </div>
+              </div>
+              <button type="button" class="px-4 py-2 rounded-full bg-card border border-border-soft text-[12px] font-semibold text-ink hover:bg-border-soft">Upload Logo</button>
+            </div>
+  
+            <!-- Theme & Palette Presets -->
+            <div class="flex flex-col gap-2.5">
+              <span class="text-[12px] font-semibold text-ink">Accent &amp; Surface Theme</span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="setThemePreset(&#39;Warm Gold Bento&#39;)" class="p-3 rounded-2xl bg-accent-gold-soft border-2 border-ink text-left flex flex-col gap-1">
+                  <span class="text-[12px] font-bold text-ink">Warm Gold Bento</span>
+                  <span class="text-[11px] text-ink-muted">Default · Cream + Gold</span>
+                </button>
+                <button type="button" onclick="setThemePreset(&#39;Emerald Campus&#39;)" class="p-3 rounded-2xl bg-tile border border-border-soft hover:border-ink/40 text-left flex flex-col gap-1">
+                  <span class="text-[12px] font-bold text-ink">Emerald Campus</span>
+                  <span class="text-[11px] text-ink-muted">Crisp White + Emerald</span>
+                </button>
+                <button type="button" onclick="setThemePreset(&#39;Midnight Studio&#39;)" class="p-3 rounded-2xl bg-tile border border-border-soft hover:border-ink/40 text-left flex flex-col gap-1">
+                  <span class="text-[12px] font-bold text-ink">Midnight Studio</span>
+                  <span class="text-[11px] text-ink-muted">Dark Mode First</span>
+                </button>
+              </div>
+            </div>
+  
+            <!-- White-Label Switches -->
+            <div class="flex flex-col gap-3 pt-2 border-t border-border-soft">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex flex-col">
+                  <span class="text-[13px] font-semibold text-ink">Remove &#34;Powered by PetaxAI&#34; Footer</span>
+                  <span class="text-[11px] text-ink-muted">Applies across login, certificates, and public learner pages</span>
+                </div>
+                <input type="checkbox" checked aria-label="Remove Powered by PetaxAI" class="w-5 h-5 rounded text-ink focus:ring-ink">
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex flex-col">
+                  <span class="text-[13px] font-semibold text-ink">Custom Email Sender (noreply@learn.petaxai.org)</span>
+                  <span class="text-[11px] text-ink-muted">DKIM &amp; SPF verified for course invites and certificates</span>
+                </div>
+                <input type="checkbox" checked aria-label="Custom Email Sender" class="w-5 h-5 rounded text-ink focus:ring-ink">
+              </div>
+            </div>
+          </section>
+  
+          <!-- Right: Live White-Label Preview (5 cols) -->
+          <aside class="lg:col-span-5 bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-[17px] font-bold text-ink">Live App Preview</h2>
+              <span id="wl-preset-badge" class="px-2.5 py-1 rounded-full bg-accent-gold-soft text-ink text-[11px] font-bold">Warm Gold Bento</span>
+            </div>
+  
+            <div class="rounded-3xl bg-tile border border-border-soft p-4 flex flex-col gap-4">
+              <!-- Mini Browser Top Bar -->
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-border-soft">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[15px]">school</span>
+                  </span>
+                  <span id="wl-preview-name" class="font-display text-[13px] font-bold text-ink">PetaxAI Academy</span>
+                </div>
+                <span id="wl-preview-domain" class="text-[11px] font-mono text-ink-muted">learn.petaxai.org</span>
+              </div>
+  
+              <!-- Mini Dashboard Card -->
+              <div class="rounded-2xl bg-card border border-border-soft p-4 flex flex-col gap-3">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Learner Portal Preview</span>
+                <h3 class="font-display text-[16px] font-bold text-ink">Welcome back, Maya</h3>
+                <div class="flex items-center gap-2">
+                  <span class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold">Resume Course</span>
+                  <span class="px-3.5 py-1.5 rounded-full bg-accent-gold-soft text-ink text-[11px] font-bold">Certificates</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+  
+        </div>
+      </main>
+    </div>
+  
+    <script>
+      function updateBrandPreview() {
+        document.getElementById('wl-preview-name').textContent = document.getElementById('wl-name').value || 'Your Academy';
+        document.getElementById('wl-preview-domain').textContent = document.getElementById('wl-domain').value || 'learn.example.org';
+      }
+      function setThemePreset(name) {
+        document.getElementById('wl-preset-badge').textContent = name;
+      }
+    </script>
+  
+  
+  </body></html>

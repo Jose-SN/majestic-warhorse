@@ -151,6 +151,7 @@ Phase 2 (course files in RAG): [PHASE-2-COURSE-RAG.md](./ai-architecture/PHASE-2
 | Approve student | `PUT` | `/students/approve/:rosterRowId` | Bearer (IAM sync) |
 | User roles overview | `GET` | `/user-role/get-overview?organization_id=&user_id=` | — |
 | Effective permissions | `GET` | `/user-role/permissions?organization_id=&user_id=` | — |
+| Role capability matrix | `GET` | `/user-role/capability-matrix` | — |
 | Assign role (generic) | `POST` | `/user-role/save` | Bearer (IAM sync) |
 | Assign students to teacher | `POST` | `/teacher-students/assign-students` | — |
 | Student course feed | `GET` | `/course/student/:studentUserId?organization_id=` | — |
@@ -307,6 +308,24 @@ Returns seeded `org_admin`, `teacher`, `student`.
 
 ### List permissions catalog
 `GET /user-role/permission-catalog`
+
+### Role capability matrix
+`GET /user-role/capability-matrix`
+
+Read-only. Returns every role and each capability with the roles that hold it; the Settings > Org permissions tab renders it.
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "roles": [{ "code": "org_admin", "name": "Organization admin" }],
+    "capabilities": [
+      { "code": "course.create", "name": "Create courses", "description": null, "roleCodes": ["org_admin", "teacher"] }
+    ]
+  }
+}
+```
 
 ### List user role assignments
 `GET /user-role/get`

@@ -24,6 +24,20 @@ export class UserRoleEffects {
     )
   );
 
+  loadCapabilityMatrix$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UserRoleActions.loadCapabilityMatrix),
+      switchMap(() =>
+        this.userRoleApi.getCapabilityMatrix().pipe(
+          map((matrix) => UserRoleActions.loadCapabilityMatrixSuccess({ matrix })),
+          catchError((error) =>
+            of(UserRoleActions.loadCapabilityMatrixFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
   loadPermissions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UserRoleActions.loadPermissions),
