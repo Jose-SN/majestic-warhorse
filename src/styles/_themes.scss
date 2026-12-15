@@ -139,8 +139,6 @@ html[data-theme='light'] {
   .signup-card__accent,
   .login-card__logo-glow,
   .login-help-fab__glow,
-  .ai-mode__aurora,
-  .ai-mode__glow,
   .account-profile__ambient,
   .pricing-page__backdrop,
   .pricing-page__glow,
@@ -642,26 +640,6 @@ html[data-theme='light'] {
     color: var(--ds-btn-primary-fg, #ffffff) !important;
   }
 
-  /* AI Mode — light surfaces (global so Angular encapsulation cannot drop them) */
-  .ai-mode__history-search {
-    background: var(--ds-surface, #ffffff) !important;
-  }
-
-  .ai-mode__history-item {
-    background: var(--ds-background) !important;
-  }
-
-  .ai-mode__history,
-  #ai-mode-history {
-    position: absolute !important;
-    right: 0 !important;
-    min-height: 500px !important;
-    z-index: 999 !important;
-  }
-
-  .ai-mode__composer {
-    background: var(--ai-panel, var(--ds-surface, #ffffff)) !important;
-  }
 }
 
 /*

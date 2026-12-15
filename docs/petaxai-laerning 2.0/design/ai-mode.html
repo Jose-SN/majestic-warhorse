@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mode 2 — Split Chat &amp; History Workspace — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-5 max-w-[1440px] mx-auto flex flex-col gap-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Top Header -->
+      <header class="bg-card border border-border-soft rounded-full px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="w-9 h-9 rounded-full bg-tile text-ink flex items-center justify-center hover:bg-border-soft" aria-label="Back to Home">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          </a>
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+            </span>
+            <span class="font-display text-[15px] font-bold text-ink">PetaxAI Study Assistant</span>
+          </div>
+        </div>
+  
+        <div class="flex items-center gap-2">
+          <button type="button" class="px-4 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px] text-accent-gold">add</span>
+            New chat
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC23pss7mA0JnkCKJx-ZtfiW8jFKSeaa4WCOQF8ckczDlVyN2qOjAQC8JD1l_KJM9jjjqZSfHnDMF2XKYqHAlydP9tmtJQRJywOVX9WJVn0a-DlPy7mIWJDBUXE_VSegmdyOGCc6JkmIjBVOw1AMKqLQ_BIr8SW7Jp-Aw2WX1p-Ljr9KYCwgwcKvO-qArnvee3-LXg6cx8mp2TimSF2fs3ugkzsAH1aSAdL1P96xQYhHsQuynhH" alt="Majestic avatar" class="w-8 h-8 rounded-full object-cover border border-border-soft">
+        </div>
+      </header>
+  
+      <!-- 3-Column Split Chat Workspace -->
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+  
+        <!-- Left Rail (3 cols): Chat History & Starred -->
+        <aside class="lg:col-span-3 bg-card border border-border-soft rounded-3xl p-4 flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-[14px] font-bold text-ink">History</h2>
+              <span class="px-2 py-0.5 rounded-full bg-tile text-[11px] font-bold text-ink tabular-nums">11</span>
+            </div>
+  
+            <div class="flex flex-col gap-2">
+              <button type="button" class="p-3 rounded-2xl bg-ink text-white text-left flex flex-col gap-0.5">
+                <span class="text-[13px] font-semibold truncate">Weakest Topics Quiz Prep</span>
+                <span class="text-[11px] text-white/75">Active · 3 messages</span>
+              </button>
+              <button type="button" class="p-3 rounded-2xl bg-tile hover:bg-border-soft text-ink text-left flex flex-col gap-0.5">
+                <span class="text-[13px] font-semibold truncate">Abhihu Leviticus 10 Summary</span>
+                <span class="text-[11px] text-ink-muted">Yesterday</span>
+              </button>
+              <button type="button" class="p-3 rounded-2xl bg-tile hover:bg-border-soft text-ink text-left flex flex-col gap-0.5">
+                <span class="text-[13px] font-semibold truncate">SQL Joins Practice Plan</span>
+                <span class="text-[11px] text-ink-muted">Dec 11</span>
+              </button>
+            </div>
+          </div>
+  
+          <div class="p-3.5 rounded-2xl bg-accent-gold-soft border border-border-soft flex flex-col gap-1">
+            <span class="text-[11px] font-bold text-ink">Study Streak: 12 Days</span>
+            <span class="text-[11px] text-ink-muted">Ask AI to review 1 weak topic daily.</span>
+          </div>
+        </aside>
+  
+        <!-- Center Active Conversation (6 cols) -->
+        <section class="lg:col-span-6 bg-card border border-border-soft rounded-3xl p-5 flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-4">
+            <!-- User Message -->
+            <div class="flex justify-end">
+              <div class="max-w-md rounded-2xl bg-ink text-white px-4 py-3 text-[13px] leading-relaxed">
+                Create a short quiz from my weakest topics in Machine Learning &amp; Linear Algebra.
+              </div>
+            </div>
+  
+            <!-- AI Response -->
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-accent-gold text-ink flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]">auto_awesome</span>
+              </span>
+              <div class="flex-1 bg-tile border border-border-soft rounded-2xl p-4 flex flex-col gap-3">
+                <p class="text-[13px] text-ink leading-relaxed">Here is a quick 2-question check targeting <strong>Linear Algebra (60%)</strong> and <strong>Probability (70%)</strong>:</p>
+                <div class="bg-card rounded-xl p-3 border border-border-soft flex flex-col gap-2">
+                  <span class="text-[12px] font-bold text-ink">1. What does an eigenvalue represent in PCA?</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button" class="px-3 py-1.5 rounded-lg bg-tile text-[12px] font-medium text-ink text-left hover:bg-border-soft">A. Variance along principal axis</button>
+                    <button type="button" class="px-3 py-1.5 rounded-lg bg-tile text-[12px] font-medium text-ink text-left hover:bg-border-soft">B. Number of hidden layers</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+  
+          <!-- Bottom Prompt Bar -->
+          <div class="bg-tile border border-border-soft rounded-2xl p-3 flex items-center gap-2">
+            <button type="button" aria-label="Attach" class="w-8 h-8 rounded-full bg-card text-ink flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+            </button>
+            <input type="text" placeholder="Ask a follow-up or request a hint..." aria-label="Follow-up prompt" class="flex-1 border-0 bg-transparent text-[13px] text-ink placeholder:text-ink-muted focus:ring-0">
+            <button type="button" aria-label="Send" class="w-8 h-8 rounded-full bg-ink text-accent-gold flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[17px]">arrow_upward</span>
+            </button>
+          </div>
+        </section>
+  
+        <!-- Right Context & Quick Prompts (3 cols) -->
+        <aside class="lg:col-span-3 bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-4">
+          <h2 class="font-display text-[14px] font-bold text-ink">Quick Starters</h2>
+          <div class="flex flex-col gap-2.5">
+            <button type="button" class="p-3 rounded-2xl bg-tile hover:bg-border-soft text-left flex flex-col gap-1">
+              <span class="text-[12px] font-bold text-ink">Course match</span>
+              <span class="text-[11px] text-ink-muted">Recommend next courses</span>
+            </button>
+            <button type="button" class="p-3 rounded-2xl bg-tile hover:bg-border-soft text-left flex flex-col gap-1">
+              <span class="text-[12px] font-bold text-ink">Study techniques</span>
+              <span class="text-[11px] text-ink-muted">Best methods for my courses</span>
+            </button>
+            <button type="button" class="p-3 rounded-2xl bg-tile hover:bg-border-soft text-left flex flex-col gap-1">
+              <span class="text-[12px] font-bold text-ink">Activity summary</span>
+              <span class="text-[11px] text-ink-muted">Summarize my recent progress</span>
+            </button>
+          </div>
+        </aside>
+  
+      </main>
+    </div>
+  
+  
+  </body></html>

@@ -30,7 +30,7 @@ refactor is needed.
 | Light / dark surfaces, ink, live   | `LIGHT_THEME_SURFACES` / `DARK_THEME_SURFACES` in `src/app/core/theme/theme.defaults.ts` |
 | Sand surfaces, ink, live           | `SAND_THEME_SURFACES` / `SAND_ACCENT` in `theme.defaults.ts`    |
 | Sand gold, red variants, buttons   | `html[data-theme='light'][data-skin='sand']` block in `src/styles/_themes.scss` |
-| Control sizes (buttons, pills, chips, icon buttons) | `--ds-action-*`, `--ds-pill-*`, `--ds-chip-*`, `--ds-icon-btn-*` in `_variables.scss` |
+| Control sizes (buttons, pills, chips, icon buttons, fields) | `--ds-action-*`, `--ds-pill-*`, `--ds-chip-*`, `--ds-icon-btn-*`, `--ds-input-*` in `_variables.scss` |
 | Default accent (cobalt)            | `DEFAULT_THEME_COLORS.primaryContainer` in `src/app/core/branding/branding.defaults.ts` (orgs can override) |
 | Pre-boot colours, radii, fonts, spacing, type scale | `src/styles/_variables.scss` `:root`                |
 | Button fills                       | `--ds-btn-primary-*` / `--ds-btn-secondary-*` in `_variables.scss` (per theme in `_themes.scss`) |
@@ -135,6 +135,8 @@ property, so any combination works. Weight comes from `font-medium`,
 | Filter pill | `ds-pill`, selected with `aria-pressed="true"` | Category filters |
 | Chip | `ds-chip` + `ds-chip-sm` (2/10px, 11px), `-md` (4/12px, 12px) or `-lg` (6/14px, 12px) + `ds-chip-live`, `-live-soft`, `-tile`, `-surface`, `-highlight` or `-overlay` | Status, counts, tags |
 | Icon button | `ds-icon-btn` (28px, outlined) or `ds-icon-btn-lg` (36px, tile) | Calendar arrows, card toolbars |
+| Form field | `ds-input` (10/14px, 13px, 16px radius) or add `ds-input-sm` (8/12px, 12px, 12px radius) | Course upload fields; tile fill, ink focus outline |
+| Segmented choice | `ds-segment` per option in a `grid grid-cols-2`, selected with `aria-pressed="true"` | Visibility, pricing |
 
 ```html
 <button class="ds-action ds-action-sm ds-action-ink font-semibold">Join</button>

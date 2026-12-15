@@ -250,6 +250,11 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-bento-padding: 20px;
   --ds-bento-sm-padding: 16px;
   --ds-stat-padding: 14px;
+  /* Form fields: ds-input (cards) and ds-input-sm (side panels). */
+  --ds-input-pad-y: 10px;
+  --ds-input-pad-x: 14px;
+  --ds-input-sm-pad-y: 8px;
+  --ds-input-sm-pad-x: 12px;
 
   --ds-radius-sm: var(--radius-sm);
   --ds-radius-md: var(--radius-md);

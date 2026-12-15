@@ -1,713 +1,667 @@
-<div class="course-forge-page">
-  <div class="course-forge-main">
-    <!-- Left: Editor -->
-    <section class="course-forge-editor">
-      <header class="course-forge-editor__header">
-        <div class="course-forge-editor__top">
-          <button type="button" class="course-forge-back" (click)="navigateBack()">
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-            Back to Courses
-          </button>
-          <div class="course-forge-editor__eyebrow">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ isEditMode ? 'edit' : 'edit_note' }}</span>
-            {{ isEditMode ? 'Edit Mode' : 'Creator Mode' }}
-          </div>
-          @if (isEditMode) {
-            <span
-              class="course-status-chip"
-              [class]="'course-status-chip course-status-chip--' + (mainCourseInfo.status || 'draft')"
-            >
-              {{ mainCourseInfo.status || 'draft' }}
-            </span>
-          }
-        </div>
-        <h1 class="course-forge-editor__title">
-          {{ isEditMode ? 'Edit Course' : 'Create Course' }}
+<div class="mx-auto flex w-full flex-col gap-gutter-tile py-2 text-content sm:py-4 lg:p-page">
+  <!-- Studio header -->
+  <header class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-5 py-2.5 sm:rounded-pill">
+    <div class="flex min-w-0 items-center gap-3">
+      <button type="button" class="ds-icon-btn-lg shrink-0" aria-label="Back to courses" (click)="navigateBack()">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </button>
+      <div class="flex min-w-0 flex-col">
+        <h1 class="m-0 truncate font-display text-ui-card-title font-bold">
+          {{ mainCourseInfo.courseTitle.trim() || (isEditMode ? 'Untitled course' : 'New course') }}
         </h1>
-        <p class="course-forge-editor__subtitle">
-          @if (isEditMode) {
-            Update this course’s content, then save — or delete it if it is no longer needed.
-          } @else {
-            Add the course title, description, and chapters. Preview your changes on the right.
-          }
-        </p>
-      </header>
+        <p class="m-0 text-ui-2xs text-content-muted">Curriculum studio · {{ studioSummary }}</p>
+      </div>
+    </div>
 
-      <div class="course-forge-form">
-        @if (draftRestored) {
-          <div class="forge-draft-banner" role="status">
-            <span class="material-symbols-outlined" aria-hidden="true">history</span>
-            <p>Draft restored from your last session.</p>
-            <button type="button" class="forge-draft-banner__discard" (click)="discardDraft()">
-              Discard draft
+    <div class="flex flex-wrap items-center gap-2">
+      @if (isEditMode) {
+        <span class="ds-chip ds-chip-md font-semibold" [class]="statusChipClass">{{ statusLabel }}</span>
+      } @else {
+        <button
+          type="button"
+          class="ds-action ds-action-sm ds-action-tile font-semibold"
+          [disabled]="isPublishing || isDeleting"
+          (click)="saveDraft()"
+        >
+          Save locally
+        </button>
+        <button
+          type="button"
+          class="ds-action ds-action-sm ds-action-tile font-semibold"
+          [disabled]="!isFormValid() || isPublishing || isDeleting"
+          (click)="saveButtonClick('draft')"
+        >
+          Save as draft
+        </button>
+      }
+      <button
+        type="button"
+        class="ds-action ds-action-sm ds-action-tile font-semibold"
+        [attr.aria-pressed]="centerView === 'preview'"
+        (click)="togglePreview()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ centerView === 'preview' ? 'edit' : 'visibility' }}</span>
+        Preview student view
+      </button>
+      <button
+        type="button"
+        class="ds-action ds-action-sm ds-action-ink font-semibold"
+        [disabled]="!isFormValid() || isPublishing || isDeleting"
+        [attr.aria-busy]="isPublishing"
+        (click)="saveButtonClick(isEditMode ? undefined : 'published')"
+      >
+        @if (isPublishing) {
+          {{ isEditMode ? 'Saving…' : 'Publishing…' }}
+        } @else {
+          {{ isEditMode ? 'Save changes' : 'Publish course' }}
+        }
+      </button>
+    </div>
+  </header>
+
+  @if (draftRestored) {
+    <div class="flex flex-wrap items-center gap-3 rounded-tile bg-highlight-soft px-4 py-2.5 text-ui-sm" role="status">
+      <span class="material-symbols-outlined text-ui-md" aria-hidden="true">history</span>
+      <p class="m-0 flex-1">Draft restored from your last session.</p>
+      <button type="button" class="ds-action ds-action-sm ds-action-outline font-semibold" (click)="discardDraft()">Discard draft</button>
+    </div>
+  }
+
+  <datalist id="module-suggestions">
+    @for (title of existingModuleTitles; track title) {
+      <option [value]="title"></option>
+    }
+  </datalist>
+
+  <!-- 3-pane workspace -->
+  <div class="grid grid-cols-1 items-start gap-gutter-tile lg:grid-cols-12">
+    <!-- Left: course outline -->
+    <aside class="ds-card flex flex-col gap-4 p-bento-sm lg:col-span-3" aria-label="Course outline">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="m-0 font-display text-ui-base font-bold">Course outline</h2>
+        <button type="button" class="ds-action ds-action-sm ds-action-ink font-semibold" (click)="addNewChapter(true)">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          Chapter
+        </button>
+      </div>
+
+      <ul class="m-0 flex list-none flex-col gap-2 p-0">
+        <li>
+          <button
+            type="button"
+            class="flex w-full items-center gap-2.5 rounded-tile border-0 p-3 text-left"
+            [class]="selection === 'course' && centerView === 'edit' ? 'bg-ink text-on-ink' : 'bg-surface-alt text-content hover:bg-border'"
+            [attr.aria-current]="selection === 'course' ? 'true' : null"
+            (click)="selectCourseDetails()"
+          >
+            <span
+              class="flex size-6 shrink-0 items-center justify-center rounded-pill"
+              [class]="selection === 'course' && centerView === 'edit' ? 'bg-highlight text-on-highlight' : 'border border-border bg-surface'"
+              aria-hidden="true"
+            >
+              <span class="material-symbols-outlined text-ui-sm">tune</span>
+            </span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate text-ui-control font-semibold">Course details</span>
+              <span class="truncate text-ui-2xs opacity-75">{{ courseDetailsMeta }}</span>
+            </span>
+          </button>
+        </li>
+
+        @for (group of outlineGroups; track $index) {
+          @if (group.title) {
+            <li class="rounded-icon bg-surface-alt px-3 py-1.5 text-ui-2xs font-bold text-content-muted">{{ group.title }}</li>
+          }
+          @for (item of group.items; track item.index) {
+            @let isActive = selection === item.index && centerView === 'edit';
+            <li>
+              <button
+                type="button"
+                class="flex w-full items-center gap-2.5 rounded-tile border-0 p-3 text-left"
+                [class]="isActive ? 'bg-ink text-on-ink' : 'bg-surface-alt text-content hover:bg-border'"
+                [attr.aria-current]="selection === item.index ? 'true' : null"
+                (click)="selectChapter(item.index)"
+              >
+                <span
+                  class="flex size-6 shrink-0 items-center justify-center rounded-pill text-ui-2xs font-bold tabular-nums"
+                  [class]="isActive ? 'bg-highlight text-on-highlight' : 'border border-border bg-surface'"
+                  aria-hidden="true"
+                >{{ chapterNumber(item.index) }}</span>
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="truncate text-ui-control font-semibold">{{ item.chapter.chapterTitle.trim() || 'Untitled chapter' }}</span>
+                  <span class="truncate text-ui-2xs opacity-75">{{ chapterOutlineMeta(item.chapter) }}</span>
+                </span>
+                @if (isActive) {
+                  <span class="material-symbols-outlined text-ui-md text-highlight" aria-hidden="true">chevron_right</span>
+                }
+              </button>
+            </li>
+          }
+        }
+      </ul>
+
+      <button
+        type="button"
+        class="w-full rounded-tile border border-dashed border-border bg-transparent py-2 text-ui-sm font-semibold text-content-muted hover:bg-surface-alt hover:text-content"
+        (click)="addModule()"
+      >
+        + Add module
+      </button>
+    </aside>
+
+    <!-- Centre: editor or student preview -->
+    <section class="ds-card flex min-w-0 flex-col gap-5 p-bento lg:col-span-6" [attr.aria-label]="centerView === 'preview' ? 'Student view' : 'Editor'">
+      @if (centerView === 'preview') {
+        <div class="flex items-center justify-between gap-3 border-b border-border pb-3">
+          <div>
+            <p class="m-0 text-ui-2xs font-semibold text-content-muted">Preview</p>
+            <h2 class="m-0 font-display text-ui-title font-bold">Student view</h2>
+          </div>
+          <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" (click)="togglePreview()">Back to editor</button>
+        </div>
+
+        <article class="flex flex-col overflow-hidden rounded-tile border border-border">
+          <div class="relative aspect-video bg-ink">
+            @if (mainCourseInfo.courseCoverImage.trim()) {
+              <img [src]="mainCourseInfo.courseCoverImage" [alt]="mainCourseInfo.courseTitle || 'Course cover'" class="h-full w-full object-cover" />
+            } @else {
+              <span class="material-symbols-outlined flex h-full w-full items-center justify-center text-5xl text-on-ink opacity-50" aria-hidden="true">image</span>
+            }
+            <span class="ds-chip ds-chip-sm ds-chip-overlay absolute left-3 top-3 font-semibold">
+              {{ mainCourseInfo.access === 'private' ? 'Private' : 'Public' }}
+            </span>
+            <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+              <span class="flex size-12 items-center justify-center rounded-pill bg-ink/85 text-highlight">
+                <span class="material-symbols-outlined text-ui-xl">play_arrow</span>
+              </span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-3 p-4">
+            <h3 class="m-0 font-display text-ui-md font-bold">{{ mainCourseInfo.courseTitle || 'Untitled course' }}</h3>
+            <div class="flex items-center gap-2 text-ui-sm text-content-muted">
+              <img [src]="teacherAvatar" [alt]="teacherName" class="size-6 rounded-pill object-cover" />
+              <span>{{ teacherName }}</span>
+            </div>
+            @if (mainCourseInfo.courseDescription.trim()) {
+              <p class="m-0 text-ui-sm text-content-muted">{{ mainCourseInfo.courseDescription }}</p>
+            }
+            <div
+              class="h-1.5 overflow-hidden rounded-pill bg-border"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="previewProgressPercent"
+              aria-label="Chapters with a video"
+            >
+              <div class="h-full rounded-pill bg-primary" [style.width.%]="previewProgressPercent"></div>
+            </div>
+            <div class="flex justify-between text-ui-2xs text-content-muted">
+              <span>{{ previewProgressPercent }}% complete</span>
+              <span>{{ previewCompletedChapters }}/{{ courseChapterList.length }} chapters</span>
+            </div>
+          </div>
+        </article>
+
+        <ul class="m-0 flex list-none flex-col gap-2 p-0" aria-label="Chapter preview">
+          @for (chapter of courseChapterList; track $index; let i = $index) {
+            <li class="flex items-center gap-3 rounded-tile bg-surface-alt p-3">
+              <span class="material-symbols-outlined text-ui-md text-content-muted" aria-hidden="true">{{ i === 0 ? 'play_circle' : 'description' }}</span>
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate text-ui-control font-semibold">{{ chapterNumber(i) }}. {{ chapter.chapterTitle || 'Untitled chapter' }}</span>
+                <span class="truncate text-ui-2xs text-content-muted">{{ getChapterPreviewMeta(chapter) }}</span>
+              </span>
+              <span class="material-symbols-outlined text-ui-md text-content-muted" [attr.aria-label]="i === 0 ? 'Unlocked' : 'Locked'">{{ i === 0 ? 'lock_open' : 'lock' }}</span>
+            </li>
+          }
+        </ul>
+      } @else if (activeChapter; as chapter) {
+        @let parentIndex = $any(selection);
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
+          <div class="min-w-0">
+            <p class="m-0 text-ui-2xs font-semibold text-content-muted">Editing chapter {{ chapterNumber(parentIndex) }}</p>
+            <h2 class="m-0 break-words font-display text-ui-title font-bold">{{ chapter.chapterTitle.trim() || 'Untitled chapter' }}</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            @if (chapter.moduleTitle?.trim()) {
+              <span class="ds-chip ds-chip-md bg-highlight-soft font-semibold text-content">Module: {{ chapter.moduleTitle }}</span>
+            }
+            <button
+              type="button"
+              class="ds-icon-btn-lg"
+              [disabled]="courseChapterList.length <= 1"
+              [attr.aria-label]="'Delete chapter ' + chapterNumber(parentIndex)"
+              title="Delete chapter"
+              (click)="deleteChapter(parentIndex)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
             </button>
           </div>
-        }
+        </div>
 
-        <!-- Main course info -->
-        <div class="forge-section">
-          <div class="forge-field forge-field--underline">
-            <label for="course-title">Course Title</label>
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <label [for]="'chapter-title-' + parentIndex" class="text-ui-sm font-semibold">Chapter title</label>
+            <input
+              [id]="'chapter-title-' + parentIndex"
+              type="text"
+              class="ds-input"
+              placeholder="Introduction to signal analysis"
+              required
+              [(ngModel)]="chapter.chapterTitle"
+              #chapterTitleCtrl="ngModel"
+              [attr.aria-describedby]="chapterTitleCtrl.invalid && (chapterTitleCtrl.touched || submitAttempted) ? 'chapter-title-error' : null"
+            />
+            @if (chapterTitleCtrl.invalid && (chapterTitleCtrl.touched || submitAttempted)) {
+              <p id="chapter-title-error" class="m-0 text-ui-sm text-live-strong">Chapter title is required.</p>
+            }
+          </div>
+          <div class="flex flex-col gap-1">
+            <label [for]="'chapter-desc-' + parentIndex" class="text-ui-sm font-semibold">Chapter description</label>
+            <textarea
+              [id]="'chapter-desc-' + parentIndex"
+              rows="2"
+              class="ds-input"
+              placeholder="Explain what will be covered in this video module"
+              [(ngModel)]="chapter.chapterDescription"
+            ></textarea>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label [for]="'chapter-module-' + parentIndex" class="text-ui-sm font-semibold">Module (optional)</label>
+            <input
+              [id]="'chapter-module-' + parentIndex"
+              type="text"
+              class="ds-input"
+              placeholder="Group chapters under a module, e.g. Getting started"
+              list="module-suggestions"
+              [(ngModel)]="chapter.moduleTitle"
+            />
+          </div>
+        </div>
+
+        <!-- Lesson videos -->
+        @for (item of chapter.fileDetails; track $index; let videoIndex = $index) {
+          <section
+            class="flex flex-col gap-3 rounded-tile border border-border bg-surface-alt p-4"
+            [attr.aria-label]="'Lesson video ' + (videoIndex + 1)"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="text-ui-control font-bold">Lesson video{{ chapter.fileDetails.length > 1 ? ' ' + (videoIndex + 1) : '' }}</span>
+                <span class="ds-chip ds-chip-sm ds-chip-surface text-content-muted">{{ getVideoTypeLabel(item) }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input
+                  type="file"
+                  #videoItemInput
+                  class="hidden"
+                  accept="video/*"
+                  (change)="onFileSelected($event, 'VIDEO_FILE', parentIndex, videoIndex)"
+                />
+                <button type="button" class="ds-action ds-action-sm ds-action-outline font-semibold" (click)="openFileUploadWindow(videoItemInput)">
+                  <span class="material-symbols-outlined" aria-hidden="true">upload</span>
+                  {{ item.fileURL.trim() ? 'Replace video' : 'Upload video' }}
+                </button>
+                <button
+                  type="button"
+                  class="ds-icon-btn"
+                  [disabled]="chapter.fileDetails.length <= 1"
+                  [attr.aria-label]="'Delete ' + getVideoDisplayName(item, videoIndex)"
+                  title="Delete video"
+                  (click)="removeVideo(chapter, videoIndex)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="relative aspect-video overflow-hidden rounded-icon bg-ink">
+              @if (item.fileURL.trim()) {
+                <app-video-player [videoUrl]="item.fileURL"></app-video-player>
+              } @else {
+                <div class="flex h-full flex-col items-center justify-center gap-2 text-on-ink">
+                  <span class="flex size-12 items-center justify-center rounded-pill bg-ink/85 text-highlight" aria-hidden="true">
+                    <span class="material-symbols-outlined text-ui-xl">play_arrow</span>
+                  </span>
+                  <p class="m-0 text-ui-sm opacity-75">Paste a URL or upload a video to preview</p>
+                </div>
+              }
+            </div>
+
+            @if (item.completedPercentage && +item.completedPercentage !== 100) {
+              <div
+                class="h-1.5 overflow-hidden rounded-pill bg-border"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="+item.completedPercentage"
+                aria-label="Video upload progress"
+              >
+                <div class="h-full rounded-pill bg-primary" [style.width.%]="+item.completedPercentage"></div>
+              </div>
+            }
+
+            <div class="flex flex-col gap-1">
+              <label [for]="'video-url-' + parentIndex + '-' + videoIndex" class="text-ui-sm font-semibold">Video URL</label>
+              <input
+                [id]="'video-url-' + parentIndex + '-' + videoIndex"
+                type="text"
+                class="ds-input ds-input-sm bg-surface font-mono"
+                placeholder="YouTube, Vimeo, Zoom, or video URL"
+                required
+                [(ngModel)]="item.fileURL"
+                #videoUrlCtrl="ngModel"
+              />
+              @if (videoUrlCtrl.invalid && (videoUrlCtrl.touched || submitAttempted)) {
+                <p class="m-0 text-ui-sm text-live-strong">A video URL or upload is required.</p>
+              }
+            </div>
+            <div class="flex flex-col gap-1">
+              <label [for]="'video-desc-' + parentIndex + '-' + videoIndex" class="text-ui-sm font-semibold">Video description</label>
+              <textarea
+                [id]="'video-desc-' + parentIndex + '-' + videoIndex"
+                rows="2"
+                class="ds-input ds-input-sm bg-surface"
+                placeholder="Describe this lesson"
+                [(ngModel)]="item.description"
+              ></textarea>
+            </div>
+          </section>
+        }
+        <button type="button" class="ds-action ds-action-sm ds-action-tile self-start font-semibold" (click)="addNewVideoList(chapter)">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          Add video
+        </button>
+
+        <!-- Attachments -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="m-0 text-ui-control font-bold">Attachments ({{ chapter.attachments.length }})</h3>
+            <input type="file" #attachmentInput class="hidden" (change)="onFileSelected($event, 'ATTACHMENT', parentIndex)" />
+            <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" (click)="openFileUploadWindow(attachmentInput)">
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              Add attachment
+            </button>
+          </div>
+          @for (attachment of chapter.attachments; track $index; let attachmentIndex = $index) {
+            <div class="flex items-center gap-3 rounded-tile border border-border bg-surface-alt p-3">
+              <span class="material-symbols-outlined text-ui-md text-content-muted" aria-hidden="true">{{ getFileIcon(attachment.name) }}</span>
+              <span class="min-w-0 flex-1 truncate text-ui-sm font-medium">{{ attachment.name }}</span>
+              <span class="shrink-0 text-ui-2xs text-content-muted">{{ getFileTypeLabel(attachment.name) }}</span>
+              <button type="button" class="ds-icon-btn" [attr.aria-label]="'Preview ' + attachment.name" (click)="previewAttachment(attachment)">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+              <button type="button" class="ds-icon-btn" [attr.aria-label]="'Delete ' + attachment.name" (click)="removeAttachment(chapter, attachmentIndex)">
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          } @empty {
+            <p class="m-0 text-ui-sm text-content-muted">No attachments added yet.</p>
+          }
+        </div>
+      } @else {
+        <div class="border-b border-border pb-3">
+          <p class="m-0 text-ui-2xs font-semibold text-content-muted">{{ isEditMode ? 'Editing course' : 'New course' }}</p>
+          <h2 class="m-0 break-words font-display text-ui-title font-bold">Course details</h2>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="course-title" class="text-ui-sm font-semibold">Course title</label>
             <input
               id="course-title"
               type="text"
+              class="ds-input"
               placeholder="Course name"
               required
               [(ngModel)]="mainCourseInfo.courseTitle"
               #titleCtrl="ngModel"
+              [attr.aria-describedby]="titleCtrl.invalid && (titleCtrl.touched || submitAttempted) ? 'course-title-error' : null"
             />
+            @if (titleCtrl.invalid && (titleCtrl.touched || submitAttempted)) {
+              <p id="course-title-error" class="m-0 text-ui-sm text-live-strong">Course title is required.</p>
+            }
           </div>
-          @if (titleCtrl.invalid && (titleCtrl.touched || submitAttempted)) {
-            <p class="forge-field__error">Course title is required.</p>
-          }
-
-          <div class="forge-field forge-field--underline">
-            <label for="course-description">Description</label>
+          <div class="flex flex-col gap-1">
+            <label for="course-description" class="text-ui-sm font-semibold">Description</label>
             <textarea
               id="course-description"
               rows="4"
+              class="ds-input"
               placeholder="Describe the course objectives and outcomes"
               required
               [(ngModel)]="mainCourseInfo.courseDescription"
               #descCtrl="ngModel"
+              [attr.aria-describedby]="descCtrl.invalid && (descCtrl.touched || submitAttempted) ? 'course-description-error' : null"
             ></textarea>
+            @if (descCtrl.invalid && (descCtrl.touched || submitAttempted)) {
+              <p id="course-description-error" class="m-0 text-ui-sm text-live-strong">Course description is required.</p>
+            }
           </div>
-          @if (descCtrl.invalid && (descCtrl.touched || submitAttempted)) {
-            <p class="forge-field__error">Course description is required.</p>
-          }
-
-          <div class="forge-field forge-field--underline">
-            <label for="course-category">Category</label>
-            <input
-              id="course-category"
-              type="text"
-              list="course-category-options"
-              placeholder="e.g. Frontend, Data science (optional)"
-              [(ngModel)]="mainCourseInfo.category"
-            />
-            <datalist id="course-category-options">
-              @for (option of categoryOptions(); track option.id) {
-                <option [value]="option.name"></option>
-              }
-            </datalist>
-          </div>
-
-          <div class="forge-field forge-field--underline">
-            <label for="course-objectives">Learning objectives</label>
+          <div class="flex flex-col gap-1">
+            <label for="course-objectives" class="text-ui-sm font-semibold">Learning objectives</label>
             <textarea
               id="course-objectives"
               rows="3"
+              class="ds-input"
               placeholder="What learners will be able to do. One objective per line (optional)."
               [(ngModel)]="mainCourseInfo.learningObjectives"
             ></textarea>
           </div>
-
-          <div class="forge-field forge-field--access">
-            <span id="course-access-label" class="forge-field__label">Access</span>
-            <div class="forge-access" role="group" aria-labelledby="course-access-label">
-              <button
-                type="button"
-                class="forge-access__btn"
-                [class.is-active]="mainCourseInfo.access === 'public'"
-                (click)="mainCourseInfo.access = 'public'"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">public</span>
-                <span>Public</span>
-              </button>
-              <button
-                type="button"
-                class="forge-access__btn"
-                [class.is-active]="mainCourseInfo.access === 'private'"
-                (click)="mainCourseInfo.access = 'private'"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                <span>Private</span>
-              </button>
-            </div>
-            <p class="forge-access__hint">
-              {{
-                mainCourseInfo.access === 'public'
-                  ? 'Visible in your organization course catalog.'
-                  : 'Only available to assigned learners / private use.'
-              }}
-            </p>
-          </div>
-
-          <div class="forge-field forge-field--access">
-            <span id="course-price-label" class="forge-field__label">Pricing</span>
-            <div class="forge-access" role="group" aria-labelledby="course-price-label">
-              <button
-                type="button"
-                class="forge-access__btn"
-                [class.is-active]="mainCourseInfo.priceModel !== 'paid'"
-                (click)="onPriceModelChange('free')"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
-                <span>Free</span>
-              </button>
-              <button
-                type="button"
-                class="forge-access__btn"
-                [class.is-active]="mainCourseInfo.priceModel === 'paid'"
-                (click)="onPriceModelChange('paid')"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">paid</span>
-                <span>Paid</span>
-              </button>
-            </div>
-            @if (mainCourseInfo.priceModel === 'paid') {
-              <div class="forge-price-fields">
-                <div class="forge-field forge-field--underline">
-                  <label for="course-price-amount">Price</label>
-                  <input
-                    id="course-price-amount"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    [(ngModel)]="mainCourseInfo.priceAmount"
-                  />
-                </div>
-                <div class="forge-field forge-field--underline">
-                  <label for="course-price-currency">Currency</label>
-                  <input
-                    id="course-price-currency"
-                    type="text"
-                    maxlength="3"
-                    placeholder="USD"
-                    [(ngModel)]="mainCourseInfo.priceCurrency"
-                  />
-                </div>
-              </div>
-            }
-          </div>
-
-          @if (prerequisiteOptions.length) {
-            <div class="forge-field forge-field--access">
-              <span id="course-prereq-label" class="forge-field__label">Prerequisites</span>
-              <p class="forge-access__hint">
-                Learners must complete these courses before they can enrol.
-              </p>
-              <div class="forge-prereq-list" role="group" aria-labelledby="course-prereq-label">
-                @for (course of prerequisiteOptions; track course.id) {
-                  <label class="forge-prereq-item">
-                    <input
-                      type="checkbox"
-                      [checked]="isPrerequisiteSelected(course.id)"
-                      (change)="togglePrerequisite(course.id, $any($event.target).checked)"
-                    />
-                    <span>{{ course.courseTitle }}</span>
-                  </label>
-                }
-              </div>
-            </div>
-          }
-
-          <div class="forge-field forge-field--access">
-            <span id="course-completion-label" class="forge-field__label">Completion rule</span>
-            <p class="forge-access__hint">
-              How much of the course a learner must finish to complete it and earn a certificate.
-            </p>
-            <div class="forge-completion">
-              <div class="forge-field forge-field--underline forge-completion__percent">
-                <label for="course-completion-percent">Minimum lessons completed (%)</label>
-                <input
-                  id="course-completion-percent"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="1"
-                  [(ngModel)]="mainCourseInfo.completionMinPercent"
-                />
-              </div>
-              <label class="forge-completion__assessment">
-                <input
-                  type="checkbox"
-                  [(ngModel)]="mainCourseInfo.completionRequiresAssessment"
-                />
-                <span>Also require a graded assessment</span>
-              </label>
-            </div>
-          </div>
         </div>
 
         <!-- Cover image -->
-        <div class="forge-section">
-          <h2 class="forge-section__title">Cover Image</h2>
-          <label for="cover-image" class="forge-dropzone">
+        <div class="flex flex-col gap-2">
+          <h3 class="m-0 text-ui-control font-bold">Cover image</h3>
+          <label
+            for="cover-image"
+            class="relative flex aspect-video cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-tile border border-dashed border-border bg-surface-alt text-center focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink hover:bg-border"
+          >
             @if (mainCourseInfo.courseCoverImage.trim()) {
-              <img [src]="mainCourseInfo.courseCoverImage" alt="Course cover preview" class="forge-dropzone__preview" />
+              <img [src]="mainCourseInfo.courseCoverImage" alt="Course cover preview" class="absolute inset-0 h-full w-full object-cover" />
+              <span class="ds-chip ds-chip-md ds-chip-overlay absolute bottom-3 font-semibold">Replace cover image</span>
             } @else {
-              <span class="material-symbols-outlined forge-dropzone__icon" aria-hidden="true">movie</span>
-              <p class="forge-dropzone__title">Drop your cover image here</p>
-              <p class="forge-dropzone__hint">Recommended: 1920x1080, JPG or PNG</p>
+              <span class="material-symbols-outlined text-4xl text-content-muted" aria-hidden="true">image</span>
+              <span class="text-ui-control font-semibold">Drop your cover image here</span>
+              <span class="text-ui-2xs text-content-muted">Recommended: 1920×1080, JPG or PNG</span>
+              <span class="ds-chip ds-chip-md ds-chip-surface font-semibold">Browse local files</span>
             }
-            <span class="forge-dropzone__browse">Browse Local Files</span>
-            <input
-              id="cover-image"
-              type="file"
-              accept="image/*"
-              (change)="onFileSelected($event, 'COVER_IMAGE')"
-            />
+            <input id="cover-image" type="file" accept="image/*" class="sr-only" (change)="onFileSelected($event, 'COVER_IMAGE')" />
           </label>
           @if (coverImageUpload.completedPercentage && +coverImageUpload.completedPercentage !== 100) {
-            <progress-bar
-              class="forge-dropzone__progress"
-              [progress]="coverImageUpload.completedPercentage || '0'"
-              [color]="'#488aff'"
-            ></progress-bar>
+            <div
+              class="h-1.5 overflow-hidden rounded-pill bg-border"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="+coverImageUpload.completedPercentage"
+              aria-label="Cover image upload progress"
+            >
+              <div class="h-full rounded-pill bg-primary" [style.width.%]="+coverImageUpload.completedPercentage"></div>
+            </div>
           }
           @if (submitAttempted && !mainCourseInfo.courseCoverImage.trim()) {
-            <p class="forge-field__error">A cover image is required.</p>
+            <p class="m-0 text-ui-sm text-live-strong">A cover image is required.</p>
           }
         </div>
-
-        <!-- Chapter Details -->
-        <div class="curriculum-panel">
-          <div class="curriculum-panel__header">
-            <div class="curriculum-panel__title-group">
-              <span class="material-symbols-outlined curriculum-panel__icon curriculum-panel__icon--play" aria-hidden="true">play_circle</span>
-              <h2 class="curriculum-panel__title">Chapter Details</h2>
-            </div>
-            <button type="button" class="forge-gradient-btn" (click)="addNewChapter(true)">
-              <span class="material-symbols-outlined" aria-hidden="true">add</span>
-              Add Chapter
-            </button>
-          </div>
-
-          <datalist id="module-suggestions">
-            @for (title of existingModuleTitles; track title) {
-              <option [value]="title"></option>
-            }
-          </datalist>
-
-          <div class="curriculum-chapters">
-            @for (chapter of courseChapterList; track $index; let parentIndex = $index) {
-              <article class="curriculum-chapter">
-                <span class="curriculum-chapter__badge">{{ (parentIndex + 1).toString().padStart(2, '0') }}</span>
-                <button
-                  type="button"
-                  class="curriculum-chapter__delete"
-                  (click)="courseChapterList.splice(parentIndex, 1)"
-                  [disabled]="courseChapterList.length <= 1"
-                  aria-label="Delete chapter"
-                >
-                  <span class="material-symbols-outlined">delete</span>
-                </button>
-
-                <div class="curriculum-field curriculum-field--full">
-                  <label [for]="'chapter-title-' + parentIndex">Chapter Title</label>
-                  <input
-                    [id]="'chapter-title-' + parentIndex"
-                    type="text"
-                    placeholder="Introduction to Signal Analysis"
-                    required
-                    [(ngModel)]="chapter.chapterTitle"
-                    #chapterTitleCtrl="ngModel"
-                  />
-                  @if (chapterTitleCtrl.invalid && (chapterTitleCtrl.touched || submitAttempted)) {
-                    <p class="curriculum-field__error">Chapter title is required.</p>
-                  }
-                </div>
-
-                <div class="curriculum-field curriculum-field--full">
-                  <label [for]="'chapter-desc-' + parentIndex">Chapter Description</label>
-                  <textarea
-                    [id]="'chapter-desc-' + parentIndex"
-                    rows="2"
-                    placeholder="Explain what will be covered in this video module"
-                    [(ngModel)]="chapter.chapterDescription"
-                  ></textarea>
-                </div>
-
-                <div class="curriculum-field curriculum-field--full">
-                  <label [for]="'chapter-module-' + parentIndex">Module (optional)</label>
-                  <input
-                    [id]="'chapter-module-' + parentIndex"
-                    type="text"
-                    placeholder="Group chapters under a module, e.g. Getting started"
-                    [(ngModel)]="chapter.moduleTitle"
-                    [attr.list]="'module-suggestions'"
-                  />
-                </div>
-
-                <div class="curriculum-videos">
-                  <div class="curriculum-videos__header">
-                    <div class="curriculum-panel__title-group">
-                      <span class="material-symbols-outlined curriculum-panel__icon curriculum-panel__icon--video" aria-hidden="true">videocam</span>
-                      <h3 class="curriculum-videos__title">Videos</h3>
-                    </div>
-                    <button type="button" class="forge-gradient-btn forge-gradient-btn--compact" (click)="addNewVideoList(chapter)">
-                      <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                      Add Video
-                    </button>
-                  </div>
-
-                  @if (chapter.fileDetails.length) {
-                    <div class="curriculum-videos__list">
-                      @for (item of chapter.fileDetails; track $index; let videoIndex = $index) {
-                        <article class="curriculum-attachment-item curriculum-attachment-item--stacked">
-                          <div class="curriculum-attachment-item__row">
-                            <div class="curriculum-attachment-item__info">
-                              <span class="curriculum-attachment-item__icon curriculum-attachment-item__icon--video">
-                                <span class="material-symbols-outlined">movie</span>
-                              </span>
-                              <div class="curriculum-attachment-item__text">
-                                <p>{{ getVideoDisplayName(item, videoIndex) }}</p>
-                                <span>{{ getVideoTypeLabel(item) }}</span>
-                              </div>
-                            </div>
-                            <div class="curriculum-attachment-item__actions">
-                              <button
-                                type="button"
-                                class="curriculum-attachment-item__action curriculum-attachment-item__action--danger"
-                                (click)="removeVideo(chapter, videoIndex)"
-                                [disabled]="chapter.fileDetails.length <= 1"
-                                aria-label="Delete video"
-                              >
-                                <span class="material-symbols-outlined">delete</span>
-                              </button>
-                            </div>
-                          </div>
-
-                          <div class="curriculum-video-preview" aria-label="Video preview">
-                            @if (item.fileURL.trim()) {
-                              <app-video-player [videoUrl]="item.fileURL"></app-video-player>
-                            } @else {
-                              <div class="curriculum-video-preview__empty">
-                                <span class="material-symbols-outlined" aria-hidden="true">videocam</span>
-                                <p>Paste a URL or upload a video to preview</p>
-                              </div>
-                            }
-                          </div>
-
-                          <div class="curriculum-attachment-item__fields">
-                            <div class="curriculum-field">
-                              <label [for]="'video-url-' + parentIndex + '-' + videoIndex">Video URL / Upload</label>
-                              <div class="curriculum-field__video-row">
-                                <input
-                                  [id]="'video-url-' + parentIndex + '-' + videoIndex"
-                                  type="text"
-                                  placeholder="YouTube, Vimeo, Zoom, or video URL"
-                                  required
-                                  [(ngModel)]="item.fileURL"
-                                  #videoUrlCtrl="ngModel"
-                                />
-                                <input
-                                  type="file"
-                                  #videoItemInput
-                                  title="Upload Video"
-                                  accept="video/*"
-                                  (change)="onFileSelected($event, 'VIDEO_FILE', parentIndex, videoIndex)"
-                                  class="hidden-file-input"
-                                />
-                                <button type="button" class="curriculum-field__icon-btn" (click)="openFileUploadWindow(videoItemInput)" aria-label="Upload video">
-                                  <span class="material-symbols-outlined forge-upload-icon" aria-hidden="true">upload</span>
-                                </button>
-                              </div>
-                              @if (item.completedPercentage && +item.completedPercentage !== 100) {
-                                <progress-bar [progress]="item.completedPercentage || '0'" [color]="'#488aff'"></progress-bar>
-                              }
-                              @if (videoUrlCtrl.invalid && (videoUrlCtrl.touched || submitAttempted)) {
-                                <p class="curriculum-field__error">A video URL or upload is required.</p>
-                              }
-                            </div>
-                            <div class="curriculum-field curriculum-field--full">
-                              <label [for]="'video-desc-' + parentIndex + '-' + videoIndex">Video Description</label>
-                              <textarea
-                                [id]="'video-desc-' + parentIndex + '-' + videoIndex"
-                                rows="2"
-                                placeholder="Describe this lesson"
-                                [(ngModel)]="item.description"
-                              ></textarea>
-                            </div>
-                          </div>
-                        </article>
-                      }
-                    </div>
-                  } @else {
-                    <p class="curriculum-videos__empty">No videos added yet.</p>
-                  }
-                </div>
-
-                <div class="curriculum-attachments">
-                  <div class="curriculum-attachments__header">
-                    <div class="curriculum-panel__title-group">
-                      <span class="material-symbols-outlined curriculum-panel__icon curriculum-panel__icon--attachment" aria-hidden="true">attachment</span>
-                      <h3 class="curriculum-attachments__title">Attachments</h3>
-                    </div>
-                    <input
-                      type="file"
-                      #attachmentInput
-                      title="Add Attachment"
-                      (change)="onFileSelected($event, 'ATTACHMENT', parentIndex)"
-                      class="hidden-file-input"
-                    />
-                    <button type="button" class="forge-gradient-btn forge-gradient-btn--compact" (click)="openFileUploadWindow(attachmentInput)">
-                      <span class="material-symbols-outlined forge-upload-icon" aria-hidden="true">upload</span>
-                      Add Attachment
-                    </button>
-                  </div>
-
-                  @if (chapter.attachments.length) {
-                    <div class="curriculum-attachments__list">
-                      @for (attachment of chapter.attachments; track $index; let attachmentIndex = $index) {
-                        <article class="curriculum-attachment-item">
-                          <div class="curriculum-attachment-item__info">
-                            <span class="curriculum-attachment-item__icon" [class]="'curriculum-attachment-item__icon--' + getFileIconKind(attachment.name)">
-                              <span class="material-symbols-outlined">{{ getFileIcon(attachment.name) }}</span>
-                            </span>
-                            <div class="curriculum-attachment-item__text">
-                              <p>{{ attachment.name }}</p>
-                              <span>{{ getFileTypeLabel(attachment.name) }}</span>
-                            </div>
-                          </div>
-                          <div class="curriculum-attachment-item__actions">
-                            <button type="button" class="curriculum-attachment-item__action" (click)="previewAttachment(attachment)" aria-label="Preview attachment">
-                              <span class="material-symbols-outlined">visibility</span>
-                            </button>
-                            <button
-                              type="button"
-                              class="curriculum-attachment-item__action curriculum-attachment-item__action--danger"
-                              (click)="removeAttachment(chapter, attachmentIndex)"
-                              aria-label="Delete attachment"
-                            >
-                              <span class="material-symbols-outlined">delete</span>
-                            </button>
-                          </div>
-                        </article>
-                      }
-                    </div>
-                  } @else {
-                    <p class="curriculum-attachments__empty">No attachments added yet.</p>
-                  }
-                </div>
-              </article>
-            }
-          </div>
-        </div>
-      </div>
+      }
     </section>
 
-    <!-- Right: Preview / Recent -->
-    <aside class="course-forge-preview-pane">
-      <div class="preview-tabs" role="tablist" aria-label="Course panel">
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="rightPaneTab === 'preview'"
-          [class.active]="rightPaneTab === 'preview'"
-          (click)="setRightPaneTab('preview')"
-        >
-          Preview
-        </button>
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="rightPaneTab === 'recent'"
-          [class.active]="rightPaneTab === 'recent'"
-          (click)="setRightPaneTab('recent')"
-        >
-          Recent
-        </button>
+    <!-- Right: course settings -->
+    <aside class="ds-card flex flex-col gap-4 p-bento-sm lg:col-span-3" aria-label="Course settings">
+      <h2 class="m-0 font-display text-ui-base font-bold">Course settings</h2>
+
+      <div class="flex flex-col gap-1">
+        <label for="course-category" class="text-ui-2xs font-semibold text-content-muted">Category</label>
+        <input
+          id="course-category"
+          type="text"
+          class="ds-input ds-input-sm"
+          list="course-category-options"
+          placeholder="e.g. Frontend, Data science (optional)"
+          [(ngModel)]="mainCourseInfo.category"
+        />
+        <datalist id="course-category-options">
+          @for (option of categoryOptions(); track option.id) {
+            <option [value]="option.name"></option>
+          }
+        </datalist>
       </div>
 
-      @if (rightPaneTab === 'preview') {
-        <div class="preview-pane" role="tabpanel">
-          <div class="preview-pane__head">
-            <h3>Live Preview: Student View</h3>
-            <div class="preview-pane__dots" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-          </div>
-
-          <article class="holographic-preview">
-            <div class="holographic-preview__media">
-              @if (mainCourseInfo.courseCoverImage.trim()) {
-                <img [src]="mainCourseInfo.courseCoverImage" [alt]="mainCourseInfo.courseTitle || 'Course cover'" />
-              } @else {
-                <div class="holographic-preview__placeholder">
-                  <span class="material-symbols-outlined">image</span>
-                </div>
-              }
-              <div class="holographic-preview__overlay">
-                @if (mainCourseInfo.courseTitle.trim()) {
-                  <span class="holographic-preview__badge">{{ mainCourseInfo.access === 'private' ? 'Private' : 'Public' }}</span>
-                }
-                <h4>{{ mainCourseInfo.courseTitle || 'Untitled Course' }}</h4>
-              </div>
-              <div class="holographic-preview__play" aria-hidden="true">
-                <span class="material-symbols-outlined">play_arrow</span>
-              </div>
-            </div>
-            <div class="holographic-preview__body">
-              <div class="holographic-preview__teacher">
-                <img [src]="teacherAvatar" [alt]="teacherName" />
-                <span>{{ teacherName }}</span>
-              </div>
-              @if (mainCourseInfo.courseDescription.trim()) {
-                <p class="holographic-preview__description">{{ mainCourseInfo.courseDescription }}</p>
-              }
-              <div class="holographic-preview__progress-track">
-                <span [style.width.%]="previewProgressPercent"></span>
-              </div>
-              <div class="holographic-preview__progress-meta">
-                <span>{{ previewProgressPercent }}% Complete</span>
-                <span>{{ previewCompletedChapters }}/{{ courseChapterList.length || 0 }} Chapters</span>
-              </div>
-            </div>
-          </article>
-
-          <div class="preview-chapters">
-            <p class="preview-chapters__label">Chapter Preview</p>
-            @for (chapter of courseChapterList; track $index; let i = $index) {
-              <div class="preview-chapter-item" [class.is-active]="i === 0">
-                <div class="preview-chapter-item__icon">
-                  <span class="material-symbols-outlined">{{ i === 0 ? 'play_circle' : 'description' }}</span>
-                </div>
-                <div class="preview-chapter-item__text">
-                  <p>{{ (i + 1).toString().padStart(2, '0') }}. {{ chapter.chapterTitle || 'Untitled chapter' }}</p>
-                  <span>{{ getChapterPreviewMeta(chapter) }}</span>
-                </div>
-                <span class="material-symbols-outlined preview-chapter-item__lock">{{ i === 0 ? 'lock_open' : 'lock' }}</span>
-              </div>
-            }
-          </div>
+      <div class="flex flex-col gap-1.5">
+        <span id="course-access-label" class="text-ui-2xs font-semibold text-content-muted">Visibility</span>
+        <div class="grid grid-cols-2 gap-1.5" role="group" aria-labelledby="course-access-label">
+          <button type="button" class="ds-segment" [attr.aria-pressed]="mainCourseInfo.access === 'public'" (click)="mainCourseInfo.access = 'public'">
+            Public
+          </button>
+          <button type="button" class="ds-segment" [attr.aria-pressed]="mainCourseInfo.access === 'private'" (click)="mainCourseInfo.access = 'private'">
+            Private
+          </button>
         </div>
-      } @else {
-        <div class="recent-pane" role="tabpanel">
-          <h3 class="recent-pane__title">Last Submitted</h3>
-          <p class="recent-pane__hint">Select a course to load it into the editor.</p>
-          <div class="recent-pane__list">
-            @for (course of lastUpdatedCourse; track course.id || $index) {
-              <button type="button" class="recent-course-card" (click)="openRecentCourse(course)">
-                <figure>
-                  <img [src]="course.courseCoverImage" [alt]="course.courseTitle || 'Course cover'" />
-                </figure>
-                <div class="recent-course-card__body">
-                  <h4>{{ course.courseTitle }}</h4>
-                  <span>{{ course.chapterDetails.length || 0 }} Chapters</span>
-                  <span class="recent-course-card__status">{{ course.access === 'private' ? 'Private' : 'Public' }}</span>
-                </div>
-              </button>
-            } @empty {
-              <div class="recent-pane__empty">
-                <span class="material-symbols-outlined">history</span>
-                <p>No submitted courses yet.</p>
-              </div>
-            }
+        <p class="m-0 text-ui-2xs text-content-muted">
+          {{ mainCourseInfo.access === 'public' ? 'Visible in your organization course catalog.' : 'Only available to assigned learners / private use.' }}
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span id="course-price-label" class="text-ui-2xs font-semibold text-content-muted">Pricing</span>
+        <div class="grid grid-cols-2 gap-1.5" role="group" aria-labelledby="course-price-label">
+          <button type="button" class="ds-segment" [attr.aria-pressed]="mainCourseInfo.priceModel !== 'paid'" (click)="onPriceModelChange('free')">
+            Free
+          </button>
+          <button type="button" class="ds-segment" [attr.aria-pressed]="mainCourseInfo.priceModel === 'paid'" (click)="onPriceModelChange('paid')">
+            Paid
+          </button>
+        </div>
+        @if (mainCourseInfo.priceModel === 'paid') {
+          <div class="grid grid-cols-[1fr_5rem] gap-1.5">
+            <div class="flex flex-col gap-1">
+              <label for="course-price-amount" class="text-ui-2xs font-semibold text-content-muted">Price</label>
+              <input
+                id="course-price-amount"
+                type="number"
+                min="0"
+                step="0.01"
+                class="ds-input ds-input-sm"
+                placeholder="0.00"
+                [(ngModel)]="mainCourseInfo.priceAmount"
+              />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="course-price-currency" class="text-ui-2xs font-semibold text-content-muted">Currency</label>
+              <input
+                id="course-price-currency"
+                type="text"
+                maxlength="3"
+                class="ds-input ds-input-sm"
+                placeholder="USD"
+                [(ngModel)]="mainCourseInfo.priceCurrency"
+              />
+            </div>
           </div>
+        }
+      </div>
+
+      @if (prerequisiteOptions.length) {
+        <div class="flex flex-col gap-1.5 border-t border-border pt-3" role="group" aria-labelledby="course-prereq-label">
+          <span id="course-prereq-label" class="text-ui-2xs font-semibold text-content-muted">Prerequisites</span>
+          <p class="m-0 text-ui-2xs text-content-muted">Learners must complete these courses before they can enrol.</p>
+          @for (course of prerequisiteOptions; track course.id) {
+            <label class="flex items-center gap-2 text-ui-sm">
+              <input
+                type="checkbox"
+                class="accent-ink"
+                [checked]="isPrerequisiteSelected(course.id)"
+                (change)="togglePrerequisite(course.id, $any($event.target).checked)"
+              />
+              <span class="min-w-0 truncate">{{ course.courseTitle }}</span>
+            </label>
+          }
         </div>
       }
 
-      <div class="preview-pane__footer">
-        <div class="preview-sync">
-          <span class="preview-sync__dot" aria-hidden="true"></span>
-          <span>Preview up to date</span>
-        </div>
-        <div class="preview-pane__actions">
-          @if (isEditMode) {
-            <div class="lifecycle-actions" role="group" aria-label="Course status">
-              @if (mainCourseInfo.status !== 'published') {
-                <button
-                  type="button"
-                  class="lifecycle-btn lifecycle-btn--publish"
-                  [disabled]="isPublishing || isDeleting"
-                  (click)="changeLifecycle('published')"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">publish</span>
-                  Publish
-                </button>
-              }
-              @if (mainCourseInfo.status === 'published') {
-                <button
-                  type="button"
-                  class="lifecycle-btn"
-                  [disabled]="isPublishing || isDeleting"
-                  (click)="changeLifecycle('draft')"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>
-                  Unpublish
-                </button>
-              }
-              @if (mainCourseInfo.status === 'archived') {
-                <button
-                  type="button"
-                  class="lifecycle-btn"
-                  [disabled]="isPublishing || isDeleting"
-                  (click)="changeLifecycle('draft')"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
-                  Restore to draft
-                </button>
-              } @else {
-                <button
-                  type="button"
-                  class="lifecycle-btn"
-                  [disabled]="isPublishing || isDeleting"
-                  (click)="changeLifecycle('archived')"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">archive</span>
-                  Archive
-                </button>
-              }
-            </div>
-          }
-          @if (!isEditMode) {
-            <button
-              type="button"
-              class="draft-save-btn"
-              [disabled]="isPublishing || isDeleting"
-              (click)="saveDraft()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">save</span>
-              Save locally
-            </button>
-            <button
-              type="button"
-              class="draft-save-btn"
-              [disabled]="!isFormValid() || isPublishing || isDeleting"
-              (click)="saveButtonClick('draft')"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
-              Save as draft
-            </button>
-          }
-          @if (isEditMode) {
-            <button
-              type="button"
-              class="delete-course-btn"
-              [disabled]="isDeleting || isPublishing"
-              [attr.aria-busy]="isDeleting"
-              (click)="deleteCourseClick()"
-            >
-              @if (isDeleting) {
-                <span class="delete-course-btn__spinner" aria-hidden="true"></span>
-                Deleting...
-              } @else {
-                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                Delete Course
-              }
-            </button>
-          }
+      <div class="flex flex-col gap-1.5 border-t border-border pt-3">
+        <span class="text-ui-2xs font-semibold text-content-muted">Completion rule</span>
+        <p class="m-0 text-ui-2xs text-content-muted">How much of the course a learner must finish to complete it and earn a certificate.</p>
+        <label for="course-completion-percent" class="text-ui-sm">Minimum lessons completed (%)</label>
+        <input
+          id="course-completion-percent"
+          type="number"
+          min="0"
+          max="100"
+          step="1"
+          class="ds-input ds-input-sm"
+          [(ngModel)]="mainCourseInfo.completionMinPercent"
+        />
+        <label class="flex items-center gap-2 text-ui-sm">
+          <input type="checkbox" class="accent-ink" [(ngModel)]="mainCourseInfo.completionRequiresAssessment" />
+          Also require a graded assessment
+        </label>
+      </div>
+
+      @if (isEditMode) {
+        <div class="flex flex-col gap-2 border-t border-border pt-3" role="group" aria-labelledby="course-status-label">
+          <span id="course-status-label" class="text-ui-2xs font-semibold text-content-muted">Status</span>
+          <div class="flex flex-wrap gap-1.5">
+            @if (mainCourseInfo.status !== 'published') {
+              <button type="button" class="ds-action ds-action-sm ds-action-ink font-semibold" [disabled]="isPublishing || isDeleting" (click)="changeLifecycle('published')">
+                <span class="material-symbols-outlined" aria-hidden="true">publish</span>
+                Publish
+              </button>
+            } @else {
+              <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="isPublishing || isDeleting" (click)="changeLifecycle('draft')">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>
+                Unpublish
+              </button>
+            }
+            @if (mainCourseInfo.status === 'archived') {
+              <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="isPublishing || isDeleting" (click)="changeLifecycle('draft')">
+                <span class="material-symbols-outlined" aria-hidden="true">unarchive</span>
+                Restore to draft
+              </button>
+            } @else {
+              <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="isPublishing || isDeleting" (click)="changeLifecycle('archived')">
+                <span class="material-symbols-outlined" aria-hidden="true">archive</span>
+                Archive
+              </button>
+            }
+          </div>
           <button
             type="button"
-            class="publish-btn"
-            [disabled]="!isFormValid() || isPublishing || isDeleting"
-            [attr.aria-busy]="isPublishing"
-            (click)="saveButtonClick(isEditMode ? undefined : 'published')">
-            @if (isPublishing) {
-              <span class="publish-btn__spinner" aria-hidden="true"></span>
-              {{ isEditMode ? 'Saving...' : 'Publishing...' }}
-            } @else if (isEditMode) {
-              Save changes
-              <span class="material-symbols-outlined" aria-hidden="true">save</span>
-            } @else {
-              Publish course
-              <span class="material-symbols-outlined" aria-hidden="true">publish</span>
-            }
+            class="ds-action ds-action-sm self-start bg-live-soft font-semibold text-live-strong"
+            [disabled]="isDeleting || isPublishing"
+            [attr.aria-busy]="isDeleting"
+            (click)="deleteCourseClick()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            {{ isDeleting ? 'Deleting…' : 'Delete course' }}
           </button>
         </div>
+      }
+
+      <div class="flex flex-col gap-2 border-t border-border pt-3">
+        <span class="text-ui-2xs font-semibold text-content-muted">Recent courses</span>
+        @for (course of lastUpdatedCourse; track course.id || $index) {
+          <button
+            type="button"
+            class="flex w-full items-center gap-2.5 rounded-tile border-0 bg-surface-alt p-2 text-left text-content hover:bg-border"
+            [attr.aria-label]="'Open ' + (course.courseTitle || 'course') + ' in the editor'"
+            (click)="openRecentCourse(course)"
+          >
+            <span class="block h-9 w-14 shrink-0 overflow-hidden rounded-icon bg-surface">
+              @if (course.courseCoverImage) {
+                <img [src]="course.courseCoverImage" alt="" class="h-full w-full object-cover" />
+              }
+            </span>
+            <span class="flex min-w-0 flex-col">
+              <span class="truncate text-ui-sm font-semibold">{{ course.courseTitle }}</span>
+              <span class="truncate text-ui-2xs text-content-muted">
+                {{ course.chapterDetails.length || 0 }} {{ course.chapterDetails.length === 1 ? 'chapter' : 'chapters' }} ·{{ course.access === 'private' ? 'Private' : 'Public' }}
+              </span>
+            </span>
+          </button>
+        } @empty {
+          <p class="m-0 text-ui-sm text-content-muted">No submitted courses yet.</p>
+        }
       </div>
     </aside>
   </div>

@@ -1,165 +1,166 @@
-<section
-  class="ai-mode"
-  [class.has-history]="historyOpen"
-  [class.has-thread]="!!activeThread"
-  aria-label="AI Mode"
->
-  <div class="ai-mode__aurora" aria-hidden="true"></div>
-  <div class="ai-mode__glow ai-mode__glow--a" aria-hidden="true"></div>
-  <div class="ai-mode__glow ai-mode__glow--b" aria-hidden="true"></div>
-  <div class="ai-mode__glow ai-mode__glow--c" aria-hidden="true"></div>
+<section class="mx-auto flex w-full flex-col gap-gutter-tile py-2 text-content sm:py-4 lg:p-page" aria-label="AI Mode">
+  <!-- Header -->
+  <header class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-5 py-2.5 sm:rounded-pill">
+    <div class="flex min-w-0 items-center gap-3">
+      <button type="button" class="ds-icon-btn-lg shrink-0" aria-label="Back to home" (click)="goHome()">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </button>
+      <span class="flex size-7 shrink-0 items-center justify-center rounded-pill bg-ink text-highlight" aria-hidden="true">
+        <span class="material-symbols-outlined text-ui-md">auto_awesome</span>
+      </span>
+      <h1 class="m-0 truncate font-display text-ui-card-title font-bold">PetaxAI Study Assistant</h1>
+    </div>
 
-  <header class="ai-mode__topbar">
-    <button type="button" class="ai-mode__top-btn" (click)="startNewChat()" aria-label="New chat">
-      <span class="material-symbols-outlined" aria-hidden="true">edit_square</span>
-      <span>New chat</span>
-    </button>
-    <button
-      type="button"
-      class="ai-mode__top-btn ai-mode__top-btn--history"
-      [class.is-active]="historyOpen"
-      (click)="toggleHistory()"
-      [attr.aria-expanded]="historyOpen"
-      aria-controls="ai-mode-history"
-    >
-      <span class="material-symbols-outlined" aria-hidden="true">history</span>
-      <span>History</span>
-      @if (threads.length) {
-        <span class="ai-mode__top-count">{{ threads.length }}</span>
-      }
-    </button>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="ds-action ds-action-sm ds-action-tile font-semibold lg:hidden"
+        [attr.aria-expanded]="historyOpen"
+        aria-controls="ai-mode-history"
+        (click)="toggleHistory()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        History
+      </button>
+      <button type="button" class="ds-action ds-action-sm ds-action-ink font-semibold" (click)="startNewChat()">
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        New chat
+      </button>
+    </div>
   </header>
 
-  <div class="ai-mode__workspace">
-    <div class="ai-mode__shell">
-      @if (showHome) {
-        <div class="ai-mode__hero">
-          <p class="ai-mode__pill">
-            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-            PetaxAI Learning Assistant is ready to help
-            <span aria-hidden="true">→</span>
-          </p>
-
-          <h1 class="ai-mode__greeting">Ready to learn, {{ greetingName }}?</h1>
-
-          <ng-container *ngTemplateOutlet="composerTpl"></ng-container>
+  <!-- Split workspace -->
+  <div class="grid grid-cols-1 items-stretch gap-gutter-tile lg:grid-cols-12">
+    <!-- Left: history -->
+    <aside
+      id="ai-mode-history"
+      class="ds-card order-2 flex-col justify-between gap-4 p-bento-sm lg:order-none lg:col-span-3 lg:flex"
+      [class]="historyOpen ? 'flex' : 'hidden'"
+      aria-label="Chat history"
+    >
+      <div class="flex min-h-0 flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="m-0 font-display text-ui-base font-bold">History</h2>
+          <span data-testid="history-count" class="ds-chip ds-chip-sm ds-chip-tile font-bold tabular-nums">{{ threads.length }}</span>
         </div>
 
-        <section class="ai-mode__gallery" aria-label="Prompt gallery">
-          <div class="ai-mode__gallery-bar">
-            <div class="ai-mode__tabs" role="tablist" aria-label="Gallery filters">
-              @for (tab of galleryTabs; track tab.id) {
-                <button
-                  type="button"
-                  class="ai-mode__tab"
-                  role="tab"
-                  [class.is-active]="activeGalleryTab === tab.id"
-                  [attr.aria-selected]="activeGalleryTab === tab.id"
-                  (click)="setGalleryTab(tab.id)"
-                >
-                  {{ tab.label }}
-                </button>
-              }
-            </div>
-          </div>
+        <label class="relative block">
+          <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ui-md text-content-muted" aria-hidden="true">search</span>
+          <input type="search" class="ds-input ds-input-sm pl-9" [(ngModel)]="historySearch" placeholder="Search chats" aria-label="Search chat history" />
+        </label>
 
-          <div class="ai-mode__cards">
-            @for (item of galleryItems; track item.id) {
-              <article
-                class="ai-mode__card"
-                [attr.data-tone]="item.tone"
-                (click)="applySuggestion(item)"
-                (keydown.enter)="applySuggestion(item)"
-                tabindex="0"
-                role="button"
-                [attr.aria-label]="'Use prompt: ' + item.title"
+        <ul class="m-0 flex max-h-[28rem] list-none flex-col gap-2 overflow-y-auto p-0">
+          @for (thread of filteredThreads; track thread.id) {
+            @let isActive = thread.id === activeThreadId;
+            <li class="group relative">
+              <button
+                type="button"
+                class="flex w-full flex-col gap-0.5 rounded-tile border-0 p-3 pr-10 text-left"
+                [class]="isActive ? 'bg-ink text-on-ink' : 'bg-surface-alt text-content hover:bg-border'"
+                [attr.aria-current]="isActive ? 'true' : null"
+                (click)="openThread(thread.id)"
               >
-                <div class="ai-mode__card-preview">
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
-                  <button
-                    type="button"
-                    class="ai-mode__star"
-                    [class.is-on]="isStarred(item.id)"
-                    [attr.aria-label]="isStarred(item.id) ? 'Unstar' : 'Star'"
-                    (click)="toggleStar(item, $event)"
-                  >
-                    <span class="material-symbols-outlined">{{ isStarred(item.id) ? 'star' : 'star_border' }}</span>
-                  </button>
-                  <span class="ai-mode__badge">{{ item.badge }}</span>
-                </div>
-                <div class="ai-mode__card-body">
-                  <h3 class="ai-mode__card-title">{{ item.title }}</h3>
-                  <p class="ai-mode__card-text">{{ item.text }}</p>
-                </div>
-              </article>
-            } @empty {
-              <p class="ai-mode__gallery-empty">
-                @if (activeGalleryTab === 'recent') {
-                  Ask something to see it here.
-                } @else if (activeGalleryTab === 'starred') {
-                  Star a suggestion to keep it here.
-                } @else {
-                  No suggestions yet.
-                }
-              </p>
-            }
+                <span class="truncate text-ui-control font-semibold">{{ thread.title }}</span>
+                <span class="truncate text-ui-2xs opacity-75">{{ threadMeta(thread) }}</span>
+              </button>
+              <button
+                type="button"
+                class="ds-icon-btn absolute right-2 top-1/2 -translate-y-1/2 border-0"
+                [class]="isActive ? 'text-on-ink hover:text-content' : 'text-content-muted'"
+                [attr.aria-label]="'Delete ' + thread.title"
+                (click)="deleteThread(thread.id, $event)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="rounded-tile bg-surface-alt p-3 text-ui-sm text-content-muted">
+              {{ loadingHistory ? 'Loading chats…' : 'No chats yet. Ask a question to start your history.' }}
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-1 rounded-tile border border-border bg-highlight-soft p-3.5">
+        <span class="text-ui-2xs font-bold">Study tip</span>
+        <span class="text-ui-2xs text-content-muted">Ask AI to review one weak topic every day.</span>
+      </div>
+    </aside>
+
+    <!-- Centre: conversation -->
+    <section
+      class="ds-card order-1 flex h-[70vh] min-h-[32rem] min-w-0 flex-col gap-4 p-bento lg:order-none lg:col-span-6"
+      aria-label="Conversation"
+    >
+      <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto" #threadScroll>
+        @if (showHome) {
+          <div class="m-auto flex max-w-md flex-col items-center gap-3 py-6 text-center">
+            <span class="flex size-12 items-center justify-center rounded-pill bg-highlight text-on-highlight" aria-hidden="true">
+              <span class="material-symbols-outlined text-ui-xl">auto_awesome</span>
+            </span>
+            <h2 class="m-0 font-display text-ui-xl font-bold tracking-tight">Ready to learn, {{ greetingName }}?</h2>
+            <p class="m-0 text-ui-sm text-content-muted">
+              Ask about your courses, study plan or next steps, or pick a quick starter.
+            </p>
           </div>
-        </section>
-      } @else {
-        <div class="ai-mode__chat">
-          <div class="ai-mode__chat-scroll" #threadScroll>
-            <h2 class="ai-mode__chat-title">{{ activeThread?.title }}</h2>
-            @if (loadingThread) {
-              <p class="ai-mode__chat-loading">Loading conversation…</p>
-            }
-            @for (message of visibleMessages; track message.id) {
-              <article
-                class="ai-mode__msg"
-                [class.ai-mode__msg--user]="message.role === 'user'"
-                [class.ai-mode__msg--assistant]="message.role === 'assistant'"
-                [class.is-pending]="message.pending"
-              >
-                <div class="ai-mode__msg-avatar" aria-hidden="true">
-                  <span class="material-symbols-outlined">
-                    {{ message.role === 'user' ? 'person' : 'auto_awesome' }}
-                  </span>
-                </div>
-                <div class="ai-mode__msg-body">
-                  <div class="ai-mode__msg-meta">
-                    <span>{{ message.role === 'user' ? 'You' : 'PetaxAI' }}</span>
-                    <time [attr.datetime]="message.createdAt">{{ formatThreadTime(message.createdAt) }}</time>
-                  </div>
-                  @if (message.role === 'assistant' && message.thinkingVisible) {
-                    <div class="ai-mode__thinking" aria-live="polite">
-                      <div class="ai-mode__thinking-header">
-                        <span class="material-symbols-outlined" aria-hidden="true">psychology</span>
-                        <span class="ai-mode__thinking-title">Thinking</span>
+        } @else {
+          <h2 class="m-0 truncate font-display text-ui-base font-bold">{{ activeThread?.title }}</h2>
+          @if (loadingThread) {
+            <p class="m-0 text-ui-sm text-content-muted" role="status">Loading conversation…</p>
+          }
+          @for (message of visibleMessages; track message.id) {
+            @if (message.role === 'user') {
+              <article class="flex flex-col items-end gap-1">
+                <div class="max-w-md whitespace-pre-wrap rounded-tile bg-ink px-4 py-3 text-ui-control leading-relaxed text-on-ink">{{ message.content }}</div>
+                @if (message.attachmentNames?.length) {
+                  <ul class="m-0 flex list-none flex-wrap justify-end gap-1.5 p-0">
+                    @for (name of message.attachmentNames; track name) {
+                      <li class="ds-chip ds-chip-sm ds-chip-tile">
+                        <span class="material-symbols-outlined text-ui-sm" aria-hidden="true">attach_file</span>
+                        {{ name }}
+                      </li>
+                    }
+                  </ul>
+                }
+                <time class="text-ui-2xs text-content-muted" [attr.datetime]="message.createdAt">You · {{ formatThreadTime(message.createdAt) }}</time>
+              </article>
+            } @else {
+              <article class="flex items-start gap-3">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-pill bg-highlight text-on-highlight" aria-hidden="true">
+                  <span class="material-symbols-outlined text-ui-md">auto_awesome</span>
+                </span>
+                <div class="flex min-w-0 flex-1 flex-col gap-3 rounded-tile border border-border bg-surface-alt p-4">
+                  @if (message.thinkingVisible) {
+                    <div class="flex flex-col gap-2 rounded-icon border border-border bg-surface p-3" aria-live="polite">
+                      <div class="flex items-center gap-2 text-ui-sm font-semibold">
+                        <span class="material-symbols-outlined text-ui-md text-content-muted" aria-hidden="true">psychology</span>
+                        Thinking
                         @if (message.streaming) {
-                          <span class="ai-mode__thinking-pulse" aria-hidden="true"></span>
+                          <span class="size-2 rounded-pill bg-highlight motion-safe:animate-pulse" aria-hidden="true"></span>
                         }
                       </div>
                       @if (message.streamStatus && !message.modelThinking && !message.reasoning?.summary && !message.reasoning?.retrieval?.length) {
-                        <p class="ai-mode__thinking-status">{{ message.streamStatus }}</p>
+                        <p class="m-0 text-ui-sm text-content-muted">{{ message.streamStatus }}</p>
                       }
                       @if (message.reasoning; as thinkingReasoning) {
                         @if (thinkingReasoning.summary) {
-                          <p class="ai-mode__thinking-summary">{{ thinkingReasoning.summary }}</p>
+                          <p class="m-0 text-ui-sm">{{ thinkingReasoning.summary }}</p>
                         }
                         @if (thinkingReasoning.steps.length) {
-                          <ul class="ai-mode__thinking-steps">
+                          <ul class="m-0 flex flex-col gap-1 pl-4 text-ui-sm text-content-muted">
                             @for (step of thinkingReasoning.steps; track $index) {
                               <li>{{ step }}</li>
                             }
                           </ul>
                         }
                         @if (thinkingReasoning.retrieval.length) {
-                          <p class="ai-mode__thinking-sources-label">Sources found</p>
-                          <ul class="ai-mode__thinking-hits">
+                          <p class="m-0 text-ui-2xs font-semibold text-content-muted">Sources found</p>
+                          <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
                             @for (hit of thinkingReasoning.retrieval; track hit.file + (hit.page ?? '') + $index) {
-                              <li [attr.title]="hit.snippet || formatReasoningHitLabel(hit)">
-                                <span>{{ formatReasoningHitLabel(hit) }}</span>
+                              <li class="flex flex-col rounded-icon bg-surface-alt px-2.5 py-1.5 text-ui-sm" [attr.title]="hit.snippet || formatReasoningHitLabel(hit)">
+                                <span class="font-medium">{{ formatReasoningHitLabel(hit) }}</span>
                                 @if (hit.snippet) {
-                                  <span class="ai-mode__thinking-snippet">{{ hit.snippet }}</span>
+                                  <span class="line-clamp-2 text-ui-2xs text-content-muted">{{ hit.snippet }}</span>
                                 }
                               </li>
                             }
@@ -167,63 +168,54 @@
                         }
                       }
                       @if (message.modelThinking) {
-                        <div class="ai-mode__thinking-text">{{ message.modelThinking }}</div>
+                        <div class="max-h-40 overflow-y-auto whitespace-pre-wrap text-ui-sm text-content-muted">{{ message.modelThinking }}</div>
                       }
                     </div>
                   }
+
                   @if (message.content) {
-                    <div class="ai-mode__msg-content">{{ formatMessage(message.content) }}</div>
+                    <div class="whitespace-pre-wrap text-ui-control leading-relaxed">{{ formatMessage(message.content) }}</div>
                   } @else if (message.pending && !message.thinkingVisible) {
-                    <div class="ai-mode__msg-content ai-mode__msg-content--pending">
-                      {{ message.streamStatus || 'Thinking…' }}
-                    </div>
+                    <div class="text-ui-control text-content-muted">{{ message.streamStatus || 'Thinking…' }}</div>
                   }
-                  @if (message.attachmentNames?.length) {
-                    <ul class="ai-mode__msg-files">
-                      @for (name of message.attachmentNames; track name) {
-                        <li>
-                          <span class="material-symbols-outlined" aria-hidden="true">attach_file</span>
-                          {{ name }}
-                        </li>
-                      }
-                    </ul>
-                  }
+
                   @if (message.citations?.length && !message.thinkingVisible) {
-                    <ul class="ai-mode__msg-citations" aria-label="Citations">
+                    <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Citations">
                       @for (citation of message.citations; track citation.fileId || citation.file + (citation.page ?? '') + $index) {
-                        <li [attr.title]="formatCitationTitle(citation)">
-                          <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                        <li class="ds-chip ds-chip-md ds-chip-surface border border-border" [attr.title]="formatCitationTitle(citation)">
+                          <span class="material-symbols-outlined text-ui-sm" aria-hidden="true">menu_book</span>
                           <span>{{ formatCitationLabel(citation) }}</span>
                           @if (citation.fileId) {
-                            <span class="ai-mode__citation-id">{{ citation.fileId }}</span>
+                            <span class="font-mono text-ui-2xs text-content-muted">{{ citation.fileId }}</span>
                           }
                         </li>
                       }
                     </ul>
                   }
-                  @if (message.role === 'assistant' && message.reasoning && !message.thinkingVisible) {
-                    <details class="ai-mode__reasoning">
-                      <summary>
-                        <span class="ai-mode__reasoning-label">How this was found</span>
+
+                  @if (message.reasoning && !message.thinkingVisible) {
+                    <details class="rounded-icon border border-border bg-surface p-3 text-ui-sm">
+                      <summary class="cursor-pointer font-semibold">
+                        How this was found
                         @if (message.reasoning.summary) {
-                          <span class="ai-mode__reasoning-summary">{{ message.reasoning.summary }}</span>
+                          <span class="block font-normal text-content-muted">{{ message.reasoning.summary }}</span>
                         }
                       </summary>
                       @if (message.reasoning.steps.length) {
-                        <ul class="ai-mode__reasoning-steps">
+                        <ul class="m-0 mt-2 flex flex-col gap-1 pl-4 text-content-muted">
                           @for (step of message.reasoning.steps; track $index) {
                             <li>{{ step }}</li>
                           }
                         </ul>
                       }
                       @if (message.reasoning.retrieval.length) {
-                        <p class="ai-mode__reasoning-sources-label">Sources used</p>
-                        <ul class="ai-mode__reasoning-hits">
+                        <p class="m-0 mt-2 text-ui-2xs font-semibold text-content-muted">Sources used</p>
+                        <ul class="m-0 mt-1 flex list-none flex-col gap-1.5 p-0">
                           @for (hit of message.reasoning.retrieval; track hit.file + (hit.page ?? '') + $index) {
-                            <li [attr.title]="hit.snippet || formatReasoningHitLabel(hit)">
-                              <span>{{ formatReasoningHitLabel(hit) }}</span>
+                            <li class="flex flex-col rounded-icon bg-surface-alt px-2.5 py-1.5" [attr.title]="hit.snippet || formatReasoningHitLabel(hit)">
+                              <span class="font-medium">{{ formatReasoningHitLabel(hit) }}</span>
                               @if (hit.snippet) {
-                                <span class="ai-mode__reasoning-snippet">{{ hit.snippet }}</span>
+                                <span class="line-clamp-2 text-ui-2xs text-content-muted">{{ hit.snippet }}</span>
                               }
                             </li>
                           }
@@ -231,222 +223,190 @@
                       }
                     </details>
                   }
+
+                  <time class="text-ui-2xs text-content-muted" [attr.datetime]="message.createdAt">PetaxAI · {{ formatThreadTime(message.createdAt) }}</time>
                 </div>
               </article>
             }
-            <div class="ai-mode__chat-end" #threadEnd aria-hidden="true"></div>
-          </div>
-          <div class="ai-mode__chat-composer">
-            <ng-container *ngTemplateOutlet="composerTpl"></ng-container>
-          </div>
-        </div>
-      }
-    </div>
-
-    @if (historyOpen) {
-      <aside class="ai-mode__history" id="ai-mode-history" aria-label="Chat history">
-        <div class="ai-mode__history-head">
-          <div>
-            <h2 class="ai-mode__history-title">History</h2>
-            <p class="ai-mode__history-sub">Questions and answers</p>
-          </div>
-          <button type="button" class="ai-mode__icon-btn" aria-label="Close history" (click)="historyOpen = false">
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        </div>
-
-        <label class="ai-mode__history-search">
-          <span class="material-symbols-outlined" aria-hidden="true">search</span>
-          <input
-            type="search"
-            [(ngModel)]="historySearch"
-            placeholder="Search chats"
-            aria-label="Search chat history"
-          />
-        </label>
-
-        <ul class="ai-mode__history-list">
-          @for (thread of filteredThreads; track thread.id) {
-            <li>
-              <button
-                type="button"
-                class="ai-mode__history-item"
-                [class.is-active]="thread.id === activeThreadId"
-                (click)="openThread(thread.id)"
-              >
-                <span class="material-symbols-outlined ai-mode__history-icon" aria-hidden="true">chat_bubble</span>
-                <span class="ai-mode__history-copy">
-                  <span class="ai-mode__history-item-title">{{ thread.title }}</span>
-                  <span class="ai-mode__history-item-preview">{{ threadPreview(thread) }}</span>
-                </span>
-                <span class="ai-mode__history-time">{{ formatThreadTime(thread.updatedAt) }}</span>
-              </button>
-              <button
-                type="button"
-                class="ai-mode__history-delete"
-                [attr.aria-label]="'Delete ' + thread.title"
-                (click)="deleteThread(thread.id, $event)"
-              >
-                <span class="material-symbols-outlined">delete</span>
-              </button>
-            </li>
-          } @empty {
-            <li class="ai-mode__history-empty">
-              @if (loadingHistory) {
-                Loading chats…
-              } @else {
-                No chats yet. Ask a question to start your history.
-              }
-            </li>
           }
-        </ul>
-      </aside>
-    }
+          <div #threadEnd aria-hidden="true"></div>
+        }
+      </div>
+
+      <ng-container *ngTemplateOutlet="composerTpl"></ng-container>
+    </section>
+
+    <!-- Right: quick starters -->
+    <aside class="ds-card order-3 flex flex-col gap-4 p-bento-sm lg:order-none lg:col-span-3" aria-label="Quick starters">
+      <h2 class="m-0 font-display text-ui-base font-bold">Quick starters</h2>
+
+      <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Filter quick starters">
+        @for (tab of galleryTabs; track tab.id) {
+          <button type="button" class="ds-segment" [attr.aria-pressed]="activeGalleryTab === tab.id" (click)="setGalleryTab(tab.id)">
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+
+      <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+        @for (item of galleryItems; track item.id) {
+          <li class="relative">
+            <button
+              type="button"
+              class="flex w-full flex-col gap-1 rounded-tile border-0 bg-surface-alt p-3 pr-10 text-left text-content hover:bg-border"
+              (click)="applySuggestion(item)"
+            >
+              <span class="text-ui-sm font-bold">{{ item.title }}</span>
+              <span class="text-ui-2xs text-content-muted">{{ item.text }}</span>
+            </button>
+            <button
+              type="button"
+              class="ds-icon-btn absolute right-2 top-2 border-0"
+              [attr.aria-pressed]="isStarred(item.id)"
+              [attr.aria-label]="(isStarred(item.id) ? 'Unstar ' : 'Star ') + item.title"
+              (click)="toggleStar(item, $event)"
+            >
+              <span class="material-symbols-outlined" [style.font-variation-settings]="isStarred(item.id) ? starFill : null" aria-hidden="true">star</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="text-ui-sm text-content-muted">
+            @if (activeGalleryTab === 'recent') {
+              Ask something to see it here.
+            } @else if (activeGalleryTab === 'starred') {
+              Star a starter to keep it here.
+            } @else {
+              No suggestions yet.
+            }
+          </li>
+        }
+      </ul>
+    </aside>
   </div>
 </section>
 
 <ng-template #composerTpl>
-  <div
-    class="ai-mode__composer"
-    #composerRoot
-    [class.is-listening]="isListening"
-    (click)="focusInput()"
-  >
+  <div class="relative flex flex-col gap-2 rounded-tile border border-border bg-surface-alt p-3" #composerRoot (click)="focusInput()">
     @if (attachments.length) {
-      <div class="ai-mode__chips" aria-label="Attached files" (click)="$event.stopPropagation()">
+      <div class="flex flex-wrap gap-1.5" aria-label="Attached files" (click)="$event.stopPropagation()">
         @for (item of attachments; track item.id) {
-          <span class="ai-mode__chip">
-            <span class="material-symbols-outlined" aria-hidden="true">attach_file</span>
-            <span>{{ item.name }}</span>
-            <button
-              type="button"
-              class="ai-mode__chip-remove"
-              [attr.aria-label]="'Remove ' + item.name"
-              (click)="removeAttachment(item.id, $event)"
-            >
-              <span class="material-symbols-outlined">close</span>
+          <span class="ds-chip ds-chip-md ds-chip-surface">
+            <span class="material-symbols-outlined text-ui-sm" aria-hidden="true">attach_file</span>
+            {{ item.name }}
+            <button type="button" class="ds-icon-btn size-5 border-0" [attr.aria-label]="'Remove ' + item.name" (click)="removeAttachment(item.id, $event)">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
           </span>
         }
       </div>
     }
 
-    <label class="ai-mode__input-wrap">
-      <span class="visually-hidden">Ask about your courses</span>
-      <textarea
-        #promptInput
-        class="ai-mode__input"
-        [(ngModel)]="query"
-        rows="2"
-        placeholder="Ask about your courses, study plan, or next steps"
-        (keydown)="onPromptKeydown($event)"
-      ></textarea>
-    </label>
-
     @if (isListening || interimTranscript || voiceError) {
-      <div class="ai-mode__live" aria-live="polite">
-        <span
-          class="ai-mode__live-meter"
-          [style.--level]="audioLevel"
-          aria-hidden="true"
-        ></span>
-        <span class="ai-mode__live-text">
-          {{ voiceError || interimTranscript || voiceStatusLabel || 'Listening…' }}
+      <div class="flex items-center gap-2 text-ui-sm text-content-muted" aria-live="polite">
+        <span class="h-2 w-16 overflow-hidden rounded-pill bg-border" aria-hidden="true">
+          <span class="block h-full rounded-pill bg-live" [style.width.%]="audioLevel * 100"></span>
         </span>
+        {{ voiceError || interimTranscript || voiceStatusLabel || 'Listening…' }}
       </div>
     }
 
-    <div class="ai-mode__toolbar" (click)="$event.stopPropagation()">
-      <div class="ai-mode__toolbar-left">
-        <button
-          type="button"
-          class="ai-mode__icon-btn"
-          [class.is-open]="menuOpen"
-          aria-label="Open command menu"
-          [attr.aria-expanded]="menuOpen"
-          (click)="toggleMenu($event)"
-        >
-          <span class="material-symbols-outlined">{{ menuOpen ? 'close' : 'add' }}</span>
-        </button>
+    <div class="flex items-center gap-2" (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="ds-icon-btn size-8 shrink-0 border-0 bg-surface"
+        [attr.aria-label]="menuOpen ? 'Close command menu' : 'Open command menu'"
+        [attr.aria-expanded]="menuOpen"
+        (click)="toggleMenu($event)"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ menuOpen ? 'close' : 'add' }}</span>
+      </button>
 
-        @if (query.trim()) {
-          <button
-            type="button"
-            class="ai-mode__icon-btn"
-            aria-label="Clear prompt"
-            (click)="clearPrompt($event)"
-          >
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        }
-      </div>
+      <label class="min-w-0 flex-1">
+        <span class="sr-only">Ask about your courses</span>
+        <textarea
+          #promptInput
+          rows="1"
+          class="block max-h-32 w-full resize-none border-0 bg-transparent py-1.5 font-body text-ui-control text-content placeholder:text-content-muted focus:outline-none"
+          [(ngModel)]="query"
+          placeholder="Ask a follow-up or request a hint…"
+          (keydown)="onPromptKeydown($event)"
+        ></textarea>
+      </label>
 
-      <div class="ai-mode__toolbar-right">
-        <button
-          type="button"
-          class="ai-mode__icon-btn ai-mode__icon-btn--mic"
-          [class.is-listening]="isListening"
-          [disabled]="!speechSupported && !isListening"
-          (click)="toggleListening($event)"
-          [attr.aria-pressed]="isListening"
-          [attr.aria-label]="isListening ? 'Stop listening' : 'Start voice input'"
-        >
-          <span class="material-symbols-outlined">{{ isListening ? 'stop_circle' : 'mic' }}</span>
+      @if (query.trim()) {
+        <button type="button" class="ds-icon-btn size-8 shrink-0 border-0" aria-label="Clear prompt" (click)="clearPrompt($event)">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
-
-        <button
-          type="button"
-          class="ai-mode__send"
-          aria-label="Send prompt"
-          [disabled]="isSending"
-          (click)="submitPrompt()"
-        >
-          <span class="material-symbols-outlined">{{ isSending ? 'hourglass_top' : 'arrow_upward' }}</span>
-        </button>
-      </div>
+      }
+      <button
+        type="button"
+        class="ds-icon-btn size-8 shrink-0 border-0"
+        [class]="isListening ? 'bg-live-soft text-live-strong' : ''"
+        [disabled]="!speechSupported && !isListening"
+        [attr.aria-pressed]="isListening"
+        [attr.aria-label]="isListening ? 'Stop listening' : 'Start voice input'"
+        (click)="toggleListening($event)"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ isListening ? 'stop_circle' : 'mic' }}</span>
+      </button>
+      <button
+        type="button"
+        class="flex size-8 shrink-0 items-center justify-center rounded-pill border-0 bg-ink text-highlight disabled:opacity-50"
+        aria-label="Send prompt"
+        [disabled]="isSending"
+        (click)="submitPrompt()"
+      >
+        <span class="material-symbols-outlined text-ui-md" aria-hidden="true">{{ isSending ? 'hourglass_top' : 'arrow_upward' }}</span>
+      </button>
     </div>
 
     @if (menuOpen) {
-      <div class="ai-mode__menu" role="dialog" aria-label="Commands" (click)="$event.stopPropagation()">
-        <label class="ai-mode__menu-search">
-          <span class="material-symbols-outlined" aria-hidden="true">search</span>
-          <input
-            type="search"
-            [(ngModel)]="commandSearch"
-            placeholder="Search"
-            aria-label="Search commands"
-          />
-        </label>
-        <ul class="ai-mode__menu-list">
+      <div
+        class="absolute bottom-full left-0 z-10 mb-2 flex w-64 flex-col gap-2 rounded-tile border border-border bg-surface p-2 shadow-lg"
+        role="dialog"
+        aria-label="Commands"
+        (click)="$event.stopPropagation()"
+      >
+        <input type="search" class="ds-input ds-input-sm" [(ngModel)]="commandSearch" placeholder="Search" aria-label="Search commands" />
+        <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
           @for (item of filteredCommands; track item.id) {
             <li>
-              <button type="button" class="ai-mode__menu-item" (click)="onCommand(item, $event)">
-                <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
-                <span>{{ item.label }}</span>
-                <span class="material-symbols-outlined ai-mode__menu-chevron" aria-hidden="true">chevron_right</span>
+              <button
+                type="button"
+                class="flex w-full items-center gap-2.5 rounded-icon border-0 bg-transparent px-2.5 py-2 text-left text-ui-sm text-content hover:bg-surface-alt"
+                (click)="onCommand(item, $event)"
+              >
+                <span class="material-symbols-outlined text-ui-md text-content-muted" aria-hidden="true">{{ item.icon }}</span>
+                <span class="flex-1">{{ item.label }}</span>
+                <span class="material-symbols-outlined text-ui-md text-content-muted" aria-hidden="true">chevron_right</span>
               </button>
             </li>
           } @empty {
-            <li class="ai-mode__menu-empty">No matches</li>
+            <li class="px-2.5 py-2 text-ui-sm text-content-muted">No matches</li>
           }
         </ul>
       </div>
     }
 
     @if (attachPanelOpen) {
-      <div class="ai-mode__attach-panel" role="dialog" aria-label="Library files" (click)="$event.stopPropagation()">
-        <div class="ai-mode__attach-head">
-          <p class="ai-mode__attach-title">Library for RAG</p>
-          <button type="button" class="ai-mode__icon-btn" aria-label="Close" (click)="attachPanelOpen = false">
-            <span class="material-symbols-outlined">close</span>
+      <div
+        class="absolute bottom-full left-0 z-10 mb-2 flex w-72 flex-col gap-2 rounded-tile border border-border bg-surface p-3 shadow-lg"
+        role="dialog"
+        aria-label="Library files"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <p class="m-0 text-ui-sm font-bold">Library for RAG</p>
+          <button type="button" class="ds-icon-btn border-0" aria-label="Close" (click)="attachPanelOpen = false">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </div>
-        <p class="ai-mode__attach-hint">
+        <p class="m-0 text-ui-2xs text-content-muted">
           Chat does not accept file uploads. Upload documents in Library; answers use org files with status Ready.
         </p>
-        <button type="button" class="ai-mode__attach-upload" (click)="goToLibrary($event)">
+        <button type="button" class="ds-action ds-action-sm ds-action-ink self-start font-semibold" (click)="goToLibrary($event)">
           <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
-          <span>Open Library</span>
+          Open Library
         </button>
       </div>
     }

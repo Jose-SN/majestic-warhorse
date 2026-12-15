@@ -25,20 +25,27 @@ import { IAttachmentObjectInfo, IFileObjectInfo } from './model/file-object-info
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
-import { ProgressBarComponent } from 'src/app/shared/progress-bar/progress-bar.component';
 import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { CategoryFacade } from 'src/app/store/category/category.facade';
 import { ICategory } from 'src/app/services/api-service/category-api.service';
 
-type RightPaneTab = 'preview' | 'recent';
+/** What the studio's centre pane edits: the course details, or a chapter by index. */
+type StudioSelection = 'course' | number;
+type CenterView = 'edit' | 'preview';
+
+/** Consecutive chapters that share a module title, as shown in the outline. */
+interface OutlineGroup {
+  title: string;
+  items: { chapter: IChapterInfo; index: number }[];
+}
 
 @Component({
   selector: 'app-course-upload',
-  imports: [FormsModule, ProgressBarComponent, VideoPlayerComponent],
+  imports: [FormsModule, VideoPlayerComponent],
   templateUrl: './course-upload.component.html',
-  styleUrl: './course-upload.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
@@ -47,7 +54,8 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   public mainCourseInfo: IMainCourseInfo;
   public courseChapterList: IChapterInfo[] = [];
   public lastUpdatedCourse: ICourseList[] = [];
-  public rightPaneTab: RightPaneTab = 'preview';
+  public selection: StudioSelection = 'course';
+  public centerView: CenterView = 'edit';
   public coverImageUpload = { completedPercentage: '' };
   public isPublishing = false;
   public isDeleting = false;
@@ -128,8 +136,110 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
     ).length;
   }
 
-  setRightPaneTab(tab: RightPaneTab): void {
-    this.rightPaneTab = tab;
+  get activeChapter(): IChapterInfo | null {
+    return typeof this.selection === 'number' ? (this.courseChapterList[this.selection] ?? null) : null;
+  }
+
+  /** Chapters grouped by module, keeping chapter order (a module that reappears starts a new group). */
+  get outlineGroups(): OutlineGroup[] {
+    const groups: OutlineGroup[] = [];
+    this.courseChapterList.forEach((chapter, index) => {
+      const title = chapter.moduleTitle?.trim() ?? '';
+      const last = groups[groups.length - 1];
+      if (last && last.title === title) {
+        last.items.push({ chapter, index });
+      } else {
+        groups.push({ title, items: [{ chapter, index }] });
+      }
+    });
+    return groups;
+  }
+
+  /** e.g. "1 module · 2 chapters"; modules are the distinct non-empty module titles. */
+  get studioSummary(): string {
+    const modules = this.existingModuleTitles.length;
+    const chapters = this.courseChapterList.length;
+    return `${modules} ${modules === 1 ? 'module' : 'modules'} · ${chapters} ${chapters === 1 ? 'chapter' : 'chapters'}`;
+  }
+
+  /** Outline subtitle for the course details entry: what is still missing before publishing. */
+  get courseDetailsMeta(): string {
+    const missing = [
+      !this.mainCourseInfo.courseTitle?.trim() && 'title',
+      !this.mainCourseInfo.courseDescription?.trim() && 'description',
+      !this.mainCourseInfo.courseCoverImage?.trim() && 'cover',
+    ].filter(Boolean);
+    return missing.length ? `Missing ${missing.join(', ')}` : 'Title, description & cover';
+  }
+
+  get statusLabel(): string {
+    const status = this.mainCourseInfo.status || 'draft';
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+
+  get statusChipClass(): string {
+    switch (this.mainCourseInfo.status) {
+      case 'published':
+        return 'bg-cat-green-soft text-cat-green-fg';
+      case 'archived':
+        return 'bg-surface-alt text-content-muted';
+      default:
+        return 'bg-cat-orange-soft text-cat-orange-fg';
+    }
+  }
+
+  chapterNumber(index: number): string {
+    return (index + 1).toString().padStart(2, '0');
+  }
+
+  /** Outline subtitle for a chapter, e.g. "Video + 1 file" or "Draft · No video". */
+  chapterOutlineMeta(chapter: IChapterInfo): string {
+    const videos = chapter.fileDetails?.filter((file) => file.fileURL?.trim()).length ?? 0;
+    if (!videos) {
+      return 'Draft · No video';
+    }
+    const parts = [videos === 1 ? 'Video' : `${videos} videos`];
+    const files = chapter.attachments?.length ?? 0;
+    if (files) {
+      parts.push(files === 1 ? '1 file' : `${files} files`);
+    }
+    return parts.join(' + ');
+  }
+
+  selectCourseDetails(): void {
+    this.selection = 'course';
+    this.centerView = 'edit';
+  }
+
+  selectChapter(index: number): void {
+    this.selection = index;
+    this.centerView = 'edit';
+  }
+
+  togglePreview(): void {
+    this.centerView = this.centerView === 'preview' ? 'edit' : 'preview';
+  }
+
+  deleteChapter(index: number): void {
+    if (this.courseChapterList.length <= 1) {
+      return;
+    }
+    this.courseChapterList.splice(index, 1);
+    if (typeof this.selection !== 'number') {
+      return;
+    }
+    if (this.selection > index || this.selection >= this.courseChapterList.length) {
+      this.selection = Math.max(0, this.selection - 1);
+    }
+  }
+
+  /** Starts a new module: a new chapter with the next "Module N" title. */
+  async addModule(): Promise<void> {
+    const added = await this.addNewChapter(true);
+    if (added) {
+      this.courseChapterList[this.courseChapterList.length - 1].moduleTitle = `Module ${this.existingModuleTitles.length + 1}`;
+      this.cdr.markForCheck();
+    }
   }
 
   navigateBack(): void {
@@ -138,7 +248,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
 
   openRecentCourse(course: ICourseList): void {
     this.handleCourseEdit(course);
-    this.rightPaneTab = 'preview';
+    this.centerView = 'edit';
     void this.router.navigate([DASHBOARD_NAV_ROUTES.courseUpload], {
       queryParams: { courseId: course.id },
       replaceUrl: true,
@@ -164,7 +274,8 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
     });
   }
 
-  async addNewChapter(isCheckValidaation?: boolean) {
+  /** Appends a chapter in the last chapter's module. A user-added chapter (validated) becomes the selection. */
+  async addNewChapter(isCheckValidaation?: boolean): Promise<boolean> {
     let isValid: any = true;
     if (isCheckValidaation) {
       isValid = await this.courseUploadService.courseSaveValidation({
@@ -172,13 +283,20 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
         chapterInfo: this.courseChapterList,
       });
     }
-    if (isValid) {
-      const newChapter = { ...this.courseUploadService.CHAPTER_INFO };
-      newChapter.fileDetails = newChapter.fileDetails.concat({
-        ...this.courseUploadService.FILE_OBJECT_INFO,
-      });
-      this.courseChapterList = this.courseChapterList.concat(newChapter);
+    if (!isValid) {
+      return false;
     }
+    const newChapter = { ...this.courseUploadService.CHAPTER_INFO };
+    newChapter.moduleTitle = this.courseChapterList[this.courseChapterList.length - 1]?.moduleTitle ?? '';
+    newChapter.fileDetails = newChapter.fileDetails.concat({
+      ...this.courseUploadService.FILE_OBJECT_INFO,
+    });
+    this.courseChapterList = this.courseChapterList.concat(newChapter);
+    if (isCheckValidaation) {
+      this.selectChapter(this.courseChapterList.length - 1);
+    }
+    this.cdr.markForCheck();
+    return true;
   }
 
   openFileUploadWindow(nativeElement: HTMLElement): void {
@@ -418,6 +536,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
       const resolved = (chapter as unknown as { module?: string | null }).module;
       chapter.moduleTitle = resolved ?? '';
     });
+    this.selection = this.courseChapterList.length ? 0 : 'course';
     this.cdr.markForCheck();
   }
 
@@ -541,6 +660,8 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
 
   clearPage() {
     this.courseChapterList = [];
+    this.selection = 'course';
+    this.centerView = 'edit';
     this.addNewChapter();
     this.mainCourseInfo = { ...this.courseUploadService.MAIN_COURSE_INFO };
     this.coverImageUpload.completedPercentage = '';

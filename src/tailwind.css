@@ -367,3 +367,73 @@
     background-color: var(--ds-border);
   }
 }
+
+/* Form field on a card: tile fill, soft border (mockup: rounded-2xl px-3.5 py-2.5, 13px). */
+@utility ds-input {
+  display: block;
+  width: 100%;
+  padding: var(--ds-input-pad-y) var(--ds-input-pad-x);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-tile);
+  background-color: var(--ds-surface-alt);
+  color: var(--ds-text);
+  font-family: var(--font-family);
+  font-size: var(--text-ui-control);
+  line-height: 1.4;
+
+  &::placeholder {
+    color: var(--ds-text-muted);
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-ink);
+    outline-offset: 1px;
+  }
+}
+
+/* Compact field for side panels (mockup: rounded-xl px-3 py-2, 12px). */
+@utility ds-input-sm {
+  padding: var(--ds-input-sm-pad-y) var(--ds-input-sm-pad-x);
+  border-radius: var(--ds-radius-icon);
+  font-size: var(--text-ui-sm);
+}
+
+/* One option of a segmented choice; aria-pressed="true" = selected. */
+@utility ds-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-control-gap);
+  padding: var(--ds-chip-lg-pad-y) var(--ds-chip-pad-x);
+  border: 0;
+  border-radius: var(--ds-radius-icon);
+  background-color: var(--ds-surface-alt);
+  color: var(--ds-text-muted);
+  font-family: var(--font-family);
+  font-size: var(--text-ui-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+
+  & .material-symbols-outlined {
+    font-size: var(--ds-control-icon-size);
+  }
+
+  &:hover {
+    background-color: var(--ds-border);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--ds-ink);
+    color: var(--ds-on-ink);
+    font-weight: 600;
+  }
+
+  &[aria-pressed='true'] .material-symbols-outlined {
+    color: var(--ds-highlight);
+  }
+}

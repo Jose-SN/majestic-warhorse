@@ -81,7 +81,7 @@ const MAX_PREFILL_LENGTH = 2000;
   selector: 'app-ai-mode',
   imports: [CommonModule, FormsModule, NgTemplateOutlet],
   templateUrl: './ai-mode.component.html',
-  styleUrl: './ai-mode.component.scss',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiModeComponent implements OnInit, OnDestroy {
@@ -89,9 +89,11 @@ export class AiModeComponent implements OnInit, OnDestroy {
   readonly commands: AiModeCommandItem[] = AI_MODE_COMMANDS;
   readonly galleryTabs: { id: AiModeGalleryTab; label: string }[] = [
     { id: 'suggested', label: 'Suggested' },
-    { id: 'recent', label: 'Recently asked' },
+    { id: 'recent', label: 'Recent' },
     { id: 'starred', label: 'Starred' },
   ];
+  /** Filled glyph for a starred quick starter. */
+  readonly starFill = "'FILL' 1";
   readonly formatCitationLabel = formatCitationLabel;
   readonly formatCitationTitle = formatCitationTitle;
   readonly formatReasoningHitLabel = formatReasoningHitLabel;
@@ -372,6 +374,19 @@ export class AiModeComponent implements OnInit, OnDestroy {
         },
         error: (err) => this.toastError(err, 'Could not delete conversation'),
       });
+  }
+
+  goHome(): void {
+    void this.router.navigate([DASHBOARD_NAV_ROUTES.overview]);
+  }
+
+  /** History subtitle: message count for the open chat, otherwise when it was last updated. */
+  threadMeta(thread: AiChatThread): string {
+    if (thread.id === this.activeThreadId && thread.messagesLoaded) {
+      const count = thread.messages.filter((msg) => msg.role !== 'system').length;
+      return `Active · ${count} ${count === 1 ? 'message' : 'messages'}`;
+    }
+    return this.formatThreadTime(thread.updatedAt);
   }
 
   threadPreview(thread: AiChatThread): string {

@@ -49,3 +49,62 @@ describe('AiModeComponent ?q= pre-fill', () => {
     expect(create({}).query).toBe('');
   });
 });
+
+describe('AiModeComponent split workspace', () => {
+  let el: HTMLElement;
+  let component: AiModeComponent;
+  let fixture: import('@angular/core/testing').ComponentFixture<AiModeComponent>;
+
+  const threads = [
+    { id: 't1', title: 'Weakest topics quiz prep', created_at: '2026-12-14T10:00:00Z', updated_at: '2026-12-14T10:00:00Z' },
+    { id: 't2', title: 'SQL joins practice plan', created_at: '2026-12-11T10:00:00Z', updated_at: '2026-12-11T10:00:00Z' },
+  ];
+
+  beforeEach(() => {
+    const chat = jasmine.createSpyObj<ChatFacade>('ChatFacade', [
+      'listConversations',
+      'askStream',
+      'getConversation',
+      'deleteConversation',
+    ]);
+    chat.listConversations.and.returnValue(of(threads) as never);
+
+    TestBed.configureTestingModule({
+      imports: [AiModeComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
+        { provide: ChatFacade, useValue: chat },
+        { provide: CommonService, useValue: { loginedUserInfo: { firstName: 'Ada' }, openToaster: () => undefined } },
+        { provide: SessionFacade, useValue: { loginType: () => 'student', activeOrganizationName: () => '' } },
+      ],
+    });
+    fixture = TestBed.createComponent(AiModeComponent);
+    component = fixture.componentInstance;
+    el = fixture.nativeElement;
+    fixture.detectChanges();
+  });
+
+  const text = (selector: string) => el.querySelector(selector)?.textContent ?? '';
+
+  it('shows history, conversation and quick starters panes', () => {
+    expect(el.querySelector('[aria-label="Chat history"]')).toBeTruthy();
+    expect(el.querySelector('[aria-label="Conversation"]')).toBeTruthy();
+    expect(el.querySelector('[aria-label="Quick starters"]')).toBeTruthy();
+    expect(text('[aria-label="Chat history"]')).toContain('SQL joins practice plan');
+    expect(text('[data-testid="history-count"]').trim()).toBe('2');
+  });
+
+  it('greets the learner before a chat starts', () => {
+    expect(text('[aria-label="Conversation"]')).toContain('Ready to learn, Ada?');
+  });
+
+  it('puts a quick starter into the prompt', () => {
+    const starter = Array.from(el.querySelectorAll<HTMLButtonElement>('[aria-label="Quick starters"] button')).find((b) =>
+      b.textContent?.includes('Course match')
+    )!;
+    starter.click();
+
+    expect(component.query).toBe('Recommend courses based on my learning progress');
+  });
+});
