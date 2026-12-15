@@ -28,9 +28,31 @@ export interface IReportSummary {
   passRatePercent: number;
 }
 
+/** A student whose graded average is low, with the assessment that hurt most. */
+export interface IReportFollowUp {
+  studentId: string;
+  avgScorePercent: number;
+  attempts: number;
+  weakestAssessment: string | null;
+  courseTitle: string | null;
+}
+
+/** The assessment with the best average among those that have graded attempts. */
+export interface IReportTopAssessment {
+  assessmentId: string;
+  title: string;
+  courseTitle: string | null;
+  gradedAttempts: number;
+  avgScorePercent: number;
+  passRatePercent: number;
+}
+
 export interface ICourseReport {
   summary: IReportSummary;
   courses: IReportCourseRow[];
+  /** Organization level only (absent on a teacher's report). */
+  followUps?: IReportFollowUp[];
+  topAssessment?: IReportTopAssessment | null;
 }
 
 export interface IReportAssessmentRow {
@@ -65,13 +87,14 @@ export class ReportingApiService {
     private commonService: CommonService
   ) {}
 
-  getCourseReport(organizationId?: string, createdBy?: string): Observable<ICourseReport> {
-    const params = new URLSearchParams();
-    if (organizationId) params.set('organization_id', organizationId);
-    if (createdBy) params.set('created_by', createdBy);
-    const qs = params.toString();
+  /**
+   * The signed-in role decides the scope on the server. An organization admin
+   * may pass `teacherId` to read one teacher's report (read-only).
+   */
+  getCourseReport(teacherId?: string): Observable<ICourseReport> {
+    const qs = teacherId ? `?teacher_id=${encodeURIComponent(teacherId)}` : '';
     return this.http
-      .get<IReportResponse<ICourseReport>>(`${this.apiUrl}reports/courses${qs ? `?${qs}` : ''}`)
+      .get<IReportResponse<ICourseReport>>(`${this.apiUrl}reports/courses${qs}`)
       .pipe(
         map((res) => res.data),
         catchError(this.commonService.handleError)

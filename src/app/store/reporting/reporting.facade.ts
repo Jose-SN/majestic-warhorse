@@ -23,8 +23,9 @@ export class ReportingFacade {
   readonly assessmentsLoading$ = this.store.select(selectAssessmentReportLoading);
   readonly assessmentsError$ = this.store.select(selectAssessmentReportError);
 
-  load(organizationId?: string, createdBy?: string): void {
-    this.store.dispatch(ReportingActions.load({ organizationId, createdBy }));
+  /** The course report for the signed-in role; an org admin may name one teacher. */
+  load(teacherId?: string): void {
+    this.store.dispatch(ReportingActions.load({ teacherId }));
   }
 
   /** Every assessment in scope (scope comes from the signed-in role on the server). */

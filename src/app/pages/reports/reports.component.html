@@ -1,86 +1,262 @@
-<section class="rp">
-  <header class="rp__header">
-    <h1 class="rp__heading">Reports</h1>
-    <p class="rp__subhead">Reach and assessment performance across your courses.</p>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  @if (view() === 'impersonating') {
+    <section
+      class="flex flex-col justify-between gap-4 rounded-card bg-ink p-4 text-on-ink lg:flex-row lg:items-center lg:px-6"
+      data-testid="impersonation-banner"
+      aria-label="Teacher report view"
+    >
+      <div class="flex items-center gap-3">
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-icon bg-highlight text-on-highlight" aria-hidden="true">
+          <span class="material-symbols-outlined text-ui-md">visibility</span>
+        </span>
+        <div class="flex flex-col">
+          <span class="text-ui-2xs font-bold text-highlight">Organization impersonation active</span>
+          <span class="font-display text-ui-base font-bold">Viewing teacher report as {{ viewedName() }}</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label for="teacher-switcher" class="text-ui-sm font-medium opacity-80">Switch teacher:</label>
+        <select
+          #switcher
+          id="teacher-switcher"
+          class="rounded-pill border-0 bg-surface px-4 py-2 text-ui-sm font-semibold text-content"
+          (change)="openTeacher(switcher.value)"
+        >
+          @for (teacher of teacherOptions(); track teacher.id) {
+            <option [value]="teacher.id" [selected]="teacher.id === teacherId()">{{ teacher.name }}</option>
+          }
+        </select>
+        <a class="ds-action ds-action-xs ds-action-highlight font-bold" [routerLink]="routes.reports">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          Exit impersonation
+        </a>
+      </div>
+    </section>
+  }
+
+  <header class="ds-card flex flex-col justify-between gap-4 p-bento sm:flex-row sm:items-center">
+    @if (view() === 'org') {
+      <div class="flex items-center gap-3.5">
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-icon bg-ink text-highlight" aria-hidden="true">
+          <span class="material-symbols-outlined text-ui-lg">analytics</span>
+        </span>
+        <div class="flex flex-col">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="m-0 font-display text-ui-section font-bold">Reports</h1>
+            <span class="ds-chip ds-chip-sm ds-chip-highlight font-bold">Organization view</span>
+          </div>
+          <p class="m-0 text-ui-sm text-content-muted">
+            Reach, quiz mastery, and student outcomes across your organization’s courses.
+          </p>
+        </div>
+      </div>
+    } @else {
+      <div class="flex flex-col gap-0.5">
+        <h1 class="m-0 font-display text-ui-section font-bold">
+          @if (view() === 'impersonating') {
+            {{ viewedName() }}: course and assessment report
+          } @else {
+            Course and assessment report
+          }
+        </h1>
+        <p class="m-0 text-ui-sm text-content-muted">
+          @if (view() === 'impersonating') {
+            Read-only mirror of what this teacher sees in their Reports tab.
+          } @else {
+            Reach and assessment performance across the courses you created.
+          }
+        </p>
+      </div>
+    }
+
+    <div class="flex flex-wrap items-center gap-2">
+      @if (view() === 'org' && report(); as r) {
+        <span class="ds-chip ds-chip-md border border-border bg-surface-alt font-semibold">All courses ({{ r.summary.totalCourses }})</span>
+      }
+      <button
+        type="button"
+        class="ds-action ds-action-xs ds-action-ink font-semibold"
+        data-testid="export-csv"
+        [disabled]="!report()?.courses?.length"
+        (click)="exportCsv()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+        Export CSV
+      </button>
+    </div>
   </header>
 
   @if (loading() && !report()) {
-    <p class="rp__status">Loading report…</p>
-  } @else if (error()) {
-    <p class="rp__status rp__status--error">{{ error() }}</p>
-  } @else if (report(); as r) {
-    <div class="rp__stats">
-      <div class="rp__stat">
-        <span class="rp__stat-value">{{ r.summary.totalCourses }}</span>
-        <span class="rp__stat-label">Courses</span>
-      </div>
-      <div class="rp__stat">
-        <span class="rp__stat-value">{{ r.summary.publishedCourses }}</span>
-        <span class="rp__stat-label">Published</span>
-      </div>
-      <div class="rp__stat">
-        <span class="rp__stat-value">{{ r.summary.totalEnrolments }}</span>
-        <span class="rp__stat-label">Enrolments</span>
-      </div>
-      <div class="rp__stat">
-        <span class="rp__stat-value">{{ r.summary.totalCertificates }}</span>
-        <span class="rp__stat-label">Certificates</span>
-      </div>
-      <div class="rp__stat">
-        <span class="rp__stat-value">{{ r.summary.averageScorePercent }}%</span>
-        <span class="rp__stat-label">Avg score</span>
-      </div>
-      <div class="rp__stat">
-        <span class="rp__stat-value">{{ r.summary.passRatePercent }}%</span>
-        <span class="rp__stat-label">Pass rate</span>
-      </div>
+    <div class="grid grid-cols-2 gap-gutter-tile sm:grid-cols-3 lg:grid-cols-6" aria-hidden="true">
+      @for (slot of [1, 2, 3, 4, 5, 6]; track slot) {
+        <div class="h-24 rounded-card bg-surface motion-safe:animate-pulse"></div>
+      }
     </div>
+    <p class="sr-only" role="status">Loading report…</p>
+  } @else if (error()) {
+    <p class="m-0 rounded-tile bg-live-soft p-4 text-ui-sm text-live-strong" role="alert">{{ error() }}</p>
+  } @else if (report(); as r) {
+    <section class="grid grid-cols-2 gap-gutter-tile sm:grid-cols-3 lg:grid-cols-6" aria-label="Summary">
+      @for (kpi of kpis(); track kpi.label) {
+        <div class="ds-card flex flex-col gap-1 p-bento-sm" data-testid="kpi">
+          <span class="text-ui-sm font-medium text-content-muted">{{ kpi.label }}</span>
+          <span class="font-display text-ui-lg font-bold tabular-nums">{{ kpi.value }}</span>
+          @if (kpi.hint) {
+            <span class="text-ui-2xs font-medium text-content-muted">{{ kpi.hint }}</span>
+          }
+        </div>
+      }
+    </section>
 
-    @if (!r.courses.length) {
-      <p class="rp__empty">No courses to report on yet.</p>
-    } @else {
-      <div class="rp__table-wrap">
-        <table class="rp__table">
-          <thead>
-            <tr>
-              <th scope="col">Course</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="rp__num">Enrolled</th>
-              <th scope="col" class="rp__num">Certificates</th>
-              <th scope="col" class="rp__num">Quizzes</th>
-              <th scope="col" class="rp__num">Attempts</th>
-              <th scope="col" class="rp__num">Avg score</th>
-              <th scope="col" class="rp__num">Pass rate</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (course of r.courses; track course.courseId) {
-              <tr>
-                <td>
-                  <a class="rp__course-link" [routerLink]="['/course-details', course.courseId]">
-                    {{ course.courseTitle || 'Untitled course' }}
-                  </a>
-                </td>
-                <td>
-                  <span class="rp__badge" [class.rp__badge--live]="course.status === 'published'">
-                    {{ course.status }}
-                  </span>
-                </td>
-                <td class="rp__num">{{ course.enrolledCount }}</td>
-                <td class="rp__num">{{ course.certificatesIssued }}</td>
-                <td class="rp__num">{{ course.assessmentCount }}</td>
-                <td class="rp__num">{{ course.gradedAttempts }}</td>
-                <td class="rp__num">
-                  @if (course.gradedAttempts > 0) { {{ course.avgScorePercent }}% } @else { — }
-                </td>
-                <td class="rp__num">
-                  @if (course.gradedAttempts > 0) { {{ course.passRatePercent }}% } @else { — }
-                </td>
-              </tr>
+    @if (view() === 'org') {
+      <section class="grid grid-cols-1 items-stretch gap-gutter lg:grid-cols-12">
+        <div class="ds-card flex flex-col gap-3 p-bento lg:col-span-7" aria-labelledby="follow-heading">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="follow-heading" class="m-0 font-display text-ui-md font-bold">Students needing follow-up</h2>
+            @if (r.followUps?.length) {
+              <span class="ds-chip ds-chip-sm bg-live-soft font-bold text-live-strong">{{ r.followUps!.length }} flagged</span>
             }
-          </tbody>
-        </table>
-      </div>
+          </div>
+
+          @if (r.followUps?.length) {
+            <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
+              @for (item of r.followUps; track item.studentId) {
+                <li data-testid="follow-up" class="flex items-center justify-between gap-2 rounded-card border border-border bg-surface-alt p-3.5">
+                  <div class="flex min-w-0 flex-col">
+                    <span class="truncate font-display text-ui-base font-bold">{{ studentName(item) }}</span>
+                    <span class="truncate text-ui-sm text-content-muted">
+                      {{ item.weakestAssessment || 'Assessment' }} · {{ item.avgScorePercent }}% ({{ item.attempts }} {{ item.attempts === 1 ? 'attempt' : 'attempts' }})
+                    </span>
+                  </div>
+                  <a
+                    class="ds-action ds-action-sm ds-action-ink shrink-0 font-semibold"
+                    [routerLink]="['/insights', 'students', item.studentId]"
+                    [attr.aria-label]="'View ' + studentName(item) + '’s learning history'"
+                  >
+                    View history
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="m-0 text-ui-sm text-content-muted">No student is averaging under 60% right now.</p>
+          }
+        </div>
+
+        <div class="ds-card flex flex-col justify-between gap-3 p-bento lg:col-span-5" aria-labelledby="top-heading">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="top-heading" class="m-0 font-display text-ui-md font-bold">Highest mastery assessment</h2>
+            @if (r.topAssessment; as top) {
+              <span class="ds-chip ds-chip-sm bg-cat-green-soft font-bold text-cat-green-fg">{{ top.passRatePercent }}% pass</span>
+            }
+          </div>
+          @if (r.topAssessment; as top) {
+            <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-highlight-soft p-3.5" data-testid="top-assessment">
+              <div class="flex min-w-0 flex-col">
+                <span class="truncate font-display text-ui-base font-bold">{{ top.title }}</span>
+                <span class="text-ui-sm tabular-nums text-content-muted">
+                  {{ top.gradedAttempts }} {{ top.gradedAttempts === 1 ? 'attempt' : 'attempts' }} · Avg {{ top.avgScorePercent }}%
+                </span>
+              </div>
+              <span class="material-symbols-outlined shrink-0 text-ui-lg" aria-hidden="true">emoji_events</span>
+            </div>
+          } @else {
+            <p class="m-0 text-ui-sm text-content-muted">No graded attempts yet.</p>
+          }
+        </div>
+      </section>
+
+      <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="teachers-heading">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="teachers-heading" class="m-0 font-display text-ui-md font-bold">Teacher reports</h2>
+          <span class="text-ui-sm text-content-muted">Open one to see what they see</span>
+        </div>
+        <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          @for (teacher of teacherCards(); track teacher.id) {
+            <li data-testid="teacher-card" class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3.5">
+              <div class="flex min-w-0 items-center gap-3">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-pill bg-ink font-display text-ui-sm font-bold text-highlight" aria-hidden="true">{{ initials(teacher.name) }}</span>
+                <div class="flex min-w-0 flex-col">
+                  <span class="truncate font-display text-ui-base font-bold">{{ teacher.name }}</span>
+                  <span class="text-ui-sm text-content-muted">{{ teacher.courses }} {{ teacher.courses === 1 ? 'course' : 'courses' }} · {{ teacher.enrolments }} enrolled</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="ds-action ds-action-sm ds-action-outline shrink-0 font-semibold"
+                [attr.aria-label]="'View ' + teacher.name + '’s report'"
+                (click)="openTeacher(teacher.id)"
+              >
+                View report
+              </button>
+            </li>
+          } @empty {
+            <li class="text-ui-sm text-content-muted">No teachers on the roster yet.</li>
+          }
+        </ul>
+      </section>
     }
+
+    <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="courses-heading">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="courses-heading" class="m-0 font-display text-ui-md font-bold">
+          {{ view() === 'org' ? 'Course assessment performance' : 'Courses and assessment metrics' }}
+        </h2>
+        <span class="text-ui-sm tabular-nums text-content-muted">
+          {{ r.summary.publishedCourses }} published · {{ r.summary.totalCourses - r.summary.publishedCourses }} unpublished
+        </span>
+      </div>
+
+      @if (!r.courses.length) {
+        <p class="m-0 text-ui-sm text-content-muted">No courses to report on yet.</p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[720px] border-collapse text-left">
+            <thead>
+              <tr class="border-b border-border text-ui-2xs font-semibold text-content-muted">
+                <th scope="col" class="py-3 pr-4">Course</th>
+                <th scope="col" class="px-3 py-3">Status</th>
+                <th scope="col" class="px-3 py-3 text-right">Enrolled</th>
+                <th scope="col" class="px-3 py-3 text-right">Certificates</th>
+                <th scope="col" class="px-3 py-3 text-right">Quizzes</th>
+                <th scope="col" class="px-3 py-3 text-right">Attempts</th>
+                <th scope="col" class="px-3 py-3 text-right">Avg score</th>
+                <th scope="col" class="py-3 pl-3 text-right">Pass rate</th>
+              </tr>
+            </thead>
+            <tbody class="text-ui-sm">
+              @for (course of r.courses; track course.courseId) {
+                <tr class="border-b border-border last:border-b-0 hover:bg-surface-alt" data-testid="course-row">
+                  <td class="py-3.5 pr-4 font-display font-bold">
+                    <a class="text-content" [routerLink]="routes.courseDetailsFor(course.courseId)">
+                      {{ course.courseTitle || 'Untitled course' }}
+                    </a>
+                  </td>
+                  <td class="px-3 py-3.5">
+                    <span class="ds-chip ds-chip-sm font-bold" [class]="isPublished(course) ? 'bg-cat-green-soft text-cat-green-fg' : 'bg-highlight-soft text-content'">
+                      {{ course.status || 'draft' }}
+                    </span>
+                  </td>
+                  <td class="px-3 py-3.5 text-right tabular-nums">{{ course.enrolledCount }}</td>
+                  <td class="px-3 py-3.5 text-right tabular-nums">{{ course.certificatesIssued }}</td>
+                  <td class="px-3 py-3.5 text-right tabular-nums">{{ course.assessmentCount }}</td>
+                  <td class="px-3 py-3.5 text-right tabular-nums">{{ course.gradedAttempts }}</td>
+                  <td class="px-3 py-3.5 text-right font-semibold tabular-nums">
+                    @if (course.gradedAttempts > 0) { {{ course.avgScorePercent }}% } @else { — }
+                  </td>
+                  <td
+                    class="py-3.5 pl-3 text-right font-bold tabular-nums"
+                    [class.text-cat-green-fg]="course.gradedAttempts > 0"
+                  >
+                    @if (course.gradedAttempts > 0) { {{ course.passRatePercent }}% } @else { — }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
   }
-</section>
+</div>

@@ -5,7 +5,8 @@ import { initialReportingState } from './reporting.state';
 export const reportingReducer = createReducer(
   initialReportingState,
 
-  on(ReportingActions.load, (state) => ({ ...state, loading: true, error: null })),
+  // Clear the report so switching teacher never shows the previous one.
+  on(ReportingActions.load, (state) => ({ ...state, report: null, loading: true, error: null })),
   on(ReportingActions.loadSuccess, (state, { report }) => ({
     ...state,
     report,

@@ -13,8 +13,8 @@ export class ReportingEffects {
   load$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ReportingActions.load),
-      switchMap(({ organizationId, createdBy }) =>
-        this.api.getCourseReport(organizationId, createdBy).pipe(
+      switchMap(({ teacherId }) =>
+        this.api.getCourseReport(teacherId).pipe(
           map((report) => ReportingActions.loadSuccess({ report })),
           catchError((error) =>
             of(ReportingActions.loadFailure({ error: getErrorMessage(error) }))

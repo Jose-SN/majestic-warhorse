@@ -163,6 +163,11 @@ const routes: Routes = [
         loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
       },
       {
+        // An organization admin's read-only view of one teacher's report.
+        path: 'reports/teacher/:teacherId',
+        loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
+      },
+      {
         path: 'people',
         loadComponent: () => import('./pages/people/people.component').then((m) => m.PeopleComponent),
       },

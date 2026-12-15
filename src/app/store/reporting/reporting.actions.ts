@@ -4,7 +4,7 @@ import { ICourseReport, IReportAssessmentRow } from 'src/app/services/api-servic
 export const ReportingActions = createActionGroup({
   source: 'Reporting',
   events: {
-    'Load': props<{ organizationId?: string; createdBy?: string }>(),
+    'Load': props<{ teacherId?: string }>(),
     'Load Success': props<{ report: ICourseReport }>(),
     'Load Failure': props<{ error: string }>(),
 
