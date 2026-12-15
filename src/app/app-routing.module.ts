@@ -100,9 +100,34 @@ const routes: Routes = [
         loadComponent: () => import('./pages/library-page/library-page.component').then((m) => m.LibraryPageComponent),
       },
       {
-        path: 'learning-history',
+        path: 'insights',
         loadComponent: () =>
           import('./pages/learning-history/learning-history.component').then((m) => m.LearningHistoryComponent),
+      },
+      {
+        path: 'insights/me',
+        data: { own: true },
+        loadComponent: () =>
+          import('./pages/learning-history/learning-history.component').then((m) => m.LearningHistoryComponent),
+      },
+      {
+        path: 'insights/students/:studentId',
+        loadComponent: () =>
+          import('./pages/learning-history/learning-history.component').then((m) => m.LearningHistoryComponent),
+      },
+      {
+        path: 'insights/organization',
+        loadComponent: () => import('./pages/learning-org/learning-org.component').then((m) => m.LearningOrgComponent),
+      },
+      {
+        path: 'insights/teachers',
+        loadComponent: () =>
+          import('./pages/learning-teacher/learning-teacher.component').then((m) => m.LearningTeacherComponent),
+      },
+      {
+        path: 'insights/teachers/:teacherId',
+        loadComponent: () =>
+          import('./pages/learning-teacher/learning-teacher.component').then((m) => m.LearningTeacherComponent),
       },
       {
         path: 'learning-calendar',

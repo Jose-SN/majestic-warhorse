@@ -15,9 +15,37 @@ export class LearningHistoryEffects {
       ofType(LearningHistoryActions.load),
       switchMap(({ userId }) =>
         this.api.getForUser(userId).pipe(
-          map((history) => LearningHistoryActions.loadSuccess({ history })),
+          map((history) => LearningHistoryActions.loadSuccess({ userId, history })),
           catchError((error) =>
-            of(LearningHistoryActions.loadFailure({ error: getErrorMessage(error) }))
+            of(LearningHistoryActions.loadFailure({ userId, error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  loadRoster$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LearningHistoryActions.loadRoster),
+      switchMap(({ teacherId }) =>
+        this.api.getTeacherRoster(teacherId).pipe(
+          map((roster) => LearningHistoryActions.loadRosterSuccess({ roster })),
+          catchError((error) =>
+            of(LearningHistoryActions.loadRosterFailure({ teacherId, error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  loadOrgOverview$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LearningHistoryActions.loadOrgOverview),
+      switchMap(() =>
+        this.api.getOrgOverview().pipe(
+          map((overview) => LearningHistoryActions.loadOrgOverviewSuccess({ overview })),
+          catchError((error) =>
+            of(LearningHistoryActions.loadOrgOverviewFailure({ error: getErrorMessage(error) }))
           )
         )
       )

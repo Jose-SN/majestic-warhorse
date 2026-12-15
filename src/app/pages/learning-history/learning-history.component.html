@@ -1,134 +1,226 @@
-<section class="lh">
-  <header class="lh__header">
-    <h1 class="lh__heading">Learning history</h1>
-    <p class="lh__subhead">Your courses, quiz results and certificates in one place.</p>
-  </header>
-
-  @if (loading() && !history()) {
-    <p class="lh__status">Loading your history…</p>
-  } @else if (error()) {
-    <p class="lh__status lh__status--error">{{ error() }}</p>
-  } @else if (history(); as h) {
-    <div class="lh__stats">
-      <div class="lh__stat">
-        <span class="lh__stat-value">{{ h.stats.coursesEnrolled }}</span>
-        <span class="lh__stat-label">Courses enrolled</span>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <!-- Title + KPI tiles -->
+  <section class="ds-card flex flex-col gap-5 p-bento lg:p-card-lg" aria-labelledby="lh-title">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div class="flex min-w-0 items-center gap-3">
+        @if (showBack) {
+          <a class="ds-icon-btn-lg shrink-0" [routerLink]="backLink" [attr.aria-label]="isViewingOther ? 'Back to students' : 'Back to dashboard'">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          </a>
+        }
+        <div class="min-w-0">
+          <h1 id="lh-title" class="m-0 truncate font-display text-ui-xl font-bold tracking-tight">
+            @if (isViewingOther) {
+              {{ studentName() || 'Student' }}’s learning history
+            } @else {
+              Learning history
+            }
+          </h1>
+          <p class="m-0 text-ui-base text-content-muted">
+            {{ isViewingOther ? 'Courses, quiz results and certificates for this student.' : 'Your courses, quiz results and certificates in one place.' }}
+          </p>
+        </div>
       </div>
-      <div class="lh__stat">
-        <span class="lh__stat-value">{{ h.stats.coursesCompleted }}</span>
-        <span class="lh__stat-label">Courses completed</span>
-      </div>
-      <div class="lh__stat">
-        <span class="lh__stat-value">{{ h.stats.assessmentsPassed }}/{{ h.stats.assessmentsTaken }}</span>
-        <span class="lh__stat-label">Quizzes passed</span>
-      </div>
-      <div class="lh__stat">
-        <span class="lh__stat-value">{{ h.stats.averageScorePercent }}%</span>
-        <span class="lh__stat-label">Average score</span>
-      </div>
-      <div class="lh__stat">
-        <span class="lh__stat-value">{{ h.stats.certificatesEarned }}</span>
-        <span class="lh__stat-label">Certificates</span>
+      <div class="flex flex-wrap items-center gap-2">
+        @if (history()?.scope === 'teacher') {
+          <span class="ds-chip ds-chip-lg bg-highlight-soft font-semibold text-content">Your courses only</span>
+        }
+        @if (!isViewingOther) {
+          <a class="ds-action ds-action-sm ds-action-ink font-semibold" [routerLink]="routes.aiMode">
+            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+            Ask AI guide
+          </a>
+        }
       </div>
     </div>
 
-    <div class="lh__grid">
-      <div class="lh__col">
-        <h2 class="lh__section-title">Course progress</h2>
-        @if (!h.courses.length) {
-          <p class="lh__empty">You haven't enrolled in any courses yet.</p>
-        } @else {
-          <ul class="lh__courses">
-            @for (course of h.courses; track course.courseId) {
-              <li class="lh__course">
-                <a class="lh__course-link" [routerLink]="['/course-details', course.courseId]">
-                  <div class="lh__course-head">
-                    <span class="lh__course-title">{{ course.courseTitle || 'Untitled course' }}</span>
-                    @if (course.completed) {
-                      <span class="lh__badge lh__badge--done">Completed</span>
-                    }
-                  </div>
-                  <div class="lh__progress" role="progressbar"
-                       [attr.aria-valuenow]="course.completionPercent"
-                       aria-valuemin="0" aria-valuemax="100">
-                    <span class="lh__progress-fill" [style.width.%]="course.completionPercent"></span>
-                  </div>
-                  <span class="lh__course-meta">
-                    {{ course.completedLessons }}/{{ course.totalLessons }} lessons · {{ course.completionPercent }}%
-                  </span>
-                </a>
-              </li>
-            }
-          </ul>
+    @if (loading() && !history()) {
+      <ul class="m-0 grid list-none grid-cols-2 gap-3.5 p-0 sm:grid-cols-3 lg:grid-cols-5" aria-hidden="true">
+        @for (slot of [1, 2, 3, 4, 5]; track slot) {
+          <li class="h-28 rounded-tile bg-surface-alt motion-safe:animate-pulse"></li>
         }
+      </ul>
+      <p class="sr-only" role="status">Loading learning history…</p>
+    } @else if (error()) {
+      <p class="m-0 rounded-tile bg-live-soft p-4 text-ui-sm text-live-strong" role="alert">{{ error() }}</p>
+    } @else if (history(); as h) {
+      <dl class="m-0 grid grid-cols-2 items-stretch gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+        <div class="flex flex-col justify-between gap-2 rounded-tile border border-border bg-surface-alt p-4">
+          <span class="flex size-8 items-center justify-center rounded-icon border border-border bg-surface" aria-hidden="true">
+            <span class="material-symbols-outlined text-ui-md">menu_book</span>
+          </span>
+          <div class="flex flex-col-reverse">
+            <dt class="text-ui-sm text-content-muted">Courses enrolled</dt>
+            <dd class="m-0 font-display text-ui-lg font-bold tabular-nums">{{ h.stats.coursesEnrolled }}</dd>
+          </div>
+        </div>
+        <div class="flex flex-col justify-between gap-2 rounded-tile border border-border bg-surface-alt p-4">
+          <span class="flex size-8 items-center justify-center rounded-icon bg-cat-green-soft text-cat-green-fg" aria-hidden="true">
+            <span class="material-symbols-outlined text-ui-md">check_circle</span>
+          </span>
+          <div class="flex flex-col-reverse">
+            <dt class="text-ui-sm text-content-muted">Courses completed</dt>
+            <dd class="m-0 font-display text-ui-lg font-bold tabular-nums">{{ h.stats.coursesCompleted }}</dd>
+          </div>
+        </div>
+        <div class="flex flex-col justify-between gap-2 rounded-tile border border-border bg-surface-alt p-4">
+          <span class="flex size-8 items-center justify-center rounded-icon border border-border bg-surface" aria-hidden="true">
+            <span class="material-symbols-outlined text-ui-md">quiz</span>
+          </span>
+          <div class="flex flex-col-reverse">
+            <dt class="text-ui-sm text-content-muted">Quizzes passed</dt>
+            <dd class="m-0 font-display text-ui-lg font-bold tabular-nums">{{ h.stats.assessmentsPassed }}/{{ h.stats.assessmentsTaken }}</dd>
+          </div>
+        </div>
+        <div class="flex flex-col justify-between gap-2 rounded-tile border border-border bg-surface-alt p-4">
+          <span class="flex size-8 items-center justify-center rounded-icon bg-highlight-soft" aria-hidden="true">
+            <span class="material-symbols-outlined text-ui-md">emoji_events</span>
+          </span>
+          <div class="flex flex-col-reverse">
+            <dt class="text-ui-sm text-content-muted">Average score</dt>
+            <dd class="m-0 font-display text-ui-lg font-bold tabular-nums">{{ h.stats.averageScorePercent }}%</dd>
+          </div>
+        </div>
+        <div class="col-span-2 flex flex-col justify-between gap-2 rounded-tile border border-border bg-surface-alt p-4 sm:col-span-1">
+          <span class="flex size-8 items-center justify-center rounded-icon bg-ink text-highlight" aria-hidden="true">
+            <span class="material-symbols-outlined text-ui-md">workspace_premium</span>
+          </span>
+          <div class="flex flex-col-reverse">
+            <dt class="text-ui-sm text-content-muted">Certificates</dt>
+            <dd class="m-0 font-display text-ui-lg font-bold tabular-nums">{{ h.stats.certificatesEarned }}</dd>
+          </div>
+        </div>
+      </dl>
+    }
+  </section>
 
-        <h2 class="lh__section-title">Assessment results</h2>
-        @if (!h.assessments.length) {
-          <p class="lh__empty">No quiz attempts yet.</p>
-        } @else {
-          <ul class="lh__attempts">
-            @for (attempt of h.assessments; track attempt.attemptId) {
-              <li class="lh__attempt">
-                <span class="lh__attempt-main">
-                  <span class="lh__attempt-title">{{ attempt.assessmentTitle || 'Assessment' }}</span>
-                  <span class="lh__attempt-course">{{ attempt.courseTitle }}</span>
-                </span>
-                <span class="lh__attempt-score">
-                  @if (attempt.scorePercent !== null) {
-                    <span class="lh__badge"
-                          [class.lh__badge--done]="attempt.passed"
-                          [class.lh__badge--fail]="attempt.passed === false">
-                      {{ attempt.scorePercent }}%
-                    </span>
-                  } @else {
-                    <span class="lh__badge">{{ attempt.status }}</span>
-                  }
-                </span>
-              </li>
+  @if (history(); as h) {
+    <div class="grid grid-cols-1 items-stretch gap-gutter lg:grid-cols-12">
+      <!-- Course progress -->
+      <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-7" aria-labelledby="lh-courses">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lh-courses" class="m-0 font-display text-ui-section font-bold">Course progress</h2>
+          @if (!isViewingOther && h.courses.length) {
+            <a class="text-ui-sm font-semibold text-content hover:underline" [routerLink]="routes.courses">View all</a>
+          }
+        </div>
+        @for (course of h.courses; track course.courseId) {
+          <div class="flex items-center justify-between gap-3 rounded-tile border border-border bg-surface-alt p-3.5">
+            <div class="flex min-w-0 flex-1 items-center gap-3">
+              <span class="flex size-12 shrink-0 items-center justify-center rounded-icon bg-surface text-content-muted" aria-hidden="true">
+                <span class="material-symbols-outlined">menu_book</span>
+              </span>
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="truncate font-display text-ui-base font-bold">{{ course.courseTitle || 'Untitled course' }}</span>
+                  <span class="text-ui-sm font-semibold tabular-nums" [class.text-cat-green-fg]="course.completed">{{ course.completionPercent }}%</span>
+                </div>
+                <div
+                  class="h-1.5 w-full overflow-hidden rounded-pill bg-border"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-valuenow]="course.completionPercent"
+                  [attr.aria-label]="(course.courseTitle || 'Course') + ' progress'"
+                >
+                  <div class="h-full rounded-pill" [class]="course.completed ? 'bg-cat-green' : 'bg-ink'" [style.width.%]="course.completionPercent"></div>
+                </div>
+                <span class="text-ui-2xs text-content-muted">{{ course.completedLessons }}/{{ course.totalLessons }} lessons</span>
+              </div>
+            </div>
+            @if (course.completed) {
+              <span class="ds-chip ds-chip-md bg-cat-green-soft font-semibold text-cat-green-fg">Completed</span>
+            } @else if (!isViewingOther) {
+              <a class="ds-action ds-action-sm ds-action-ink font-semibold" [routerLink]="['/course-details', course.courseId]">Resume</a>
             }
-          </ul>
+          </div>
+        } @empty {
+          <div class="flex flex-col items-start gap-2">
+            <p class="m-0 text-ui-sm text-content-muted">
+              {{ isViewingOther ? 'Not enrolled in any courses yet.' : 'You haven’t enrolled in any courses yet.' }}
+            </p>
+            @if (!isViewingOther) {
+              <a class="ds-action ds-action-sm ds-action-ink font-semibold" [routerLink]="routes.courses">Browse courses</a>
+            }
+          </div>
         }
-      </div>
+      </section>
 
-      <div class="lh__col">
-        <h2 class="lh__section-title">Certificates</h2>
-        @if (!h.certificates.length) {
-          <p class="lh__empty">No certificates earned yet.</p>
-        } @else {
-          <ul class="lh__certs">
-            @for (cert of h.certificates; track cert.id) {
-              <li class="lh__cert">
-                <span class="material-symbols-outlined lh__cert-icon" aria-hidden="true">workspace_premium</span>
-                <span class="lh__cert-body">
-                  <span class="lh__cert-title">{{ cert.courseTitle || 'Course' }}</span>
-                  <span class="lh__cert-meta">{{ cert.serial }} · {{ formatDate(cert.issuedAt) }}</span>
-                </span>
-              </li>
+      <!-- Certificates -->
+      <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-5" aria-labelledby="lh-certs">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lh-certs" class="m-0 font-display text-ui-section font-bold">Certificates</h2>
+          <span class="text-ui-sm tabular-nums text-content-muted">{{ h.certificates.length }} earned</span>
+        </div>
+        @for (cert of h.certificates; track cert.id; let first = $first) {
+          <div class="flex items-center justify-between gap-3 rounded-tile border border-border bg-surface-alt p-4">
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="flex size-10 shrink-0 items-center justify-center rounded-icon"
+                [class]="first ? 'bg-ink text-highlight' : 'bg-highlight-soft'"
+                aria-hidden="true"
+              >
+                <span class="material-symbols-outlined text-ui-lg">workspace_premium</span>
+              </span>
+              <div class="flex min-w-0 flex-col">
+                <span class="truncate font-display text-ui-base font-bold">{{ cert.courseTitle || 'Course' }}</span>
+                <span class="text-ui-sm text-content-muted">Issued {{ formatDate(cert.issuedAt) }} · {{ cert.serial }}</span>
+              </div>
+            </div>
+            @if (!isViewingOther) {
+              <a class="ds-action ds-action-sm ds-action-outline font-semibold" [routerLink]="routes.certificates">View</a>
             }
-          </ul>
+          </div>
+        } @empty {
+          <p class="m-0 text-ui-sm text-content-muted">No certificates earned yet.</p>
         }
+      </section>
 
-        <h2 class="lh__section-title">Activity</h2>
-        @if (!h.timeline.length) {
-          <p class="lh__empty">Nothing here yet.</p>
-        } @else {
-          <ul class="lh__timeline">
-            @for (event of h.timeline; track $index) {
-              <li class="lh__event">
-                <span class="material-symbols-outlined lh__event-icon" aria-hidden="true">
-                  {{ timelineIcon(event.type) }}
-                </span>
-                <span class="lh__event-body">
-                  <span class="lh__event-title">{{ event.title }}</span>
-                  <span class="lh__event-meta">
-                    @if (event.detail) {<span>{{ event.detail }} · </span>}{{ formatDate(event.at) }}
-                  </span>
-                </span>
-              </li>
-            }
-          </ul>
+      <!-- Assessment results -->
+      <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-7" aria-labelledby="lh-assessments">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lh-assessments" class="m-0 font-display text-ui-section font-bold">Assessment results</h2>
+          @if (h.assessments.length) {
+            <span class="text-ui-sm text-content-muted">{{ h.assessments.length }} {{ h.assessments.length === 1 ? 'attempt' : 'attempts' }}</span>
+          }
+        </div>
+        @for (attempt of h.assessments; track attempt.attemptId) {
+          @let chip = attemptChip(attempt);
+          <div class="flex items-center justify-between gap-3 rounded-tile border border-border bg-surface-alt p-3.5">
+            <div class="flex min-w-0 flex-col">
+              <span class="truncate text-ui-control font-bold">{{ attempt.assessmentTitle || 'Assessment' }}</span>
+              @let meta = attemptMeta(attempt);
+              @if (meta) {
+                <span class="truncate text-ui-sm text-content-muted">{{ meta }}</span>
+              }
+            </div>
+            <span class="ds-chip ds-chip-md font-bold tabular-nums" [class]="chip.tone">{{ chip.label }}</span>
+          </div>
+        } @empty {
+          <p class="m-0 text-ui-sm text-content-muted">No quiz attempts yet.</p>
         }
-      </div>
+      </section>
+
+      <!-- Activity -->
+      <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-5" aria-labelledby="lh-activity">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lh-activity" class="m-0 font-display text-ui-section font-bold">Activity</h2>
+          <span class="text-ui-sm text-content-muted">Recent feed</span>
+        </div>
+        <ul class="m-0 flex list-none flex-col gap-3 p-0">
+          @for (event of h.timeline.slice(0, 8); track $index) {
+            <li class="flex items-start gap-3">
+              <span class="mt-1.5 size-2.5 shrink-0 rounded-pill" [class]="timelineDot(event.type)" aria-hidden="true"></span>
+              <span class="flex min-w-0 flex-col">
+                <span class="text-ui-control font-semibold">{{ event.title }}@if (event.detail && event.type === 'assessment') { ({{ event.detail }})}</span>
+                <span class="text-ui-2xs text-content-muted">{{ formatDateTime(event.at) }}</span>
+              </span>
+            </li>
+          } @empty {
+            <li class="text-ui-sm text-content-muted">Nothing here yet.</li>
+          }
+        </ul>
+      </section>
     </div>
   }
-</section>
+</div>

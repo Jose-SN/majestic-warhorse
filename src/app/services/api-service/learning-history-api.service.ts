@@ -58,6 +58,70 @@ export interface ILearningHistory {
   certificates: ILearningCertificate[];
   stats: ILearningStats;
   timeline: ILearningTimelineEvent[];
+  /** 'teacher' when the server limited the history to the viewer's own courses. */
+  scope?: 'full' | 'teacher';
+}
+
+export interface ITeacherRosterStudent {
+  studentId: string;
+  /** Assigned on the People page (false = linked only by enrolment). */
+  assigned: boolean;
+  coursesEnrolled: number;
+  coursesCompleted: number;
+  averageCompletion: number;
+  certificates: number;
+  lastEnrolledAt: string | null;
+}
+
+export interface ITeacherSession {
+  id: string;
+  title: string;
+  courseTitle: string | null;
+  scheduledStart: string;
+  status: string;
+  attendees: number;
+  hasReplay: boolean;
+}
+
+export interface ITeacherCourse {
+  courseId: string;
+  title: string | null;
+  chapters: number;
+  lessons: number;
+  students: number;
+}
+
+export interface ITeacherRoster {
+  teacherId: string;
+  students: ITeacherRosterStudent[];
+  teaching: { sessionsHosted: number; courses: ITeacherCourse[]; sessions: ITeacherSession[] };
+  stats: { students: number; averageCompletion: number; coursesCompleted: number; certificates: number };
+}
+
+export interface IOrgTeacher {
+  teacherId: string;
+  courses: number;
+  students: number;
+  averageCompletion: number;
+  sessionsHosted: number;
+}
+
+export interface IOrgStudent {
+  studentId: string;
+  coursesEnrolled: number;
+  coursesCompleted: number;
+  averageCompletion: number;
+  /** Null when the student has no scored attempts. */
+  averageScorePercent: number | null;
+  attempts: number;
+  certificates: number;
+}
+
+export interface IOrgOverview {
+  organizationId: string;
+  teachers: IOrgTeacher[];
+  students: IOrgStudent[];
+  stats: { teachers: number; students: number; averageCompletion: number; averageScorePercent: number };
 }
 
 interface ILHResponse<T> {
@@ -84,6 +148,26 @@ export class LearningHistoryApiService {
       .get<ILHResponse<ILearningHistory>>(
         `${this.apiUrl}learning-history?user_id=${encodeURIComponent(userId)}`
       )
+      .pipe(
+        map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  getTeacherRoster(teacherId: string): Observable<ITeacherRoster> {
+    return this.http
+      .get<ILHResponse<ITeacherRoster>>(
+        `${this.apiUrl}learning-history/teacher/${encodeURIComponent(teacherId)}`
+      )
+      .pipe(
+        map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  getOrgOverview(): Observable<IOrgOverview> {
+    return this.http
+      .get<ILHResponse<IOrgOverview>>(`${this.apiUrl}learning-history/organization`)
       .pipe(
         map((res) => res.data),
         catchError(this.commonService.handleError)
