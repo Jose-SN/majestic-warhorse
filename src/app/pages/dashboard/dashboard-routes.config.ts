@@ -18,6 +18,7 @@ export const DASHBOARD_NAV_ROUTES = {
   reports: '/reports',
   teacherReportFor: (teacherId: string) => `/reports/teacher/${teacherId}`,
   assessments: '/assessments',
+  assessmentFor: (assessmentId: string) => `/assessments/${assessmentId}`,
   certificates: '/certificates',
   liveClasses: '/live-classes',
   liveClassFor: (liveClassId: string) => `/live-class/${liveClassId}`,

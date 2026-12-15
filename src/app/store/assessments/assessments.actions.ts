@@ -1,4 +1,4 @@
-import { createActionGroup, props } from '@ngrx/store';
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import {
   IAssessment,
   IAssessmentAttempt,
@@ -7,6 +7,11 @@ import {
   IAttemptResult,
   IAttemptSession,
   IAssessmentReport,
+  IAssessmentSubmissions,
+  IAttemptFeedback,
+  IMyAssessment,
+  IMyAttempt,
+  IStaffAttemptDetail,
 } from 'src/app/services/api-service/assessments-api.service';
 
 export const AssessmentsActions = createActionGroup({
@@ -63,5 +68,25 @@ export const AssessmentsActions = createActionGroup({
     Report: props<{ id: string }>(),
     'Report Success': props<{ report: IAssessmentReport }>(),
     'Report Failure': props<{ error: string }>(),
+
+    'Load Submissions': props<{ assessmentId: string }>(),
+    'Load Submissions Success': props<{ submissions: IAssessmentSubmissions }>(),
+    'Load Submissions Failure': props<{ error: string }>(),
+
+    'Load Attempt Detail': props<{ attemptId: string }>(),
+    'Load Attempt Detail Success': props<{ detail: IStaffAttemptDetail }>(),
+    'Load Attempt Detail Failure': props<{ error: string }>(),
+
+    'Save Feedback': props<{ attemptId: string; note: string }>(),
+    'Save Feedback Success': props<{ feedback: IAttemptFeedback }>(),
+    'Save Feedback Failure': props<{ error: string }>(),
+
+    'Load Mine': emptyProps(),
+    'Load Mine Success': props<{ assessments: IMyAssessment[] }>(),
+    'Load Mine Failure': props<{ error: string }>(),
+
+    'Load My Attempts For': props<{ assessmentId: string }>(),
+    'Load My Attempts For Success': props<{ attempts: IMyAttempt[] }>(),
+    'Load My Attempts For Failure': props<{ error: string }>(),
   },
 });

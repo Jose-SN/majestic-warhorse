@@ -61,6 +61,10 @@ export interface IReportAssessmentRow {
   status: string;
   courseId: string;
   courseTitle: string | null;
+  /** Creator (teacher) of the course the assessment belongs to. */
+  courseCreatedBy: string | null;
+  timeLimitSeconds: number | null;
+  passMarkPercent: number;
   questionCount: number;
   gradedAttempts: number;
   avgScorePercent: number;

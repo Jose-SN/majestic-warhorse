@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessments 3 — Student Quizzes &amp; Attempt History — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'accent-red-dark': '#BE123C',
+              'accent-red-soft': '#FFE4E6',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../my-courses/MyCourses.html" title="My Courses" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">menu_book</span>
+            </a>
+            <a href="#" aria-current="page" title="My Assessments" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">quiz</span>
+            </a>
+            <a href="../certificates-ledger-bento/CertificatesLedgerBento.html" title="Certificates" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">workspace_premium</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-pr25gccpep6d8w_KqrzcTQvjxPygr-WWicg_ME4-unyjsvveHw8SVsMmKqgPrzQ32fgFEeRnAHW5m7Z8-MzUI1O-bjZ20BAPHXqbdfF0lBFyJwmwEzMyU6HkLjfNy7C3hKCARYwNADD-p4PAuk5cfuuq8haCHAYp8II09K3uJWi8vmPaBhRdrLjaNeHTW3TrVF5ZsN5tC2gkF4vSy3w1PAtqmnAcujFl6XzYAKu2Ks-4caD9" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main Student Assessments & Attempt History -->
+      <main class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Student Header -->
+        <header class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h1 class="font-display text-[24px] font-bold text-ink tracking-tight">My Assessments &amp; Attempt History</h1>
+            <p class="text-[13px] text-ink-muted">Take assigned quizzes, review your previous responses, and practice missed questions with AI.</p>
+          </div>
+  
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3.5 py-2 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-bold tabular-nums">Avg Score: 88.5%</span>
+            <a href="../ai-mode-bento-hub/AIModeBentoHub.html" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-accent-gold">auto_awesome</span>
+              Practice Missed Questions
+            </a>
+          </div>
+        </header>
+  
+        <!-- Assigned / Due Soon Assessments -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-accent-gold-soft text-ink text-[11px] font-bold w-fit">Due Tomorrow</span>
+                <h2 class="font-display text-[17px] font-bold text-ink">Dataframes &amp; Vectorization Exam</h2>
+                <span class="text-[12px] text-ink-muted">Python for Data Science · 18 questions · 45 min</span>
+              </div>
+              <span class="w-10 h-10 rounded-2xl bg-ink text-accent-gold flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">timer</span>
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-border-soft">
+              <span class="text-[12px] text-ink-muted">0 of 2 attempts used</span>
+              <button type="button" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold">Start Assessment</button>
+            </div>
+          </article>
+  
+          <article class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold w-fit">Passed · 92%</span>
+                <h2 class="font-display text-[17px] font-bold text-ink">Attention Heads Checkpoint</h2>
+                <span class="text-[12px] text-ink-muted">Applied Transformer Lab · 2 attempts completed</span>
+              </div>
+              <span class="w-10 h-10 rounded-2xl bg-emerald-soft text-emerald-dark flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">verified</span>
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-border-soft">
+              <span class="text-[12px] text-ink-muted">Best Score: 11/12 (92%)</span>
+              <button type="button" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft">Retake Quiz</button>
+            </div>
+          </article>
+        </section>
+  
+        <!-- Previous Responses & Teacher Feedback Viewer -->
+        <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-[17px] font-bold text-ink">Previous Responses — Attention Heads Checkpoint</h2>
+              <p class="text-[12px] text-ink-muted">Compare your previous attempts and read Dr. Elena Vance&#39;s feedback.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="selectAttempt(1)" id="att-1" class="px-3.5 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted text-[12px] font-semibold">Attempt #1 (75%)</button>
+              <button type="button" onclick="selectAttempt(2)" id="att-2" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold">Attempt #2 (92%)</button>
+            </div>
+          </div>
+  
+          <!-- Teacher Feedback Callout -->
+          <div class="p-3.5 rounded-2xl bg-accent-gold-soft/70 border border-border-soft flex items-start gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFJpjA0kjsYUV2JSz5bOYJazVlKieJs5leNfoxHymF1gzRsexWxACrmis-ZVeB_r2vOcywofEHd76z5OQN3NTJP-r4UVayF6acotj6WNQptwUhpXX4NSHRbVpWEP7hSODP7Sso3gLutYNcPFQ5Pe2jgs_92mjOwjamgtiMeJjKX_81hpXIf0rIMyyKaeXGbUdMeeuhv_M-m1qfPsmbKlaci8hNtYebU62FwqC2tTW--jmiSXRH4w" alt="Dr. Elena Vance" class="w-8 h-8 rounded-full object-cover shrink-0">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[12px] font-bold text-ink">Dr. Elena Vance · Instructor Feedback</span>
+              <span id="att-feedback" class="text-[12px] text-ink-muted">&#34;Great improvement from Attempt #1! Review scaling factor √d_k before the midterm.&#34;</span>
+            </div>
+          </div>
+  
+          <!-- Question Breakdown -->
+          <div class="flex flex-col gap-2.5">
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[13px] font-bold text-ink">Q1. Why do multi-head attention layers split Q, K, V into subspaces?</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold shrink-0">Correct</span>
+              </div>
+              <span class="text-[12px] text-ink-muted">Your Response: <strong class="text-ink">To attend to information from different representation subspaces simultaneously.</strong></span>
+            </div>
+  
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[13px] font-bold text-ink">Q2. What happens to softmax gradients if dot products are not scaled by √d_k?</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-accent-red-soft text-accent-red-dark text-[11px] font-bold shrink-0">Missed</span>
+              </div>
+              <span class="text-[12px] text-ink-muted">Your Response: <span class="text-accent-red-dark font-semibold">Weights become uniform across all tokens.</span></span>
+              <span class="text-[12px] text-emerald-dark font-medium">Explanation: Large dot products push softmax into saturation regions with tiny gradients.</span>
+            </div>
+          </div>
+        </section>
+  
+      </main>
+    </div>
+  
+    <script>
+      function selectAttempt(num) {
+        document.getElementById('att-1').className = num === 1
+          ? 'px-3.5 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold'
+          : 'px-3.5 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted text-[12px] font-semibold';
+        document.getElementById('att-2').className = num === 2
+          ? 'px-3.5 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold'
+          : 'px-3.5 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted text-[12px] font-semibold';
+        document.getElementById('att-feedback').textContent = num === 1
+          ? '"Good first pass (75%). Revisit the scaled dot-product section and try again."'
+          : '"Great improvement from Attempt #1! Review scaling factor √d_k before the midterm."';
+      }
+    </script>
+  
+  
+  </body></html>

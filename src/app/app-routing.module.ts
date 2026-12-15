@@ -159,6 +159,14 @@ const routes: Routes = [
           ),
       },
       {
+        // Submissions and responses for one assessment (organization and teachers).
+        path: 'assessments/:assessmentId',
+        loadComponent: () =>
+          import('./pages/assessment-submissions/assessment-submissions.component').then(
+            (m) => m.AssessmentSubmissionsComponent
+          ),
+      },
+      {
         path: 'reports',
         loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
       },

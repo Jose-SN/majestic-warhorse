@@ -1,117 +1,167 @@
-<section class="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 text-content md:p-6">
-  <header class="flex flex-col gap-1">
-    <h1 class="m-0 text-ui-lg font-semibold">Assessments</h1>
-    <p class="m-0 text-ui-base text-content-muted">
-      Every quiz and exam across your courses. Open a course to build questions or grade submissions.
-    </p>
-  </header>
+@if (!isStaff) {
+  <app-my-assessments />
+} @else {
+  <div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+    @if (isOrganization) {
+      <section
+        class="flex flex-col justify-between gap-4 rounded-card bg-ink p-4 text-on-ink lg:flex-row lg:items-center lg:px-6"
+        data-testid="perspective-bar"
+        aria-label="Perspective switcher"
+      >
+        <div class="flex items-center gap-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-icon bg-highlight text-on-highlight" aria-hidden="true">
+            <span class="material-symbols-outlined text-ui-md">supervised_user_circle</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="text-ui-2xs font-bold text-highlight">Perspective switcher</span>
+            <span class="font-display text-ui-base font-bold" data-testid="perspective">{{ perspective() }}</span>
+          </div>
+        </div>
 
-  @if (loading() && !rows()) {
-    <p class="m-0 text-ui-base text-content-muted" role="status">Loading assessments…</p>
-  } @else if (error()) {
-    <p class="m-0 text-ui-base text-[var(--ds-error)]" role="alert">{{ error() }}</p>
-  } @else if (rows(); as all) {
-    <dl class="m-0 grid grid-cols-3 gap-3">
-      <div class="ds-card flex flex-col p-4">
-        <dt class="order-2 text-ui-sm text-content-muted">Assessments</dt>
-        <dd class="m-0 text-ui-lg font-semibold">{{ totals().total }}</dd>
-      </div>
-      <div class="ds-card flex flex-col p-4">
-        <dt class="order-2 text-ui-sm text-content-muted">Published</dt>
-        <dd class="m-0 text-ui-lg font-semibold">{{ totals().published }}</dd>
-      </div>
-      <div class="ds-card flex flex-col p-4">
-        <dt class="order-2 text-ui-sm text-content-muted">Graded attempts</dt>
-        <dd class="m-0 text-ui-lg font-semibold">{{ totals().attempts }}</dd>
-      </div>
-    </dl>
-
-    @if (!all.length) {
-      <div class="ds-card flex flex-col gap-3 p-4">
-        <p class="m-0 text-ui-base">No assessments yet.</p>
-        <p class="m-0 text-ui-sm text-content-muted">Create one from a course's Quizzes tab.</p>
-      </div>
-    } @else {
-      <div class="flex flex-wrap items-end gap-3">
-        <label class="flex flex-col gap-1 text-ui-sm">
-          Search
-          <input
-            type="search"
-            class="rounded-card border border-border bg-surface px-3 py-2 text-ui-base text-content"
-            placeholder="Assessment or course"
-            [value]="search()"
-            (input)="search.set($any($event.target).value)"
-          />
-        </label>
-        <label class="flex flex-col gap-1 text-ui-sm">
-          Status
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="perspective-select" class="text-ui-sm font-medium opacity-80">Impersonate:</label>
           <select
-            class="rounded-card border border-border bg-surface px-3 py-2 text-ui-base text-content"
-            [value]="statusFilter()"
-            (change)="setStatusFilter($any($event.target).value)"
+            #perspectiveSelect
+            id="perspective-select"
+            class="rounded-pill border-0 bg-surface px-4 py-2 text-ui-sm font-semibold text-content"
+            (change)="setTeacher(perspectiveSelect.value)"
           >
-            <option value="all">All</option>
-            <option value="published">Published</option>
-            <option value="draft">Not published</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="overflow-x-auto rounded-card border border-border">
-        <table class="w-full border-collapse text-ui-sm">
-          <caption class="sr-only">Assessments across your courses</caption>
-          <thead>
-            <tr class="border-b border-border bg-surface-alt text-left">
-              <th scope="col" class="px-3 py-2">Assessment</th>
-              <th scope="col" class="px-3 py-2">Course</th>
-              <th scope="col" class="px-3 py-2">Status</th>
-              <th scope="col" class="px-3 py-2 text-right">Questions</th>
-              <th scope="col" class="px-3 py-2 text-right">Attempts</th>
-              <th scope="col" class="px-3 py-2 text-right">Avg score</th>
-              <th scope="col" class="px-3 py-2 text-right">Pass rate</th>
-              <th scope="col" class="px-3 py-2"><span class="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of filtered(); track row.assessmentId) {
-              <tr class="border-b border-border">
-                <td class="px-3 py-2 font-semibold">{{ row.title }}</td>
-                <td class="px-3 py-2">{{ row.courseTitle || 'Untitled course' }}</td>
-                <td class="px-3 py-2">
-                  <span class="rounded-full border border-border px-2 py-0.5 text-ui-2xs">
-                    {{ row.status === 'published' ? 'Published' : 'Not published' }}
-                  </span>
-                </td>
-                <td class="px-3 py-2 text-right">{{ row.questionCount }}</td>
-                <td class="px-3 py-2 text-right">{{ row.gradedAttempts }}</td>
-                <td class="px-3 py-2 text-right">
-                  @if (row.gradedAttempts > 0) { {{ row.avgScorePercent }}% } @else { — }
-                </td>
-                <td class="px-3 py-2 text-right">
-                  @if (row.gradedAttempts > 0) { {{ row.passRatePercent }}% } @else { — }
-                </td>
-                <td class="whitespace-nowrap px-3 py-2">
-                  <a
-                    class="mr-3"
-                    [routerLink]="courseLink(row.courseId)"
-                    [queryParams]="{ tab: 'quizzes' }"
-                    [attr.aria-label]="'Edit ' + row.title"
-                  >Edit</a>
-                  <a
-                    [routerLink]="courseLink(row.courseId)"
-                    [queryParams]="{ tab: 'answers' }"
-                    [attr.aria-label]="'Grade submissions for ' + (row.courseTitle || 'this course')"
-                  >Grade</a>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="8" class="px-3 py-4 text-center text-content-muted">No assessments match these filters.</td>
-              </tr>
+            <option value="all" [selected]="teacherFilter() === 'all'">Organization-wide (all teachers)</option>
+            @for (teacher of teacherOptions(); track teacher.id) {
+              <option [value]="teacher.id" [selected]="teacher.id === teacherFilter()">Teacher: {{ teacher.name }}</option>
             }
-          </tbody>
-        </table>
-      </div>
+          </select>
+        </div>
+      </section>
     }
-  }
-</section>
+
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="flex flex-col gap-0.5">
+        <h1 class="m-0 font-display text-ui-section font-bold">Assessments</h1>
+        <p class="m-0 text-ui-sm text-content-muted">
+          Every quiz and exam across your courses. Open one to inspect submissions and leave feedback.
+        </p>
+      </div>
+      <label class="relative block w-full sm:w-80">
+        <span class="sr-only">Search assessments</span>
+        <input
+          type="search"
+          class="ds-input ds-input-sm w-full pr-10"
+          placeholder="Search assessments, courses, teachers…"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+        <span class="material-symbols-outlined pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ui-md text-content-muted" aria-hidden="true">search</span>
+      </label>
+    </header>
+
+    @if (loading() && !rows()) {
+      <div class="grid grid-cols-2 gap-gutter-tile lg:grid-cols-4" aria-hidden="true">
+        @for (slot of [1, 2, 3, 4]; track slot) {
+          <div class="h-24 rounded-card bg-surface motion-safe:animate-pulse"></div>
+        }
+      </div>
+      <p class="sr-only" role="status">Loading assessments…</p>
+    } @else if (error()) {
+      <p class="m-0 rounded-tile bg-live-soft p-4 text-ui-sm text-live-strong" role="alert">{{ error() }}</p>
+    } @else if (rows(); as all) {
+      <section class="grid grid-cols-2 gap-gutter-tile lg:grid-cols-4" aria-label="Summary">
+        @for (kpi of kpis(); track kpi.label) {
+          <div class="ds-card flex flex-col gap-1 p-bento-sm" data-testid="kpi">
+            <span class="text-ui-sm font-medium text-content-muted">{{ kpi.label }}</span>
+            <span class="font-display text-ui-lg font-bold tabular-nums">{{ kpi.value }}</span>
+            <span class="text-ui-2xs font-medium" [class]="kpi.hintTone === 'good' ? 'text-cat-green-fg' : 'text-content-muted'">{{ kpi.hint }}</span>
+          </div>
+        }
+      </section>
+
+      <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="catalog-heading">
+        <h2 id="catalog-heading" class="sr-only">All assessments</h2>
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
+          <button type="button" class="ds-segment" [attr.aria-pressed]="statusFilter() === 'all'" (click)="setStatusFilter('all')">
+            All ({{ counts().all }})
+          </button>
+          <button type="button" class="ds-segment" [attr.aria-pressed]="statusFilter() === 'published'" (click)="setStatusFilter('published')">
+            Published ({{ counts().published }})
+          </button>
+          <button type="button" class="ds-segment" [attr.aria-pressed]="statusFilter() === 'draft'" (click)="setStatusFilter('draft')">
+            Drafts ({{ counts().draft }})
+          </button>
+        </div>
+
+        @if (!all.length) {
+          <div class="flex flex-col gap-1 py-4">
+            <p class="m-0 text-ui-base font-semibold">No assessments yet.</p>
+            <p class="m-0 text-ui-sm text-content-muted">Create one from a course’s Quizzes tab.</p>
+          </div>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[820px] border-collapse text-left">
+              <caption class="sr-only">Assessments across your courses</caption>
+              <thead>
+                <tr class="border-b border-border text-ui-2xs font-semibold text-content-muted">
+                  <th scope="col" class="py-3 pr-4">Assessment</th>
+                  <th scope="col" class="px-3 py-3">Course and teacher</th>
+                  <th scope="col" class="px-3 py-3">Status</th>
+                  <th scope="col" class="px-3 py-3 text-right">Questions</th>
+                  <th scope="col" class="px-3 py-3 text-right">Attempts</th>
+                  <th scope="col" class="px-3 py-3 text-right">Avg score</th>
+                  <th scope="col" class="py-3 pl-3 text-right"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody class="text-ui-sm">
+                @for (row of filtered(); track row.assessmentId) {
+                  <tr class="border-b border-border last:border-b-0 hover:bg-surface-alt" data-testid="assessment-row">
+                    <td class="py-3.5 pr-4">
+                      <div class="flex flex-col">
+                        <a class="font-display font-bold text-content" [routerLink]="routes.assessmentFor(row.assessmentId)">{{ row.title }}</a>
+                        <span class="text-ui-2xs text-content-muted">{{ typeLine(row) }}</span>
+                      </div>
+                    </td>
+                    <td class="px-3 py-3.5">
+                      <div class="flex flex-col">
+                        <span class="font-medium">{{ row.courseTitle || 'Untitled course' }}</span>
+                        @if (teacherName(row); as teacher) {
+                          <span class="text-ui-2xs text-content-muted">{{ teacher }}</span>
+                        }
+                      </div>
+                    </td>
+                    <td class="px-3 py-3.5">
+                      <span class="ds-chip ds-chip-sm font-bold" [class]="isPublished(row) ? 'bg-cat-green-soft text-cat-green-fg' : 'bg-highlight-soft text-content'">
+                        {{ isPublished(row) ? 'Published' : 'Draft' }}
+                      </span>
+                    </td>
+                    <td class="px-3 py-3.5 text-right tabular-nums">{{ row.questionCount }}</td>
+                    <td class="px-3 py-3.5 text-right tabular-nums">{{ row.gradedAttempts }}</td>
+                    <td class="px-3 py-3.5 text-right font-semibold tabular-nums">
+                      @if (row.gradedAttempts > 0) { {{ row.avgScorePercent }}% } @else { — }
+                    </td>
+                    <td class="py-3.5 pl-3 text-right">
+                      <div class="inline-flex items-center gap-1.5">
+                        <a
+                          class="ds-action ds-action-xs ds-action-ink font-semibold"
+                          [routerLink]="routes.assessmentFor(row.assessmentId)"
+                          [attr.aria-label]="'View submissions for ' + row.title"
+                        >View all</a>
+                        <a
+                          class="ds-action ds-action-xs ds-action-tile font-semibold"
+                          [routerLink]="routes.courseDetailsFor(row.courseId)"
+                          [queryParams]="{ tab: 'quizzes' }"
+                          [attr.aria-label]="'Edit ' + row.title"
+                        >Edit</a>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7" class="px-3 py-6 text-center text-ui-sm text-content-muted">No assessments match these filters.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  </div>
+}

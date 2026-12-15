@@ -84,7 +84,7 @@ describe('DashboardSidepanelComponent', () => {
     fixture.componentRef.setInput('collapsed', true);
     fixture.detectChanges();
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('[data-testid="nav-main"] a'));
-    expect(links.length).toBe(7);
+    expect(links.length).toBe(8);
     // Labels stay for screen readers and tooltips name each icon.
     expect(links.every((a) => a.querySelector('.sr-only') && a.title && a.classList.contains('rounded-pill'))).toBeTrue();
     expect(el.querySelector('[aria-label="Expand sidebar"]')).not.toBeNull();
@@ -115,6 +115,7 @@ describe('DashboardSidepanelComponent', () => {
       'AI study assistant',
       'Learning insights',
       'Certificates',
+      'Assessments',
       'Settings',
     ]);
   });

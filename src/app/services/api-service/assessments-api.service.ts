@@ -112,6 +112,79 @@ export interface IAssessmentReport {
   passMarkPercent: number;
 }
 
+/** A teacher's written note on one attempt. */
+export interface IAttemptFeedback {
+  note: string;
+  authorId: string;
+  updatedAt: string;
+}
+
+/** One graded attempt, as listed for staff and for the student's own history. */
+export interface ISubmissionAttempt {
+  id: string;
+  attemptNumber: number;
+  status: AttemptStatus;
+  submittedAt: string | null;
+  scorePoints: number | null;
+  maxPoints: number | null;
+  scorePercent: number | null;
+  passed: boolean | null;
+}
+
+export interface ISubmissionStudent {
+  userId: string;
+  attempts: ISubmissionAttempt[];
+}
+
+export interface IAssessmentContext {
+  assessmentId: string;
+  title: string;
+  status: AssessmentStatus;
+  passMarkPercent: number;
+  timeLimitSeconds: number | null;
+  courseId: string;
+  courseTitle: string | null;
+  courseCreatedBy: string | null;
+  organizationId: string | null;
+  questionCount: number;
+}
+
+export interface IAssessmentSubmissions {
+  assessment: IAssessmentContext;
+  students: ISubmissionStudent[];
+}
+
+/** Staff view of one attempt: always carries the answer key. */
+export interface IStaffAttemptDetail {
+  attempt: ISubmissionAttempt;
+  userId: string;
+  assessmentId: string;
+  passMarkPercent: number;
+  results: IAttemptQuestionResult[];
+  feedback: IAttemptFeedback | null;
+}
+
+/** A published assessment on one of the signed-in student's courses. */
+export interface IMyAssessment {
+  assessmentId: string;
+  title: string;
+  courseId: string;
+  courseTitle: string | null;
+  questionCount: number;
+  timeLimitSeconds: number | null;
+  passMarkPercent: number;
+  maxAttempts: number | null;
+  attemptsUsed: number;
+  bestScorePercent: number | null;
+  passed: boolean;
+  inProgress: boolean;
+  lastAttemptId: string | null;
+}
+
+export interface IMyAttempt extends ISubmissionAttempt {
+  feedback: IAttemptFeedback | null;
+}
+
 interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -273,6 +346,49 @@ export class AssessmentsApiService {
       .get<ApiResponse<IAssessmentReport>>(`${this.apiUrl}assessments/${id}/report`)
       .pipe(
         map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  getSubmissions(assessmentId: string): Observable<IAssessmentSubmissions> {
+    return this.http
+      .get<ApiResponse<IAssessmentSubmissions>>(`${this.apiUrl}assessments/${assessmentId}/submissions`)
+      .pipe(
+        map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  getAttemptDetail(attemptId: string): Observable<IStaffAttemptDetail> {
+    return this.http
+      .get<ApiResponse<IStaffAttemptDetail>>(`${this.apiUrl}assessments/attempts/${attemptId}/detail`)
+      .pipe(
+        map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  saveFeedback(attemptId: string, note: string): Observable<IAttemptFeedback> {
+    return this.http
+      .put<ApiResponse<IAttemptFeedback>>(`${this.apiUrl}assessments/attempts/${attemptId}/feedback`, { note })
+      .pipe(
+        map((res) => res.data),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  listMine(): Observable<IMyAssessment[]> {
+    return this.http.get<ApiResponse<IMyAssessment[]>>(`${this.apiUrl}assessments/mine`).pipe(
+      map((res) => res.data ?? []),
+      catchError(this.commonService.handleError)
+    );
+  }
+
+  myAttemptsFor(assessmentId: string): Observable<IMyAttempt[]> {
+    return this.http
+      .get<ApiResponse<IMyAttempt[]>>(`${this.apiUrl}assessments/${assessmentId}/my-attempts`)
+      .pipe(
+        map((res) => res.data ?? []),
         catchError(this.commonService.handleError)
       );
   }

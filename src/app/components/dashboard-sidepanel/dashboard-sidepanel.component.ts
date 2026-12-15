@@ -65,9 +65,9 @@ function buildMainItems(role: string): SideNavItem[] {
       ? [
           sideNavItem('people', 'People', 'group', role === 'organization' ? routes.teachers : routes.students, active.people, false),
           sideNavItem('reports', 'Reports', 'monitoring', routes.reports, active.reports),
-          sideNavItem('assessments', 'Assessments', 'quiz', routes.assessments, active.assessments),
         ]
       : [];
+  const assessments = sideNavItem('assessments', 'Assessments', 'quiz', routes.assessments, active.assessments);
   return [
     sideNavItem('home', 'Home', 'home', routes.overview, active.overview),
     sideNavItem('courses', 'My courses', 'menu_book', routes.courses, active.courses),
@@ -76,6 +76,7 @@ function buildMainItems(role: string): SideNavItem[] {
     sideNavItem('insights', 'Learning insights', 'insights', routes.learningHistory, active.learningHistory),
     sideNavItem('certificates', 'Certificates', 'workspace_premium', routes.certificates, active.certificates),
     ...staff,
+    assessments,
     sideNavItem('settings', 'Settings', 'settings', routes.settings, active.settings),
   ];
 }

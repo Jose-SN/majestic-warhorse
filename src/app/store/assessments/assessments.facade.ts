@@ -7,7 +7,12 @@ import {
   IAssessment,
   IAssessmentQuestion,
   IAssessmentReport,
+  IAssessmentSubmissions,
   IAttemptAnswerInput,
+  IAttemptFeedback,
+  IMyAssessment,
+  IMyAttempt,
+  IStaffAttemptDetail,
   IAttemptResult,
   IAttemptSession,
 } from 'src/app/services/api-service/assessments-api.service';
@@ -157,6 +162,61 @@ export class AssessmentsFacade {
       AssessmentsActions.reviewAttemptSuccess.type,
       AssessmentsActions.reviewAttemptFailure.type,
       (a) => a['result'] as IAttemptResult
+    );
+  }
+
+  submissions(assessmentId: string): Observable<IAssessmentSubmissions> {
+    return runAction(
+      this.store,
+      this.actions$,
+      AssessmentsActions.loadSubmissions({ assessmentId }),
+      AssessmentsActions.loadSubmissionsSuccess.type,
+      AssessmentsActions.loadSubmissionsFailure.type,
+      (a) => a['submissions'] as IAssessmentSubmissions
+    );
+  }
+
+  attemptDetail(attemptId: string): Observable<IStaffAttemptDetail> {
+    return runAction(
+      this.store,
+      this.actions$,
+      AssessmentsActions.loadAttemptDetail({ attemptId }),
+      AssessmentsActions.loadAttemptDetailSuccess.type,
+      AssessmentsActions.loadAttemptDetailFailure.type,
+      (a) => a['detail'] as IStaffAttemptDetail
+    );
+  }
+
+  saveFeedback(attemptId: string, note: string): Observable<IAttemptFeedback> {
+    return runAction(
+      this.store,
+      this.actions$,
+      AssessmentsActions.saveFeedback({ attemptId, note }),
+      AssessmentsActions.saveFeedbackSuccess.type,
+      AssessmentsActions.saveFeedbackFailure.type,
+      (a) => a['feedback'] as IAttemptFeedback
+    );
+  }
+
+  mine(): Observable<IMyAssessment[]> {
+    return runAction(
+      this.store,
+      this.actions$,
+      AssessmentsActions.loadMine(),
+      AssessmentsActions.loadMineSuccess.type,
+      AssessmentsActions.loadMineFailure.type,
+      (a) => a['assessments'] as IMyAssessment[]
+    );
+  }
+
+  myAttemptsFor(assessmentId: string): Observable<IMyAttempt[]> {
+    return runAction(
+      this.store,
+      this.actions$,
+      AssessmentsActions.loadMyAttemptsFor({ assessmentId }),
+      AssessmentsActions.loadMyAttemptsForSuccess.type,
+      AssessmentsActions.loadMyAttemptsForFailure.type,
+      (a) => a['attempts'] as IMyAttempt[]
     );
   }
 

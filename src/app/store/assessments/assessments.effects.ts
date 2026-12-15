@@ -191,4 +191,74 @@ export class AssessmentsEffects {
       )
     )
   );
+
+  loadSubmissions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssessmentsActions.loadSubmissions),
+      mergeMap(({ assessmentId }) =>
+        this.api.getSubmissions(assessmentId).pipe(
+          map((submissions) => AssessmentsActions.loadSubmissionsSuccess({ submissions })),
+          catchError((error) =>
+            of(AssessmentsActions.loadSubmissionsFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  loadAttemptDetail$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssessmentsActions.loadAttemptDetail),
+      mergeMap(({ attemptId }) =>
+        this.api.getAttemptDetail(attemptId).pipe(
+          map((detail) => AssessmentsActions.loadAttemptDetailSuccess({ detail })),
+          catchError((error) =>
+            of(AssessmentsActions.loadAttemptDetailFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  saveFeedback$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssessmentsActions.saveFeedback),
+      mergeMap(({ attemptId, note }) =>
+        this.api.saveFeedback(attemptId, note).pipe(
+          map((feedback) => AssessmentsActions.saveFeedbackSuccess({ feedback })),
+          catchError((error) =>
+            of(AssessmentsActions.saveFeedbackFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  loadMine$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssessmentsActions.loadMine),
+      mergeMap(() =>
+        this.api.listMine().pipe(
+          map((assessments) => AssessmentsActions.loadMineSuccess({ assessments })),
+          catchError((error) =>
+            of(AssessmentsActions.loadMineFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  loadMyAttemptsFor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssessmentsActions.loadMyAttemptsFor),
+      mergeMap(({ assessmentId }) =>
+        this.api.myAttemptsFor(assessmentId).pipe(
+          map((attempts) => AssessmentsActions.loadMyAttemptsForSuccess({ attempts })),
+          catchError((error) =>
+            of(AssessmentsActions.loadMyAttemptsForFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
 }
