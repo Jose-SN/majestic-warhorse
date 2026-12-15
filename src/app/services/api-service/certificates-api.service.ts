@@ -12,6 +12,8 @@ export interface ICertificate {
   issuedAt?: string;
   /** Present on the learner's list (`getMine`). */
   courseTitle?: string | null;
+  /** The org admin who awarded it; absent when the learner earned it. */
+  issuedBy?: string | null;
 }
 
 /** The API returns snake_case certificate rows; accept either casing. */
@@ -34,6 +36,7 @@ function toCertificate(raw: Record<string, unknown> | null | undefined): ICertif
     serial: str('serial') ?? '',
     issuedAt: str('issuedAt', 'issued_at'),
     courseTitle: str('courseTitle', 'course_title') ?? null,
+    issuedBy: str('issuedBy', 'issued_by') ?? null,
   };
 }
 
@@ -54,6 +57,12 @@ export interface ICertificateEligibility {
   assessmentMet: boolean;
   issued: boolean;
   certificate: ICertificate | null;
+}
+
+/** An organization's issued certificates and the courses it can award. */
+export interface IOrgCertificates {
+  certificates: ICertificate[];
+  courses: { id: string; title: string }[];
 }
 
 interface ICertResponse<T> {
@@ -94,6 +103,37 @@ export class CertificatesApiService {
           ...res.data,
           certificate: toCertificate(res.data?.certificate as unknown as Record<string, unknown>),
         })),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  /** Org admins: every certificate issued for the organization's courses, and its courses. */
+  getOrganization(): Observable<IOrgCertificates> {
+    return this.http
+      .get<ICertResponse<{ certificates?: Record<string, unknown>[]; courses?: { id: string; title: string }[] }>>(
+        `${this.apiUrl}certificates/organization`
+      )
+      .pipe(
+        map((res) => ({
+          certificates: (res.data?.certificates ?? [])
+            .map(toCertificate)
+            .filter((c): c is ICertificate => c !== null),
+          courses: res.data?.courses ?? [],
+        })),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  /** Org admins: award a certificate to a student, skipping the completion rules. */
+  award(userId: string, courseId: string, issuedAt?: string): Observable<ICertificate> {
+    return this.http
+      .post<ICertResponse<Record<string, unknown>>>(`${this.apiUrl}certificates/award`, {
+        user_id: userId,
+        course_id: courseId,
+        ...(issuedAt ? { issued_at: issuedAt } : {}),
+      })
+      .pipe(
+        map((res) => toCertificate(res.data) as ICertificate),
         catchError(this.commonService.handleError)
       );
   }

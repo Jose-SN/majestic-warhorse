@@ -1,59 +1,280 @@
-<section class="mx-auto flex w-full flex-col gap-4 p-4 text-content md:p-6">
-  <header class="flex flex-col gap-1">
-    <h1 class="m-0 text-ui-lg font-semibold">Certificates</h1>
-    <p class="m-0 text-ui-base text-content-muted">
-      @if (isOrganization) {
-        Learners earn certificates when they meet a course's completion rules.
-      } @else {
-        Certificates you have earned by completing courses.
-      }
-    </p>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <header class="ds-card flex flex-col justify-between gap-4 p-bento lg:flex-row lg:items-center">
+    <div class="flex flex-col gap-1">
+      <h1 class="m-0 font-display text-ui-section font-bold">
+        {{ isOrganization ? 'Certificates' : 'Credential wallet' }}
+      </h1>
+      <p class="m-0 text-ui-sm text-content-muted">
+        @if (isOrganization) {
+          Award certificates to your students and review everything your organization has issued.
+        } @else {
+          Verified certificates for the courses you finished. Print one or save it as a PDF to share.
+        }
+      </p>
+    </div>
+    @if (isOrganization) {
+      <button
+        type="button"
+        class="ds-action ds-action-xs ds-action-ink shrink-0 self-start font-semibold lg:self-auto"
+        data-testid="add-certificate"
+        [attr.aria-expanded]="showForm()"
+        aria-controls="award-panel"
+        (click)="toggleForm()"
+      >
+        <span class="material-symbols-outlined text-highlight" aria-hidden="true">add</span>
+        Add certificate
+      </button>
+    }
   </header>
 
-  @if (isOrganization) {
-    <div class="ds-card flex flex-col gap-3 p-4">
-      <p class="m-0 text-ui-base">
-        Set the certificate title, signatory and footer for your organization in settings.
-      </p>
-      <a class="ds-btn-primary self-start" [routerLink]="routes.customizeApp">Edit certificate template</a>
-    </div>
-  } @else if (loading() && !count()) {
-    <p class="m-0 text-ui-base text-content-muted" role="status">Loading certificates…</p>
-  } @else if (error()) {
-    <p class="m-0 text-ui-base text-[var(--ds-error)]" role="alert">{{ error() }}</p>
-  } @else if (!count()) {
-    <div class="ds-card flex flex-col gap-3 p-4">
-      <p class="m-0 text-ui-base">You haven't earned a certificate yet.</p>
-      <p class="m-0 text-ui-sm text-content-muted">
-        Finish a course's lessons (and its assessment, if required), then claim the certificate from the course page.
-      </p>
-      <a class="ds-btn-secondary self-start" [routerLink]="routes.courses">Go to my courses</a>
-    </div>
-  } @else {
-    <ul class="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2">
-      @for (cert of certificates(); track cert.id) {
-        <li class="ds-card flex flex-col gap-2 p-4">
-          <h2 class="m-0 text-ui-md font-semibold">
-            <a class="text-content" [routerLink]="routes.courseDetailsFor(cert.courseId)">
-              {{ cert.courseTitle || 'Course' }}
-            </a>
-          </h2>
-          <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-ui-sm">
-            <dt class="text-content-muted">Issued</dt>
-            <dd class="m-0">{{ cert.issuedAt ? (cert.issuedAt | date: 'mediumDate') : '—' }}</dd>
-            <dt class="text-content-muted">Serial</dt>
-            <dd class="m-0 font-mono">{{ cert.serial }}</dd>
-          </dl>
-          <button
-            type="button"
-            class="ds-btn-primary self-start"
-            [attr.aria-label]="'Print or download certificate for ' + (cert.courseTitle || 'this course')"
-            (click)="print(cert)"
-          >
-            Print / save as PDF
-          </button>
-        </li>
-      }
-    </ul>
+  @if (notice(); as message) {
+    <p class="m-0 rounded-tile bg-cat-green-soft p-4 text-ui-sm font-semibold text-cat-green-fg" role="status">
+      {{ message }}
+    </p>
   }
-</section>
+
+  @if (isOrganization && showForm()) {
+    <section id="award-panel" class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="award-heading">
+      <div>
+        <h2 id="award-heading" class="m-0 font-display text-ui-md font-bold">Award a certificate</h2>
+        <p class="m-0 text-ui-sm text-content-muted">
+          The certificate is issued at once, without checking the course’s completion rules. The student is notified.
+        </p>
+      </div>
+      <form
+        class="grid grid-cols-1 items-start gap-x-4 gap-y-3 md:grid-cols-3"
+        data-testid="award-form"
+        [formGroup]="form"
+        (ngSubmit)="award()"
+      >
+        <div class="flex flex-col gap-1">
+          <label class="text-ui-sm font-semibold" for="cert-student">Student</label>
+          <select id="cert-student" class="ds-input h-11 py-0" formControlName="studentId" required>
+            <option value="" disabled>Choose a student</option>
+            @for (student of students(); track student.id) {
+              <option [value]="student.id">{{ student.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-ui-sm font-semibold" for="cert-course">Course</label>
+          <select id="cert-course" class="ds-input h-11 py-0" formControlName="courseId" required>
+            <option value="" disabled>Choose a course</option>
+            @for (course of orgCourses(); track course.id) {
+              <option [value]="course.id">{{ course.title }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-ui-sm font-semibold" for="cert-date">Issue date (optional)</label>
+          <input id="cert-date" type="date" class="ds-input h-11 py-0" formControlName="issuedAt" [max]="maxDate" />
+        </div>
+
+        @if (awardError(); as message) {
+          <p class="m-0 text-ui-sm font-semibold text-live-strong md:col-span-3" role="alert">{{ message }}</p>
+        }
+
+        <div class="flex flex-wrap gap-2 md:col-span-3">
+          <button type="submit" class="ds-action ds-action-md ds-action-ink font-semibold" [disabled]="saving()">
+            {{ saving() ? 'Awarding…' : 'Award certificate' }}
+          </button>
+          <button type="button" class="ds-action ds-action-md ds-action-outline font-semibold" (click)="toggleForm()">Cancel</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (loading() && !rows().length) {
+    <div class="grid grid-cols-1 gap-gutter-tile sm:grid-cols-3" aria-hidden="true">
+      @for (slot of [1, 2, 3]; track slot) {
+        <div class="h-20 rounded-card bg-surface motion-safe:animate-pulse"></div>
+      }
+    </div>
+    <p class="sr-only" role="status">Loading certificates…</p>
+  } @else if (error() && !rows().length) {
+    <p class="m-0 rounded-tile bg-live-soft p-4 text-ui-sm text-live-strong" role="alert">{{ error() }}</p>
+  } @else {
+    <section class="grid grid-cols-1 gap-gutter-tile sm:grid-cols-3" aria-label="Summary">
+      @for (tile of tiles(); track tile.label) {
+        <div class="ds-card flex items-center gap-3.5 p-bento-sm">
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-icon" [class]="tile.tone" aria-hidden="true">
+            <span class="material-symbols-outlined text-ui-md">{{ tile.icon }}</span>
+          </span>
+          <div class="flex min-w-0 flex-col">
+            <span class="font-display text-ui-md font-bold tabular-nums">{{ tile.value }}</span>
+            <span class="text-ui-sm text-content-muted">{{ tile.label }}</span>
+          </div>
+        </div>
+      }
+    </section>
+
+    @if (selected(); as cert) {
+      <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="featured-heading">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="featured-heading" class="m-0 font-display text-ui-md font-bold">
+              {{ isOrganization ? 'Certificate preview' : 'Your certificate' }}
+            </h2>
+            <p class="m-0 text-ui-sm text-content-muted">Check the details, then print it or save it as a PDF.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="ds-action ds-action-xs ds-action-tile font-semibold" (click)="copySerial(cert)">
+              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              {{ copied() ? 'Copied' : 'Copy credential ID' }}
+            </button>
+            <button type="button" class="ds-action ds-action-xs ds-action-ink font-semibold" (click)="print(cert)">
+              <span class="material-symbols-outlined text-highlight" aria-hidden="true">download</span>
+              Download PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col justify-between gap-5 rounded-card border-2 border-border bg-surface-alt p-6 md:p-7">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <span class="flex size-9 items-center justify-center rounded-pill bg-ink text-highlight" aria-hidden="true">
+                <span class="material-symbols-outlined text-ui-md">school</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="font-display text-ui-sm font-bold">{{ issuer() }}</span>
+                <span class="text-ui-2xs text-content-muted">Certificate of completion</span>
+              </div>
+            </div>
+            <span class="ds-chip ds-chip-sm bg-cat-green-soft font-bold text-cat-green-fg">
+              <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+              Verified
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="text-ui-sm font-medium text-content-muted">Awarded to</span>
+            <h3 class="m-0 font-display text-ui-lg font-bold" data-testid="featured-holder">{{ holderName(cert) }}</h3>
+            <p class="m-0 text-ui-base text-content-muted">
+              For successfully completing
+              <strong class="text-content" data-testid="featured-course">{{ cert.courseTitle }}</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+            <div class="flex flex-wrap items-center gap-6">
+              <div class="flex flex-col">
+                <span class="text-ui-2xs text-content-muted">Issued date</span>
+                <span class="text-ui-sm font-semibold tabular-nums">{{ cert.issuedAt ? formatDate(cert.issuedAt) : 'Not dated' }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-ui-2xs text-content-muted">Credential ID</span>
+                <span class="font-mono text-ui-sm font-semibold tabular-nums">{{ cert.serial }}</span>
+              </div>
+            </div>
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-pill bg-highlight text-on-highlight" aria-hidden="true">
+              <span class="material-symbols-outlined text-ui-lg">workspace_premium</span>
+            </span>
+          </div>
+        </div>
+      </section>
+    }
+
+    <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="ledger-heading">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="ledger-heading" class="m-0 font-display text-ui-md font-bold">
+          {{ isOrganization ? 'Issued certificates' : 'Issued and pending credentials' }}
+        </h2>
+        <span class="text-ui-sm tabular-nums text-content-muted">{{ rows().length + pending().length }} total</span>
+      </div>
+
+      <ul class="m-0 flex list-none flex-col gap-3 p-0">
+        @for (row of rows(); track row.id) {
+          <li
+            data-testid="cert-row"
+            class="flex flex-col justify-between gap-3 rounded-tile border border-border bg-surface-alt p-4 md:flex-row md:items-center"
+          >
+            <div class="flex min-w-0 items-center gap-3.5">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-icon bg-ink text-highlight" aria-hidden="true">
+                <span class="material-symbols-outlined text-ui-md">workspace_premium</span>
+              </span>
+              <div class="flex min-w-0 flex-col">
+                <span class="truncate font-display text-ui-base font-bold">{{ row.courseTitle }}</span>
+                <span class="text-ui-sm text-content-muted">
+                  @if (isOrganization) {
+                    {{ holderName(row) }} ·
+                  }
+                  Issued {{ row.issuedAt ? formatDate(row.issuedAt) : 'without a date' }}
+                </span>
+              </div>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+              <span class="ds-chip ds-chip-sm ds-chip-surface font-mono">{{ row.serial }}</span>
+              <span class="ds-chip ds-chip-sm bg-cat-green-soft font-bold text-cat-green-fg">Verified</span>
+              @if (row.manual) {
+                <span class="ds-chip ds-chip-sm bg-highlight-soft font-semibold">Awarded by hand</span>
+              }
+              <button
+                type="button"
+                class="ds-action ds-action-sm ds-action-outline font-semibold"
+                data-testid="preview-btn"
+                [attr.aria-label]="'Preview certificate for ' + row.courseTitle"
+                [attr.aria-pressed]="selectedRowId() === row.id"
+                (click)="preview(row)"
+              >
+                Preview
+              </button>
+              <button
+                type="button"
+                class="ds-action ds-action-sm ds-action-ink font-semibold"
+                [attr.aria-label]="'Download certificate for ' + row.courseTitle"
+                (click)="print(row)"
+              >
+                Download
+              </button>
+            </div>
+          </li>
+        }
+
+        @for (course of pending(); track course.courseId) {
+          <li
+            data-testid="pending-row"
+            class="flex flex-col justify-between gap-3 rounded-tile border border-border bg-surface-alt p-4 md:flex-row md:items-center"
+          >
+            <div class="flex min-w-0 items-center gap-3.5">
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-icon border border-border bg-surface text-content-muted" aria-hidden="true">
+                <span class="material-symbols-outlined text-ui-md">hourglass_top</span>
+              </span>
+              <div class="flex min-w-0 flex-col">
+                <span class="truncate font-display text-ui-base font-bold">{{ course.title }}</span>
+                <span class="text-ui-sm text-content-muted">{{ course.percent }}% complete</span>
+              </div>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+              <span class="ds-chip ds-chip-sm ds-chip-highlight font-bold">
+                @if (course.ready) {
+                  Ready to claim
+                } @else if (course.lessonsLeft > 0) {
+                  {{ course.lessonsLeft }} {{ course.lessonsLeft === 1 ? 'lesson' : 'lessons' }} left
+                } @else {
+                  In progress
+                }
+              </span>
+              <a class="ds-action ds-action-sm ds-action-outline font-semibold" [routerLink]="routes.courseDetailsFor(course.courseId)">
+                {{ course.ready ? 'Claim certificate' : 'Continue course' }}
+              </a>
+            </div>
+          </li>
+        }
+
+        @if (!rows().length && !pending().length) {
+          <li class="text-ui-sm text-content-muted">
+            @if (isOrganization) {
+              Nothing has been issued yet. Use Add certificate to award the first one.
+            } @else {
+              You haven’t earned a certificate yet. Finish a course’s lessons, then claim it from the course page.
+            }
+          </li>
+        }
+      </ul>
+
+      @if (!isOrganization && !rows().length) {
+        <a class="ds-action ds-action-xs ds-action-tile self-start font-semibold" [routerLink]="routes.courses">Go to my courses</a>
+      }
+    </section>
+  }
+</div>

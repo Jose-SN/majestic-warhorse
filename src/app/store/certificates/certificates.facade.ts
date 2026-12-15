@@ -13,6 +13,8 @@ import {
   selectCertificatesLoading,
   selectCertificatesSaving,
   selectMyCertificates,
+  selectOrgCertificates,
+  selectOrgCourses,
 } from './certificates.selectors';
 
 /** Entry point for the certificates slice. Components inject this, never the store. */
@@ -22,12 +24,31 @@ export class CertificatesFacade {
   private readonly actions$ = inject(Actions);
 
   readonly certificates$ = this.store.select(selectMyCertificates);
+  readonly orgCertificates$ = this.store.select(selectOrgCertificates);
+  readonly orgCourses$ = this.store.select(selectOrgCourses);
   readonly loading$ = this.store.select(selectCertificatesLoading);
   readonly saving$ = this.store.select(selectCertificatesSaving);
   readonly error$ = this.store.select(selectCertificatesError);
 
   loadMine(userId: string): void {
     this.store.dispatch(CertificatesActions.loadMine({ userId }));
+  }
+
+  /** Org admins: load the organization's certificates and its courses. */
+  loadOrg(): void {
+    this.store.dispatch(CertificatesActions.loadOrg());
+  }
+
+  /** One-shot (org admins): award a certificate, skipping the completion rules. */
+  award(userId: string, courseId: string, issuedAt?: string): Observable<ICertificate> {
+    return runAction(
+      this.store,
+      this.actions$,
+      CertificatesActions.award({ userId, courseId, issuedAt }),
+      CertificatesActions.awardSuccess.type,
+      CertificatesActions.awardFailure.type,
+      (action) => action['certificate'] as ICertificate
+    );
   }
 
   /** One-shot: completion + eligibility for a course. */

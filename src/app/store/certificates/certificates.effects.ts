@@ -38,6 +38,34 @@ export class CertificatesEffects {
     )
   );
 
+  loadOrg$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CertificatesActions.loadOrg),
+      switchMap(() =>
+        this.certificatesApi.getOrganization().pipe(
+          map(({ certificates, courses }) => CertificatesActions.loadOrgSuccess({ certificates, courses })),
+          catchError((error) =>
+            of(CertificatesActions.loadOrgFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  award$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CertificatesActions.award),
+      exhaustMap(({ userId, courseId, issuedAt }) =>
+        this.certificatesApi.award(userId, courseId, issuedAt).pipe(
+          map((certificate) => CertificatesActions.awardSuccess({ certificate })),
+          catchError((error) =>
+            of(CertificatesActions.awardFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
   issue$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CertificatesActions.issue),

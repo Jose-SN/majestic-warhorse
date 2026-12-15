@@ -9,6 +9,13 @@ export const selectMyCertificates = createSelector(
   (state) => state.certificates
 );
 
+export const selectOrgCertificates = createSelector(
+  selectCertificatesState,
+  (state) => state.orgCertificates
+);
+
+export const selectOrgCourses = createSelector(selectCertificatesState, (state) => state.orgCourses);
+
 export const selectCertificatesLoading = createSelector(
   selectCertificatesState,
   (state) => state.loading
