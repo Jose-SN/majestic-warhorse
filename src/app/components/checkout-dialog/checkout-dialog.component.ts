@@ -1,3 +1,4 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,7 +23,7 @@ type CheckoutPhase = 'loading' | 'ready' | 'processing' | 'load-error';
 @Component({
   selector: 'app-checkout-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, A11yModule],
   templateUrl: './checkout-dialog.component.html',
   styleUrl: './checkout-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

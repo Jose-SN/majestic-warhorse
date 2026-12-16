@@ -1,3 +1,4 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -31,7 +32,7 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 @Component({
   selector: 'app-course-bulk-enroll-drawer',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, A11yModule],
   templateUrl: './course-bulk-enroll-drawer.component.html',
   styleUrl: './course-bulk-enroll-drawer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

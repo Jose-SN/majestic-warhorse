@@ -1,3 +1,4 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, Input, output } from '@angular/core';
 
 import { IConfirmationPopupConfig } from './confirmation-popup.model';
@@ -5,7 +6,7 @@ import { IConfirmationPopupConfig } from './confirmation-popup.model';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-confirmation-popup',
-  imports: [],
+  imports: [A11yModule],
   templateUrl: './confirmation-popup.component.html',
   styleUrl: './confirmation-popup.component.scss',
 })

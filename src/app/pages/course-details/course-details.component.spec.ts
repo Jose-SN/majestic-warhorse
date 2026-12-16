@@ -89,4 +89,14 @@ describe('CourseDetailsComponent', () => {
 
     expect(mediaUrlApi.getSignedUrl).toHaveBeenCalledTimes(1);
   });
+
+  it('switches tabs from the keyboard', () => {
+    const tabs = Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]')) as HTMLElement[];
+    const quizzes = tabs.find((tab) => tab.textContent?.trim() === 'Quizzes')!;
+    expect(quizzes.tabIndex).toBe(0);
+
+    quizzes.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    expect(component.activeTab).toBe('quizzes');
+  });
 });

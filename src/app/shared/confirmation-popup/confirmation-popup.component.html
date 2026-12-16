@@ -1,8 +1,17 @@
 @if (config) {
 <div class="confirmation-overlay" (click)="config.type === 'alert' ? onConfirm() : onCancel()">
-  <div class="confirmation-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+  <div
+    class="confirmation-dialog"
+    (click)="$event.stopPropagation()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmation-title"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    (keydown.escape)="config.type === 'alert' ? onConfirm() : onCancel()"
+  >
     <div class="confirmation-header">
-      <h2 class="confirmation-title">{{ config.title }}</h2>
+      <h2 id="confirmation-title" class="confirmation-title">{{ config.title }}</h2>
     </div>
     <div class="confirmation-body">
       <p class="confirmation-message">{{ config.message }}</p>

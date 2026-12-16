@@ -89,4 +89,16 @@ describe('CommonSearchProfileComponent', () => {
     expect(details).toContain('ada@example.org');
     expect(details).toContain('07990268510');
   });
+
+  it('toggles the navigation menu from the keyboard', () => {
+    const menu = el.querySelector<HTMLElement>('[data-menu="6"]')!;
+    expect(menu.getAttribute('role')).toBe('button');
+    expect(menu.tabIndex).toBe(0);
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+  });
 });

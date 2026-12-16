@@ -7,8 +7,8 @@
         <div class="panel-list">
           <p>{{ attachment.name }}</p>
           <ul>
-            <li (click)="previewDocument(attachment)">Preview</li>
-            <li (click)="attachmentList().splice($index, 1)">Delete</li>
+            <li role="button" tabindex="0" (click)="previewDocument(attachment)" (keydown.enter)="previewDocument(attachment)">Preview</li>
+            <li role="button" tabindex="0" (click)="attachmentList().splice($index, 1)" (keydown.enter)="attachmentList().splice($index, 1)">Delete</li>
           </ul>
         </div>
       }

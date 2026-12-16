@@ -321,7 +321,18 @@
       }
     </div>
   </div>
-  <div class="menu btn6" data-menu="6" [class.open]="isMobileNav" (click)="btnMob()">
+  <div
+    class="menu btn6"
+    data-menu="6"
+    role="button"
+    tabindex="0"
+    aria-label="Toggle navigation menu"
+    [attr.aria-expanded]="isMobileNav"
+    [class.open]="isMobileNav"
+    (click)="btnMob()"
+    (keydown.enter)="btnMob()"
+    (keydown.space)="btnMob(); $event.preventDefault()"
+  >
     <div class="icon"></div>
   </div>
 </div>

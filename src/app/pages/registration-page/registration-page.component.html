@@ -259,7 +259,7 @@
       <div class="signup-card__footer">
         <p>
           Already have an account?
-          <a (click)="navigateLogin()">Log In</a>
+          <a role="link" tabindex="0" (click)="navigateLogin()" (keydown.enter)="navigateLogin()">Log In</a>
         </p>
         <p>
           <a routerLink="/website">Website</a>
