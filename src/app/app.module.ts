@@ -50,6 +50,8 @@ import { PaymentsEffects } from './store/payments/payments.effects';
 import { LiveClassesEffects } from './store/live-classes/live-classes.effects';
 import { CategoryEffects } from './store/category/category.effects';
 import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
+import { AuditEffects } from './store/audit/audit.effects';
+import { MediaUrlEffects } from './store/media-url/media-url.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -100,6 +102,8 @@ import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
       NotesEffects,
       AnnouncementsEffects,
       CertificatesEffects,
+      AuditEffects,
+      MediaUrlEffects,
       AssessmentsEffects,
       NotificationsEffects,
       LearningHistoryEffects,

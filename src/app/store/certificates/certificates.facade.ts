@@ -6,6 +6,7 @@ import { runAction } from 'src/app/store/shared/facade-runner';
 import {
   ICertificate,
   ICertificateEligibility,
+  ICertificateTemplate,
 } from 'src/app/services/api-service/certificates-api.service';
 import { CertificatesActions } from './certificates.actions';
 import {
@@ -60,6 +61,30 @@ export class CertificatesFacade {
       CertificatesActions.checkSuccess.type,
       CertificatesActions.checkFailure.type,
       (action) => action['eligibility'] as ICertificateEligibility
+    );
+  }
+
+  /** One-shot (org admins): the organization's certificate template. */
+  template(organizationId: string): Observable<ICertificateTemplate> {
+    return runAction(
+      this.store,
+      this.actions$,
+      CertificatesActions.loadTemplate({ organizationId }),
+      CertificatesActions.loadTemplateSuccess.type,
+      CertificatesActions.loadTemplateFailure.type,
+      (action) => action['template'] as ICertificateTemplate
+    );
+  }
+
+  /** One-shot (org admins): save the organization's certificate template. */
+  saveTemplate(template: ICertificateTemplate): Observable<ICertificateTemplate> {
+    return runAction(
+      this.store,
+      this.actions$,
+      CertificatesActions.saveTemplate({ template }),
+      CertificatesActions.saveTemplateSuccess.type,
+      CertificatesActions.saveTemplateFailure.type,
+      (action) => action['template'] as ICertificateTemplate
     );
   }
 

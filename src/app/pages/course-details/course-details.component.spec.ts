@@ -1,22 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
+import { provideToastr } from 'ngx-toastr';
+import { StarRatingModule } from 'angular-star-rating';
 
 import { of } from 'rxjs';
 
 import { CourseDetailsComponent } from './course-details.component';
-import { MediaUrlApiService } from 'src/app/services/api-service/media-url-api.service';
+import { MediaUrlFacade } from 'src/app/store/media-url/media-url.facade';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { UserModel } from 'src/app/pages/login-page/model/user-model';
 
 describe('CourseDetailsComponent', () => {
   let component: CourseDetailsComponent;
   let fixture: ComponentFixture<CourseDetailsComponent>;
-  let mediaUrlApi: jasmine.SpyObj<MediaUrlApiService>;
+  let mediaUrlApi: jasmine.SpyObj<MediaUrlFacade>;
 
   beforeEach(async () => {
-    mediaUrlApi = jasmine.createSpyObj<MediaUrlApiService>('MediaUrlApiService', {
+    mediaUrlApi = jasmine.createSpyObj<MediaUrlFacade>('MediaUrlFacade', {
       getSignedUrl: of({ url: 'signed://x', expiresIn: 900, expiresAt: null }),
     });
 
@@ -27,17 +31,25 @@ describe('CourseDetailsComponent', () => {
         HttpClientTestingModule,
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
+        StarRatingModule.forRoot(),
       ],
       providers: [
+        provideToastr(),
         // The page reads the course id from the route; with no id it resolves
         // nothing and redirects, which is enough to instantiate the component.
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: '' }) } },
         },
-        { provide: MediaUrlApiService, useValue: mediaUrlApi },
+        { provide: MediaUrlFacade, useValue: mediaUrlApi },
       ],
     }).compileComponents();
+
+    // The page reads the signed-in user's avatar when it is constructed.
+    TestBed.inject(CommonService).loginedUserInfo = { profileImage: '' } as UserModel;
+
+    // With no course id the page redirects to the course list; keep that out of the test.
+    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
 
     fixture = TestBed.createComponent(CourseDetailsComponent);
     component = fixture.componentInstance;
