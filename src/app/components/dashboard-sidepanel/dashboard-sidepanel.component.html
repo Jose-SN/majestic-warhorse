@@ -40,6 +40,26 @@
     }
   </ul>
 
+  <div
+    class="mt-2 w-full shrink-0 border-t border-border pt-2"
+    [class]="collapsed ? 'flex flex-col items-center' : ''"
+  >
+    @if (!collapsed) {
+      <p class="mb-1 px-3 text-ui-xs font-semibold text-content-muted" id="side-nav-help-label">Help</p>
+    } @else {
+      <span class="sr-only" id="side-nav-help-label">Help</span>
+    }
+    <ul
+      class="m-0 flex list-none flex-col p-0"
+      [class]="collapsed ? 'items-center gap-2' : 'gap-1'"
+      data-testid="nav-help"
+      aria-labelledby="side-nav-help-label"
+    >
+      @for (item of helpItems; track item.id) {
+        <ng-container *ngTemplateOutlet="navItem; context: { $implicit: item }" />
+      }
+    </ul>
+  </div>
 </nav>
 
 <ng-template #navItem let-item>

@@ -7,6 +7,7 @@
       "jasmine"
     ]
   },
+  "files": ["src/test.ts", "src/zoneless-test-setup.ts"],
   "include": [
     "src/**/*.spec.ts",
     "src/**/*.d.ts"

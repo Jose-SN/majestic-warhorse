@@ -889,7 +889,7 @@ Resolves/caches application id for `x-app-id` / `app_id` headers (works with `ap
 | `particle/` | Angular component wrapping particles.js |
 | `particles/` | `particles-json.ts` configuration |
 
-Used on auth routes listed in `PARTICLE_ROUTES_LIST`. Global `particles.js` script is loaded via `angular.json`.
+Used on auth routes listed in `PARTICLE_ROUTES_LIST`. `ParticleComponent` lazy-loads `particles.js` via dynamic `import()` (not a global `angular.json` script).
 
 ### 15.6 `backups/back-up-listing/` — **LEGACY**
 

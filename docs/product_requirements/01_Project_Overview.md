@@ -473,7 +473,7 @@ flowchart TB
 | Toasts | `ngx-toastr` | `^19.0.0` |
 | Spinner | `ngx-spinner` | `^17.0.0` |
 | Rating UI | `angular-star-rating` + `css-star-rating` | `^7.0.0` / `^1.3.1` |
-| Particles (login décor) | `particles.js` | `^2.0.0` (also loaded as global script in `angular.json`) |
+| Particles (login décor) | `particles.js` | `^2.0.0` (lazy-loaded from `ParticleComponent`) |
 | CDK | `@angular/cdk` | `^18.2.14` (Portal used) |
 | Material | `@angular/material` | `^18.2.14` (**dependency present; Mat\* components not used as UI kit** — see FRONTEND-ARCHITECTURE) |
 
@@ -544,7 +544,7 @@ flowchart LR
 | **JSON** | `angular.json`, `tsconfig*`, `package.json`, `manifest.webmanifest`, `ngsw-config.json` | Config |
 | **YAML** | `.github/workflows/main.yml` | CI |
 | **Markdown** | Root docs + `/docs` | Product and reverse-engineering docs |
-| **JavaScript (inline)** | `src/index.html` SW cleanup IIFE; `particles.js` global | Minimal |
+| **JavaScript (inline)** | `src/index.html` SW cleanup IIFE | Minimal |
 
 No Java, Python, Go, or SQL application source lives in this repository (backends are external).
 
@@ -568,7 +568,7 @@ No Java, Python, Go, or SQL application source lives in this repository (backend
 | `ngx-spinner` | Module imported; **interceptor provider commented out** in `app.module.ts` |
 | `angular-star-rating` | `StarRatingModule.forRoot()` |
 | `@angular/cdk/portal` | `PortalModule` for dynamic dialog content |
-| `particles.js` | Global script + particle components on auth screens |
+| `particles.js` | Lazy-loaded in `ParticleComponent` on auth screens |
 
 ### 10.3 Present but unused / lightly used
 
@@ -804,7 +804,7 @@ Engineers implementing screens are directed by root docs to use **UI_WORKFLOW.md
 | Inline styles language | `scss` |
 | Assets | `favicon.ico`, `src/assets`, `manifest.webmanifest` |
 | Global styles | `src/styles/styles.scss`, toastr CSS, spinner animation CSS |
-| Global scripts | `node_modules/particles.js/particles.js` |
+| Global scripts | _(none — `scripts: []` in `angular.json`) |
 | Service worker build flag | `false` |
 | Default build configuration | **`production`** |
 

@@ -15,7 +15,9 @@ working.
 - Utilities are imported `important`. The global SCSS (element rules in
   `_reset.scss`, the light theme's `span, p, li { color: inherit }`) is unlayered
   and would otherwise beat every layered utility.
-- `.postcssrc.json` runs `@tailwindcss/postcss` over the stylesheets.
+- `.postcssrc.json` runs `@tailwindcss/postcss` once on each global stylesheet
+  entry from `angular.json` (including `src/tailwind.css`). That entry plus this
+  PostCSS config is the intended Tailwind v4 pipeline — not two separate passes.
 - Preflight (Tailwind's base reset) is **not** imported. The app already has
   `src/styles/_reset.scss`, and a global reset would fight Angular Material.
 
