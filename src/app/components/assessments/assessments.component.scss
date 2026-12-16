@@ -88,15 +88,15 @@
 }
 
 .aq-timer--low {
-  color: var(--ds-error, #d14343);
+  color: var(--ds-error);
 }
 
 .aq-expired {
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: var(--ds-radius-md, 8px);
-  background: color-mix(in srgb, var(--ds-error, #d14343) 12%, transparent);
-  color: var(--ds-error, #d14343);
+  background: color-mix(in srgb, var(--ds-error) 12%, transparent);
+  color: var(--ds-error);
   font-weight: 600;
 }
 
@@ -139,8 +139,8 @@
 
   &--danger {
     background: transparent;
-    border: 1px solid var(--ds-danger, #d14343);
-    color: var(--ds-danger, #d14343);
+    border: 1px solid var(--ds-error);
+    color: var(--ds-error);
   }
 }
 
@@ -155,7 +155,7 @@
 .aq-link-danger {
   border: none;
   background: transparent;
-  color: var(--ds-danger, #d14343);
+  color: var(--ds-error);
   cursor: pointer;
   @include typography.type-caption;
 }
@@ -258,7 +258,7 @@
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
       &.is-correct {
-        color: var(--ds-success, #2e7d32);
+        color: var(--ds-success);
         @include typography.type-weight-bold;
       }
     }
@@ -343,7 +343,7 @@
 
     &.is-chosen {
       border-color: var(--ds-primary, var(--mc-primary));
-      background: color-mix(in srgb, var(--ds-primary, #5b6cff) 8%, transparent);
+      background: color-mix(in srgb, var(--ds-primary) 8%, transparent);
     }
   }
 
@@ -368,11 +368,11 @@
   background: var(--ds-surface-2, var(--mc-surface-container));
 
   &.is-pass {
-    background: color-mix(in srgb, #2e7d32 12%, transparent);
+    background: color-mix(in srgb, var(--ds-success) 12%, transparent);
   }
 
   &.is-fail {
-    background: color-mix(in srgb, #d14343 12%, transparent);
+    background: color-mix(in srgb, var(--ds-error) 12%, transparent);
   }
 
   &__score {
@@ -411,11 +411,11 @@
   }
 
   &__item.is-correct &__mark {
-    color: var(--ds-success, #2e7d32);
+    color: var(--ds-success);
   }
 
   &__item.is-wrong &__mark {
-    color: var(--ds-danger, #d14343);
+    color: var(--ds-error);
   }
 
   &__explain {
@@ -444,11 +444,11 @@
     @include typography.type-weight-bold;
 
     &.is-pass {
-      color: var(--ds-success, #2e7d32);
+      color: var(--ds-success);
     }
 
     &.is-fail {
-      color: var(--ds-danger, #d14343);
+      color: var(--ds-error);
     }
   }
 

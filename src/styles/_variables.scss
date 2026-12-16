@@ -201,6 +201,13 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-warning: var(--color-warning);
   --ds-error: var(--color-error);
   --ds-info: var(--color-info);
+  /* Assessment outcomes: result chips, history accents, attempt panels. */
+  --ds-status-fail: #e5484d;
+  --ds-status-pass: #30a46c;
+  --ds-status-dist: #e2a336;
+  --ds-status-retry: #ff6b2c;
+  --ds-status-incomplete: #8b95a8;
+  --ds-on-status: #ffffff;
   --ds-ink: var(--color-ink);
   --ds-on-ink: var(--color-on-ink);
   --ds-live: var(--color-live);

@@ -37,7 +37,7 @@
     height: 22rem;
     top: -4rem;
     left: 10%;
-    background: color-mix(in srgb, var(--ds-primary, #ff6b2c) 40%, transparent);
+    background: color-mix(in srgb, var(--ds-primary) 40%, transparent);
   }
 
   &--b {
@@ -45,7 +45,7 @@
     height: 18rem;
     top: 8rem;
     right: 5%;
-    background: color-mix(in srgb, var(--ds-primary-dark, var(--mc-tertiary, #4a0084)) 38%, transparent);
+    background: color-mix(in srgb, var(--ds-primary-dark) 38%, transparent);
   }
 }
 
@@ -136,13 +136,13 @@
 
   &.is-active {
     background: var(--mc-brand-gradient);
-    color: var(--mc-on-primary, #ffffff);
+    color: var(--mc-on-primary);
     @include typography.type-weight-semibold;
     box-shadow: var(--shadow-orange);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ds-primary, #ff6b2c);
+    outline: 2px solid var(--ds-primary);
     outline-offset: 2px;
   }
 }
@@ -153,16 +153,16 @@
   min-height: 22px;
   padding: 0 0.45rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mc-warning, #f59e0b) 18%, transparent);
-  color: var(--mc-warning, #f59e0b);
+  background: color-mix(in srgb, var(--mc-warning) 18%, transparent);
+  color: var(--mc-warning);
   @include typography.type-caption;
   @include typography.type-weight-medium;
   letter-spacing: normal;
   text-transform: none;
 
   .is-active & {
-    background: color-mix(in srgb, var(--mc-on-primary, #ffffff) 22%, transparent);
-    color: var(--mc-on-primary, #ffffff);
+    background: color-mix(in srgb, var(--mc-on-primary) 22%, transparent);
+    color: var(--mc-on-primary);
   }
 }
 
@@ -189,12 +189,12 @@
 
   &:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--ds-primary, #ff6b2c) 35%, var(--ds-border, var(--mc-outline-variant)));
+    border-color: color-mix(in srgb, var(--ds-primary) 35%, var(--ds-border, var(--mc-outline-variant)));
   }
 
   &.is-featured {
-    border-color: color-mix(in srgb, var(--ds-primary, #ff6b2c) 45%, var(--ds-border, var(--mc-outline-variant)));
-    background: color-mix(in srgb, var(--ds-primary, #ff6b2c) 10%, var(--ds-surface, var(--mc-surface)));
+    border-color: color-mix(in srgb, var(--ds-primary) 45%, var(--ds-border, var(--mc-outline-variant)));
+    background: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface, var(--mc-surface)));
     box-shadow: var(--shadow-orange), var(--shadow-card);
   }
 }
@@ -209,7 +209,7 @@
   padding: 0 0.65rem;
   border-radius: 999px;
   background: var(--mc-brand-gradient);
-  color: var(--mc-on-primary, #ffffff);
+  color: var(--mc-on-primary);
   @include typography.type-caption;
   @include typography.type-weight-medium;
   letter-spacing: normal;
@@ -262,8 +262,8 @@
   min-height: 24px;
   padding: 0 0.55rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mc-success, #22c55e) 16%, transparent);
-  color: var(--mc-success, #22c55e);
+  background: color-mix(in srgb, var(--mc-success) 16%, transparent);
+  color: var(--mc-success);
   @include typography.type-caption;
   @include typography.type-weight-medium;
   letter-spacing: normal;
@@ -316,15 +316,15 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ds-primary, #ff6b2c);
+    outline: 2px solid var(--ds-primary);
     outline-offset: 2px;
   }
 
   &--primary {
     border: none;
     background: var(--mc-brand-gradient);
-    color: var(--mc-on-primary, #ffffff);
-    box-shadow: 0 0 16px color-mix(in srgb, var(--ds-primary, #ff6b2c) 35%, transparent);
+    color: var(--mc-on-primary);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--ds-primary) 35%, transparent);
 
     &:hover {
       filter: brightness(1.05);
@@ -338,7 +338,7 @@
     color: var(--ds-text, var(--mc-on-surface));
 
     &:hover {
-      border-color: var(--ds-primary, #ff6b2c);
+      border-color: var(--ds-primary);
       background: var(--ds-surface-alt, var(--mc-surface-container));
     }
   }
@@ -365,7 +365,7 @@
   background:
     radial-gradient(
       120% 140% at 0% 0%,
-      color-mix(in srgb, var(--ds-primary, #ff6b2c) 14%, transparent),
+      color-mix(in srgb, var(--ds-primary) 14%, transparent),
       transparent 55%
     ),
     var(--ds-surface, var(--mc-surface));
@@ -379,7 +379,7 @@
   height: 3.5rem;
   border-radius: 999px;
   background: var(--mc-brand-gradient);
-  color: var(--mc-on-primary, #ffffff);
+  color: var(--mc-on-primary);
   box-shadow: var(--shadow-orange);
 
   .material-symbols-outlined {
@@ -432,7 +432,7 @@
 
   .material-symbols-outlined {
     font-size: 1.05rem;
-    color: var(--mc-success, #22c55e);
+    color: var(--mc-success);
   }
 }
 
@@ -450,11 +450,11 @@
   border: none;
   border-radius: var(--radius-button, 999px);
   background: var(--mc-brand-gradient);
-  color: var(--mc-on-primary, #ffffff);
+  color: var(--mc-on-primary);
   @include typography.type-button;
   @include typography.type-weight-semibold;
   cursor: pointer;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--ds-primary, #ff6b2c) 35%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ds-primary) 35%, transparent);
   transition:
     transform var(--ds-motion-fast, 150ms) ease,
     filter var(--ds-motion-fast, 150ms) ease;
@@ -469,7 +469,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ds-primary, #ff6b2c);
+    outline: 2px solid var(--ds-primary);
     outline-offset: 2px;
   }
 }
