@@ -1,16 +1,59 @@
 import { TestBed } from '@angular/core/testing';
+import { ToastrService } from 'ngx-toastr';
 
+import { UserModel } from 'src/app/pages/login-page/model/user-model';
+import { SessionFacade } from 'src/app/store/session/session.facade';
+import { ContextMode } from 'src/app/store/session/session.state';
 import { CommonService } from './common.service';
 
 describe('CommonService', () => {
   let service: CommonService;
+  let contextMode: ContextMode | null;
+  let roles: Array<{ status?: string }>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    contextMode = null;
+    roles = [];
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ToastrService, useValue: {} },
+        {
+          provide: SessionFacade,
+          useValue: {
+            contextMode: () => contextMode,
+            get userRolesValue() {
+              return roles;
+            },
+          },
+        },
+      ],
+    });
     service = TestBed.inject(CommonService);
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  describe('isAwaitingOrganizationApproval', () => {
+    beforeEach(() => {
+      service.loginedUserInfo = { role: 'student' } as UserModel;
+    });
+
+    it('is true for an organization student with no approved role', () => {
+      contextMode = 'organization';
+      expect(service.isAwaitingOrganizationApproval()).toBeTrue();
+    });
+
+    it('is false once the organization approved a role', () => {
+      contextMode = 'organization';
+      roles = [{ status: 'active' }];
+      expect(service.isAwaitingOrganizationApproval()).toBeFalse();
+    });
+
+    it('is false for someone on their own, who has no organization to wait for', () => {
+      contextMode = 'personal';
+      expect(service.isAwaitingOrganizationApproval()).toBeFalse();
+    });
   });
 });

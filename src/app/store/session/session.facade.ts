@@ -26,6 +26,8 @@ export class SessionFacade {
   readonly organizationId = this.store.selectSignal(S.selectOrganizationId);
   readonly organizationName = this.store.selectSignal(S.selectOrganizationName);
   readonly activeOrganizationName = this.store.selectSignal(S.selectActiveOrganizationName);
+  readonly contextMode = this.store.selectSignal(S.selectContextMode);
+  readonly contextRoleCodes = this.store.selectSignal(S.selectContextRoleCodes);
   readonly needsOrgPicker = this.store.selectSignal(S.selectNeedsOrgPicker);
   readonly pendingUserOrganizations = this.store.selectSignal(S.selectPendingUserOrganizations);
   readonly pendingRoleIntent = this.store.selectSignal(S.selectPendingRoleIntent);
@@ -34,6 +36,7 @@ export class SessionFacade {
   readonly socialAuthMode = this.store.selectSignal(S.selectSocialAuthMode);
   readonly pendingSocialLoginType = this.store.selectSignal(S.selectPendingSocialLoginType);
   readonly pendingSocialAuthMode = this.store.selectSignal(S.selectPendingSocialAuthMode);
+  readonly pendingJoinCode = this.store.selectSignal(S.selectPendingJoinCode);
   readonly sidebarCollapsed = this.store.selectSignal(S.selectSidebarCollapsed);
 
   // ── Synchronous reads (replace sessionStorage.getItem) ──
@@ -48,6 +51,11 @@ export class SessionFacade {
   }
   get userRolesValue(): unknown[] {
     return this.userRoles();
+  }
+
+  /** True when the server granted this capability in the current context. */
+  hasCapability(code: string): boolean {
+    return this.userPermissions().includes(code);
   }
 
   // ── Writes ──
@@ -81,6 +89,10 @@ export class SessionFacade {
 
   setPendingUserOrganizations(orgs: UserOrganizationEntry[]): void {
     this.patch({ pendingUserOrganizations: orgs });
+  }
+
+  setPendingJoinCode(code: string | null): void {
+    this.patch({ pendingJoinCode: code });
   }
 
   setSidebarCollapsed(value: boolean): void {

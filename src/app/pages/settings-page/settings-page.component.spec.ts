@@ -11,6 +11,10 @@ import { SessionFacade } from 'src/app/store/session/session.facade';
 class AccountStub {}
 @Component({ selector: 'app-org-permissions', template: '<p>permissions-stub</p>' })
 class PermissionsStub {}
+@Component({ selector: 'app-org-invite', template: '<p>invite-stub</p>' })
+class InviteStub {}
+@Component({ selector: 'app-affiliations-settings', template: '<p>roles-stub</p>' })
+class RolesStub {}
 @Component({ selector: 'app-customize-app', template: '<p>customize-stub</p>' })
 class CustomizeStub {}
 @Component({ selector: 'app-privacy-settings', template: '<p>privacy-stub</p>' })
@@ -39,7 +43,7 @@ describe('SettingsPageComponent', () => {
       ],
     });
     TestBed.overrideComponent(SettingsPageComponent, {
-      set: { imports: [AccountStub, PermissionsStub, CustomizeStub, PrivacyStub, CategoriesStub, CertificatesStub, ActivityStub] },
+      set: { imports: [AccountStub, InviteStub, RolesStub, PermissionsStub, CustomizeStub, PrivacyStub, CategoriesStub, CertificatesStub, ActivityStub] },
     });
     const fixture = TestBed.createComponent(SettingsPageComponent);
     fixture.detectChanges();
@@ -52,9 +56,11 @@ describe('SettingsPageComponent', () => {
   it('lists organization sections and account sections for an organization', () => {
     const { el } = create('account', 'organization');
     const text = labels(el).join('|');
-    ['Roles and access', 'Branding', 'Course categories', 'Certificate template', 'Audit log', 'Profile', 'Security', 'Privacy and data'].forEach((name) =>
+    ['Roles and access', 'Invite people', 'Branding', 'Course categories', 'Certificate template', 'Audit log', 'Profile', 'Security', 'Privacy and data'].forEach((name) =>
       expect(text).toContain(name)
     );
+    // An organization account has no personal roles to manage.
+    expect(text).not.toContain('Roles and affiliations');
     expect(el.querySelector('[data-testid="members-link"]')).not.toBeNull();
   });
 
@@ -64,7 +70,9 @@ describe('SettingsPageComponent', () => {
     expect(text).toContain('Profile');
     expect(text).toContain('Security');
     expect(text).toContain('Privacy and data');
+    expect(text).toContain('Roles and affiliations');
     expect(text).not.toContain('Branding');
+    expect(text).not.toContain('Invite people');
     expect(text).not.toContain('Roles and access');
     expect(el.querySelector('[data-testid="members-link"]')).toBeNull();
   });
@@ -90,6 +98,14 @@ describe('SettingsPageComponent', () => {
     const { el } = create('categories', 'organization');
     expect(el.textContent).toContain('categories-stub');
     expect(el.querySelector('[data-testid="settings-save"]')).toBeNull();
+  });
+
+  it('opens the invitation links for an organization', () => {
+    expect(create('invite', 'organization').el.textContent).toContain('invite-stub');
+  });
+
+  it('opens the roles page for a person', () => {
+    expect(create('roles', 'teacher').el.textContent).toContain('roles-stub');
   });
 
   it('sends a student away from an organization-only section', () => {

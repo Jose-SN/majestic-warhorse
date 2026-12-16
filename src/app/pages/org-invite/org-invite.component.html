@@ -1,0 +1,32 @@
+<section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="invite-heading">
+  <div>
+    <h2 id="invite-heading" class="m-0 font-display text-ui-md font-bold">Invite people</h2>
+    <p class="m-0 text-ui-sm text-content-muted">
+      Share a sign-up link. New requests wait in
+      <a class="text-link underline underline-offset-2" [routerLink]="peopleRoute">People</a>
+      until you approve them.
+    </p>
+  </div>
+
+  @for (link of links(); track link.role) {
+    <div class="flex flex-col gap-2 rounded-card border border-border bg-surface-alt p-4" [attr.data-testid]="'invite-' + link.role">
+      <span class="font-display text-ui-base font-bold">{{ link.label }}</span>
+      <span class="text-ui-sm text-content-muted">{{ link.hint }}</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          type="text"
+          readonly
+          class="ds-input min-w-0 flex-1"
+          [value]="link.url"
+          [attr.aria-label]="link.label + ' link'"
+          (focus)="$any($event.target).select()"
+        />
+        <button type="button" class="ds-action ds-action-sm ds-action-ink font-semibold" (click)="copy(link)">
+          Copy link
+        </button>
+      </div>
+    </div>
+  } @empty {
+    <p class="m-0 text-ui-sm text-content-muted">Sign in as the organization to create invitation links.</p>
+  }
+</section>

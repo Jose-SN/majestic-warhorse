@@ -98,6 +98,8 @@
         @case ('account') { <app-account-settings section="profile" /> }
         @case ('security') { <app-account-settings section="security" /> }
         @case ('permissions') { <app-org-permissions /> }
+        @case ('invite') { <app-org-invite /> }
+        @case ('roles') { <app-affiliations-settings /> }
         @case ('customize') { <app-customize-app [embedded]="true" /> }
         @case ('categories') { <app-category-manager /> }
         @case ('certificates') { <app-certificate-template-manager /> }

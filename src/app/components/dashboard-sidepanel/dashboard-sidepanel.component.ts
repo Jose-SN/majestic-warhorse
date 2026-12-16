@@ -50,16 +50,19 @@ function sideNavItem(
   return { id, label, icon, route, segments, lockable };
 }
 
-function buildMainItems(role: string): SideNavItem[] {
+function buildMainItems(role: string, personal = false): SideNavItem[] {
   const routes = DASHBOARD_NAV_ROUTES;
   const active = DASHBOARD_NAV_ACTIVE_SEGMENTS;
+  // On their own there is no organization roster; teachers and students find each other here.
+  const people = personal
+    ? sideNavItem('connections', 'Connections', 'diversity_3', routes.connections, active.connections, false)
+    : sideNavItem('people', 'People', 'group', role === 'organization' ? routes.teachers : routes.students, active.people, false);
   const staff =
     role === 'organization' || role === 'teacher'
-      ? [
-          sideNavItem('people', 'People', 'group', role === 'organization' ? routes.teachers : routes.students, active.people, false),
-          sideNavItem('reports', 'Reports', 'monitoring', routes.reports, active.reports),
-        ]
-      : [];
+      ? [people, sideNavItem('reports', 'Reports', 'monitoring', routes.reports, active.reports)]
+      : personal
+        ? [people]
+        : [];
   const assessments = sideNavItem('assessments', 'Assessments', 'quiz', routes.assessments, active.assessments);
   const tail = [
     sideNavItem('library', 'Library', 'grid_view', routes.library, active.library),
@@ -143,7 +146,10 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     private brandingService: BrandingService
   ) {
     this.loginedUserPrivilege = this.commonService.loginedUserInfo?.role || '';
-    this.mainItems = buildMainItems(this.loginedUserPrivilege);
+    this.mainItems = buildMainItems(
+      this.loginedUserPrivilege,
+      this.session.contextMode() === 'personal'
+    );
   }
 
   ngOnInit(): void {

@@ -196,6 +196,9 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
   }
 
   get organizationName(): string {
+    if (this.session.contextMode() === 'personal') {
+      return 'Learning on your own';
+    }
     const fromSession = this.session.activeOrganizationName()?.trim() || '';
     if (fromSession) {
       return fromSession;

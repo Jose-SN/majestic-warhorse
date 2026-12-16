@@ -24,6 +24,34 @@ export class UserRoleEffects {
     )
   );
 
+  loadMyContext$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UserRoleActions.loadMyContext),
+      switchMap(() =>
+        this.userRoleApi.getMyContext().pipe(
+          map((context) => UserRoleActions.loadMyContextSuccess({ context })),
+          catchError((error) =>
+            of(UserRoleActions.loadMyContextFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  becomeTeacher$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UserRoleActions.becomeTeacher),
+      exhaustMap(() =>
+        this.userRoleApi.becomeTeacher().pipe(
+          map(({ created }) => UserRoleActions.becomeTeacherSuccess({ created })),
+          catchError((error) =>
+            of(UserRoleActions.becomeTeacherFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
   loadCapabilityMatrix$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UserRoleActions.loadCapabilityMatrix),

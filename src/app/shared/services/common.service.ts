@@ -136,6 +136,10 @@ export class CommonService {
 
   /** Teacher/student waiting on organization approval (no active user-roles). */
   isAwaitingOrganizationApproval(): boolean {
+    // On their own (no organization) there is nothing to wait for.
+    if (this.session.contextMode() === 'personal') {
+      return false;
+    }
     const role = this.loginedUserInfo?.role || '';
     if (role !== 'teacher' && role !== 'student') {
       return false;

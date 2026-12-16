@@ -13,15 +13,21 @@ import { CommonSearchProfileComponent } from './common-search-profile.component'
 describe('CommonSearchProfileComponent', () => {
   let fixture: ComponentFixture<CommonSearchProfileComponent>;
   let el: HTMLElement;
+  let contextMode: 'organization' | 'personal' | null;
 
   beforeEach(() => {
+    contextMode = null;
     TestBed.configureTestingModule({
       imports: [CommonSearchProfileComponent],
       providers: [
         provideRouter([]),
         {
           provide: SessionFacade,
-          useValue: { loginType: () => 'student', activeOrganizationName: () => '' },
+          useValue: {
+            loginType: () => 'student',
+            activeOrganizationName: () => '',
+            contextMode: () => contextMode,
+          },
         },
         { provide: LogoutService, useValue: {} },
         {
@@ -77,7 +83,12 @@ describe('CommonSearchProfileComponent', () => {
     const items = Array.from(el.querySelectorAll('[role="menu"] [role="menuitem"]')).map((node) =>
       node.textContent?.replace('logout', '').trim()
     );
-    expect(items).toEqual(['Account', 'Switch Organization', 'Log Out']);
+    expect(items).toEqual(['Account', 'Switch context', 'Log Out']);
+  });
+
+  it('names the active context when the user is on their own', () => {
+    contextMode = 'personal';
+    expect(fixture.componentInstance.organizationName).toBe('Learning on your own');
   });
 
   it('shows who is signed in at the top of the account menu', () => {

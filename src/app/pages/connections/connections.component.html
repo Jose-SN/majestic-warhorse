@@ -1,0 +1,212 @@
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <header class="flex flex-col gap-1">
+    <h1 class="m-0 font-display text-ui-section font-bold">Connections</h1>
+    <p class="m-0 text-ui-sm text-content-muted">
+      Ask a teacher to teach you, or invite your own students. A teacher's private courses open
+      once they approve you. Public courses are always open.
+    </p>
+  </header>
+
+  @if (error()) {
+    <p class="m-0 rounded-tile bg-live-soft p-4 text-ui-sm text-live-strong" role="alert">
+      {{ error() }}
+    </p>
+  }
+
+  <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="find-teacher-heading">
+    <h2 id="find-teacher-heading" class="m-0 font-display text-ui-base font-bold">Find a teacher</h2>
+
+    <form class="flex flex-col gap-2" (ngSubmit)="requestByCode()">
+      <label class="text-ui-sm font-semibold" for="join-code-input">I have a join code</label>
+      <div class="flex flex-wrap items-start gap-2">
+        <input
+          id="join-code-input"
+          type="text"
+          class="ds-input min-w-0 flex-1"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="For example K7M2Q9XA"
+          [formControl]="codeControl"
+          [attr.aria-invalid]="codeControl.touched && codeControl.invalid"
+          aria-describedby="join-code-error"
+        />
+        <button type="submit" class="ds-action ds-action-md ds-action-ink font-semibold" [disabled]="submitting()">
+          Send request
+        </button>
+      </div>
+      @if (codeControl.touched && codeControl.invalid) {
+        <p id="join-code-error" class="m-0 text-ui-sm text-live-strong">Enter the code your teacher gave you.</p>
+      }
+    </form>
+
+    <form class="flex flex-col gap-2" (ngSubmit)="search()" role="search">
+      <label class="text-ui-sm font-semibold" for="teacher-search-input">Or search for a teacher</label>
+      <div class="flex flex-wrap items-start gap-2">
+        <input
+          id="teacher-search-input"
+          type="search"
+          class="ds-input min-w-0 flex-1"
+          autocomplete="off"
+          placeholder="Search by name"
+          [formControl]="searchControl"
+        />
+        <button type="submit" class="ds-action ds-action-md ds-action-outline font-semibold" [disabled]="discovering()">
+          Search
+        </button>
+      </div>
+    </form>
+
+    @if (discovering()) {
+      <p class="m-0 text-ui-sm text-content-muted" role="status">Searching…</p>
+    } @else if (discoverable().length) {
+      <ul class="m-0 flex list-none flex-col gap-2 p-0">
+        @for (teacher of discoverable(); track teacher.teacher_id) {
+          <li class="flex flex-wrap items-center justify-between gap-3 rounded-tile bg-surface-alt p-3">
+            <div class="flex min-w-0 flex-col">
+              <span class="truncate text-ui-control font-semibold">{{ displayName(teacher) }}</span>
+              <span class="text-ui-sm text-content-muted">
+                {{ teacher.course_count }} public {{ teacher.course_count === 1 ? 'course' : 'courses' }}
+              </span>
+            </div>
+            @if (isLinked(teacher.teacher_id)) {
+              <span class="text-ui-sm text-content-muted">Already asked</span>
+            } @else {
+              <button
+                type="button"
+                class="ds-action ds-action-sm ds-action-ink font-semibold"
+                [disabled]="submitting()"
+                (click)="requestTeacher(teacher.teacher_id)"
+              >
+                Ask to join
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="m-0 text-ui-sm text-content-muted">
+        No teachers match yet. Teachers appear here once they publish a public course.
+      </p>
+    }
+  </section>
+
+  <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="my-teachers-heading">
+    <h2 id="my-teachers-heading" class="m-0 font-display text-ui-base font-bold">My teachers</h2>
+    @if (loading() && !myTeachers().length) {
+      <p class="m-0 text-ui-sm text-content-muted" role="status">Loading…</p>
+    } @else if (myTeachers().length) {
+      <ul class="m-0 flex list-none flex-col gap-2 p-0">
+        @for (link of myTeachers(); track link.id) {
+          <li class="flex flex-wrap items-center justify-between gap-3 rounded-tile bg-surface-alt p-3">
+            <div class="flex min-w-0 flex-col">
+              <span class="truncate text-ui-control font-semibold">{{ displayName(link.person) }}</span>
+              <span class="text-ui-sm text-content-muted">{{ statusLabel(link.status) }}</span>
+            </div>
+            <button
+              type="button"
+              class="ds-action ds-action-sm ds-action-outline font-semibold"
+              [disabled]="submitting()"
+              (click)="remove(link)"
+            >
+              {{ link.status === 'active' ? 'Leave' : link.status === 'pending' ? 'Cancel request' : 'Remove' }}
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="m-0 text-ui-sm text-content-muted">
+        You are studying public courses on your own. Ask a teacher above to open their private courses.
+      </p>
+    }
+  </section>
+
+  @if (canTeach()) {
+    <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="invite-heading">
+      <h2 id="invite-heading" class="m-0 font-display text-ui-base font-bold">Invite students</h2>
+      @if (joinCode(); as code) {
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-ui-sm text-content-muted">Your join code</span>
+          <code class="rounded-tile bg-surface-alt px-3 py-1 text-ui-control font-bold tracking-wider">{{ code }}</code>
+          <button type="button" class="ds-action ds-action-sm ds-action-outline font-semibold" (click)="copy(code, 'Join code')">
+            Copy code
+          </button>
+          <button type="button" class="ds-action ds-action-sm ds-action-outline font-semibold" (click)="copy(joinLink(), 'Join link')">
+            Copy link
+          </button>
+          <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="submitting()" (click)="rotateCode()">
+            Make a new code
+          </button>
+        </div>
+        <p class="m-0 text-ui-2xs text-content-muted">
+          A new code stops the old one from working. Students already approved stay approved.
+        </p>
+      } @else {
+        <p class="m-0 text-ui-sm text-content-muted" role="status">Loading your code…</p>
+      }
+    </section>
+
+    <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="requests-heading">
+      <h2 id="requests-heading" class="m-0 font-display text-ui-base font-bold">
+        Requests
+        @if (studentRequests().length) {
+          <span class="ds-chip ds-chip-sm ds-chip-live-soft ml-2">{{ studentRequests().length }}</span>
+        }
+      </h2>
+      @if (studentRequests().length) {
+        <ul class="m-0 flex list-none flex-col gap-2 p-0">
+          @for (link of studentRequests(); track link.id) {
+            <li class="flex flex-wrap items-center justify-between gap-3 rounded-tile bg-surface-alt p-3">
+              <span class="truncate text-ui-control font-semibold">{{ displayName(link.person) }}</span>
+              <div class="flex gap-2">
+                <button type="button" class="ds-action ds-action-sm ds-action-ink font-semibold" [disabled]="submitting()" (click)="approve(link)">
+                  Approve
+                </button>
+                <button type="button" class="ds-action ds-action-sm ds-action-outline font-semibold" [disabled]="submitting()" (click)="decline(link)">
+                  Decline
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="m-0 text-ui-sm text-content-muted">No one is waiting for an answer.</p>
+      }
+    </section>
+
+    <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="my-students-heading">
+      <h2 id="my-students-heading" class="m-0 font-display text-ui-base font-bold">My students</h2>
+      @if (approvedStudents().length) {
+        <ul class="m-0 flex list-none flex-col gap-2 p-0">
+          @for (link of approvedStudents(); track link.id) {
+            <li class="flex flex-wrap items-center justify-between gap-3 rounded-tile bg-surface-alt p-3">
+              <span class="truncate text-ui-control font-semibold">{{ displayName(link.person) }}</span>
+              <button type="button" class="ds-action ds-action-sm ds-action-outline font-semibold" [disabled]="submitting()" (click)="remove(link)">
+                Remove
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="m-0 text-ui-sm text-content-muted">Approved students will show up here.</p>
+      }
+    </section>
+  } @else {
+    <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="teach-heading">
+      <h2 id="teach-heading" class="m-0 font-display text-ui-base font-bold">Teach on your own</h2>
+      <p class="m-0 text-ui-sm text-content-muted">
+        Become a teacher to create courses and approve your own students. You can still study as a
+        student, and you do not need an organization.
+      </p>
+      <div>
+        <button
+          type="button"
+          class="ds-action ds-action-md ds-action-ink font-semibold"
+          [disabled]="becoming()"
+          (click)="becomeTeacher()"
+        >
+          {{ becoming() ? 'Setting up…' : 'Become a teacher' }}
+        </button>
+      </div>
+    </section>
+  }
+</div>

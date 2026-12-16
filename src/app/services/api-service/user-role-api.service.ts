@@ -15,6 +15,15 @@ export interface UserRoleSavePayload {
   contact?: { email?: string; phone?: string };
 }
 
+/** The caller's learning context, resolved by the server from the token. */
+export interface MyLearningContext {
+  user_id: string;
+  mode: 'organization' | 'personal';
+  organization_id: string | null;
+  role_codes: string[];
+  permissions: string[];
+}
+
 /** A capability and the roles that hold it (read-only; fixed by the platform). */
 export interface ICapability {
   code: string;
@@ -67,6 +76,29 @@ export class UserRoleApiService {
           if (Array.isArray(data)) return data as string[];
           return (data as { permissions?: string[] })?.permissions ?? [];
         }),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  /** Who the caller is acting as for the current context headers (token-derived). */
+  getMyContext(): Observable<MyLearningContext> {
+    return this.http
+      .get<CourseApiResponse<MyLearningContext>>(`${this._apiUrl}user-role/me/context`)
+      .pipe(
+        map((res) => {
+          if (!res.data) throw new Error('The server returned no learning context');
+          return res.data;
+        }),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  /** Self-serve: become an independent teacher with no organization. */
+  becomeTeacher(): Observable<{ created: boolean }> {
+    return this.http
+      .post<CourseApiResponse<{ created: boolean }>>(`${this._apiUrl}user-role/become-teacher`, {})
+      .pipe(
+        map((res) => ({ created: !!res.data?.created })),
         catchError(this.commonService.handleError)
       );
   }

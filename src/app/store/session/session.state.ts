@@ -3,6 +3,9 @@ import { UserOrganizationEntry } from 'src/app/models/organization-picker.model'
 
 export const SESSION_FEATURE_KEY = 'session';
 
+/** Where the signed-in user is acting: inside an organization, or on their own. */
+export type ContextMode = 'organization' | 'personal';
+
 /**
  * Session state — the values previously scattered across sessionStorage /
  * localStorage. The store is the source of truth; `session.persistence.ts`
@@ -28,6 +31,11 @@ export interface SessionState {
   organizationName: string | null;
   activeOrganizationName: string | null;
 
+  /** Learning context the user chose at login; drives the API context headers. Null until chosen. */
+  contextMode: ContextMode | null;
+  /** Role codes the server reports for the current context (e.g. `teacher`). */
+  contextRoleCodes: string[];
+
   /** OAuth / org-picker handshake (short-lived). */
   needsOrgPicker: boolean;
   pendingUserOrganizations: UserOrganizationEntry[];
@@ -39,6 +47,8 @@ export interface SessionState {
   /** localStorage-backed values. */
   pendingSocialLoginType: string | null;
   pendingSocialAuthMode: string | null;
+  /** Teacher join code from a /join/:code link opened before signing in. */
+  pendingJoinCode: string | null;
   sidebarCollapsed: boolean;
 }
 
@@ -53,6 +63,8 @@ export const initialSessionState: SessionState = {
   organizationId: null,
   organizationName: null,
   activeOrganizationName: null,
+  contextMode: null,
+  contextRoleCodes: [],
   needsOrgPicker: false,
   pendingUserOrganizations: [],
   pendingRoleIntent: null,
@@ -61,5 +73,6 @@ export const initialSessionState: SessionState = {
   socialAuthMode: null,
   pendingSocialLoginType: null,
   pendingSocialAuthMode: null,
+  pendingJoinCode: null,
   sidebarCollapsed: false,
 };

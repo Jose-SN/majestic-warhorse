@@ -11,4 +11,8 @@ export const selectUserRolePermissions = createSelector(
   selectUserRoleState,
   (state) => state.permissions
 );
+export const selectMyLearningContext = createSelector(
+  selectUserRoleState,
+  (state) => state.myContext
+);
 export const selectUserRoleError = createSelector(selectUserRoleState, (state) => state.error);

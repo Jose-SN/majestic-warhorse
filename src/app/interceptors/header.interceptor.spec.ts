@@ -7,16 +7,30 @@ import { CommonService } from '../shared/services/common.service';
 import { LogoutService } from '../core/auth/logout.service';
 import { AppContextService } from '../core/app-context.service';
 import { SessionFacade } from '../store/session/session.facade';
+import { ContextMode } from '../store/session/session.state';
+import { environment } from 'src/environments/environment';
 
 describe('HeaderInterceptors', () => {
   let http: HttpClient;
   let backend: HttpTestingController;
-  let session: { token: string | null };
+  let session: {
+    token: string | null;
+    contextMode: () => ContextMode | null;
+    organizationId: () => string | null;
+  };
+  let contextMode: ContextMode | null;
+  let organizationId: string | null;
   let logout: jasmine.SpyObj<LogoutService>;
   let common: jasmine.SpyObj<CommonService>;
 
   beforeEach(() => {
-    session = { token: 'session-token' };
+    contextMode = null;
+    organizationId = null;
+    session = {
+      token: 'session-token',
+      contextMode: () => contextMode,
+      organizationId: () => organizationId,
+    };
     logout = jasmine.createSpyObj<LogoutService>('LogoutService', ['logOutApplication']);
     logout.logOutApplication.and.callFake(() => (session.token = null));
     common = jasmine.createSpyObj<CommonService>('CommonService', ['openToaster']);
@@ -44,6 +58,46 @@ describe('HeaderInterceptors', () => {
     expect(req.request.headers.get('Authorization')).toBe('Bearer session-token');
     expect(req.request.headers.get('x-app-id')).toBe('app-1');
     req.flush({});
+  });
+
+  describe('learning context headers', () => {
+    const logicUrl = `${environment.majesticWarhorseApi}course/get`;
+
+    it('sends the organization id when acting inside an organization', () => {
+      contextMode = 'organization';
+      organizationId = 'org-1';
+      http.get(logicUrl).subscribe();
+      const req = backend.expectOne(logicUrl);
+      expect(req.request.headers.get('x-organization-id')).toBe('org-1');
+      expect(req.request.headers.has('x-learning-context')).toBeFalse();
+      req.flush({});
+    });
+
+    it('asks for personal mode when acting on their own', () => {
+      contextMode = 'personal';
+      http.get(logicUrl).subscribe();
+      const req = backend.expectOne(logicUrl);
+      expect(req.request.headers.get('x-learning-context')).toBe('personal');
+      expect(req.request.headers.has('x-organization-id')).toBeFalse();
+      req.flush({});
+    });
+
+    it('sends neither before a context is chosen', () => {
+      http.get(logicUrl).subscribe();
+      const req = backend.expectOne(logicUrl);
+      expect(req.request.headers.has('x-organization-id')).toBeFalse();
+      expect(req.request.headers.has('x-learning-context')).toBeFalse();
+      req.flush({});
+    });
+
+    it('does not add context headers to other origins', () => {
+      contextMode = 'organization';
+      organizationId = 'org-1';
+      http.get('https://iam.example.com/users').subscribe();
+      const req = backend.expectOne('https://iam.example.com/users');
+      expect(req.request.headers.has('x-organization-id')).toBeFalse();
+      req.flush({});
+    });
   });
 
   it('logs out once when the session token is rejected', () => {

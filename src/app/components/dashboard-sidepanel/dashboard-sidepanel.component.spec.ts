@@ -40,6 +40,7 @@ describe('DashboardSidepanelComponent', () => {
             sidebarCollapsed: () => false,
             setSidebarCollapsed: () => undefined,
             loginType: () => role,
+            contextMode: () => null,
             activeOrganizationName: () => '',
           },
         },

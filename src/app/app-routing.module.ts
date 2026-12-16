@@ -36,6 +36,12 @@ const routes: Routes = [
     loadComponent: () => import('./pages/website-page/website-page.component').then((m) => m.WebsitePageComponent),
   },
   {
+    // Outside the shell and the guard: a signed-out visitor's code is kept until they sign in.
+    path: 'join/:code',
+    loadComponent: () =>
+      import('./pages/join-teacher/join-teacher.component').then((m) => m.JoinTeacherComponent),
+  },
+  {
     path: 'org-picker',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/org-picker/org-picker.component').then((m) => m.OrgPickerComponent),
@@ -174,6 +180,11 @@ const routes: Routes = [
         // An organization admin's read-only view of one teacher's report.
         path: 'reports/teacher/:teacherId',
         loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
+      },
+      {
+        path: 'connections',
+        loadComponent: () =>
+          import('./pages/connections/connections.component').then((m) => m.ConnectionsComponent),
       },
       {
         path: 'people',

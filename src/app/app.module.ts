@@ -49,6 +49,7 @@ import { PrivacyEffects } from './store/privacy/privacy.effects';
 import { PaymentsEffects } from './store/payments/payments.effects';
 import { LiveClassesEffects } from './store/live-classes/live-classes.effects';
 import { CategoryEffects } from './store/category/category.effects';
+import { TeacherLinksEffects } from './store/teacher-links/teacher-links.effects';
 import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
 import { AuditEffects } from './store/audit/audit.effects';
 import { MediaUrlEffects } from './store/media-url/media-url.effects';
@@ -113,6 +114,7 @@ import { MediaUrlEffects } from './store/media-url/media-url.effects';
       PaymentsEffects,
       LiveClassesEffects,
       CategoryEffects,
+      TeacherLinksEffects,
       AiLearningEffects,
     ]),
     ...(environment.production
