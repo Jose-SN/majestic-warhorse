@@ -14,8 +14,9 @@ export class ParticleComponent implements AfterViewInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   async ngAfterViewInit(): Promise<void> {
-    // Lazy-load particles.js only when the background actually renders,
-    // so it stays out of the initial bundle (it's not needed app-wide).
+    // Lazy-load particles.js only when the background actually renders.
+    // Do not add particles.js to angular.json `scripts` — dynamic import registers
+    // `window.particlesJS` and keeps auth décor out of the main bundle.
     await import('particles.js');
     // The route can change while the library loads; the canvas target is gone by then.
     if (!this.host.nativeElement.isConnected) return;

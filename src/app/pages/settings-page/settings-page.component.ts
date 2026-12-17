@@ -198,7 +198,7 @@ export class SettingsPageComponent implements OnInit {
       initial: name.charAt(0).toUpperCase(),
       email: info?.contact?.email || text(info?.['email']),
       role: ROLE_LABELS[role] ?? (role ? role.charAt(0).toUpperCase() + role.slice(1) : ''),
-      image: text(info?.['profile_image'] ?? info?.['profileImage']),
+      image: this.commonService.getProfileImageUrl(),
     };
   });
 

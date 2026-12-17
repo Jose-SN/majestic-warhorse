@@ -17,7 +17,7 @@ What this repo actually uses (from `package.json`, `angular.json`, `wrangler.jso
 - **Angular Material + CDK** for components.
 - **Tailwind CSS v4** (`@tailwindcss/postcss`, `.postcssrc.json`, `src/tailwind.css`) bridged to the `--ds-*` design tokens; preflight disabled. See [DESIGN.md](DESIGN.md) and [STYLING.md](STYLING.md).
 - Design tokens / theming in `src/styles/` (`_design-system.scss`, `_themes.scss`, `_variables.scss`).
-- `ngx-toastr` (toasts), `ngx-spinner` (loading), `angular-star-rating` / `css-star-rating` (ratings), `particles.js` (marketing visuals).
+- `ngx-toastr` (toasts), `ngx-spinner` (loading), `angular-star-rating` / `css-star-rating` (ratings), `particles.js` (auth-route décor via `ParticleComponent` dynamic `import()` — not an `angular.json` script).
 
 ## Auth and backends
 

@@ -170,6 +170,17 @@ export class CommonService {
     return url.replace(/&#x2F;/g, '/');
     // return new DOMParser().parseFromString(url, "text/html").documentElement.textContent;
   }
+  /**
+   * Profile photo URL for the signed-in user, decoded and ready for `<img src>`.
+   * Prefers the full record in `allUsersList` (what account settings shows) over the
+   * login payload, and returns '' when the user has no photo.
+   */
+  getProfileImageUrl(): string {
+    const logged = this.loginedUserInfo;
+    const record = this.allUsersList.find((user) => user.id === logged?.id) ?? logged;
+    const raw = record?.profileImage || record?.profile_image || logged?.profileImage || logged?.profile_image || '';
+    return typeof raw === 'string' ? this.decodeUrl(raw.trim()) : '';
+  }
   setCommonSearchText(searchText: string) {
     this.commonSearchText.next(searchText);
   }

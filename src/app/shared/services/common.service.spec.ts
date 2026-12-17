@@ -58,4 +58,22 @@ describe('CommonService', () => {
       expect(service.isAwaitingOrganizationApproval()).toBe(false);
     });
   });
+
+  describe('getProfileImageUrl', () => {
+    it('decodes the escaped slashes in the stored URL', () => {
+      service.loginedUserInfo = { id: 'u1', profile_image: 'https:&#x2F;&#x2F;cdn.test&#x2F;me.png' } as UserModel;
+      expect(service.getProfileImageUrl()).toBe('https://cdn.test/me.png');
+    });
+
+    it('prefers the full user record over the login payload', () => {
+      service.loginedUserInfo = { id: 'u1', profile_image: 'https://old.test/a.png' } as UserModel;
+      service.allUsersList = [{ id: 'u1', profileImage: 'https://new.test/b.png' } as UserModel];
+      expect(service.getProfileImageUrl()).toBe('https://new.test/b.png');
+    });
+
+    it('is empty when the user has no photo', () => {
+      service.loginedUserInfo = { id: 'u1' } as UserModel;
+      expect(service.getProfileImageUrl()).toBe('');
+    });
+  });
 });

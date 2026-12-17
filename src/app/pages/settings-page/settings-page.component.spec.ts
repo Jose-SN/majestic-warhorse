@@ -42,7 +42,7 @@ describe('SettingsPageComponent', () => {
       providers: [
         { provide: ActivatedRoute, useValue: { paramMap: params$ } },
         { provide: Router, useValue: { navigate } },
-        { provide: CommonService, useValue: { loginedUserInfo: user } },
+        { provide: CommonService, useValue: { loginedUserInfo: user, getProfileImageUrl: () => 'https://cdn.test/maya.png' } },
         {
           provide: SessionFacade,
           useValue: { loginType: () => (role === 'organization' ? 'organization' : 'user') },
@@ -113,6 +113,12 @@ describe('SettingsPageComponent', () => {
     expect(card).toContain('Maya Lin');
     expect(card).toContain('maya@example.org');
     expect(card).toContain('Teacher');
+  });
+
+  it('shows the profile photo in the profile card', () => {
+    const { el } = create('account', 'teacher');
+    const img = el.querySelector('[data-testid="profile-card"] img');
+    expect(img?.getAttribute('src')).toBe('https://cdn.test/maya.png');
   });
 
   it('renders the section named in the address with its title and save action', () => {

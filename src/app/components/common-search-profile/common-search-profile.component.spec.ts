@@ -35,6 +35,7 @@ describe('CommonSearchProfileComponent', () => {
           useValue: {
             loginedUserInfo: { id: 'u1', role: 'student', firstName: 'Ada', contact: { email: 'ada@example.org', phone: '07990268510' } },
             decodeUrl: (value: string) => value,
+            getProfileImageUrl: () => 'https://cdn.test/ada.png',
             getUserProfile$: () => of(null),
             transformText: (value: string) => value,
           },
@@ -70,6 +71,18 @@ describe('CommonSearchProfileComponent', () => {
   it('offers help and keeps the notification bell', () => {
     expect(el.querySelector('a[aria-label="Help"]')?.getAttribute('href')).toBe('/how-it-works');
     expect(el.querySelector('app-notification-bell')).not.toBeNull();
+  });
+
+  it('shows the profile photo in the avatar', () => {
+    const img = el.querySelector<HTMLImageElement>('button[aria-label="Open account menu"] img')!;
+    expect(img.getAttribute('src')).toBe('https://cdn.test/ada.png');
+  });
+
+  it('falls back to the brand logo when the photo fails to load', () => {
+    const img = el.querySelector<HTMLImageElement>('button[aria-label="Open account menu"] img')!;
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(img.getAttribute('src')).toBe('assets/logo.svg');
   });
 
   it('opens the account menu from the avatar', () => {

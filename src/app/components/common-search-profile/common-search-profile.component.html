@@ -75,6 +75,8 @@
               <figure class="hologram-figure">
                 <img
                   [src]="profileImageUrl"
+(error)="onProfileImageError()"
+referrerpolicy="no-referrer"
                   [alt]="userDisplayName || 'Profile'"
                   [class.is-brand-fallback]="!hasProfileImage"
                 />
@@ -145,6 +147,8 @@
             <figure class="hologram-figure">
               <img
                 [src]="profileImageUrl"
+(error)="onProfileImageError()"
+referrerpolicy="no-referrer"
                 [alt]="userDisplayName || 'Profile'"
                 [class.is-brand-fallback]="!hasProfileImage"
               />
@@ -276,6 +280,8 @@
           >
             <img
               [src]="profileImageUrl"
+(error)="onProfileImageError()"
+referrerpolicy="no-referrer"
               alt=""
               class="h-10 w-10 rounded-pill border border-border bg-surface-alt"
               [class]="hasProfileImage ? 'object-cover' : 'object-contain p-1.5'"

@@ -10,7 +10,7 @@
         data-testid="profile-card"
       >
         @if (profile().image) {
-          <img [src]="profile().image" alt="" class="size-11 shrink-0 rounded-icon object-cover" />
+          <img [src]="profile().image" alt="" referrerpolicy="no-referrer" class="size-11 shrink-0 rounded-icon object-cover" />
         } @else {
           <span class="flex size-11 shrink-0 items-center justify-center rounded-icon bg-surface-alt font-display text-ui-md font-bold" aria-hidden="true">{{ profile().initial }}</span>
         }

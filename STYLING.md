@@ -21,6 +21,21 @@ working.
 - Preflight (Tailwind's base reset) is **not** imported. The app already has
   `src/styles/_reset.scss`, and a global reset would fight Angular Material.
 
+### Build wiring (do not drop from PRs)
+
+These files work together; a diff that only touches `angular.json` or
+`.postcssrc.json` without `src/tailwind.css` is incomplete.
+
+| File | Role |
+| ---- | ---- |
+| `angular.json` → `projects.*.architect.build.options.styles` | Lists `src/styles/styles.scss` then `src/tailwind.css` (same order on `test-build`). |
+| `.postcssrc.json` | `{ "@tailwindcss/postcss": {} }` for the CLI PostCSS step. |
+| `src/tailwind.css` | `@import 'tailwindcss/utilities.css' layer(utilities) important;` and `@theme inline { … }` mapping `--color-*`, `--radius-*`, etc. to `--ds-*` tokens. |
+
+The `important` import is required: see the header comment in `src/tailwind.css`.
+New semantic colours belong in `_design-system.scss` / `_themes.scss`, then map
+them in `@theme inline` in `src/tailwind.css`.
+
 Because Tailwind v4 applies opacity with `color-mix`, modifiers like
 `bg-primary/50` work against the full-value `--ds-*` variables. No channel-triplet
 refactor is needed.
