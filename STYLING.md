@@ -265,3 +265,7 @@ file you touch.
   no bulk migration.
 - Keep Angular Material for complex controls; style layout and spacing around it
   with utilities.
+
+## Toasts (success, error, warning)
+
+One channel for every message: inject `ActivityService` (`core/activity/`) and call `success`, `error`, `warn` or `notifyFailure(summary, thrownValue)`. `CommonService.openToaster` forwards to it. `<app-activity-toast-stack />` in `app.component.html` renders them: a bottom-right stack of up to several toasts (5s each) on tablet and desktop, one top banner (2s) at 767px and below. Colours come from `--ds-success`, `--ds-warning` and `--ds-error` through the `ds-toast-*` utilities, so all themes work without extra tokens. Do not add another toast library.

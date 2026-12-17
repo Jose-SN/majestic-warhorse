@@ -3,7 +3,7 @@ import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { IToasterModel } from '../toaster/toaster.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Subject, throwError } from 'rxjs';
-import { ToastrService } from 'ngx-toastr';
+import { ActivityService } from 'src/app/core/activity/activity.service';
 import { TOASTER_MESSAGE_TYPE } from '../toaster/toaster-info';
 import { IConfirmOptions, IModelInfo } from 'src/app/components/common-dialog/model/popupmodel';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
@@ -29,7 +29,7 @@ export class CommonService {
   private userProfile$ = new BehaviorSubject<UserModel | null>(null);
   public onlineStatusChanged = new EventEmitter<boolean>();
   constructor(
-    private toastrService: ToastrService,
+    private activity: ActivityService,
     private session: SessionFacade
   ) {
     this.initializeStatus();
@@ -61,21 +61,18 @@ export class CommonService {
     return this.allUsersList$.asObservable();
   }
   public openToaster(toasterData: IToasterModel) {
-    const commonConfig = {
-      timeOut: 5000,
-    };
     switch (toasterData.messageType) {
       case TOASTER_MESSAGE_TYPE.SUCCESS:
-        this.toastrService.success(toasterData.message, '', commonConfig);
+        this.activity.success(toasterData.message);
         break;
       case TOASTER_MESSAGE_TYPE.WARNING:
-        this.toastrService.warning(toasterData.message, '', commonConfig);
+        this.activity.warn(toasterData.message);
         break;
       case TOASTER_MESSAGE_TYPE.ERROR:
-        this.toastrService.error(toasterData.message, '', commonConfig);
+        this.activity.error(toasterData.message);
         break;
       case TOASTER_MESSAGE_TYPE.INFO:
-        this.toastrService.info(toasterData.message, '', commonConfig);
+        this.activity.info(toasterData.message);
         break;
     }
   }

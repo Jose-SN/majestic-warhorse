@@ -5,7 +5,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { provideToastr } from 'ngx-toastr';
 import { StarRatingModule } from 'angular-star-rating';
 
 import { of } from 'rxjs';
@@ -38,7 +37,6 @@ describe('CourseDetailsComponent', () => {
         StarRatingModule.forRoot(),
       ],
       providers: [
-        provideToastr(),
         // The page reads the course id from the route; with no id it resolves
         // nothing and redirects, which is enough to instantiate the component.
         {

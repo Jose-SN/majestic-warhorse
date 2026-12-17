@@ -519,3 +519,34 @@
     color: var(--ds-nav-active-icon);
   }
 }
+
+/*
+ * Activity toasts (ActivityToastStackComponent). Severity colours are mixed from the
+ * semantic --ds-success / --ds-warning / --ds-error tokens and the theme surface and
+ * text, so light, dark and sand all get readable pairs without per-theme values.
+ */
+@utility ds-toast {
+  /* --toast-accent comes from ds-toast-success / -error / -warn. */
+  border-color: color-mix(in srgb, var(--toast-accent, var(--ds-primary)) 40%, var(--ds-surface));
+  background: color-mix(in srgb, var(--toast-accent, var(--ds-primary)) 14%, var(--ds-surface));
+  color: var(--ds-text);
+  box-shadow: var(--ds-shadow-panel);
+  backdrop-filter: blur(10px);
+}
+
+@utility ds-toast-success {
+  --toast-accent: var(--ds-success);
+}
+
+@utility ds-toast-error {
+  --toast-accent: var(--ds-error);
+}
+
+@utility ds-toast-warn {
+  --toast-accent: var(--ds-warning);
+}
+
+@utility ds-toast-icon {
+  color: var(--toast-accent);
+  font-size: 1.375rem;
+}

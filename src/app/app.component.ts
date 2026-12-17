@@ -7,6 +7,7 @@ import { PARTICLE_ROUTES_LIST } from './constants/common-constant';
 import { CommonService } from './shared/services/common.service';
 import { Subject, takeUntil } from 'rxjs';
 import { IModelInfo } from './components/common-dialog/model/popupmodel';
+import { ActivityToastStackComponent } from './components/activity-toast-stack/activity-toast-stack.component';
 import { CommonDialogComponent } from './components/common-dialog/common-dialog.component';
 import { COMPONENT_NAME } from './constants/popup-constants';
 import { FileViwerComponent } from './components/file-viwer/file-viwer.component';
@@ -28,7 +29,14 @@ import { environment } from '../environments/environment';
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  imports: [NgClass, RouterOutlet, NgxSpinnerModule, ParticleComponent, CommonDialogComponent],
+  imports: [
+    NgClass,
+    RouterOutlet,
+    NgxSpinnerModule,
+    ParticleComponent,
+    CommonDialogComponent,
+    ActivityToastStackComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit, OnDestroy {

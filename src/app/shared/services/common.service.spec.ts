@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ToastrService } from 'ngx-toastr';
 
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { SessionFacade } from 'src/app/store/session/session.facade';
@@ -18,7 +17,6 @@ describe('CommonService', () => {
     roles = [];
     TestBed.configureTestingModule({
       providers: [
-        { provide: ToastrService, useValue: {} },
         {
           provide: SessionFacade,
           useValue: {

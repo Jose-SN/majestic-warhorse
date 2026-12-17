@@ -7,7 +7,6 @@ import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
 import { ParticleComponent } from './particle/particle.component';
-import { ToastrModule } from 'ngx-toastr';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SpinnerInterceptor } from './interceptors/spinner.interceptor';
@@ -67,7 +66,6 @@ import { MediaUrlEffects } from './store/media-url/media-url.effects';
     }),
     HttpClientModule,
     ParticleComponent,
-    ToastrModule.forRoot(),
     NgxSpinnerModule,
     StarRatingModule.forRoot(),
     CommonDialogComponent,
