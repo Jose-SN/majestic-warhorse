@@ -56,7 +56,7 @@ describe('ThemeService sand mode', () => {
 
     expect(root.hasAttribute('data-skin')).toBe(false);
     expect(token('--ds-primary')).toBe('#6B4EFF');
-    expect(token('--ds-background')).toBe('#F7F7FB');
+    expect(token('--ds-background')).toBe('#E8E8E8');
   });
 
   it('keeps the charcoal accent after a branding update', async () => {

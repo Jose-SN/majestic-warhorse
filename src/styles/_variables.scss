@@ -314,6 +314,15 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-input-height: var(--input-height);
   --ds-btn-height: var(--button-height);
   --ds-motion-fast: var(--motion-fast);
+  /*
+   * Shared animations (src/animations.css): one duration and one curve. Not tied to
+   * --motion-* because the Light and Dark themes set those to 0ms (no decorative motion);
+   * these are UI feedback and stay on. prefers-reduced-motion still switches them off.
+   */
+  --ds-anim: 250ms;
+  --ds-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Cards grow this much under a pointer (ds-hover-scale in src/animations.css). */
+  --ds-hover-scale: 1.025;
   --ds-motion-normal: var(--motion-normal);
 
   /* ─── App --mc-* (existing components; overridden by BrandingService) ─── */

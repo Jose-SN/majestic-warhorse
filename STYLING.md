@@ -45,6 +45,11 @@ that uses the class. Colours follow the same rule in `_themes.scss`.
   class per role: `ds-hero-title`, `ds-page-title` (h1), `ds-section-title`,
   `ds-card-title-lg`, `ds-card-title`, `ds-sub-title`. Their sizes are
   `--ds-title-*` in `_variables.scss`.
+- Motion lives in one file, `src/animations.css` (imported by `tailwind.css`). Use its classes
+  (`ds-hover-scale` for cards that grow under a pointer) instead of writing a hover transition in a
+  page. The duration, curve and hover scale are `--ds-anim`, `--ds-ease` and `--ds-hover-scale` in
+  `_variables.scss` (separate from `--motion-*`, which the calm themes zero);
+  add new shared animations to that file.
 - Component SCSS uses the same tokens: `var(--text-ui-*)` for font size,
   `var(--ds-radius-*)` for radius, `var(--ds-space-*)` for padding, margin and gap,
   `var(--ds-on-accent)` for text on a coloured fill.

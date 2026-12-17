@@ -74,5 +74,5 @@ export const initialSessionState: SessionState = {
   pendingSocialLoginType: null,
   pendingSocialAuthMode: null,
   pendingJoinCode: null,
-  sidebarCollapsed: false,
+  sidebarCollapsed: true,
 };

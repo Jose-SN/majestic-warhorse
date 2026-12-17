@@ -13,7 +13,7 @@
 
   /* Phones and tablets show a 72px bottom nav in the app shell: sit above it. */
   @media (max-width: 1024px) {
-    bottom: calc(72px + max(0.5rem, env(safe-area-inset-bottom, 0px)));
+    bottom: calc(64px + 2 * var(--ds-space-3, 12px) + 0.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   display: inline-flex;

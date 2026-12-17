@@ -11,6 +11,13 @@
   margin-bottom: var(--ds-space-1);
   border-bottom: 1px solid var(--mc-outline-variant);
 
+  /* Desktop: the header is its own floating panel (dashboard shell), so no rule or spacer. */
+  @media (min-width: 1025px) {
+    padding: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
   .icon-mobile {
     background: var(--ds-border);
     width: 37px;

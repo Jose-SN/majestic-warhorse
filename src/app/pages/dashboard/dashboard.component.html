@@ -29,44 +29,44 @@
     </main>
   </div>
 
-  <nav class="dashboard-mobile-nav border-t border-border bg-surface" aria-label="Mobile navigation">
+  <nav class="dashboard-mobile-nav" aria-label="Mobile navigation">
     <button
       type="button"
-      class="dashboard-mobile-nav__item"
+      class="dashboard-mobile-nav__item ds-smooth ds-press"
       [class.is-active]="isMobileNavActive('overview')"
       (click)="navigateMobile('overview')"
     >
-      <span class="material-symbols-outlined" [style.font-variation-settings]="isMobileNavActive('overview') ? '\'FILL\' 1' : '\'FILL\' 0'">dashboard</span>
+      <span class="material-symbols-outlined" [class.ds-pop]="isMobileNavActive('overview')" [style.font-variation-settings]="isMobileNavActive('overview') ? '\'FILL\' 1' : '\'FILL\' 0'">home</span>
       <span>Home</span>
     </button>
     <button
       type="button"
-      class="dashboard-mobile-nav__item"
+      class="dashboard-mobile-nav__item ds-smooth ds-press"
       [class.is-active]="isMobileNavActive('courses')"
       (click)="navigateMobile('courses')"
     >
-      <span class="material-symbols-outlined">menu_book</span>
+      <span class="material-symbols-outlined" [class.ds-pop]="isMobileNavActive('courses')">menu_book</span>
       <span>Courses</span>
     </button>
-    <button type="button" class="dashboard-mobile-nav__fab" aria-label="AI Mode" (click)="navigateMobile('ai-mode')">
+    <button type="button" class="dashboard-mobile-nav__fab ds-smooth ds-press" aria-label="AI Mode" (click)="navigateMobile('ai-mode')">
       <span class="material-symbols-outlined">auto_awesome</span>
     </button>
     <button
       type="button"
-      class="dashboard-mobile-nav__item"
+      class="dashboard-mobile-nav__item ds-smooth ds-press"
       [class.is-active]="isMobileNavActive('network')"
       (click)="navigateMobile('network')"
     >
-      <span class="material-symbols-outlined">group</span>
+      <span class="material-symbols-outlined" [class.ds-pop]="isMobileNavActive('network')">group</span>
       <span>Directory</span>
     </button>
     <button
       type="button"
-      class="dashboard-mobile-nav__item"
+      class="dashboard-mobile-nav__item ds-smooth ds-press"
       [class.is-active]="isMobileNavActive('more')"
       (click)="navigateMobile('more')"
     >
-      <span class="material-symbols-outlined" [style.font-variation-settings]="isMobileNavActive('more') ? '\'FILL\' 1' : '\'FILL\' 0'">apps</span>
+      <span class="material-symbols-outlined" [class.ds-pop]="isMobileNavActive('more')" [style.font-variation-settings]="isMobileNavActive('more') ? '\'FILL\' 1' : '\'FILL\' 0'">apps</span>
       <span>More</span>
     </button>
   </nav>

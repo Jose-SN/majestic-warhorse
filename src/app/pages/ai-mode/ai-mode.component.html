@@ -56,7 +56,7 @@
               <button
                 type="button"
                 class="flex w-full flex-col gap-0.5 rounded-tile border-0 p-3 pr-10 text-left"
-                [class]="isActive ? 'bg-ink text-on-ink' : 'bg-surface-alt text-content hover:bg-border'"
+                [class]="isActive ? 'bg-selected text-on-selected' : 'bg-surface-alt text-content hover:bg-border'"
                 [attr.aria-current]="isActive ? 'true' : null"
                 (click)="openThread(thread.id)"
               >
@@ -66,7 +66,7 @@
               <button
                 type="button"
                 class="ds-icon-btn absolute right-2 top-1/2 -translate-y-1/2 border-0"
-                [class]="isActive ? 'text-on-ink hover:text-content' : 'text-content-muted'"
+                [class]="isActive ? 'text-on-selected hover:text-content' : 'text-content-muted'"
                 [attr.aria-label]="'Delete ' + thread.title"
                 (click)="deleteThread(thread.id, $event)"
               >

@@ -447,7 +447,7 @@
       >
         <ul class="m-0 flex list-none snap-x snap-mandatory gap-gutter p-0 lg:grid lg:grid-cols-4">
           @for (item of recommendations(); track item.id) {
-            <li class="ds-card flex w-64 shrink-0 snap-start flex-col gap-gutter-tile p-tile sm:w-72 lg:w-auto">
+            <li class="ds-card ds-hover-scale flex w-64 shrink-0 snap-start flex-col gap-gutter-tile p-tile sm:w-72 lg:w-auto">
               <div class="aspect-video overflow-hidden rounded-tile bg-surface-alt">
                 <img
                   [src]="item.imageUrl || brandLogo()"
@@ -493,7 +493,7 @@
           <button
             type="button"
             class="min-h-9 shrink-0 rounded-pill border px-3 text-ui-sm font-medium"
-            [class]="courseFilter() === filter.id ? 'border-ink bg-ink font-semibold text-on-ink' : 'border-border bg-surface-alt text-content'"
+            [class]="courseFilter() === filter.id ? 'border-selected bg-selected font-semibold text-on-selected' : 'border-border bg-surface-alt text-content'"
             [attr.aria-pressed]="courseFilter() === filter.id"
             (click)="setCourseFilter(filter.id)"
           >{{ filter.label }}</button>
@@ -728,7 +728,7 @@
 
 <!-- Course card: compact row on phones, stacked card from tablet up. -->
 <ng-template #courseCard let-course>
-  <li class="ds-card flex min-w-0 gap-gutter-tile p-tile sm:flex-col">
+  <li class="ds-card ds-hover-scale flex min-w-0 gap-gutter-tile p-tile sm:flex-col">
     <div class="relative aspect-square w-24 shrink-0 overflow-hidden rounded-icon bg-surface-alt sm:aspect-video sm:w-full sm:rounded-tile">
       <img
         [src]="course.imageUrl || brandLogo()"

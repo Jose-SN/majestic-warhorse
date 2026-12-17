@@ -17,7 +17,7 @@
     header,
     .side-nav,
     .upgrade-card,
-    footer {
+    .sidepanel-footer {
       pointer-events: none;
       user-select: none;
       opacity: 0.58;
@@ -38,6 +38,15 @@
 }
 
 
+.sidepanel-card {
+  box-shadow: var(--ds-shadow-panel);
+}
+
+/* Floating card: its shadow must not be clipped by the host. */
+:host {
+  overflow: visible;
+}
+
 .sidebar-bottom {
   flex-shrink: 0;
   margin-top: auto;
@@ -57,33 +66,7 @@ header {
 }
 
 
-footer {
+.sidepanel-footer {
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
   line-height: 1.4;
-  padding-top: var(--ds-space-3);
-  margin-top: var(--ds-space-2);
-  flex-shrink: 0;
-
-  span {
-    @include typography.type-caption;
-    color: inherit;
-  }
-
-  .footer-brand {
-    display: inline;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-
-    &:hover {
-      color: var(--ds-text, var(--mc-on-surface));
-    }
-  }
-}
-
-/* Collapsed: icons only */
-:host.sidepanel--collapsed {
-  footer {
-    display: none;
-  }
 }

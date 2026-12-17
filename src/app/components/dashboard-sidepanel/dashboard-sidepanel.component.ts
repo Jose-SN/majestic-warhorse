@@ -24,7 +24,7 @@ import {
   DASHBOARD_NAV_ROUTES,
   isDashboardNavActive,
 } from 'src/app/pages/dashboard/dashboard-routes.config';
-import { AppService } from 'src/app/shared/services/app.service';
+import { DashboardFooterComponent } from 'src/app/components/dashboard-footer/dashboard-footer.component';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IModelInfo } from '../common-dialog/model/popupmodel';
 import { BrandingService } from 'src/app/core/branding/branding.service';
@@ -104,7 +104,7 @@ const HELP_ITEMS: SideNavItem[] = [
 
 @Component({
   selector: 'app-dashboard-sidepanel',
-  imports: [FormsModule, CommonModule, RouterModule],
+  imports: [FormsModule, CommonModule, RouterModule, DashboardFooterComponent],
   templateUrl: './dashboard-sidepanel.component.html',
   styleUrl: './dashboard-sidepanel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -115,7 +115,6 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
   readonly collapsedChange = output<boolean>();
   public mobMenu: boolean = false;
   public loginedUserPrivilege: string = '';
-  public currentYear: number = new Date().getFullYear();
   private destroy$ = new Subject<void>();
   public showAssigningPopup: boolean = false;
   readonly brandIcon = signal('assets/images/petaxai-learning-icon.svg');
@@ -129,6 +128,8 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     return (this.upcomingClasses() ?? []).filter((liveClass) => isUpcomingLiveClass(liveClass, now)).length;
   });
   mainItems: SideNavItem[] = [];
+  /** Items that start a new group; the rail draws a hairline above them. */
+  readonly dividerBefore = new Set(['insights', 'library', 'pricing']);
   readonly helpItems = HELP_ITEMS;
 
   public popupModelInfo: IModelInfo = {
@@ -142,7 +143,6 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
     private session: SessionFacade,
     public commonService: CommonService,
     private router: Router,
-    public appService: AppService,
     private brandingService: BrandingService
   ) {
     this.loginedUserPrivilege = this.commonService.loginedUserInfo?.role || '';
@@ -200,13 +200,6 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
-  navigateToHome(): void {
-    if (this.disableListItems()) {
-      return;
-    }
-    void this.router.navigate([DASHBOARD_NAV_ROUTES.overview]);
-  }
-
   disableListItems(): boolean {
     return this.navDisabled();
   }
@@ -237,10 +230,6 @@ export class DashboardSidepanelComponent implements OnInit, OnDestroy {
 
   onUpgradeToPro(): void {
     void this.router.navigate([DASHBOARD_NAV_ROUTES.pricing]);
-  }
-
-  openPetaxAiSite(): void {
-    window.open('https://www.petaxai.com', '_blank', 'noopener,noreferrer');
   }
 
   private withCacheBust(url: string, version?: string): string {

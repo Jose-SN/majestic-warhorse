@@ -20,6 +20,8 @@
 
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) important;
+/* Shared hover / motion utilities (one file; see its header). */
+@import './animations.css';
 
 @theme inline {
   --color-background: var(--ds-background);
@@ -63,6 +65,13 @@
   --color-on-live: var(--ds-on-live);
   /* Icon of the active (ink) nav item. */
   --color-nav-active-icon: var(--ds-nav-active-icon);
+  /* Selected item surface and its text (tint in Light, ink pill elsewhere). */
+  --color-selected: var(--ds-selected-bg);
+  --color-on-selected: var(--ds-selected-fg);
+  /* Floating shell sections (sidebar, header, main listing). */
+  --color-panel: var(--ds-panel);
+  --color-rail-active: var(--ds-rail-active-bg);
+  --color-on-rail-active: var(--ds-rail-active-fg);
 
   /* rounded-card (bento cards) · rounded-tile (nested tiles, video, list cards)
      · rounded-icon (icon squares, thumbnails) · rounded-pill (chips, buttons). */
@@ -501,12 +510,12 @@
   }
 
   &[aria-pressed='true'] {
-    background-color: var(--ds-ink);
-    color: var(--ds-on-ink);
+    background-color: var(--ds-selected-bg);
+    color: var(--ds-selected-fg);
     font-weight: 600;
   }
 
   &[aria-pressed='true'] .material-symbols-outlined {
-    color: var(--ds-highlight);
+    color: var(--ds-nav-active-icon);
   }
 }

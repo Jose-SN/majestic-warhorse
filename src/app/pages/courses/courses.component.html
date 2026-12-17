@@ -68,7 +68,7 @@
       @if (filteredList.length > 0) {
         <ul class="m-0 grid list-none gap-gutter p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           @for (course of filteredList; track course.id || $index) {
-            <li data-testid="course-card" class="ds-card flex min-w-0 flex-col gap-2 p-tile">
+            <li data-testid="course-card" class="ds-card ds-hover-scale flex min-w-0 flex-col gap-2 p-tile">
               <div class="relative aspect-video overflow-hidden rounded-icon bg-surface-alt">
                 @if (course.courseCoverImage) {
                   <img [src]="course.courseCoverImage" alt="" aria-hidden="true" class="h-full w-full object-cover" />
