@@ -446,6 +446,10 @@
   font-size: var(--text-ui-control);
   line-height: 1.4;
 
+  @media (max-width: 39.99rem) {
+    font-size: var(--ds-input-font-phone);
+  }
+
   &::placeholder {
     color: var(--ds-text-muted);
   }
@@ -465,6 +469,10 @@
   padding: var(--ds-input-sm-pad-y) var(--ds-input-sm-pad-x);
   border-radius: var(--ds-radius-icon);
   font-size: var(--text-ui-sm);
+
+  @media (max-width: 39.99rem) {
+    font-size: var(--ds-input-font-phone);
+  }
 }
 
 /* One option of a segmented choice; aria-pressed="true" = selected. */

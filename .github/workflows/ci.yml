@@ -26,6 +26,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Style guardrails
+        run: npm run lint:styles
+
       - name: Build
         run: npm run build
 

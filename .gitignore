@@ -49,3 +49,6 @@ Thumbs.db
 
 .nx/cache
 .nx/workspace-data
+e2e/screenshots/
+e2e/.results/
+playwright-report/

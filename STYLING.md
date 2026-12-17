@@ -203,9 +203,15 @@ Most pages today jump from `sm:` to `lg:`, so a tablet in portrait gets a
 stretched phone layout. Give `md:` a real layout (two columns instead of one,
 a compact sidebar) when the content has room for it.
 
+`npm run e2e` (Playwright, see `e2e/responsive.spec.ts`) opens the main pages at
+375px, 768px and 1280px with the APIs mocked, fails on sideways page scroll, and
+saves screenshots to `e2e/screenshots/` so you can look at each layout. Add a
+page to its list when you add a screen. First run on a machine:
+`npx playwright install chromium`.
+
 Checklist before you call a UI change done:
 
-- Check 375px, 768px and 1280px. In browser devtools, use the device toolbar.
+- Check 375px, 768px and 1280px (`npm run e2e`, or the browser device toolbar).
 - Nothing scrolls sideways at the page level. Tables and wide content sit in
   `overflow-x-auto`.
 - Containers use `w-full` and `max-w-*`, not fixed widths. Flex children that
@@ -220,6 +226,11 @@ Checklist before you call a UI change done:
   utilities.
 
 ## Rules
+
+`npm run lint:styles` (stylelint) warns about hex colours, raw `px`/`rem` font sizes
+and radii, and `text-transform: uppercase` in SCSS. It reports warnings only, so
+existing files do not block a change. Do not add new ones; fix the ones in the
+file you touch.
 
 - Do not hard-code hex, gradients, glows, or px sizes in components. Gradients
   and extra colours are allowed only through named `--ds-*` tokens: define the

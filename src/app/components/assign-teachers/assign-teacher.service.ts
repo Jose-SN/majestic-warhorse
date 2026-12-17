@@ -1,10 +1,9 @@
-import { HttpClient } from '@angular/common/http';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Injectable } from '@angular/core';
-import { catchError, tap } from 'rxjs';
+import { tap } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TeacherStudentMapFacade } from 'src/app/store/teacher-student-map/teacher-student-map.facade';
-import { environment } from 'src/environments/environment';
+import { TeacherStudentsApiService } from 'src/app/services/api-service/teacher-students-api.service';
 
 export interface StudentAssignment {
   teacher_id: string;
@@ -21,11 +20,9 @@ export interface TeacherAssignment {
   providedIn: 'root',
 })
 export class AssignTeacherService {
-  private _apiUrl: string = environment.majesticWarhorseApi;
-
   constructor(
     private session: SessionFacade,
-    private http: HttpClient,
+    private api: TeacherStudentsApiService,
     private commonService: CommonService,
     private teacherStudentMap: TeacherStudentMapFacade
   ) {}
@@ -40,19 +37,20 @@ export class AssignTeacherService {
     };
   }
 
+  /** The mapping changed: mark it stale so the next read re-fetches. */
+  private invalidateMap<T>() {
+    return tap<T>(() => this.teacherStudentMap.invalidate());
+  }
+
   public assignTeachersToStudent(assignments: TeacherAssignment[]) {
     const ctx = this.getAssignmentContext();
-    return this.http
-      .post<any>(`${this._apiUrl}teacher-students/assign-teachers`, {
+    return this.api
+      .assignTeachers({
         organization_id: ctx.organization_id,
         assigned_by: ctx.assigned_by,
         assignments,
       })
-      .pipe(
-        // The mapping changed: mark it stale so the next read re-fetches.
-        tap(() => this.teacherStudentMap.invalidate()),
-        catchError(this.commonService.handleError)
-      );
+      .pipe(this.invalidateMap());
   }
 
   public unassignTeachersFromStudent(payload: {
@@ -60,38 +58,25 @@ export class AssignTeacherService {
     unassign_teacher_ids: string[];
   }) {
     const orgId = this.getAssignmentContext().organization_id;
-    return this.http
-      .post<any>(`${this._apiUrl}teacher-students/unassign-teachers`, {
-        ...payload,
-        organization_id: orgId,
-      })
-      .pipe(
-        // The mapping changed: mark it stale so the next read re-fetches.
-        tap(() => this.teacherStudentMap.invalidate()),
-        catchError(this.commonService.handleError)
-      );
+    return this.api
+      .unassignTeachers({ ...payload, organization_id: orgId })
+      .pipe(this.invalidateMap());
   }
 
   public getAssignedTeachers(studentId: string, organizationId?: string) {
     const orgId = organizationId || this.session.organizationId() || '';
-    const query = orgId ? `?organization_id=${encodeURIComponent(orgId)}` : '';
-    return this.http
-      .get<any>(`${this._apiUrl}teacher-students/student/${studentId}/teachers${query}`)
-      .pipe(catchError(this.commonService.handleError));
+    return this.api.getTeachersOfStudent(studentId, orgId);
   }
 
   public getAssignedStudents(teacherId: string, organizationId?: string) {
     const orgId = organizationId || this.session.organizationId() || '';
-    const query = orgId ? `?organization_id=${encodeURIComponent(orgId)}` : '';
-    return this.http
-      .get<any>(`${this._apiUrl}teacher-students/teacher/${teacherId}/students${query}`)
-      .pipe(catchError(this.commonService.handleError));
+    return this.api.getStudentsOfTeacher(teacherId, orgId);
   }
 
   public assignStudentsToTeacher(assignments: StudentAssignment[]) {
     const ctx = this.getAssignmentContext();
-    return this.http
-      .post<any>(`${this._apiUrl}teacher-students/assign-students`, {
+    return this.api
+      .assignStudents({
         organization_id: ctx.organization_id,
         assigned_by: ctx.assigned_by,
         assignments: assignments.map(({ teacher_id, student_ids }) => ({
@@ -99,11 +84,7 @@ export class AssignTeacherService {
           student_ids,
         })),
       })
-      .pipe(
-        // The mapping changed: mark it stale so the next read re-fetches.
-        tap(() => this.teacherStudentMap.invalidate()),
-        catchError(this.commonService.handleError)
-      );
+      .pipe(this.invalidateMap());
   }
 
   public unassignStudentsFromTeacher(payload: {
@@ -111,21 +92,12 @@ export class AssignTeacherService {
     unassign_student_ids: string[];
   }) {
     const orgId = this.getAssignmentContext().organization_id;
-    return this.http
-      .post<any>(`${this._apiUrl}teacher-students/unassign-students`, {
-        ...payload,
-        organization_id: orgId,
-      })
-      .pipe(
-        // The mapping changed: mark it stale so the next read re-fetches.
-        tap(() => this.teacherStudentMap.invalidate()),
-        catchError(this.commonService.handleError)
-      );
+    return this.api
+      .unassignStudents({ ...payload, organization_id: orgId })
+      .pipe(this.invalidateMap());
   }
 
   public getAllTeacherStudentRelationships() {
-    return this.http
-      .get<any>(`${this._apiUrl}teacher-students/get`)
-      .pipe(catchError(this.commonService.handleError));
+    return this.api.getAllRelationships();
   }
 }

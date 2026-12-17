@@ -279,6 +279,8 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-input-pad-x: 14px;
   --ds-input-sm-pad-y: 8px;
   --ds-input-sm-pad-x: 12px;
+  /* Below 640px fields use 16px text: iOS Safari zooms the page on smaller input text. */
+  --ds-input-font-phone: 16px;
 
   --ds-radius-sm: var(--radius-sm);
   --ds-radius-md: var(--radius-md);

@@ -22,7 +22,7 @@ UI review covers the template and styles, not only the component class. Canonica
 Applies to every UI change, not only to new pages. Full checklist in `STYLING.md`.
 
 - Mobile-first. Unprefixed utilities are the phone layout. `sm:` 640px, `md:` 768px (tablet), `lg:` 1024px, `xl:` 1280px add to it. Do not jump from the phone layout straight to `lg:`: look at 768px to 1023px as well.
-- Check 375px, 768px and 1280px, in portrait and landscape where the page has side-by-side content.
+- Check 375px, 768px and 1280px, in portrait and landscape where the page has side-by-side content. `npm run e2e` does this for the main pages and saves screenshots; add new screens to `e2e/responsive.spec.ts`.
 - No fixed widths on containers. Use `w-full`, `max-w-*`, `min-w-0` on flex children that hold text, and `overflow-x-auto` around tables and wide content.
 - Touch targets are at least 44px. Do not hide an action behind hover. Use `dvh` for full-height layouts so mobile browser bars do not clip them.
 - Dialogs, drawers and sidebars become full-width or full-screen sheets on phones. Form fields stack on phones and use 16px input text there so iOS does not zoom.

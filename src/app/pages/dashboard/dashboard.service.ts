@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { ISidepanel } from './modal/dashboard-modal';
-import { catchError, lastValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
+import { DashboardApiService } from 'src/app/services/api-service/dashboard-api.service';
 import { RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
 import { TeacherStudentMapFacade } from 'src/app/store/teacher-student-map/teacher-student-map.facade';
 import { isActiveStatus } from 'src/app/models/user-status.model';
@@ -33,12 +32,11 @@ export class DashboardService {
     ASSESMENT:"ASSESMENT",
     AI_MODE: 'AI_MODE',
   };
-  private _apiUrl: string = environment.majesticWarhorseApi;
   constructor(
     private session: SessionFacade,
     private iam: IamFacade,
     private commonService: CommonService,
-    private http: HttpClient,
+    private dashboardApi: DashboardApiService,
     private rosterDisplay: RosterDisplayService,
     private teacherStudentMapFacade: TeacherStudentMapFacade
   ) {}
@@ -108,11 +106,7 @@ export class DashboardService {
       student: `isStudent=true&id=${this.commonService.loginedUserInfo?.id}`,
     };
     
-    return lastValueFrom(
-      this.http
-        .get<any>(`${this._apiUrl}dashboard/get?${roleInfo[role]}`)
-        .pipe(catchError(this.commonService.handleError))
-    );
+    return lastValueFrom(this.dashboardApi.getDashboard(roleInfo[role]));
   }
 
   /** Join counts for the last `dayCount` calendar days (oldest → newest). */

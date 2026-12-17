@@ -10,6 +10,12 @@
   bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
   left: auto;
   z-index: 10001;
+
+  /* Phones and tablets show a 72px bottom nav in the app shell: sit above it. */
+  @media (max-width: 1024px) {
+    bottom: calc(72px + max(0.5rem, env(safe-area-inset-bottom, 0px)));
+  }
+
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-2, 8px);

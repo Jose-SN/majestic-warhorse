@@ -109,6 +109,11 @@ export const CHIP_FORM_TOKENS: TokenGroup = {
       role: 'Compact field, horizontal padding',
       usage: 'ds-input-sm',
     },
+    {
+      token: '--ds-input-font-phone',
+      role: 'Field text below 640px (stops iOS zoom)',
+      usage: 'ds-input',
+    },
     { token: '--ds-input-height', role: 'Tall legacy field height' },
   ],
 };

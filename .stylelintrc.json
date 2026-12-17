@@ -1,0 +1,13 @@
+{
+  "customSyntax": "postcss-scss",
+  "defaultSeverity": "warning",
+  "ignoreFiles": ["src/styles/_variables.scss", "src/styles/_themes.scss", "src/styles/_design-system.scss"],
+  "rules": {
+    "color-no-hex": true,
+    "declaration-property-value-disallowed-list": {
+      "font-size": ["/^[0-9.]+(px|rem|em)$/"],
+      "/^border(-[a-z]+)*-radius$/": ["/^[0-9.]+(px|rem)$/"],
+      "text-transform": ["uppercase"]
+    }
+  }
+}
