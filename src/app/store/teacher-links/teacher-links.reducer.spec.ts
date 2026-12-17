@@ -38,7 +38,7 @@ describe('teacherLinksReducer', () => {
 
     expect(state.teachers).toEqual(teachers);
     expect(state.students).toEqual(students);
-    expect(state.loaded).toBeTrue();
+    expect(state.loaded).toBe(true);
   });
 
   it('marks a student active when approved and drops the request when rejected', () => {
@@ -72,13 +72,13 @@ describe('teacherLinksReducer', () => {
       initialTeacherLinksState,
       TeacherLinksActions.requestLink({ target: { joinCode: 'ABC' } })
     );
-    expect(submitting.submitting).toBeTrue();
+    expect(submitting.submitting).toBe(true);
 
     const failed = teacherLinksReducer(
       submitting,
       TeacherLinksActions.requestLinkFailure({ error: 'Join code not found' })
     );
-    expect(failed.submitting).toBeFalse();
+    expect(failed.submitting).toBe(false);
     expect(failed.error).toBe('Join code not found');
   });
 

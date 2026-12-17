@@ -13,17 +13,31 @@ describe('LearningCalendarComponent', () => {
     d.setHours(hour, 0, 0, 0);
     return d.toISOString();
   };
-  const liveClass = (id: string, title: string, start: string, status: ILiveClass['status'] = 'scheduled'): ILiveClass => ({
-    id, courseId: 'c1', title, scheduledStart: start, status, provider: 'livekit', courseTitle: 'Transformers',
+  const liveClass = (
+    id: string,
+    title: string,
+    start: string,
+    status: ILiveClass['status'] = 'scheduled'
+  ): ILiveClass => ({
+    id,
+    courseId: 'c1',
+    title,
+    scheduledStart: start,
+    status,
+    provider: 'livekit',
+    courseTitle: 'Transformers',
   });
 
   function create(classes: ILiveClass[]) {
-    const facade = { loadUpcoming: jasmine.createSpy('loadUpcoming').and.returnValue(of(classes)), join: jasmine.createSpy('join') };
+    const facade = { loadUpcoming: vi.fn().mockReturnValue(of(classes)), join: vi.fn() };
     TestBed.configureTestingModule({
       imports: [LearningCalendarComponent],
       providers: [
         { provide: LiveClassesFacade, useValue: facade },
-        { provide: CommonService, useValue: { loginedUserInfo: { id: 'u1' }, openToaster: () => {} } },
+        {
+          provide: CommonService,
+          useValue: { loginedUserInfo: { id: 'u1' }, openToaster: () => {} },
+        },
         { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
       ],
     });
@@ -43,14 +57,18 @@ describe('LearningCalendarComponent', () => {
     const { el } = create([liveClass('a', 'Attention heads', at(0, 10))]);
     expect(el.querySelectorAll('[data-testid="class-pill"]').length).toBe(1);
     expect(el.querySelector('[data-testid="selected-label"]')?.textContent).toContain('today');
-    expect(el.querySelector('[data-testid="selected-item"]')?.textContent).toContain('Attention heads');
+    expect(el.querySelector('[data-testid="selected-item"]')?.textContent).toContain(
+      'Attention heads'
+    );
   });
 
   it('shows another day’s classes after selecting it', () => {
     const { fixture, el } = create([liveClass('a', 'Later class', at(1, 9))]);
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    fixture.componentInstance.selectDay(new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate()));
+    fixture.componentInstance.selectDay(
+      new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate())
+    );
     fixture.detectChanges();
     expect(el.querySelector('[data-testid="selected-item"]')?.textContent).toContain('Later class');
   });
@@ -61,23 +79,35 @@ describe('LearningCalendarComponent', () => {
   });
 
   it('offers the live class as up next, ahead of an earlier scheduled one', () => {
-    const { el } = create([liveClass('a', 'Scheduled', at(0, 8)), liveClass('b', 'Happening now', at(0, 7), 'live')]);
-    expect(el.querySelector('[data-testid="up-next-title"]')?.textContent).toContain('Happening now');
+    const { el } = create([
+      liveClass('a', 'Scheduled', at(0, 8)),
+      liveClass('b', 'Happening now', at(0, 7), 'live'),
+    ]);
+    expect(el.querySelector('[data-testid="up-next-title"]')?.textContent).toContain(
+      'Happening now'
+    );
     expect(el.querySelector('[data-testid="up-next-label"]')?.textContent).toContain('Live now');
   });
 
   it('joins from the up next card', () => {
     const { el, facade } = create([liveClass('a', 'Class', at(0, 23))]);
-    facade.join.and.returnValue(of({ id: 'a', grant: { mode: 'link', joinUrl: '' }, joinUrl: null }));
+    facade.join.mockReturnValue(
+      of({ id: 'a', grant: { mode: 'link', joinUrl: '' }, joinUrl: null })
+    );
     el.querySelector<HTMLButtonElement>('[data-testid="join-next"]')!.click();
     expect(facade.join).toHaveBeenCalledWith('a');
   });
 
   it('filters by search text', () => {
-    const { fixture, el } = create([liveClass('a', 'Attention heads', at(0, 10)), liveClass('b', 'Dataframes', at(0, 12))]);
+    const { fixture, el } = create([
+      liveClass('a', 'Attention heads', at(0, 10)),
+      liveClass('b', 'Dataframes', at(0, 12)),
+    ]);
     fixture.componentInstance.onSearch('dataframe');
     fixture.detectChanges();
-    const pills = Array.from(el.querySelectorAll('[data-testid="class-pill"]')).map((p) => p.textContent);
+    const pills = Array.from(el.querySelectorAll('[data-testid="class-pill"]')).map(
+      (p) => p.textContent
+    );
     expect(pills.length).toBe(1);
     expect(pills[0]).toContain('Dataframes');
   });

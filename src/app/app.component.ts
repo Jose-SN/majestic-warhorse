@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NgClass } from '@angular/common';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NgxSpinnerModule } from 'ngx-spinner';
+import { ParticleComponent } from './particle/particle.component';
 import { PARTICLE_ROUTES_LIST } from './constants/common-constant';
 import { CommonService } from './shared/services/common.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -25,7 +28,7 @@ import { environment } from '../environments/environment';
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false,
+  imports: [NgClass, RouterOutlet, NgxSpinnerModule, ParticleComponent, CommonDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit, OnDestroy {

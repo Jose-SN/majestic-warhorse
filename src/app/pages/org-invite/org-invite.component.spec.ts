@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -6,10 +7,12 @@ import { OrgInviteComponent } from './org-invite.component';
 
 describe('OrgInviteComponent', () => {
   let fixture: ComponentFixture<OrgInviteComponent>;
-  let common: jasmine.SpyObj<CommonService>;
+  let common: MockedObject<CommonService>;
 
   function setup(organizationId: string | null): HTMLElement {
-    common = jasmine.createSpyObj<CommonService>('CommonService', ['openToaster']);
+    common = {
+      openToaster: vi.fn().mockName('CommonService.openToaster'),
+    } as unknown as typeof common;
     TestBed.configureTestingModule({
       imports: [OrgInviteComponent],
       providers: [
@@ -40,7 +43,7 @@ describe('OrgInviteComponent', () => {
 
   it('copies a link and says so', async () => {
     const el = setup('org-1');
-    const write = spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
 
     el.querySelector<HTMLButtonElement>('[data-testid="invite-teacher"] button')!.click();
     await fixture.whenStable();
@@ -48,6 +51,6 @@ describe('OrgInviteComponent', () => {
     expect(write).toHaveBeenCalledWith(
       `${window.location.origin}/signup?organization=org-1&role=teacher`
     );
-    expect(common.openToaster.calls.mostRecent().args[0].message).toContain('copied');
+    expect(vi.mocked(common.openToaster).mock.lastCall![0].message).toContain('copied');
   });
 });

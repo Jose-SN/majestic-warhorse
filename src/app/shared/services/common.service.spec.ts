@@ -9,7 +9,9 @@ import { CommonService } from './common.service';
 describe('CommonService', () => {
   let service: CommonService;
   let contextMode: ContextMode | null;
-  let roles: Array<{ status?: string }>;
+  let roles: Array<{
+    status?: string;
+  }>;
 
   beforeEach(() => {
     contextMode = null;
@@ -42,18 +44,18 @@ describe('CommonService', () => {
 
     it('is true for an organization student with no approved role', () => {
       contextMode = 'organization';
-      expect(service.isAwaitingOrganizationApproval()).toBeTrue();
+      expect(service.isAwaitingOrganizationApproval()).toBe(true);
     });
 
     it('is false once the organization approved a role', () => {
       contextMode = 'organization';
       roles = [{ status: 'active' }];
-      expect(service.isAwaitingOrganizationApproval()).toBeFalse();
+      expect(service.isAwaitingOrganizationApproval()).toBe(false);
     });
 
     it('is false for someone on their own, who has no organization to wait for', () => {
       contextMode = 'personal';
-      expect(service.isAwaitingOrganizationApproval()).toBeFalse();
+      expect(service.isAwaitingOrganizationApproval()).toBe(false);
     });
   });
 });

@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -11,23 +12,26 @@ import { OrgPickerComponent } from './org-picker.component';
 
 describe('OrgPickerComponent', () => {
   let fixture: ComponentFixture<OrgPickerComponent>;
-  let postLogin: jasmine.SpyObj<PostLoginWorkflowService>;
-  let common: jasmine.SpyObj<CommonService>;
+  let postLogin: MockedObject<PostLoginWorkflowService>;
+  let common: MockedObject<CommonService>;
   let router: Router;
 
   async function setup(
     orgs: UserOrganizationEntry[],
     queryParams: Record<string, string> = {}
   ): Promise<HTMLElement> {
-    postLogin = jasmine.createSpyObj<PostLoginWorkflowService>('PostLoginWorkflowService', [
-      'enterPersonalMode',
-      'selectOrganization',
-      'continueRoutingForCurrentUser',
-    ]);
-    postLogin.enterPersonalMode.and.resolveTo();
-    common = jasmine.createSpyObj<CommonService>('CommonService', ['openToaster'], {
+    postLogin = {
+      enterPersonalMode: vi.fn().mockName('PostLoginWorkflowService.enterPersonalMode'),
+      selectOrganization: vi.fn().mockName('PostLoginWorkflowService.selectOrganization'),
+      continueRoutingForCurrentUser: vi
+        .fn()
+        .mockName('PostLoginWorkflowService.continueRoutingForCurrentUser'),
+    } as unknown as typeof postLogin;
+    postLogin.enterPersonalMode.mockResolvedValue();
+    common = {
+      openToaster: vi.fn().mockName('CommonService.openToaster'),
       loginedUserInfo: { id: 'u1', email: 'a@example.com' },
-    });
+    } as unknown as typeof common;
 
     TestBed.configureTestingModule({
       imports: [OrgPickerComponent],
@@ -55,7 +59,7 @@ describe('OrgPickerComponent', () => {
       ],
     });
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.resolveTo(true);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(OrgPickerComponent);
     fixture.detectChanges();
     // loadOrganizations awaits a promise, which whenStable does not track without a zone.
@@ -70,7 +74,7 @@ describe('OrgPickerComponent', () => {
     await setup([]);
 
     expect(postLogin.enterPersonalMode).toHaveBeenCalled();
-    expect(router.navigate).not.toHaveBeenCalledWith(['/approval-pending'], jasmine.anything());
+    expect(router.navigate).not.toHaveBeenCalledWith(['/approval-pending'], expect.anything());
   });
 
   it('offers "Continue on my own" next to the organization list', async () => {
@@ -90,12 +94,12 @@ describe('OrgPickerComponent', () => {
 
   it('reports a failure to continue on their own', async () => {
     await setup([{ id: 'org-1', name: 'Acme' } as UserOrganizationEntry]);
-    postLogin.enterPersonalMode.and.rejectWith(new Error('Network down'));
+    postLogin.enterPersonalMode.mockRejectedValue(new Error('Network down'));
 
     await fixture.componentInstance.continueOnMyOwn();
 
-    expect(common.openToaster.calls.mostRecent().args[0].message).toBe('Network down');
-    expect(fixture.componentInstance.submitting()).toBeFalse();
+    expect(vi.mocked(common.openToaster).mock.lastCall![0].message).toBe('Network down');
+    expect(fixture.componentInstance.submitting()).toBe(false);
     expect(text(fixture.nativeElement)).toContain('Continue on my own');
   });
 });

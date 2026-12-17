@@ -16,13 +16,13 @@ npm run build                 # dev build into dist/majestic-warhorse
 npm run build:cloudflare      # production build (uses environment.prod.ts)
 npm run deploy:cloudflare     # prod build + wrangler deploy
 npm run preview:static        # serve the built dist/ locally
-npm test                      # ng test (Karma + Jasmine, Chrome)
+npm test                      # ng test (Vitest + jsdom; npm run test:ci runs once)
 npm run lint                  # ng lint (angular-eslint)
 npm run prettier              # format src/**
 ```
 
-Run a **single test** by focusing a spec with Jasmine `fdescribe` / `fit`, or narrow the run:
-`ng test --include='src/app/store/iam/iam.reducer.spec.ts'`. Tests need Chrome (karma-chrome-launcher).
+Run a **single test** by narrowing the run (do not commit `it.only`):
+`ng test --include='src/app/store/iam/iam.reducer.spec.ts'`. Tests run in jsdom (no browser needed). Run them from a shell whose working directory starts with an uppercase drive letter (`C:/...`), or Vitest cannot find its runner on Windows.
 
 Node 20–24 is required (`engines`). Package manager is npm 10.9.2.
 
@@ -64,7 +64,7 @@ These apply to **new and changed code**. Don't mass-migrate existing code to mat
 - **Styling** → Tailwind utilities + `--ds-*` token classes per [`STYLING.md`](STYLING.md). In the component you touch, replace hardcoded hex and px values, and move inline styles and component SCSS to utilities. Prefer utilities over new `*.component.scss`. A component's remaining SCSS stays until you next change that part. The goal is one source: to change a size, radius, spacing or colour, you edit `src/styles/_variables.scss` (colours in `_themes.scss`), not individual pages.
 - **Data access** → the `component → facade → store → effect → *-api.service` call path below. If the file you are editing still injects an `*-api.service` (or `Store`) directly, route it through the feature facade. If the feature has no slice yet, add the smallest one that fits the `store/iam/` pattern (actions, reducer, effects, selectors, facade).
 - **Component style** → standalone, `OnPush`, `inject()`, signals, `@if` / `@for`, typed forms, `takeUntilDestroyed()`, for the component you are changing.
-- **Tests** → new and changed specs follow the Vitest-compatible subset in [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc). Specs you touch move off Jasmine-only APIs. The runner switch itself is one dedicated change, not something to start inside a feature.
+- **Tests** → every behavior change ships a Vitest spec per [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc). Touch a component, keep its spec green and add the case that covers your change.
 - **Responsive** → every UI change works on mobile, tablet and desktop (rules below).
 
 Scope all of this to what the task touches and its immediate surroundings. It does not license rewriting unrelated code in the file (see *Surgical changes*). Preserve the existing design and behavior exactly: a styling migration must not change colours, spacing or interaction states. Keep the diff reviewable and verify the build and tests. If a full migration of the touched area would balloon the diff or risk behavior, do the task, migrate what is safe, and note what remains rather than forcing it.
@@ -76,7 +76,7 @@ Scope all of this to what the task touches and its immediate surroundings. It do
 - [`.cursor/rules/typescript.mdc`](.cursor/rules/typescript.mdc) — TS strictness, runtime validation at boundaries, early returns.
 - [`.cursor/rules/angular-state-rxjs.mdc`](.cursor/rules/angular-state-rxjs.mdc) — signals, NgRx, and RxJS hygiene around the call path above.
 - [`.cursor/rules/styling-accessibility.mdc`](.cursor/rules/styling-accessibility.mdc) — Tailwind + `--ds-*` tokens + Angular Material and WCAG 2.1 AA (see also [`STYLING.md`](STYLING.md)).
-- [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc) — Karma/Jasmine today, Vitest-compatible specs, colocated specs, behavior coverage.
+- [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc) — Vitest + jsdom, zoneless test helpers, colocated specs, behavior coverage.
 - [`.cursor/rules/performance.mdc`](.cursor/rules/performance.mdc) — bundle size, lazy routes, client cache.
 - [`.cursor/rules/documentation.mdc`](.cursor/rules/documentation.mdc) — JSDoc, feature READMEs, Last verified dates.
 - [`.cursor/rules/infrastructure.mdc`](.cursor/rules/infrastructure.mdc) — Cloudflare Workers deploy and GitHub Actions CI.

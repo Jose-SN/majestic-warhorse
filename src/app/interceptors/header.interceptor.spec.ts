@@ -1,5 +1,11 @@
+import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import {
+  HTTP_INTERCEPTORS,
+  HttpClient,
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { HeaderInterceptors } from './header.interceptor';
@@ -20,8 +26,8 @@ describe('HeaderInterceptors', () => {
   };
   let contextMode: ContextMode | null;
   let organizationId: string | null;
-  let logout: jasmine.SpyObj<LogoutService>;
-  let common: jasmine.SpyObj<CommonService>;
+  let logout: MockedObject<LogoutService>;
+  let common: MockedObject<CommonService>;
 
   beforeEach(() => {
     contextMode = null;
@@ -31,9 +37,13 @@ describe('HeaderInterceptors', () => {
       contextMode: () => contextMode,
       organizationId: () => organizationId,
     };
-    logout = jasmine.createSpyObj<LogoutService>('LogoutService', ['logOutApplication']);
-    logout.logOutApplication.and.callFake(() => (session.token = null));
-    common = jasmine.createSpyObj<CommonService>('CommonService', ['openToaster']);
+    logout = {
+      logOutApplication: vi.fn().mockName('LogoutService.logOutApplication'),
+    } as unknown as typeof logout;
+    logout.logOutApplication.mockImplementation(() => (session.token = null));
+    common = {
+      openToaster: vi.fn().mockName('CommonService.openToaster'),
+    } as unknown as typeof common;
 
     TestBed.configureTestingModule({
       providers: [
@@ -69,7 +79,7 @@ describe('HeaderInterceptors', () => {
       http.get(logicUrl).subscribe();
       const req = backend.expectOne(logicUrl);
       expect(req.request.headers.get('x-organization-id')).toBe('org-1');
-      expect(req.request.headers.has('x-learning-context')).toBeFalse();
+      expect(req.request.headers.has('x-learning-context')).toBe(false);
       req.flush({});
     });
 
@@ -78,15 +88,15 @@ describe('HeaderInterceptors', () => {
       http.get(logicUrl).subscribe();
       const req = backend.expectOne(logicUrl);
       expect(req.request.headers.get('x-learning-context')).toBe('personal');
-      expect(req.request.headers.has('x-organization-id')).toBeFalse();
+      expect(req.request.headers.has('x-organization-id')).toBe(false);
       req.flush({});
     });
 
     it('sends neither before a context is chosen', () => {
       http.get(logicUrl).subscribe();
       const req = backend.expectOne(logicUrl);
-      expect(req.request.headers.has('x-organization-id')).toBeFalse();
-      expect(req.request.headers.has('x-learning-context')).toBeFalse();
+      expect(req.request.headers.has('x-organization-id')).toBe(false);
+      expect(req.request.headers.has('x-learning-context')).toBe(false);
       req.flush({});
     });
 
@@ -95,7 +105,7 @@ describe('HeaderInterceptors', () => {
       organizationId = 'org-1';
       http.get('https://iam.example.com/users').subscribe();
       const req = backend.expectOne('https://iam.example.com/users');
-      expect(req.request.headers.has('x-organization-id')).toBeFalse();
+      expect(req.request.headers.has('x-organization-id')).toBe(false);
       req.flush({});
     });
   });
@@ -103,8 +113,12 @@ describe('HeaderInterceptors', () => {
   it('logs out once when the session token is rejected', () => {
     http.get('/api/a').subscribe({ error: () => undefined });
     http.get('/api/b').subscribe({ error: () => undefined });
-    backend.expectOne('/api/a').flush({ msg: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
-    backend.expectOne('/api/b').flush({ msg: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
+    backend
+      .expectOne('/api/a')
+      .flush({ msg: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
+    backend
+      .expectOne('/api/b')
+      .flush({ msg: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(logout.logOutApplication).toHaveBeenCalledTimes(1);
     expect(common.openToaster).toHaveBeenCalledTimes(1);

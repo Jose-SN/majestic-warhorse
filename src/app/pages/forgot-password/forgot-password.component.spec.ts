@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideAppTesting } from 'src/testing/app-test-providers';
 
 import { ForgotPasswordComponent } from './forgot-password.component';
 
@@ -9,6 +10,7 @@ describe('ForgotPasswordComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ForgotPasswordComponent],
+      providers: [provideAppTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ForgotPasswordComponent);

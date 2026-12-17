@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -17,10 +18,13 @@ describe('DashboardOverviewComponent', () => {
   let fixture: ComponentFixture<DashboardOverviewComponent>;
   let courses$: BehaviorSubject<ICourseList[]>;
   let demoMode$: BehaviorSubject<boolean>;
-  let commonService: jasmine.SpyObj<CommonService> & { loginedUserInfo: unknown; adminRoleType: string[] };
-  let enrollmentFacade: jasmine.SpyObj<EnrollmentFacade>;
-  let liveClassesFacade: jasmine.SpyObj<LiveClassesFacade>;
-  let dashboardService: jasmine.SpyObj<DashboardService>;
+  let commonService: MockedObject<CommonService> & {
+    loginedUserInfo: unknown;
+    adminRoleType: string[];
+  };
+  let enrollmentFacade: MockedObject<EnrollmentFacade>;
+  let liveClassesFacade: MockedObject<LiveClassesFacade>;
+  let dashboardService: MockedObject<DashboardService>;
 
   const course = (id: string, title: string): ICourseList =>
     ({
@@ -29,7 +33,12 @@ describe('DashboardOverviewComponent', () => {
       courseCoverImage: '',
       chapterDetails: [
         { id: `${id}-ch1`, chapterTitle: 'Intro', position: 1, fileDetails: [{ id: `${id}-f1` }] },
-        { id: `${id}-ch2`, chapterTitle: 'Deep dive', position: 2, fileDetails: [{ id: `${id}-f2` }] },
+        {
+          id: `${id}-ch2`,
+          chapterTitle: 'Deep dive',
+          position: 2,
+          fileDetails: [{ id: `${id}-f2` }],
+        },
       ],
     }) as unknown as ICourseList;
 
@@ -40,22 +49,38 @@ describe('DashboardOverviewComponent', () => {
     demoMode$ = new BehaviorSubject(false);
 
     commonService = Object.assign(
-      jasmine.createSpyObj<CommonService>('CommonService', ['getCommonSearchText']),
-      { loginedUserInfo: { id: 'u1', role, firstName: 'Ada' }, adminRoleType: ['organization', 'teacher'] }
-    );
-    commonService.getCommonSearchText.and.returnValue(of(''));
+      {
+        getCommonSearchText: vi.fn().mockName('CommonService.getCommonSearchText'),
+      },
+      {
+        loginedUserInfo: { id: 'u1', role, firstName: 'Ada' },
+        adminRoleType: ['organization', 'teacher'],
+      }
+    ) as unknown as typeof commonService;
+    commonService.getCommonSearchText.mockReturnValue(of(''));
 
-    enrollmentFacade = jasmine.createSpyObj<EnrollmentFacade>('EnrollmentFacade', ['loadMyEnrollments'], {
+    enrollmentFacade = {
+      loadMyEnrollments: vi.fn().mockName('EnrollmentFacade.loadMyEnrollments'),
       enrolledCourseIds$: of([]),
-    });
-    liveClassesFacade = jasmine.createSpyObj<LiveClassesFacade>('LiveClassesFacade', ['loadUpcoming', 'loadManaged']);
-    liveClassesFacade.loadUpcoming.and.returnValue(of([]));
-    liveClassesFacade.loadManaged.and.returnValue(of([]));
-    dashboardService = jasmine.createSpyObj<DashboardService>('DashboardService', ['fetchUploadedCourseCount']);
-    dashboardService.fetchUploadedCourseCount.and.resolveTo({ totalStudents: 12, newStudentSubscriptions: 3 } as never);
+    } as unknown as typeof enrollmentFacade;
+    liveClassesFacade = {
+      loadUpcoming: vi.fn().mockName('LiveClassesFacade.loadUpcoming'),
+      loadManaged: vi.fn().mockName('LiveClassesFacade.loadManaged'),
+    } as unknown as typeof liveClassesFacade;
+    liveClassesFacade.loadUpcoming.mockReturnValue(of([]));
+    liveClassesFacade.loadManaged.mockReturnValue(of([]));
+    dashboardService = {
+      fetchUploadedCourseCount: vi.fn().mockName('DashboardService.fetchUploadedCourseCount'),
+    } as unknown as typeof dashboardService;
+    dashboardService.fetchUploadedCourseCount.mockResolvedValue({
+      totalStudents: 12,
+      newStudentSubscriptions: 3,
+    } as never);
 
-    const aiLearningFacade = jasmine.createSpyObj<AiLearningFacade>('AiLearningFacade', ['loadInsights']);
-    aiLearningFacade.loadInsights.and.returnValue(EMPTY);
+    const aiLearningFacade = {
+      loadInsights: vi.fn().mockName('AiLearningFacade.loadInsights'),
+    };
+    aiLearningFacade.loadInsights.mockReturnValue(EMPTY);
 
     await TestBed.configureTestingModule({
       imports: [DashboardOverviewComponent],
@@ -64,18 +89,24 @@ describe('DashboardOverviewComponent', () => {
         { provide: CommonService, useValue: commonService },
         {
           provide: CoursesFacade,
-          useValue: Object.assign(jasmine.createSpyObj<CoursesFacade>('CoursesFacade', ['loadCourses']), {
-            courses$,
-            courseStatusList$: of([{ parentId: 'c1-f1', percentage: 100 }]),
-            loadingCourses$: of(false),
-          }),
+          useValue: Object.assign(
+            {
+              loadCourses: vi.fn().mockName('CoursesFacade.loadCourses'),
+            },
+            {
+              courses$,
+              courseStatusList$: of([{ parentId: 'c1-f1', percentage: 100 }]),
+              loadingCourses$: of(false),
+            }
+          ),
         },
         { provide: EnrollmentFacade, useValue: enrollmentFacade },
         {
           provide: LearningHistoryFacade,
-          useValue: jasmine.createSpyObj<LearningHistoryFacade>('LearningHistoryFacade', ['load'], {
+          useValue: {
+            load: vi.fn().mockName('LearningHistoryFacade.load'),
             history$: of(null),
-          }),
+          },
         },
         { provide: LiveClassesFacade, useValue: liveClassesFacade },
         { provide: AiLearningFacade, useValue: aiLearningFacade },
@@ -102,7 +133,9 @@ describe('DashboardOverviewComponent', () => {
   it('shows the learner hero and the featured continue-learning course', async () => {
     const el = await setup('student');
 
-    expect(el.querySelector('h1')?.textContent?.trim()).toMatch(/^Good (morning|afternoon|evening), Ada! 👋$/);
+    expect(el.querySelector('h1')?.textContent?.trim()).toMatch(
+      /^Good (morning|afternoon|evening), Ada! 👋$/
+    );
     expect(el.textContent).toContain("Let's keep your learning journey on track.");
     expect(el.textContent).toContain('Lesson 2 of 2 • 50% complete');
     expect(el.textContent).toContain('Continue learning');
@@ -138,9 +171,9 @@ describe('DashboardOverviewComponent', () => {
     expect(el.textContent).toContain('AI-personalised recommendations');
     expect(el.textContent).toContain('My courses');
 
-    const completedTab = Array.from(el.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')).find(
-      (button) => button.textContent?.trim() === 'Completed'
-    );
+    const completedTab = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')
+    ).find((button) => button.textContent?.trim() === 'Completed');
     completedTab?.click();
     fixture.detectChanges();
 
@@ -202,7 +235,7 @@ describe('DashboardOverviewComponent', () => {
   it('asks the AI study assistant through AI mode', async () => {
     await setup('student');
     const router = TestBed.inject(Router);
-    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const component = fixture.componentInstance;
 
     component.askAssistant('   ');
@@ -242,9 +275,8 @@ describe('DashboardOverviewComponent', () => {
   describe('accessibility', () => {
     it('gives each landmark region its own name', async () => {
       const el = await setup('student');
-      const names = [...el.querySelectorAll('section[aria-labelledby], [role="region"]')].map((region) =>
-        region.getAttribute('aria-label') ??
-        region.getAttribute('aria-labelledby')
+      const names = [...el.querySelectorAll('section[aria-labelledby], [role="region"]')].map(
+        (region) => region.getAttribute('aria-label') ?? region.getAttribute('aria-labelledby')
       );
 
       expect(new Set(names).size).toBe(names.length);
@@ -256,11 +288,15 @@ describe('DashboardOverviewComponent', () => {
 
       expect(links.length).toBeGreaterThan(0);
       links.forEach((link) => {
-        const visible = (link.textContent ?? '').split(/\s+/).filter((word) => word && !word.includes('_')).join(' ');
+        const visible = (link.textContent ?? '')
+          .split(/\s+/)
+          .filter((word) => word && !word.includes('_'))
+          .join(' ');
         const label = link.getAttribute('aria-label') ?? '';
-        expect(label.toLowerCase().startsWith(visible.toLowerCase().split(' ').slice(0, 2).join(' ')))
-          .withContext(`"${label}" vs visible "${visible}"`)
-          .toBeTrue();
+        expect(
+          label.toLowerCase().startsWith(visible.toLowerCase().split(' ').slice(0, 2).join(' ')),
+          `"${label}" vs visible "${visible}"`
+        ).toBe(true);
       });
     });
   });

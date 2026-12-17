@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -7,25 +8,31 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { AiModeComponent } from './ai-mode.component';
 
 describe('AiModeComponent ?q= pre-fill', () => {
-  let chat: jasmine.SpyObj<ChatFacade>;
+  let chat: MockedObject<ChatFacade>;
 
   function create(params: Record<string, string>): AiModeComponent {
-    chat = jasmine.createSpyObj<ChatFacade>('ChatFacade', [
-      'listConversations',
-      'askStream',
-      'getConversation',
-      'deleteConversation',
-    ]);
-    chat.listConversations.and.returnValue(of([]));
+    chat = {
+      listConversations: vi.fn().mockName('ChatFacade.listConversations'),
+      askStream: vi.fn().mockName('ChatFacade.askStream'),
+      getConversation: vi.fn().mockName('ChatFacade.getConversation'),
+      deleteConversation: vi.fn().mockName('ChatFacade.deleteConversation'),
+    } as unknown as typeof chat;
+    chat.listConversations.mockReturnValue(of([]));
 
     TestBed.configureTestingModule({
       imports: [AiModeComponent],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(params) } } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },
+        },
         { provide: ChatFacade, useValue: chat },
         { provide: CommonService, useValue: { loginedUserInfo: {}, openToaster: () => undefined } },
-        { provide: SessionFacade, useValue: { loginType: () => 'student', activeOrganizationName: () => '' } },
+        {
+          provide: SessionFacade,
+          useValue: { loginType: () => 'student', activeOrganizationName: () => '' },
+        },
       ],
     }).overrideComponent(AiModeComponent, { set: { template: '' } });
 
@@ -56,27 +63,46 @@ describe('AiModeComponent split workspace', () => {
   let fixture: import('@angular/core/testing').ComponentFixture<AiModeComponent>;
 
   const threads = [
-    { id: 't1', title: 'Weakest topics quiz prep', created_at: '2026-12-14T10:00:00Z', updated_at: '2026-12-14T10:00:00Z' },
-    { id: 't2', title: 'SQL joins practice plan', created_at: '2026-12-11T10:00:00Z', updated_at: '2026-12-11T10:00:00Z' },
+    {
+      id: 't1',
+      title: 'Weakest topics quiz prep',
+      created_at: '2026-12-14T10:00:00Z',
+      updated_at: '2026-12-14T10:00:00Z',
+    },
+    {
+      id: 't2',
+      title: 'SQL joins practice plan',
+      created_at: '2026-12-11T10:00:00Z',
+      updated_at: '2026-12-11T10:00:00Z',
+    },
   ];
 
   beforeEach(() => {
-    const chat = jasmine.createSpyObj<ChatFacade>('ChatFacade', [
-      'listConversations',
-      'askStream',
-      'getConversation',
-      'deleteConversation',
-    ]);
-    chat.listConversations.and.returnValue(of(threads) as never);
+    const chat = {
+      listConversations: vi.fn().mockName('ChatFacade.listConversations'),
+      askStream: vi.fn().mockName('ChatFacade.askStream'),
+      getConversation: vi.fn().mockName('ChatFacade.getConversation'),
+      deleteConversation: vi.fn().mockName('ChatFacade.deleteConversation'),
+    };
+    chat.listConversations.mockReturnValue(of(threads) as never);
 
     TestBed.configureTestingModule({
       imports: [AiModeComponent],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        },
         { provide: ChatFacade, useValue: chat },
-        { provide: CommonService, useValue: { loginedUserInfo: { firstName: 'Ada' }, openToaster: () => undefined } },
-        { provide: SessionFacade, useValue: { loginType: () => 'student', activeOrganizationName: () => '' } },
+        {
+          provide: CommonService,
+          useValue: { loginedUserInfo: { firstName: 'Ada' }, openToaster: () => undefined },
+        },
+        {
+          provide: SessionFacade,
+          useValue: { loginType: () => 'student', activeOrganizationName: () => '' },
+        },
       ],
     });
     fixture = TestBed.createComponent(AiModeComponent);
@@ -100,9 +126,9 @@ describe('AiModeComponent split workspace', () => {
   });
 
   it('puts a quick starter into the prompt', () => {
-    const starter = Array.from(el.querySelectorAll<HTMLButtonElement>('[aria-label="Quick starters"] button')).find((b) =>
-      b.textContent?.includes('Course match')
-    )!;
+    const starter = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('[aria-label="Quick starters"] button')
+    ).find((b) => b.textContent?.includes('Course match'))!;
     starter.click();
 
     expect(component.query).toBe('Recommend courses based on my learning progress');

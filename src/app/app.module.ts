@@ -55,8 +55,8 @@ import { AuditEffects } from './store/audit/audit.effects';
 import { MediaUrlEffects } from './store/media-url/media-url.effects';
 
 @NgModule({
-  declarations: [AppComponent],
   imports: [
+    AppComponent,
     BrowserModule,
     FormsModule,
     AppRoutingModule,

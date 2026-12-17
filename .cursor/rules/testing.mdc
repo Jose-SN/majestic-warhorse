@@ -1,33 +1,32 @@
 ---
-description: Testing standards — Vitest-compatible specs on Karma/Jasmine today, colocated specs, behavior coverage
+description: Testing standards for Vitest on jsdom, colocated specs, behavior coverage
 globs: src/**/*.spec.ts
 ---
 
 # Testing
 
-The runner is Karma + Jasmine via `ng test` (Chrome, karma-chrome-launcher). The target is Vitest through `@angular/build:unit-test`. See *Moving from Jasmine to Vitest* below. Run one spec by narrowing: `ng test --include='src/app/store/iam/iam.reducer.spec.ts'` (or Jasmine `fdescribe`/`fit` locally — never commit a focused spec; it silently drops the rest of the suite). Colocate `*.spec.ts` next to the file it covers.
+The runner is Vitest (jsdom) through `@angular/build:unit-test`. `ng test` watches in a terminal and runs once in CI; `npm run test:ci` always runs once. The test build is the `test-build` target in `angular.json` (application builder), not the production `build` target. Run one spec by narrowing: `ng test --include='src/app/store/iam/iam.reducer.spec.ts'`. Colocate `*.spec.ts` next to the file it covers. Never commit `it.only` or `describe.only`.
 
-## Moving from Jasmine to Vitest
+## Environment
 
-The runner is one setting for the whole project, so specs cannot be switched one at a time. What can be done incrementally is keeping specs convertible.
-
-- **New and touched specs use the common subset.** `describe`, `it`, `beforeEach`, `afterEach`, `expect` with `toBe`, `toEqual`, `toContain`, `toBeTruthy`, `toHaveBeenCalledWith`, `toThrow`. Avoid Jasmine-only APIs: `jasmine.createSpyObj`, `spyOn(...).and.returnValue`, `jasmine.clock`, `jasmine.any`, `fdescribe`/`fit`. Create spies in one small place per spec (a local `const fn = ...` helper) so the later conversion edits one line, not every assertion.
-- **When you touch a spec, remove its Jasmine-only calls** if the change is small. Do not rewrite a whole spec file for this.
-- **One dedicated change switches the runner.** Per the Angular guide: set the test builder to `@angular/build:unit-test`, install `vitest` and a DOM (`jsdom`), run `ng g @schematics/angular:refactor-jasmine-vitest` (experimental, review its diff), then remove Karma and Jasmine packages. Check first that the project builds with an application builder, because the unit-test builder runs on the `buildTarget`, and this project still builds with the webpack `browser` builder.
-- **Before that change**, get the suite green (it has known pre-existing failures) so the conversion is judged against a clean baseline.
-- Keep `npm test` and `ng test --include=...` working during the move.
+- **Start the shell in a path with an uppercase drive letter** (`C:/Development/...`). A lowercase `c:` working directory makes Vitest load itself twice and every spec fails with "Vitest failed to find the runner".
+- **Globals** (`describe`, `it`, `expect`, `vi`) come from `vitest/globals` in `tsconfig.spec.json`. Do not import them.
+- **Zoneless.** `src/zoneless-test-setup.ts` gives every spec zoneless change detection and restores mocks after each test (`vi.restoreAllMocks()`). `fixture.whenStable()` does not wait for promises a component started itself: call `await flushPromises()` from `src/testing/flush`, then `fixture.detectChanges()`.
+- **Providers.** `provideAppTesting()` from `src/testing/app-test-providers` gives HTTP (test backend), a catch-all router, the real root reducers and toastr. Stub a facade when the component awaits one (a destroyed fixture leaves a pending promise that rejects and fails the run).
+- **jsdom has no layout.** It has no `matchMedia` or clipboard (the setup file adds minimal stand-ins), `getClientRects` is empty, so the CDK focus trap sees every element as hidden. Mock what the test needs, or leave that behavior to a browser test.
+- **Partial mocks** are cast: `facade = { load: vi.fn() } as unknown as typeof facade`. Read calls with `vi.mocked(fn).mock.lastCall!`.
 
 ## What to cover
 
 Ship tests with non-trivial changes. Coverage is diagnostic, not the goal; focus on branches and the paths that break.
 
 - **NgRx:** test reducers as pure input → state (every `on` branch), selectors, and facade/effect behavior through public APIs. `store/iam/iam.reducer.spec.ts` is the existing example to follow.
-- **Components:** cover real behavior — user interactions (click, type, submit, focus), template bindings, and loading / error / empty states. `expect(component).toBeTruthy()` alone is not coverage.
+- **Components:** cover real behavior: user interactions (click, type, submit, focus), template bindings, and loading / error / empty states. `expect(component).toBeTruthy()` alone is not coverage.
 - **Guards, interceptors, pipes, and shared services** that hold logic get direct specs.
 
 ## How
 
 - AAA structure; test names describe behavior, not implementation.
-- Deterministic: no arbitrary `setTimeout`/sleeps and no real network. Use `HttpTestingController`, fake async, or marble tests for RxJS timing.
+- Deterministic: no arbitrary `setTimeout`/sleeps and no real network. Use `HttpTestingController`, `vi.useFakeTimers()`, or marble tests for RxJS timing.
 - Do not assert on raw secrets, tokens, or full PII payloads.
 - Prefer testing a facade's observable/promise result over reaching into `Store` internals.

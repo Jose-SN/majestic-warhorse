@@ -20,30 +20,30 @@ describe('userRoleReducer (learning context)', () => {
 
     expect(state.myContext).toEqual(context);
     expect(state.permissions).toEqual(context.permissions);
-    expect(state.loading).toBeFalse();
+    expect(state.loading).toBe(false);
   });
 
   it('records the error when the context fails to load', () => {
     const loading = userRoleReducer(initialUserRoleState, UserRoleActions.loadMyContext());
-    expect(loading.loading).toBeTrue();
+    expect(loading.loading).toBe(true);
 
     const failed = userRoleReducer(
       loading,
       UserRoleActions.loadMyContextFailure({ error: 'nope' })
     );
-    expect(failed.loading).toBeFalse();
+    expect(failed.loading).toBe(false);
     expect(failed.error).toBe('nope');
   });
 
   it('tracks saving while becoming a teacher', () => {
     const saving = userRoleReducer(initialUserRoleState, UserRoleActions.becomeTeacher());
-    expect(saving.saving).toBeTrue();
+    expect(saving.saving).toBe(true);
 
     const done = userRoleReducer(saving, UserRoleActions.becomeTeacherSuccess({ created: true }));
-    expect(done.saving).toBeFalse();
+    expect(done.saving).toBe(false);
 
     const failed = userRoleReducer(saving, UserRoleActions.becomeTeacherFailure({ error: 'x' }));
-    expect(failed.saving).toBeFalse();
+    expect(failed.saving).toBe(false);
     expect(failed.error).toBe('x');
   });
 });

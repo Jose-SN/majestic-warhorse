@@ -10,23 +10,39 @@ import { SessionFacade } from 'src/app/store/session/session.facade';
 
 describe('LibraryPageComponent', () => {
   const file = (id: string, over: Partial<LibraryFileItem> = {}): LibraryFileItem => ({
-    id, name: id, extension: 'pdf', category: 'document', mimeType: 'application/pdf', sizeBytes: 2048,
-    uploadedById: 'u1', uploadedByName: 'Jose', uploadedAt: '2026-12-01T10:00:00Z', visibility: 'organization',
-    status: 'ready', ...over,
+    id,
+    name: id,
+    extension: 'pdf',
+    category: 'document',
+    mimeType: 'application/pdf',
+    sizeBytes: 2048,
+    uploadedById: 'u1',
+    uploadedByName: 'Jose',
+    uploadedAt: '2026-12-01T10:00:00Z',
+    visibility: 'organization',
+    status: 'ready',
+    ...over,
   });
   const stats: LibraryStats = {
-    quotaGb: 100, usedGb: 14.8, remainingGb: 85.2, percentUsed: 15,
-    videos: { count: 9, sizeGb: 11.2 }, documents: { count: 24, sizeGb: 2.9 },
-    images: { count: 6, sizeGb: 0.4 }, others: { count: 10, sizeGb: 0.3 },
+    quotaGb: 100,
+    usedGb: 14.8,
+    remainingGb: 85.2,
+    percentUsed: 15,
+    videos: { count: 9, sizeGb: 11.2 },
+    documents: { count: 24, sizeGb: 2.9 },
+    images: { count: 6, sizeGb: 0.4 },
+    others: { count: 10, sizeGb: 0.3 },
   };
 
   function create(items: LibraryFileItem[], role = 'organization') {
     const service = {
-      getStats: jasmine.createSpy('getStats').and.returnValue(of(stats)),
-      getFiles: jasmine.createSpy('getFiles').and.returnValue(of({ items, page: 1, totalPages: 1, totalItems: items.length })),
-      getUserUsage: jasmine.createSpy('getUserUsage').and.returnValue(of([])),
+      getStats: vi.fn().mockReturnValue(of(stats)),
+      getFiles: vi
+        .fn()
+        .mockReturnValue(of({ items, page: 1, totalPages: 1, totalItems: items.length })),
+      getUserUsage: vi.fn().mockReturnValue(of([])),
       canDelete: () => true,
-      deleteFile: jasmine.createSpy('deleteFile').and.returnValue(of(undefined)),
+      deleteFile: vi.fn().mockReturnValue(of(undefined)),
       validateFile: () => null,
       formatBytes: (b: number) => `${b} B`,
       visibilityLabel: () => 'Organization',
@@ -38,11 +54,32 @@ describe('LibraryPageComponent', () => {
       imports: [LibraryPageComponent],
       providers: [
         { provide: LibraryService, useValue: service },
-        { provide: DemoModeService, useValue: { demoLoading$: of(false), demoMode$: new BehaviorSubject(false), isDemoMode: false, isDemoLoading: false } },
-        { provide: CommonService, useValue: { loginedUserInfo: { id: 'u1', role }, transformText: (t: string) => t, openToaster: () => {} } },
+        {
+          provide: DemoModeService,
+          useValue: {
+            demoLoading$: of(false),
+            demoMode$: new BehaviorSubject(false),
+            isDemoMode: false,
+            isDemoLoading: false,
+          },
+        },
+        {
+          provide: CommonService,
+          useValue: {
+            loginedUserInfo: { id: 'u1', role },
+            transformText: (t: string) => t,
+            openToaster: () => {},
+          },
+        },
         { provide: SessionFacade, useValue: { loginType: () => role } },
         { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
-        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})), snapshot: { queryParamMap: convertToParamMap({}) } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of(convertToParamMap({})),
+            snapshot: { queryParamMap: convertToParamMap({}) },
+          },
+        },
       ],
     });
     const fixture = TestBed.createComponent(LibraryPageComponent);
@@ -51,21 +88,38 @@ describe('LibraryPageComponent', () => {
   }
 
   it('lists files and opens the first in the inspector', () => {
-    const { el } = create([file('Syllabus'), file('Lecture', { extension: 'mp4', category: 'video' })]);
+    const { el } = create([
+      file('Syllabus'),
+      file('Lecture', { extension: 'mp4', category: 'video' }),
+    ]);
     expect(el.querySelectorAll('[data-testid="file-row"]').length).toBe(2);
-    expect(el.querySelector('[data-testid="inspector-name"]')?.textContent).toContain('Syllabus.pdf');
+    expect(el.querySelector('[data-testid="inspector-name"]')?.textContent).toContain(
+      'Syllabus.pdf'
+    );
   });
 
   it('switches the inspector when another row is clicked', () => {
-    const { fixture, el } = create([file('Syllabus'), file('Lecture', { extension: 'mp4', category: 'video' })]);
+    const { fixture, el } = create([
+      file('Syllabus'),
+      file('Lecture', { extension: 'mp4', category: 'video' }),
+    ]);
     el.querySelectorAll<HTMLElement>('[data-testid="file-row"]')[1].click();
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="inspector-name"]')?.textContent).toContain('Lecture.mp4');
+    expect(el.querySelector('[data-testid="inspector-name"]')?.textContent).toContain(
+      'Lecture.mp4'
+    );
   });
 
   it('reports the AI indexing status of each file', () => {
-    const { el } = create([file('a', { status: 'ready' }), file('b', { status: 'processing' }), file('c', { status: 'failed' }), file('d', { status: undefined })]);
-    const labels = Array.from(el.querySelectorAll('[data-testid="ai-state"]')).map((c) => c.textContent?.trim());
+    const { el } = create([
+      file('a', { status: 'ready' }),
+      file('b', { status: 'processing' }),
+      file('c', { status: 'failed' }),
+      file('d', { status: undefined }),
+    ]);
+    const labels = Array.from(el.querySelectorAll('[data-testid="ai-state"]')).map((c) =>
+      c.textContent?.trim()
+    );
     expect(labels).toEqual(['Indexed', 'Indexing', 'Failed', 'Not indexed']);
   });
 

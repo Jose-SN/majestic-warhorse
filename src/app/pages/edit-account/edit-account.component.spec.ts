@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideAppTesting } from 'src/testing/app-test-providers';
 
 import { EditAccountComponent } from './edit-account.component';
 
@@ -8,7 +9,8 @@ describe('EditAccountComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditAccountComponent]
+      imports: [EditAccountComponent],
+      providers: [provideAppTesting()],
     })
     .compileComponents();
     

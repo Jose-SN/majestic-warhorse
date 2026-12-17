@@ -10,7 +10,13 @@ describe('SpinnerInterceptor', () => {
       providers: [
         SpinnerInterceptor,
         provideRouter([]),
-        { provide: NgxSpinnerService, useValue: jasmine.createSpyObj('NgxSpinnerService', ['show', 'hide']) },
+        {
+          provide: NgxSpinnerService,
+          useValue: {
+            show: vi.fn().mockName('NgxSpinnerService.show'),
+            hide: vi.fn().mockName('NgxSpinnerService.hide'),
+          },
+        },
       ],
     });
   });

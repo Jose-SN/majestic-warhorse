@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
@@ -11,19 +12,19 @@ import { CoursesService } from './courses.service';
 
 describe('CoursesService', () => {
   let service: CoursesService;
-  let coursesApi: jasmine.SpyObj<CoursesFacade>;
+  let coursesApi: MockedObject<CoursesFacade>;
   let contextMode: ContextMode | null;
   let role: string;
 
   beforeEach(() => {
     contextMode = null;
     role = 'student';
-    coursesApi = jasmine.createSpyObj<CoursesFacade>('CoursesFacade', [
-      'getCourses',
-      'getStudentCourses',
-    ]);
-    coursesApi.getCourses.and.returnValue(of([]));
-    coursesApi.getStudentCourses.and.returnValue(of([]));
+    coursesApi = {
+      getCourses: vi.fn().mockName('CoursesFacade.getCourses'),
+      getStudentCourses: vi.fn().mockName('CoursesFacade.getStudentCourses'),
+    } as unknown as typeof coursesApi;
+    coursesApi.getCourses.mockReturnValue(of([]));
+    coursesApi.getStudentCourses.mockReturnValue(of([]));
 
     TestBed.configureTestingModule({
       providers: [
@@ -56,26 +57,24 @@ describe('CoursesService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('asks once, with no teacher or organization filter, when the user is on their own', (done) => {
+  it('asks once, with no teacher or organization filter, when the user is on their own', async () => {
     contextMode = 'personal';
 
     service.getCourseList().subscribe(() => {
       expect(coursesApi.getCourses).toHaveBeenCalledTimes(1);
-      const params = coursesApi.getCourses.calls.mostRecent().args[0];
+      const params = vi.mocked(coursesApi.getCourses).mock.lastCall![0];
       expect(params).toEqual({ populateChapters: true, populateFiles: true });
       expect(coursesApi.getStudentCourses).not.toHaveBeenCalled();
-      done();
     });
   });
 
-  it('does the same for an independent teacher instead of filtering by creator', (done) => {
+  it('does the same for an independent teacher instead of filtering by creator', async () => {
     contextMode = 'personal';
     role = 'teacher';
 
     service.getCourseList().subscribe(() => {
-      const params = coursesApi.getCourses.calls.mostRecent().args[0] as Record<string, unknown>;
+      const params = vi.mocked(coursesApi.getCourses).mock.lastCall![0] as Record<string, unknown>;
       expect(params['createdBy']).toBeUndefined();
-      done();
     });
   });
 });

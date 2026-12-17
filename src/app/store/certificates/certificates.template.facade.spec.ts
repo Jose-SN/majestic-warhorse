@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -10,15 +11,15 @@ import { CertificatesEffects } from './certificates.effects';
 import { CertificatesFacade } from './certificates.facade';
 
 describe('CertificatesFacade template calls', () => {
-  let api: jasmine.SpyObj<CertificatesApiService>;
+  let api: MockedObject<CertificatesApiService>;
   let facade: CertificatesFacade;
   const template = { organization_id: 'org-1', title: 'Certificate' } as ICertificateTemplate;
 
   beforeEach(() => {
-    api = jasmine.createSpyObj<CertificatesApiService>('CertificatesApiService', [
-      'getTemplate',
-      'saveTemplate',
-    ]);
+    api = {
+      getTemplate: vi.fn().mockName('CertificatesApiService.getTemplate'),
+      saveTemplate: vi.fn().mockName('CertificatesApiService.saveTemplate'),
+    } as unknown as typeof api;
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([CertificatesEffects])],
       providers: [{ provide: CertificatesApiService, useValue: api }],
@@ -27,7 +28,7 @@ describe('CertificatesFacade template calls', () => {
   });
 
   it('loads the organization template', async () => {
-    api.getTemplate.and.returnValue(of(template).pipe(delay(0)));
+    api.getTemplate.mockReturnValue(of(template).pipe(delay(0)));
 
     expect(await firstValueFrom(facade.template('org-1'))).toEqual(template);
     expect(api.getTemplate).toHaveBeenCalledWith('org-1');
@@ -35,15 +36,17 @@ describe('CertificatesFacade template calls', () => {
 
   it('saves the template and returns the stored copy', async () => {
     const saved = { ...template, title: 'Saved' };
-    api.saveTemplate.and.returnValue(of(saved).pipe(delay(0)));
+    api.saveTemplate.mockReturnValue(of(saved).pipe(delay(0)));
 
     expect(await firstValueFrom(facade.saveTemplate(template))).toEqual(saved);
     expect(api.saveTemplate).toHaveBeenCalledWith(template);
   });
 
   it('surfaces a failed save as an error', async () => {
-    api.saveTemplate.and.returnValue(timer(0).pipe(mergeMap(() => throwError(() => new Error('forbidden')))));
+    api.saveTemplate.mockReturnValue(
+      timer(0).pipe(mergeMap(() => throwError(() => new Error('forbidden'))))
+    );
 
-    await expectAsync(firstValueFrom(facade.saveTemplate(template))).toBeRejected();
+    await expect(firstValueFrom(facade.saveTemplate(template))).rejects.toThrow();
   });
 });

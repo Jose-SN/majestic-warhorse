@@ -4,7 +4,7 @@ describe('calendar-grid', () => {
   it('builds Monday-first weeks that cover December 2026', () => {
     const weeks = monthWeeks(2026, 11);
     expect(weeks.length).toBe(5);
-    expect(weeks.every((w) => w.length === 7)).toBeTrue();
+    expect(weeks.every((w) => w.length === 7)).toBe(true);
     // 1 Dec 2026 is a Tuesday, so the grid starts on Monday 30 Nov.
     expect(dayKey(weeks[0][0])).toBe('2026-11-30');
     expect(dayKey(weeks[0][1])).toBe('2026-12-01');
@@ -31,7 +31,7 @@ describe('calendar-grid', () => {
   });
 
   it('compares days ignoring time', () => {
-    expect(isSameDay(new Date(2026, 11, 15, 1), new Date(2026, 11, 15, 23))).toBeTrue();
-    expect(isSameDay(new Date(2026, 11, 15), new Date(2026, 11, 16))).toBeFalse();
+    expect(isSameDay(new Date(2026, 11, 15, 1), new Date(2026, 11, 15, 23))).toBe(true);
+    expect(isSameDay(new Date(2026, 11, 15), new Date(2026, 11, 16))).toBe(false);
   });
 });

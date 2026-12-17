@@ -19,7 +19,7 @@ describe('certificatesReducer (organization)', () => {
 
   it('marks loading while the organization overview loads', () => {
     const state = certificatesReducer(initialCertificatesState, CertificatesActions.loadOrg());
-    expect(state.loading).toBeTrue();
+    expect(state.loading).toBe(true);
   });
 
   it('stores the organization certificates and courses', () => {
@@ -31,7 +31,7 @@ describe('certificatesReducer (organization)', () => {
     );
     expect(state.orgCertificates).toEqual(certificates);
     expect(state.orgCourses).toEqual(courses);
-    expect(state.loading).toBeFalse();
+    expect(state.loading).toBe(false);
   });
 
   it('keeps the error when the overview fails', () => {
@@ -40,7 +40,7 @@ describe('certificatesReducer (organization)', () => {
       CertificatesActions.loadOrgFailure({ error: 'Forbidden' })
     );
     expect(state.error).toBe('Forbidden');
-    expect(state.loading).toBeFalse();
+    expect(state.loading).toBe(false);
   });
 
   it('marks saving while a certificate is awarded', () => {
@@ -48,7 +48,7 @@ describe('certificatesReducer (organization)', () => {
       initialCertificatesState,
       CertificatesActions.award({ userId: 'stu1', courseId: 'c1' })
     );
-    expect(state.saving).toBeTrue();
+    expect(state.saving).toBe(true);
   });
 
   it('puts an awarded certificate first, without touching the learner list', () => {
@@ -60,7 +60,7 @@ describe('certificatesReducer (organization)', () => {
     );
     expect(state.orgCertificates.map((c) => c.id)).toEqual(['b', 'a']);
     expect(state.certificates).toEqual([]);
-    expect(state.saving).toBeFalse();
+    expect(state.saving).toBe(false);
   });
 
   it('keeps the list in date order when the award is back-dated', () => {
@@ -76,9 +76,11 @@ describe('certificatesReducer (organization)', () => {
   it('stops saving on an award failure without replacing the page error', () => {
     const state = certificatesReducer(
       { ...initialCertificatesState, saving: true },
-      CertificatesActions.awardFailure({ error: 'This student already has a certificate for the course' })
+      CertificatesActions.awardFailure({
+        error: 'This student already has a certificate for the course',
+      })
     );
-    expect(state.saving).toBeFalse();
+    expect(state.saving).toBe(false);
     expect(state.error).toBeNull();
   });
 });

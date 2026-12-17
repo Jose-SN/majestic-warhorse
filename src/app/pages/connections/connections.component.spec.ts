@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { PostLoginWorkflowService } from 'src/app/core/auth/post-login-workflow.service';
@@ -25,10 +26,10 @@ const link = (over: Partial<ConnectionLink>): ConnectionLink => ({
 
 describe('ConnectionsComponent', () => {
   let fixture: ComponentFixture<ConnectionsComponent>;
-  let facade: jasmine.SpyObj<TeacherLinksFacade>;
-  let userRole: jasmine.SpyObj<UserRoleFacade>;
-  let postLogin: jasmine.SpyObj<PostLoginWorkflowService>;
-  let common: jasmine.SpyObj<CommonService>;
+  let facade: MockedObject<TeacherLinksFacade>;
+  let userRole: MockedObject<UserRoleFacade>;
+  let postLogin: MockedObject<PostLoginWorkflowService>;
+  let common: MockedObject<CommonService>;
   let capabilities: Set<string>;
 
   let myTeachers$: BehaviorSubject<ConnectionLink[]>;
@@ -45,36 +46,35 @@ describe('ConnectionsComponent', () => {
     discoverable$ = new BehaviorSubject<DiscoverableTeacher[]>([]);
     joinCode$ = new BehaviorSubject<string | null>(null);
 
-    facade = jasmine.createSpyObj<TeacherLinksFacade>(
-      'TeacherLinksFacade',
-      [
-        'loadConnections',
-        'discoverTeachers',
-        'requestLink',
-        'approve',
-        'reject',
-        'removeLink',
-        'loadJoinCode',
-        'rotateJoinCode',
-      ],
-      {
-        myTeachers$,
-        studentRequests$,
-        approvedStudents$,
-        discoverable$,
-        joinCode$,
-        loading$: of(false),
-        discovering$: of(false),
-        submitting$: of(false),
-        error$: of(null),
-      }
-    );
-    userRole = jasmine.createSpyObj<UserRoleFacade>('UserRoleFacade', ['becomeTeacher']);
-    postLogin = jasmine.createSpyObj<PostLoginWorkflowService>('PostLoginWorkflowService', [
-      'refreshContext',
-    ]);
-    postLogin.refreshContext.and.resolveTo();
-    common = jasmine.createSpyObj<CommonService>('CommonService', ['openToaster']);
+    facade = {
+      loadConnections: vi.fn().mockName('TeacherLinksFacade.loadConnections'),
+      discoverTeachers: vi.fn().mockName('TeacherLinksFacade.discoverTeachers'),
+      requestLink: vi.fn().mockName('TeacherLinksFacade.requestLink'),
+      approve: vi.fn().mockName('TeacherLinksFacade.approve'),
+      reject: vi.fn().mockName('TeacherLinksFacade.reject'),
+      removeLink: vi.fn().mockName('TeacherLinksFacade.removeLink'),
+      loadJoinCode: vi.fn().mockName('TeacherLinksFacade.loadJoinCode'),
+      rotateJoinCode: vi.fn().mockName('TeacherLinksFacade.rotateJoinCode'),
+      myTeachers$,
+      studentRequests$,
+      approvedStudents$,
+      discoverable$,
+      joinCode$,
+      loading$: of(false),
+      discovering$: of(false),
+      submitting$: of(false),
+      error$: of(null),
+    } as unknown as typeof facade;
+    userRole = {
+      becomeTeacher: vi.fn().mockName('UserRoleFacade.becomeTeacher'),
+    } as unknown as typeof userRole;
+    postLogin = {
+      refreshContext: vi.fn().mockName('PostLoginWorkflowService.refreshContext'),
+    } as unknown as typeof postLogin;
+    postLogin.refreshContext.mockResolvedValue();
+    common = {
+      openToaster: vi.fn().mockName('CommonService.openToaster'),
+    } as unknown as typeof common;
 
     TestBed.configureTestingModule({
       imports: [ConnectionsComponent],
@@ -135,7 +135,7 @@ describe('ConnectionsComponent', () => {
 
   it('sends a request by join code, trimmed and upper case', () => {
     setup();
-    facade.requestLink.and.returnValue(of({ created: true }));
+    facade.requestLink.mockReturnValue(of({ created: true }));
 
     fixture.componentInstance.codeControl.setValue('  k7m2q9xa ');
     fixture.componentInstance.requestByCode();
@@ -148,17 +148,17 @@ describe('ConnectionsComponent', () => {
     setup();
     fixture.componentInstance.requestByCode();
     expect(facade.requestLink).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.codeControl.touched).toBeTrue();
+    expect(fixture.componentInstance.codeControl.touched).toBe(true);
   });
 
   it('tells the student when the request fails', () => {
     setup();
-    facade.requestLink.and.returnValue(throwError(() => ({ message: 'Join code not found' })));
+    facade.requestLink.mockReturnValue(throwError(() => ({ message: 'Join code not found' })));
 
     fixture.componentInstance.codeControl.setValue('NOPE1234');
     fixture.componentInstance.requestByCode();
 
-    const toast = common.openToaster.calls.mostRecent().args[0];
+    const toast = vi.mocked(common.openToaster).mock.lastCall![0];
     expect(toast.message).toContain('Join code not found');
   });
 
@@ -179,20 +179,20 @@ describe('ConnectionsComponent', () => {
       (b) => b.textContent?.trim() === 'Ask to join'
     );
     expect(ask.length).toBe(1);
-    facade.requestLink.and.returnValue(of({ created: true }));
+    facade.requestLink.mockReturnValue(of({ created: true }));
     ask[0].click();
     expect(facade.requestLink).toHaveBeenCalledWith({ teacherId: 't2' });
   });
 
   it('refreshes the context after becoming a teacher', async () => {
     setup();
-    userRole.becomeTeacher.and.returnValue(of({ created: true }));
+    userRole.becomeTeacher.mockReturnValue(of({ created: true }));
 
     fixture.componentInstance.becomeTeacher();
     await fixture.whenStable();
 
     expect(postLogin.refreshContext).toHaveBeenCalled();
     expect(facade.loadJoinCode).toHaveBeenCalled();
-    expect(fixture.componentInstance.becoming()).toBeFalse();
+    expect(fixture.componentInstance.becoming()).toBe(false);
   });
 });

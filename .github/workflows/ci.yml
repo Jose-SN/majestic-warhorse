@@ -29,8 +29,5 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Tests are not wired here yet: the Karma suite is currently broken
-      # (test target references a missing src/styles.scss; see backlog item
-      # "restore the test suite"). Add once it runs green, e.g.:
-      #   - name: Test
-      #     run: npm test -- --watch=false --browsers=ChromeHeadless
+      - name: Test
+        run: npm test -- --watch=false

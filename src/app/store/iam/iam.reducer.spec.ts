@@ -7,7 +7,7 @@ describe('iamReducer', () => {
     const users = [{ id: 'u1', first_name: 'Ada' }];
     const state = iamReducer(initialIamState, IamAuthActions.loadUsersSuccess({ users }));
     expect(state.users).toEqual(users);
-    expect(state.loadingUsers).toBeFalse();
+    expect(state.loadingUsers).toBe(false);
     expect(state.error).toBeNull();
   });
 
@@ -18,7 +18,7 @@ describe('iamReducer', () => {
     );
     const state = iamReducer(hydrated, IamAuthActions.loadUsersFailure({ error: 'boom' }));
     expect(state.users.length).toBe(1);
-    expect(state.loadingUsers).toBeFalse();
+    expect(state.loadingUsers).toBe(false);
     expect(state.error).toBe('boom');
   });
 });

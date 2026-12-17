@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { PeopleAssignPanelComponent } from './people-assign-panel.component';
@@ -7,7 +8,12 @@ import { AssignTeacherService } from 'src/app/components/assign-teachers/assign-
 import { RosterDisplayUser } from 'src/app/services/api-service/roster-display.service';
 
 describe('PeopleAssignPanelComponent', () => {
-  const teacher = { id: 't1', firstName: 'Elena', lastName: 'Vance', status: 'active' } as RosterDisplayUser;
+  const teacher = {
+    id: 't1',
+    firstName: 'Elena',
+    lastName: 'Vance',
+    status: 'active',
+  } as RosterDisplayUser;
   const students = [
     { id: 's1', firstName: 'Maya', lastName: 'Lin', email: 'maya@school.org', status: 'active' },
     { id: 's2', firstName: 'Liam', lastName: 'Patel', email: 'liam@school.org', status: 'active' },
@@ -15,21 +21,23 @@ describe('PeopleAssignPanelComponent', () => {
   ] as RosterDisplayUser[];
 
   let assign: {
-    getAssignedStudents: jasmine.Spy;
-    getAssignedTeachers: jasmine.Spy;
-    assignStudentsToTeacher: jasmine.Spy;
-    unassignStudentsFromTeacher: jasmine.Spy;
+    getAssignedStudents: Mock;
+    getAssignedTeachers: Mock;
+    assignStudentsToTeacher: Mock;
+    unassignStudentsFromTeacher: Mock;
   };
-  let toaster: jasmine.Spy;
+  let toaster: Mock;
 
   async function create(assignedIds: string[] = ['s1']) {
     assign = {
-      getAssignedStudents: jasmine.createSpy().and.returnValue(of({ data: assignedIds.map((id) => ({ student_id: id })) })),
-      getAssignedTeachers: jasmine.createSpy().and.returnValue(of({ data: [] })),
-      assignStudentsToTeacher: jasmine.createSpy().and.returnValue(of({ success: true })),
-      unassignStudentsFromTeacher: jasmine.createSpy().and.returnValue(of({ success: true })),
+      getAssignedStudents: vi
+        .fn()
+        .mockReturnValue(of({ data: assignedIds.map((id) => ({ student_id: id })) })),
+      getAssignedTeachers: vi.fn().mockReturnValue(of({ data: [] })),
+      assignStudentsToTeacher: vi.fn().mockReturnValue(of({ success: true })),
+      unassignStudentsFromTeacher: vi.fn().mockReturnValue(of({ success: true })),
     };
-    toaster = jasmine.createSpy('openToaster');
+    toaster = vi.fn();
     TestBed.configureTestingModule({
       imports: [PeopleAssignPanelComponent],
       providers: [
@@ -79,18 +87,22 @@ describe('PeopleAssignPanelComponent', () => {
     expect(list.textContent).not.toContain('Maya Lin');
     expect(list.textContent).not.toContain('Mara Pending');
     await type(f, 'liam');
-    expect(el(f).querySelector('ul[aria-label="Matching people"]')?.textContent).toContain('Liam Patel');
+    expect(el(f).querySelector('ul[aria-label="Matching people"]')?.textContent).toContain(
+      'Liam Patel'
+    );
   });
 
   it('adds the best match with + Assign and enables saving', async () => {
     const f = await create(['s1']);
     const save = el(f).querySelector<HTMLButtonElement>('[data-testid="save-assignments"]')!;
-    expect(save.disabled).toBeTrue();
+    expect(save.disabled).toBe(true);
     await type(f, 'liam');
-    Array.from(el(f).querySelectorAll('button')).find((b) => b.textContent?.includes('+ Assign'))!.click();
+    Array.from(el(f).querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('+ Assign'))!
+      .click();
     f.detectChanges();
     expect(el(f).querySelectorAll('[data-testid="assigned-row"]').length).toBe(2);
-    expect(save.disabled).toBeFalse();
+    expect(save.disabled).toBe(false);
   });
 
   it('unassigns with × and saves the removal, then the new list', async () => {
@@ -98,7 +110,10 @@ describe('PeopleAssignPanelComponent', () => {
     el(f).querySelector<HTMLButtonElement>('[aria-label="Unassign Maya Lin"]')!.click();
     f.detectChanges();
     el(f).querySelector<HTMLButtonElement>('[data-testid="save-assignments"]')!.click();
-    expect(assign.unassignStudentsFromTeacher).toHaveBeenCalledWith({ teacher_id: 't1', unassign_student_ids: ['s1'] });
+    expect(assign.unassignStudentsFromTeacher).toHaveBeenCalledWith({
+      teacher_id: 't1',
+      unassign_student_ids: ['s1'],
+    });
     expect(assign.assignStudentsToTeacher).toHaveBeenCalledWith([
       { teacher_id: 't1', student_ids: ['s2'], unassign_student_ids: ['s1'] },
     ]);

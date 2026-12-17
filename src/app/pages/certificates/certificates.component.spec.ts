@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
@@ -13,16 +14,29 @@ import { ILearningHistory } from 'src/app/services/api-service/learning-history-
 describe('CertificatesComponent', () => {
   const mine$ = new BehaviorSubject<ICertificate[]>([]);
   const orgCerts$ = new BehaviorSubject<ICertificate[]>([]);
-  const orgCourses$ = new BehaviorSubject<{ id: string; title: string }[]>([]);
+  const orgCourses$ = new BehaviorSubject<
+    {
+      id: string;
+      title: string;
+    }[]
+  >([]);
   const history$ = new BehaviorSubject<ILearningHistory | null>(null);
   let facade: {
-    loadMine: jasmine.Spy;
-    loadOrg: jasmine.Spy;
-    award: jasmine.Spy;
+    loadMine: Mock;
+    loadOrg: Mock;
+    award: Mock;
   };
-  let historyFacade: { load: jasmine.Spy };
+  let historyFacade: {
+    load: Mock;
+  };
 
-  const earned = (id: string, courseId: string, title: string, issuedAt: string, issuedBy?: string): ICertificate => ({
+  const earned = (
+    id: string,
+    courseId: string,
+    title: string,
+    issuedAt: string,
+    issuedBy?: string
+  ): ICertificate => ({
     id,
     userId: 'me',
     courseId,
@@ -36,17 +50,28 @@ describe('CertificatesComponent', () => {
     courses,
     assessments: [],
     certificates: [],
-    stats: { coursesEnrolled: 0, coursesCompleted: 0, assessmentsTaken: 0, assessmentsPassed: 0, averageScorePercent: 0, certificatesEarned: 0 },
+    stats: {
+      coursesEnrolled: 0,
+      coursesCompleted: 0,
+      assessmentsTaken: 0,
+      assessmentsPassed: 0,
+      averageScorePercent: 0,
+      certificatesEarned: 0,
+    },
     timeline: [],
   });
 
   function create(role: string) {
     facade = {
-      loadMine: jasmine.createSpy('loadMine'),
-      loadOrg: jasmine.createSpy('loadOrg'),
-      award: jasmine.createSpy('award').and.returnValue(of(earned('new', 'c1', 'Everyday digital skills', '2026-12-12T00:00:00Z', 'admin'))),
+      loadMine: vi.fn(),
+      loadOrg: vi.fn(),
+      award: vi
+        .fn()
+        .mockReturnValue(
+          of(earned('new', 'c1', 'Everyday digital skills', '2026-12-12T00:00:00Z', 'admin'))
+        ),
     };
-    historyFacade = { load: jasmine.createSpy('load') };
+    historyFacade = { load: vi.fn() };
     TestBed.configureTestingModule({
       imports: [CertificatesComponent],
       providers: [
@@ -64,11 +89,20 @@ describe('CertificatesComponent', () => {
           },
         },
         { provide: LearningHistoryFacade, useValue: { ...historyFacade, history$ } },
-        { provide: SessionFacade, useValue: { organizationId: () => 'org1', activeOrganizationName: () => 'Sunday School' } },
-        { provide: CommonService, useValue: { loginedUserInfo: { id: 'me', role, name: 'Maya Lin' } } },
+        {
+          provide: SessionFacade,
+          useValue: { organizationId: () => 'org1', activeOrganizationName: () => 'Sunday School' },
+        },
+        {
+          provide: CommonService,
+          useValue: { loginedUserInfo: { id: 'me', role, name: 'Maya Lin' } },
+        },
         {
           provide: RosterDisplayService,
-          useValue: { loadStudents: () => Promise.resolve([{ id: 's1', firstName: 'Tara', lastName: 'Bose' }]) },
+          useValue: {
+            loadStudents: () =>
+              Promise.resolve([{ id: 's1', firstName: 'Tara', lastName: 'Bose' }]),
+          },
         },
       ],
     });
@@ -78,10 +112,18 @@ describe('CertificatesComponent', () => {
   }
 
   const text = (fixture: { nativeElement: HTMLElement }) => fixture.nativeElement.textContent ?? '';
-  const q = <T extends Element>(fixture: { nativeElement: HTMLElement }, sel: string) =>
-    fixture.nativeElement.querySelector<T>(sel);
-  const all = (fixture: { nativeElement: HTMLElement }, sel: string) =>
-    Array.from(fixture.nativeElement.querySelectorAll(sel));
+  const q = <T extends Element>(
+    fixture: {
+      nativeElement: HTMLElement;
+    },
+    sel: string
+  ) => fixture.nativeElement.querySelector<T>(sel);
+  const all = (
+    fixture: {
+      nativeElement: HTMLElement;
+    },
+    sel: string
+  ) => Array.from(fixture.nativeElement.querySelectorAll(sel));
 
   beforeEach(() => {
     mine$.next([]);
@@ -111,7 +153,9 @@ describe('CertificatesComponent', () => {
       ]);
       const fixture = create('student');
       expect(all(fixture, '[data-testid="cert-row"]').length).toBe(2);
-      expect(q(fixture, '[data-testid="featured-course"]')?.textContent).toContain('Abhihu introduction');
+      expect(q(fixture, '[data-testid="featured-course"]')?.textContent).toContain(
+        'Abhihu introduction'
+      );
       expect(q(fixture, '[data-testid="featured-holder"]')?.textContent).toContain('Maya Lin');
       expect(text(fixture)).toContain('2 verified');
     });
@@ -125,15 +169,31 @@ describe('CertificatesComponent', () => {
       const previews = all(fixture, '[data-testid="preview-btn"]') as HTMLButtonElement[];
       previews[1].click();
       fixture.detectChanges();
-      expect(q(fixture, '[data-testid="featured-course"]')?.textContent).toContain('Everyday digital skills');
+      expect(q(fixture, '[data-testid="featured-course"]')?.textContent).toContain(
+        'Everyday digital skills'
+      );
     });
 
     it('lists unfinished courses as pending with the lessons left', () => {
       mine$.next([earned('a', 'c1', 'Everyday digital skills', '2026-12-08T00:00:00Z')]);
       history$.next(
         history([
-          { courseId: 'c1', courseTitle: 'Everyday digital skills', totalLessons: 4, completedLessons: 4, completionPercent: 100, completed: true },
-          { courseId: 'c3', courseTitle: 'Python for data science', totalLessons: 10, completedLessons: 6, completionPercent: 60, completed: false },
+          {
+            courseId: 'c1',
+            courseTitle: 'Everyday digital skills',
+            totalLessons: 4,
+            completedLessons: 4,
+            completionPercent: 100,
+            completed: true,
+          },
+          {
+            courseId: 'c3',
+            courseTitle: 'Python for data science',
+            totalLessons: 10,
+            completedLessons: 6,
+            completionPercent: 60,
+            completed: false,
+          },
         ])
       );
       const fixture = create('student');
@@ -147,10 +207,21 @@ describe('CertificatesComponent', () => {
 
     it('offers to claim a finished course that has no certificate yet', () => {
       history$.next(
-        history([{ courseId: 'c4', courseTitle: 'Data basics', totalLessons: 3, completedLessons: 3, completionPercent: 100, completed: true }])
+        history([
+          {
+            courseId: 'c4',
+            courseTitle: 'Data basics',
+            totalLessons: 3,
+            completedLessons: 3,
+            completionPercent: 100,
+            completed: true,
+          },
+        ])
       );
       const fixture = create('student');
-      expect(all(fixture, '[data-testid="pending-row"]')[0].textContent).toContain('Ready to claim');
+      expect(all(fixture, '[data-testid="pending-row"]')[0].textContent).toContain(
+        'Ready to claim'
+      );
     });
 
     it('does not offer the award form', () => {
@@ -165,7 +236,9 @@ describe('CertificatesComponent', () => {
         { id: 'c1', title: 'Everyday digital skills' },
         { id: 'c2', title: 'Abhihu introduction' },
       ]);
-      orgCerts$.next([{ ...earned('a', 'c1', 'Everyday digital skills', '2026-12-08T00:00:00Z'), userId: 's1' }]);
+      orgCerts$.next([
+        { ...earned('a', 'c1', 'Everyday digital skills', '2026-12-08T00:00:00Z'), userId: 's1' },
+      ]);
     });
 
     it('loads the organization overview, not a personal list', () => {
@@ -185,7 +258,12 @@ describe('CertificatesComponent', () => {
     });
 
     it('marks certificates the organization awarded by hand', () => {
-      orgCerts$.next([{ ...earned('a', 'c1', 'Everyday digital skills', '2026-12-08T00:00:00Z', 'admin'), userId: 's1' }]);
+      orgCerts$.next([
+        {
+          ...earned('a', 'c1', 'Everyday digital skills', '2026-12-08T00:00:00Z', 'admin'),
+          userId: 's1',
+        },
+      ]);
       const fixture = create('organization');
       expect(all(fixture, '[data-testid="cert-row"]')[0].textContent).toContain('Awarded by hand');
     });
@@ -206,7 +284,15 @@ describe('CertificatesComponent', () => {
       return fixture;
     }
 
-    function fill(fixture: { nativeElement: HTMLElement; detectChanges(): void }, student: string, course: string, date = '') {
+    function fill(
+      fixture: {
+        nativeElement: HTMLElement;
+        detectChanges(): void;
+      },
+      student: string,
+      course: string,
+      date = ''
+    ) {
       const set = (id: string, value: string) => {
         const el = q<HTMLSelectElement | HTMLInputElement>(fixture, id)!;
         el.value = value;
@@ -245,7 +331,9 @@ describe('CertificatesComponent', () => {
 
     it('shows the server’s reason when the award is refused', async () => {
       const fixture = await openForm();
-      facade.award.and.returnValue(throwError(() => ({ message: 'This student already has a certificate for the course' })));
+      facade.award.mockReturnValue(
+        throwError(() => ({ message: 'This student already has a certificate for the course' }))
+      );
       fill(fixture, 's1', 'c1');
       q<HTMLFormElement>(fixture, '[data-testid="award-form"]')!.dispatchEvent(new Event('submit'));
       fixture.detectChanges();

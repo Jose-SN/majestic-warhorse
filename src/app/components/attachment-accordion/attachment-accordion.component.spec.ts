@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideAppTesting } from 'src/testing/app-test-providers';
 
 import { AttachmentAccordionComponent } from './attachment-accordion.component';
 
@@ -9,6 +10,7 @@ describe('AttachmentAccordionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AttachmentAccordionComponent],
+      providers: [provideAppTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AttachmentAccordionComponent);

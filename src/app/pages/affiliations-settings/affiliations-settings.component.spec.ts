@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -10,23 +11,30 @@ import { AffiliationsSettingsComponent } from './affiliations-settings.component
 
 describe('AffiliationsSettingsComponent', () => {
   let fixture: ComponentFixture<AffiliationsSettingsComponent>;
-  let userRole: jasmine.SpyObj<UserRoleFacade>;
-  let postLogin: jasmine.SpyObj<PostLoginWorkflowService>;
-  let common: jasmine.SpyObj<CommonService>;
+  let userRole: MockedObject<UserRoleFacade>;
+  let postLogin: MockedObject<PostLoginWorkflowService>;
+  let common: MockedObject<CommonService>;
 
   function setup(opts: {
     mode: ContextMode;
-    roles?: Array<{ role_code: string; status: string }>;
+    roles?: Array<{
+      role_code: string;
+      status: string;
+    }>;
     permissions?: string[];
   }): HTMLElement {
-    userRole = jasmine.createSpyObj<UserRoleFacade>('UserRoleFacade', ['becomeTeacher']);
-    postLogin = jasmine.createSpyObj<PostLoginWorkflowService>('PostLoginWorkflowService', [
-      'refreshContext',
-      'joinOrganization',
-    ]);
-    postLogin.refreshContext.and.resolveTo();
-    postLogin.joinOrganization.and.resolveTo();
-    common = jasmine.createSpyObj<CommonService>('CommonService', ['openToaster']);
+    userRole = {
+      becomeTeacher: vi.fn().mockName('UserRoleFacade.becomeTeacher'),
+    } as unknown as typeof userRole;
+    postLogin = {
+      refreshContext: vi.fn().mockName('PostLoginWorkflowService.refreshContext'),
+      joinOrganization: vi.fn().mockName('PostLoginWorkflowService.joinOrganization'),
+    } as unknown as typeof postLogin;
+    postLogin.refreshContext.mockResolvedValue();
+    postLogin.joinOrganization.mockResolvedValue();
+    common = {
+      openToaster: vi.fn().mockName('CommonService.openToaster'),
+    } as unknown as typeof common;
     const permissions = opts.permissions ?? [];
 
     TestBed.configureTestingModule({
@@ -70,14 +78,14 @@ describe('AffiliationsSettingsComponent', () => {
 
     it('becomes a teacher without approval and refreshes the context', async () => {
       const el = setup({ mode: 'personal' });
-      userRole.becomeTeacher.and.returnValue(of({ created: true }));
+      userRole.becomeTeacher.mockReturnValue(of({ created: true }));
 
       button(el, 'Become a teacher')!.click();
       await fixture.whenStable();
 
       expect(userRole.becomeTeacher).toHaveBeenCalled();
       expect(postLogin.refreshContext).toHaveBeenCalled();
-      expect(common.openToaster.calls.mostRecent().args[0].message).toContain('teach on your own');
+      expect(vi.mocked(common.openToaster).mock.lastCall![0].message).toContain('teach on your own');
     });
 
     it('links an independent teacher to their students instead of offering the button again', () => {
@@ -90,13 +98,13 @@ describe('AffiliationsSettingsComponent', () => {
 
     it('reports a failure to become a teacher', async () => {
       const el = setup({ mode: 'personal' });
-      userRole.becomeTeacher.and.returnValue(throwError(() => ({ message: 'Server down' })));
+      userRole.becomeTeacher.mockReturnValue(throwError(() => ({ message: 'Server down' })));
 
       button(el, 'Become a teacher')!.click();
       await fixture.whenStable();
 
-      expect(common.openToaster.calls.mostRecent().args[0].message).toContain('Server down');
-      expect(fixture.componentInstance.busy()).toBeFalse();
+      expect(vi.mocked(common.openToaster).mock.lastCall![0].message).toContain('Server down');
+      expect(fixture.componentInstance.busy()).toBe(false);
     });
   });
 
@@ -126,7 +134,7 @@ describe('AffiliationsSettingsComponent', () => {
       await fixture.whenStable();
 
       expect(postLogin.joinOrganization).toHaveBeenCalledWith('teacher', { skipRouting: true });
-      expect(common.openToaster.calls.mostRecent().args[0].message).toContain(
+      expect(vi.mocked(common.openToaster).mock.lastCall![0].message).toContain(
         'Acme Academy will review'
       );
     });

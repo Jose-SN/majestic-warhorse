@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -17,12 +18,15 @@ import { UserModel } from 'src/app/pages/login-page/model/user-model';
 describe('CourseDetailsComponent', () => {
   let component: CourseDetailsComponent;
   let fixture: ComponentFixture<CourseDetailsComponent>;
-  let mediaUrlApi: jasmine.SpyObj<MediaUrlFacade>;
+  let mediaUrlApi: MockedObject<MediaUrlFacade>;
 
   beforeEach(async () => {
-    mediaUrlApi = jasmine.createSpyObj<MediaUrlFacade>('MediaUrlFacade', {
-      getSignedUrl: of({ url: 'signed://x', expiresIn: 900, expiresAt: null }),
-    });
+    mediaUrlApi = {
+      getSignedUrl: vi
+        .fn()
+        .mockName('MediaUrlFacade.getSignedUrl')
+        .mockReturnValue(of({ url: 'signed://x', expiresIn: 900, expiresAt: null })),
+    } as unknown as typeof mediaUrlApi;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -49,7 +53,7 @@ describe('CourseDetailsComponent', () => {
     TestBed.inject(CommonService).loginedUserInfo = { profileImage: '' } as UserModel;
 
     // With no course id the page redirects to the course list; keep that out of the test.
-    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     fixture = TestBed.createComponent(CourseDetailsComponent);
     component = fixture.componentInstance;
@@ -61,11 +65,15 @@ describe('CourseDetailsComponent', () => {
   });
 
   it('mints a signed playback url for the selected video with the course id', () => {
-    (component as unknown as { selectedCourseInfo: unknown }).selectedCourseInfo = {
+    (
+      component as unknown as {
+        selectedCourseInfo: unknown;
+      }
+    ).selectedCourseInfo = {
       id: 'c1',
       chapterDetails: [],
     };
-    mediaUrlApi.getSignedUrl.calls.reset();
+    mediaUrlApi.getSignedUrl.mockClear();
 
     component.changeVideoUrl({ id: 'v1', fileURL: 'video-file/v.mp4', description: '' } as never);
 
@@ -77,12 +85,16 @@ describe('CourseDetailsComponent', () => {
   });
 
   it('re-mints only once on repeated playback errors', () => {
-    (component as unknown as { selectedCourseInfo: unknown }).selectedCourseInfo = {
+    (
+      component as unknown as {
+        selectedCourseInfo: unknown;
+      }
+    ).selectedCourseInfo = {
       id: 'c1',
       chapterDetails: [],
     };
     component.activeVideoInfo = { id: 'v1', fileURL: 'video-file/v.mp4' } as never;
-    mediaUrlApi.getSignedUrl.calls.reset();
+    mediaUrlApi.getSignedUrl.mockClear();
 
     component.onPlaybackError();
     component.onPlaybackError();
@@ -91,7 +103,9 @@ describe('CourseDetailsComponent', () => {
   });
 
   it('switches tabs from the keyboard', () => {
-    const tabs = Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]')) as HTMLElement[];
+    const tabs = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="tab"]')
+    ) as HTMLElement[];
     const quizzes = tabs.find((tab) => tab.textContent?.trim() === 'Quizzes')!;
     expect(quizzes.tabIndex).toBe(0);
 

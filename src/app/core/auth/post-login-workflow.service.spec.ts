@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -18,11 +19,14 @@ describe('PostLoginWorkflowService (learning context)', () => {
   let service: PostLoginWorkflowService;
   let state: Partial<SessionState>;
   let user: UserModel;
-  let router: jasmine.SpyObj<Router>;
-  let userRole: jasmine.SpyObj<UserRoleFacade>;
-  let iam: jasmine.SpyObj<IamFacade>;
-  let bootstrap: jasmine.SpyObj<AppDataBootstrapService>;
-  let common: { loginedUserInfo: UserModel | null; userPermissions: string[] };
+  let router: MockedObject<Router>;
+  let userRole: MockedObject<UserRoleFacade>;
+  let iam: MockedObject<IamFacade>;
+  let bootstrap: MockedObject<AppDataBootstrapService>;
+  let common: {
+    loginedUserInfo: UserModel | null;
+    userPermissions: string[];
+  };
 
   const personal = (roleCodes: string[], permissions: string[] = []): MyLearningContext => ({
     user_id: 'u1',
@@ -38,10 +42,8 @@ describe('PostLoginWorkflowService (learning context)', () => {
     common = { loginedUserInfo: user, userPermissions: [] };
 
     const session = {
-      patch: jasmine
-        .createSpy('patch')
-        .and.callFake((v: Partial<SessionState>) => Object.assign(state, v)),
-      setLoginDetails: jasmine.createSpy('setLoginDetails'),
+      patch: vi.fn().mockImplementation((v: Partial<SessionState>) => Object.assign(state, v)),
+      setLoginDetails: vi.fn(),
       contextMode: () => state.contextMode ?? null,
       contextRoleCodes: () => state.contextRoleCodes ?? [],
       pendingJoinCode: () => state.pendingJoinCode ?? null,
@@ -50,17 +52,22 @@ describe('PostLoginWorkflowService (learning context)', () => {
       organizationId: () => state.organizationId ?? null,
       pendingUserOrganizations: () => [],
     };
-    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
-    userRole = jasmine.createSpyObj<UserRoleFacade>('UserRoleFacade', [
-      'myContext',
-      'getOverview',
-      'becomeTeacher',
-    ]);
-    iam = jasmine.createSpyObj<IamFacade>('IamFacade', ['loadOrganizationsForUser', 'loadUsers']);
-    iam.loadOrganizationsForUser.and.returnValue(of([]));
-    bootstrap = jasmine.createSpyObj<AppDataBootstrapService>('AppDataBootstrapService', [
-      'loadCoreData',
-    ]);
+    router = {
+      navigate: vi.fn().mockName('Router.navigate'),
+    } as unknown as typeof router;
+    userRole = {
+      myContext: vi.fn().mockName('UserRoleFacade.myContext'),
+      getOverview: vi.fn().mockName('UserRoleFacade.getOverview'),
+      becomeTeacher: vi.fn().mockName('UserRoleFacade.becomeTeacher'),
+    } as unknown as typeof userRole;
+    iam = {
+      loadOrganizationsForUser: vi.fn().mockName('IamFacade.loadOrganizationsForUser'),
+      loadUsers: vi.fn().mockName('IamFacade.loadUsers'),
+    } as unknown as typeof iam;
+    iam.loadOrganizationsForUser.mockReturnValue(of([]));
+    bootstrap = {
+      loadCoreData: vi.fn().mockName('AppDataBootstrapService.loadCoreData'),
+    } as unknown as typeof bootstrap;
 
     TestBed.configureTestingModule({
       providers: [
@@ -84,7 +91,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
 
   describe('enterPersonalMode', () => {
     it('leaves the organization and acts as a student by default', async () => {
-      userRole.myContext.and.returnValue(of(personal([], ['course.view_public', 'course.enroll'])));
+      userRole.myContext.mockReturnValue(of(personal([], ['course.view_public', 'course.enroll'])));
 
       await service.enterPersonalMode();
 
@@ -98,7 +105,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
     });
 
     it('acts as a teacher once the server reports the teacher role', async () => {
-      userRole.myContext.and.returnValue(of(personal(['teacher'], ['course.create'])));
+      userRole.myContext.mockReturnValue(of(personal(['teacher'], ['course.create'])));
 
       await service.enterPersonalMode();
 
@@ -107,7 +114,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
     });
 
     it('still enters as a student with no permissions when the context cannot be read', async () => {
-      userRole.myContext.and.returnValue(throwError(() => new Error('offline')));
+      userRole.myContext.mockReturnValue(throwError(() => new Error('offline')));
 
       await service.enterPersonalMode();
 
@@ -118,7 +125,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
 
     it('opens a saved join link before the dashboard', async () => {
       state.pendingJoinCode = 'K7M2Q9XA';
-      userRole.myContext.and.returnValue(of(personal([])));
+      userRole.myContext.mockReturnValue(of(personal([])));
 
       await service.enterPersonalMode();
 
@@ -127,8 +134,8 @@ describe('PostLoginWorkflowService (learning context)', () => {
 
     it('makes someone who signed up as a teacher an independent teacher', async () => {
       state.pendingRoleIntent = 'teacher';
-      userRole.becomeTeacher.and.returnValue(of({ created: true }));
-      userRole.myContext.and.returnValue(of(personal(['teacher'], ['course.create'])));
+      userRole.becomeTeacher.mockReturnValue(of({ created: true }));
+      userRole.myContext.mockReturnValue(of(personal(['teacher'], ['course.create'])));
 
       await service.enterPersonalMode();
 
@@ -138,7 +145,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
 
     it('does not ask a student to become a teacher', async () => {
       state.pendingRoleIntent = 'student';
-      userRole.myContext.and.returnValue(of(personal([])));
+      userRole.myContext.mockReturnValue(of(personal([])));
 
       await service.enterPersonalMode();
 
@@ -147,8 +154,8 @@ describe('PostLoginWorkflowService (learning context)', () => {
 
     it('still enters when becoming a teacher fails', async () => {
       state.pendingRoleIntent = 'teacher';
-      userRole.becomeTeacher.and.returnValue(throwError(() => new Error('nope')));
-      userRole.myContext.and.returnValue(of(personal([])));
+      userRole.becomeTeacher.mockReturnValue(throwError(() => new Error('nope')));
+      userRole.myContext.mockReturnValue(of(personal([])));
 
       await service.enterPersonalMode();
 
@@ -157,21 +164,21 @@ describe('PostLoginWorkflowService (learning context)', () => {
     });
 
     it('can skip routing for the org picker, which routes itself', async () => {
-      userRole.myContext.and.returnValue(of(personal([])));
+      userRole.myContext.mockReturnValue(of(personal([])));
       await service.enterPersonalMode({ skipRouting: true });
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
     it('refuses when the session is gone', async () => {
       common.loginedUserInfo = null;
-      await expectAsync(service.enterPersonalMode()).toBeRejectedWithError(/session expired/i);
+      await expect(service.enterPersonalMode()).rejects.toThrowError(/session expired/i);
     });
   });
 
   describe('refreshContext', () => {
     it('promotes a personal student to teacher after becoming one', async () => {
       state.contextMode = 'personal';
-      userRole.myContext.and.returnValue(of(personal(['teacher'], ['course.create'])));
+      userRole.myContext.mockReturnValue(of(personal(['teacher'], ['course.create'])));
 
       await service.refreshContext();
 
@@ -182,7 +189,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
     it('does not change the role in an organization', async () => {
       state.contextMode = 'organization';
       user.role = 'student';
-      userRole.myContext.and.returnValue(
+      userRole.myContext.mockReturnValue(
         of({ ...personal(['teacher']), mode: 'organization' as const, organization_id: 'org-1' })
       );
 
@@ -194,7 +201,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
 
   describe('completeLogin', () => {
     it('goes straight to the personal dashboard when the user has no organization', async () => {
-      userRole.myContext.and.returnValue(of(personal([])));
+      userRole.myContext.mockReturnValue(of(personal([])));
 
       await service.completeLogin({
         jwt: 'jwt',
@@ -208,7 +215,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
     });
 
     it('still shows the organization picker when the user belongs to one', async () => {
-      iam.loadOrganizationsForUser.and.returnValue(of([{ id: 'org-1', name: 'Acme' } as never]));
+      iam.loadOrganizationsForUser.mockReturnValue(of([{ id: 'org-1', name: 'Acme' } as never]));
 
       await service.completeLogin({
         jwt: 'jwt',
@@ -216,7 +223,7 @@ describe('PostLoginWorkflowService (learning context)', () => {
         profile: { id: 'u1', email: 'a@example.com' },
       });
 
-      expect(state.needsOrgPicker).toBeTrue();
+      expect(state.needsOrgPicker).toBe(true);
       expect(router.navigate).toHaveBeenCalledWith(['/org-picker']);
     });
   });

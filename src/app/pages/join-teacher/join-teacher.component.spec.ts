@@ -1,3 +1,4 @@
+import type { Mock, MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
@@ -9,9 +10,12 @@ import { JoinTeacherComponent } from './join-teacher.component';
 
 describe('JoinTeacherComponent', () => {
   let fixture: ComponentFixture<JoinTeacherComponent>;
-  let facade: jasmine.SpyObj<TeacherLinksFacade>;
-  let session: { isAuthenticated: () => boolean; setPendingJoinCode: jasmine.Spy };
-  let common: jasmine.SpyObj<CommonService>;
+  let facade: MockedObject<TeacherLinksFacade>;
+  let session: {
+    isAuthenticated: () => boolean;
+    setPendingJoinCode: Mock;
+  };
+  let common: MockedObject<CommonService>;
   let router: Router;
 
   function setup(
@@ -23,16 +27,18 @@ describe('JoinTeacherComponent', () => {
       last_name: 'Rao',
     })
   ): HTMLElement {
-    facade = jasmine.createSpyObj<TeacherLinksFacade>('TeacherLinksFacade', [
-      'resolveJoinCode',
-      'requestLink',
-    ]);
-    facade.resolveJoinCode.and.returnValue(resolve$);
+    facade = {
+      resolveJoinCode: vi.fn().mockName('TeacherLinksFacade.resolveJoinCode'),
+      requestLink: vi.fn().mockName('TeacherLinksFacade.requestLink'),
+    } as unknown as typeof facade;
+    facade.resolveJoinCode.mockReturnValue(resolve$);
     session = {
       isAuthenticated: () => signedIn,
-      setPendingJoinCode: jasmine.createSpy('setPendingJoinCode'),
+      setPendingJoinCode: vi.fn(),
     };
-    common = jasmine.createSpyObj<CommonService>('CommonService', ['openToaster']);
+    common = {
+      openToaster: vi.fn().mockName('CommonService.openToaster'),
+    } as unknown as typeof common;
 
     TestBed.configureTestingModule({
       imports: [JoinTeacherComponent],
@@ -48,7 +54,7 @@ describe('JoinTeacherComponent', () => {
       ],
     });
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.resolveTo(true);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(JoinTeacherComponent);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
@@ -78,7 +84,7 @@ describe('JoinTeacherComponent', () => {
 
   it('sends the request, clears the saved code and opens Connections', () => {
     setup('K7M2Q9XA');
-    facade.requestLink.and.returnValue(of({ created: true }));
+    facade.requestLink.mockReturnValue(of({ created: true }));
 
     fixture.componentInstance.send();
 

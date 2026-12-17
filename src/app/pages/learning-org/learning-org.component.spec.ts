@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
@@ -6,13 +7,16 @@ import { LearningHistoryFacade } from 'src/app/store/learning-history/learning-h
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { RosterDisplayService } from 'src/app/services/api-service/roster-display.service';
-import { IOrgOverview, ITeacherRoster } from 'src/app/services/api-service/learning-history-api.service';
+import {
+  IOrgOverview,
+  ITeacherRoster,
+} from 'src/app/services/api-service/learning-history-api.service';
 
 describe('LearningOrgComponent', () => {
   const overview$ = new BehaviorSubject<IOrgOverview | null>(null);
   const roster$ = new BehaviorSubject<ITeacherRoster | null>(null);
-  let loadOrgOverview: jasmine.Spy;
-  let loadRoster: jasmine.Spy;
+  let loadOrgOverview: Mock;
+  let loadRoster: Mock;
   let router: Router;
 
   const overview: IOrgOverview = {
@@ -22,9 +26,33 @@ describe('LearningOrgComponent', () => {
       { teacherId: 't2', courses: 1, students: 0, averageCompletion: 0, sessionsHosted: 0 },
     ],
     students: [
-      { studentId: 's1', coursesEnrolled: 2, coursesCompleted: 1, averageCompletion: 80, averageScorePercent: 92, attempts: 3, certificates: 1 },
-      { studentId: 's2', coursesEnrolled: 1, coursesCompleted: 0, averageCompletion: 30, averageScorePercent: 54, attempts: 2, certificates: 0 },
-      { studentId: 's3', coursesEnrolled: 0, coursesCompleted: 0, averageCompletion: 0, averageScorePercent: null, attempts: 0, certificates: 0 },
+      {
+        studentId: 's1',
+        coursesEnrolled: 2,
+        coursesCompleted: 1,
+        averageCompletion: 80,
+        averageScorePercent: 92,
+        attempts: 3,
+        certificates: 1,
+      },
+      {
+        studentId: 's2',
+        coursesEnrolled: 1,
+        coursesCompleted: 0,
+        averageCompletion: 30,
+        averageScorePercent: 54,
+        attempts: 2,
+        certificates: 0,
+      },
+      {
+        studentId: 's3',
+        coursesEnrolled: 0,
+        coursesCompleted: 0,
+        averageCompletion: 0,
+        averageScorePercent: null,
+        attempts: 0,
+        certificates: 0,
+      },
     ],
     stats: { teachers: 2, students: 3, averageCompletion: 55, averageScorePercent: 73 },
   };
@@ -34,18 +62,36 @@ describe('LearningOrgComponent', () => {
     students: [],
     teaching: {
       sessionsHosted: 1,
-      courses: [{ courseId: 'c1', title: 'Python for data science', chapters: 3, lessons: 9, students: 2 }],
+      courses: [
+        { courseId: 'c1', title: 'Python for data science', chapters: 3, lessons: 9, students: 2 },
+      ],
       sessions: [
-        { id: 'l1', title: 'Applied transformer lab', courseTitle: null, scheduledStart: '2027-01-02T11:00:00Z', status: 'scheduled', attendees: 0, hasReplay: false },
-        { id: 'l2', title: 'Past class', courseTitle: null, scheduledStart: '2026-12-02T11:00:00Z', status: 'ended', attendees: 9, hasReplay: true },
+        {
+          id: 'l1',
+          title: 'Applied transformer lab',
+          courseTitle: null,
+          scheduledStart: '2027-01-02T11:00:00Z',
+          status: 'scheduled',
+          attendees: 0,
+          hasReplay: false,
+        },
+        {
+          id: 'l2',
+          title: 'Past class',
+          courseTitle: null,
+          scheduledStart: '2026-12-02T11:00:00Z',
+          status: 'ended',
+          attendees: 9,
+          hasReplay: true,
+        },
       ],
     },
     stats: { students: 4, averageCompletion: 62, coursesCompleted: 1, certificates: 2 },
   };
 
   async function create(role: string) {
-    loadOrgOverview = jasmine.createSpy('loadOrgOverview');
-    loadRoster = jasmine.createSpy('loadRoster');
+    loadOrgOverview = vi.fn();
+    loadRoster = vi.fn();
     TestBed.configureTestingModule({
       imports: [LearningOrgComponent],
       providers: [
@@ -63,7 +109,10 @@ describe('LearningOrgComponent', () => {
             rosterError$: new BehaviorSubject(null),
           },
         },
-        { provide: CommonService, useValue: { loginedUserInfo: { id: role === 'teacher' ? 't1' : 'org1', role } } },
+        {
+          provide: CommonService,
+          useValue: { loginedUserInfo: { id: role === 'teacher' ? 't1' : 'org1', role } },
+        },
         { provide: SessionFacade, useValue: { organizationId: () => 'org1' } },
         {
           provide: RosterDisplayService,
@@ -84,7 +133,7 @@ describe('LearningOrgComponent', () => {
       ],
     });
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.resolveTo(true);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(LearningOrgComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -93,7 +142,11 @@ describe('LearningOrgComponent', () => {
   }
 
   const clickButton = (el: HTMLElement, label: string) =>
-    (Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes(label)) as HTMLButtonElement).click();
+    (
+      Array.from(el.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes(label)
+      ) as HTMLButtonElement
+    ).click();
 
   beforeEach(() => {
     overview$.next(null);
@@ -154,7 +207,11 @@ describe('LearningOrgComponent', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
 
-    (el.querySelectorAll('[data-testid="org-teacher"]')[0].querySelector('button') as HTMLButtonElement).click();
+    (
+      el
+        .querySelectorAll('[data-testid="org-teacher"]')[0]
+        .querySelector('button') as HTMLButtonElement
+    ).click();
     roster$.next(roster);
     fixture.detectChanges();
 
@@ -162,9 +219,15 @@ describe('LearningOrgComponent', () => {
     expect(el.textContent).toContain('Teacher perspective mode');
     expect(el.textContent).toContain('Viewing workspace as Ada Byron');
     expect(el.querySelectorAll('[data-testid="persp-session"]').length).toBe(1);
-    expect(el.querySelector('[data-testid="persp-session"]')?.textContent).toContain('Applied transformer lab');
-    expect(el.querySelector('[data-testid="persp-course"]')?.textContent).toContain('3 chapters · 9 lessons · 2 students');
-    expect(el.querySelector('a[href="/insights/teachers/t1"]')?.textContent).toContain('Open full dashboard');
+    expect(el.querySelector('[data-testid="persp-session"]')?.textContent).toContain(
+      'Applied transformer lab'
+    );
+    expect(el.querySelector('[data-testid="persp-course"]')?.textContent).toContain(
+      '3 chapters · 9 lessons · 2 students'
+    );
+    expect(el.querySelector('a[href="/insights/teachers/t1"]')?.textContent).toContain(
+      'Open full dashboard'
+    );
 
     clickButton(el, 'Back to org view');
     fixture.detectChanges();

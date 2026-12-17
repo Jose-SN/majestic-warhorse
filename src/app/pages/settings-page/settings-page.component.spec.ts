@@ -29,21 +29,41 @@ class ActivityStub {}
 describe('SettingsPageComponent', () => {
   function create(tab: string | null, role: string) {
     const params$ = new BehaviorSubject(convertToParamMap(tab ? { tab } : {}));
-    const navigate = jasmine.createSpy('navigate').and.resolveTo(true);
-    const logout = { logOutApplication: jasmine.createSpy('logOutApplication') };
-    const user = { role, first_name: 'Maya', last_name: 'Lin', contact: { email: 'maya@example.org' } };
+    const navigate = vi.fn().mockResolvedValue(true);
+    const logout = { logOutApplication: vi.fn() };
+    const user = {
+      role,
+      first_name: 'Maya',
+      last_name: 'Lin',
+      contact: { email: 'maya@example.org' },
+    };
     TestBed.configureTestingModule({
       imports: [SettingsPageComponent],
       providers: [
         { provide: ActivatedRoute, useValue: { paramMap: params$ } },
         { provide: Router, useValue: { navigate } },
         { provide: CommonService, useValue: { loginedUserInfo: user } },
-        { provide: SessionFacade, useValue: { loginType: () => (role === 'organization' ? 'organization' : 'user') } },
+        {
+          provide: SessionFacade,
+          useValue: { loginType: () => (role === 'organization' ? 'organization' : 'user') },
+        },
         { provide: LogoutService, useValue: logout },
       ],
     });
     TestBed.overrideComponent(SettingsPageComponent, {
-      set: { imports: [AccountStub, InviteStub, RolesStub, PermissionsStub, CustomizeStub, PrivacyStub, CategoriesStub, CertificatesStub, ActivityStub] },
+      set: {
+        imports: [
+          AccountStub,
+          InviteStub,
+          RolesStub,
+          PermissionsStub,
+          CustomizeStub,
+          PrivacyStub,
+          CategoriesStub,
+          CertificatesStub,
+          ActivityStub,
+        ],
+      },
     });
     const fixture = TestBed.createComponent(SettingsPageComponent);
     fixture.detectChanges();
@@ -51,14 +71,24 @@ describe('SettingsPageComponent', () => {
   }
 
   const labels = (el: HTMLElement) =>
-    Array.from(el.querySelectorAll('[data-testid="settings-tab-label"]')).map((b) => b.textContent?.trim());
+    Array.from(el.querySelectorAll('[data-testid="settings-tab-label"]')).map((b) =>
+      b.textContent?.trim()
+    );
 
   it('lists organization sections and account sections for an organization', () => {
     const { el } = create('account', 'organization');
     const text = labels(el).join('|');
-    ['Roles and access', 'Invite people', 'Branding', 'Course categories', 'Certificate template', 'Audit log', 'Profile', 'Security', 'Privacy and data'].forEach((name) =>
-      expect(text).toContain(name)
-    );
+    [
+      'Roles and access',
+      'Invite people',
+      'Branding',
+      'Course categories',
+      'Certificate template',
+      'Audit log',
+      'Profile',
+      'Security',
+      'Privacy and data',
+    ].forEach((name) => expect(text).toContain(name));
     // An organization account has no personal roles to manage.
     expect(text).not.toContain('Roles and affiliations');
     expect(el.querySelector('[data-testid="members-link"]')).not.toBeNull();

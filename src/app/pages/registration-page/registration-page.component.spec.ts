@@ -70,7 +70,7 @@ describe('RegistrationPageComponent', () => {
 
     expect(component.createAccountForm.get('organization_id')?.value).toBe('');
     expect(component.createAccountForm.get('organization_id')?.errors).toBeNull();
-    expect(component.createAccountForm.valid).toBeTrue();
+    expect(component.createAccountForm.valid).toBe(true);
   });
 
   it('starts on "no organization" even when organizations exist', () => {

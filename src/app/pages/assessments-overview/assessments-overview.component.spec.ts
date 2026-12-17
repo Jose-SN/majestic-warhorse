@@ -1,4 +1,6 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { flushPromises } from 'src/testing/flush';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { AssessmentsOverviewComponent } from './assessments-overview.component';
@@ -10,25 +12,51 @@ import { RosterDisplayService } from 'src/app/services/api-service/roster-displa
 import { IReportAssessmentRow } from 'src/app/services/api-service/reporting-api.service';
 
 describe('AssessmentsOverviewComponent', () => {
-  const row = (id: string, title: string, over: Partial<IReportAssessmentRow> = {}): IReportAssessmentRow => ({
-    assessmentId: id, title, status: 'published', courseId: `c-${id}`, courseTitle: `Course ${id}`,
-    courseCreatedBy: 't1', timeLimitSeconds: 1200, passMarkPercent: 70, questionCount: 12,
-    gradedAttempts: 100, avgScorePercent: 89.2, passRatePercent: 90, createdAt: '2026-12-01T00:00:00Z', ...over,
+  const row = (
+    id: string,
+    title: string,
+    over: Partial<IReportAssessmentRow> = {}
+  ): IReportAssessmentRow => ({
+    assessmentId: id,
+    title,
+    status: 'published',
+    courseId: `c-${id}`,
+    courseTitle: `Course ${id}`,
+    courseCreatedBy: 't1',
+    timeLimitSeconds: 1200,
+    passMarkPercent: 70,
+    questionCount: 12,
+    gradedAttempts: 100,
+    avgScorePercent: 89.2,
+    passRatePercent: 90,
+    createdAt: '2026-12-01T00:00:00Z',
+    ...over,
   });
   const rows = [
     row('a1', 'Attention heads checkpoint'),
-    row('a2', 'Dataframes exam', { courseCreatedBy: 't1', timeLimitSeconds: null, gradedAttempts: 300, passRatePercent: 100 }),
-    row('a3', 'Reflections quiz', { courseCreatedBy: 't2', status: 'draft', gradedAttempts: 0, avgScorePercent: 0, passRatePercent: 0 }),
+    row('a2', 'Dataframes exam', {
+      courseCreatedBy: 't1',
+      timeLimitSeconds: null,
+      gradedAttempts: 300,
+      passRatePercent: 100,
+    }),
+    row('a3', 'Reflections quiz', {
+      courseCreatedBy: 't2',
+      status: 'draft',
+      gradedAttempts: 0,
+      avgScorePercent: 0,
+      passRatePercent: 0,
+    }),
   ];
 
   let assessments$: BehaviorSubject<IReportAssessmentRow[] | null>;
-  let loadAssessments: jasmine.Spy;
-  let mine: jasmine.Spy;
+  let loadAssessments: Mock;
+  let mine: Mock;
 
   function create(role: string) {
     assessments$ = new BehaviorSubject<IReportAssessmentRow[] | null>(rows);
-    loadAssessments = jasmine.createSpy('loadAssessments');
-    mine = jasmine.createSpy('mine').and.returnValue(of([]));
+    loadAssessments = vi.fn();
+    mine = vi.fn().mockReturnValue(of([]));
     TestBed.configureTestingModule({
       imports: [AssessmentsOverviewComponent],
       providers: [
@@ -36,7 +64,9 @@ describe('AssessmentsOverviewComponent', () => {
         {
           provide: ReportingFacade,
           useValue: {
-            assessments$, assessmentsLoading$: new BehaviorSubject(false), assessmentsError$: new BehaviorSubject(null),
+            assessments$,
+            assessmentsLoading$: new BehaviorSubject(false),
+            assessmentsError$: new BehaviorSubject(null),
             loadAssessments,
           },
         },
@@ -46,10 +76,11 @@ describe('AssessmentsOverviewComponent', () => {
         {
           provide: RosterDisplayService,
           useValue: {
-            loadTeachers: () => Promise.resolve([
-              { id: 't1', firstName: 'Elena', lastName: 'Vance' },
-              { id: 't2', firstName: 'Jose', lastName: 'SN' },
-            ]),
+            loadTeachers: () =>
+              Promise.resolve([
+                { id: 't1', firstName: 'Elena', lastName: 'Vance' },
+                { id: 't2', firstName: 'Jose', lastName: 'SN' },
+              ]),
             loadStudents: () => Promise.resolve([]),
           },
         },
@@ -61,11 +92,18 @@ describe('AssessmentsOverviewComponent', () => {
   }
   const settle = async (f: { whenStable(): Promise<unknown>; detectChanges(): void }) => {
     await f.whenStable();
+    await flushPromises();
     f.detectChanges();
   };
   const el = (f: { nativeElement: HTMLElement }) => f.nativeElement;
-  const text = (f: { nativeElement: HTMLElement }, sel: string) => el(f).querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim();
-  const rowsIn = (f: { nativeElement: HTMLElement }) => Array.from(el(f).querySelectorAll('[data-testid="assessment-row"]'));
+  const text = (
+    f: {
+      nativeElement: HTMLElement;
+    },
+    sel: string
+  ) => el(f).querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim();
+  const rowsIn = (f: { nativeElement: HTMLElement }) =>
+    Array.from(el(f).querySelectorAll('[data-testid="assessment-row"]'));
 
   describe('as an organization', () => {
     it('loads the assessments and lists every row with its details', async () => {
@@ -83,7 +121,9 @@ describe('AssessmentsOverviewComponent', () => {
     it('summarises the four KPIs, weighting the pass rate by attempts', async () => {
       const f = create('organization');
       await settle(f);
-      const kpis = Array.from(el(f).querySelectorAll('[data-testid="kpi"]')).map((k) => k.textContent?.replace(/\s+/g, ' ').trim());
+      const kpis = Array.from(el(f).querySelectorAll('[data-testid="kpi"]')).map((k) =>
+        k.textContent?.replace(/\s+/g, ' ').trim()
+      );
       expect(kpis.length).toBe(4);
       expect(kpis[0]).toContain('3');
       expect(kpis[0]).toContain('Across 3 courses');
@@ -102,7 +142,9 @@ describe('AssessmentsOverviewComponent', () => {
     it('narrows rows and KPIs to one teacher with the perspective switcher', async () => {
       const f = create('organization');
       await settle(f);
-      expect(text(f, '[data-testid="perspective"]')).toBe('Viewing all organization assessments (2 teachers)');
+      expect(text(f, '[data-testid="perspective"]')).toBe(
+        'Viewing all organization assessments (2 teachers)'
+      );
       const select = el(f).querySelector('#perspective-select') as HTMLSelectElement;
       select.value = 't2';
       select.dispatchEvent(new Event('change'));
@@ -115,12 +157,20 @@ describe('AssessmentsOverviewComponent', () => {
     it('filters by status and by search text', async () => {
       const f = create('organization');
       await settle(f);
-      (Array.from(el(f).querySelectorAll('button.ds-segment')).find((b) => b.textContent?.includes('Drafts')) as HTMLButtonElement).click();
+      (
+        Array.from(el(f).querySelectorAll('button.ds-segment')).find((b) =>
+          b.textContent?.includes('Drafts')
+        ) as HTMLButtonElement
+      ).click();
       f.detectChanges();
       expect(rowsIn(f).length).toBe(1);
       expect(rowsIn(f)[0].textContent).toContain('Reflections quiz');
 
-      (Array.from(el(f).querySelectorAll('button.ds-segment')).find((b) => b.textContent?.includes('All')) as HTMLButtonElement).click();
+      (
+        Array.from(el(f).querySelectorAll('button.ds-segment')).find((b) =>
+          b.textContent?.includes('All')
+        ) as HTMLButtonElement
+      ).click();
       const search = el(f).querySelector('input[type="search"]') as HTMLInputElement;
       search.value = 'dataframes';
       search.dispatchEvent(new Event('input'));
@@ -131,7 +181,9 @@ describe('AssessmentsOverviewComponent', () => {
     it('opens an assessment’s submissions from its title and View all', async () => {
       const f = create('organization');
       await settle(f);
-      const links = Array.from(rowsIn(f)[0].querySelectorAll('a')).map((a) => a.getAttribute('href'));
+      const links = Array.from(rowsIn(f)[0].querySelectorAll('a')).map((a) =>
+        a.getAttribute('href')
+      );
       expect(links).toContain('/assessments/a1');
       expect(links).toContain('/course-details/c-a1?tab=quizzes');
     });

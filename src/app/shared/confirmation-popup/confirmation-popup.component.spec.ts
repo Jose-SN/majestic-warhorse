@@ -19,7 +19,11 @@ describe('ConfirmationPopupComponent', () => {
   });
 
   it('names the dialog after its title', () => {
-    const dialog = open({ type: 'confirm', title: 'Delete course', message: 'This cannot be undone.' });
+    const dialog = open({
+      type: 'confirm',
+      title: 'Delete course',
+      message: 'This cannot be undone.',
+    });
     const title = fixture.nativeElement.querySelector('#confirmation-title') as HTMLElement;
 
     expect(dialog.getAttribute('aria-labelledby')).toBe('confirmation-title');
@@ -42,9 +46,13 @@ describe('ConfirmationPopupComponent', () => {
     expect(results).toEqual([true]);
   });
 
-  it('moves focus into the dialog when it opens', () => {
+  it('moves focus into the dialog when it opens', async () => {
+    // jsdom has no layout, so the CDK focus trap would treat every element as hidden.
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
     const dialog = open({ type: 'confirm', title: 'Delete course', message: 'Sure?' });
 
-    expect(dialog.contains(document.activeElement)).toBeTrue();
+    await fixture.whenStable();
+
+    expect(dialog.contains(document.activeElement)).toBe(true);
   });
 });
