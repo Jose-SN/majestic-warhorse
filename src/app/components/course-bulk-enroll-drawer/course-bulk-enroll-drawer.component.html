@@ -1,4 +1,12 @@
-<div class="bulk-enroll" role="dialog" aria-modal="true" aria-label="Assign students to this course">
+<div
+  class="bulk-enroll"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Assign students to this course"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="true"
+  (keydown.escape)="close()"
+>
   <div class="bulk-enroll__scrim" (click)="close()"></div>
 
   <aside class="bulk-enroll__panel">

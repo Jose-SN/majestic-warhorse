@@ -2,6 +2,7 @@ import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import {
   ICertificate,
   ICertificateEligibility,
+  ICertificateTemplate,
 } from 'src/app/services/api-service/certificates-api.service';
 
 export const CertificatesActions = createActionGroup({
@@ -26,5 +27,13 @@ export const CertificatesActions = createActionGroup({
     'Issue': props<{ userId: string; courseId: string }>(),
     'Issue Success': props<{ certificate: ICertificate }>(),
     'Issue Failure': props<{ error: string }>(),
+
+    'Load Template': props<{ organizationId: string }>(),
+    'Load Template Success': props<{ template: ICertificateTemplate }>(),
+    'Load Template Failure': props<{ error: string }>(),
+
+    'Save Template': props<{ template: ICertificateTemplate }>(),
+    'Save Template Success': props<{ template: ICertificateTemplate }>(),
+    'Save Template Failure': props<{ error: string }>(),
   },
 });

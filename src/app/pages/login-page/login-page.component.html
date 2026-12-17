@@ -122,7 +122,7 @@
         </div>
 
         <div class="login-form__meta">
-          <a class="login-form__recover" (click)="gotoPage('forgetpassword')">Forgot Password?</a>
+          <a class="login-form__recover" role="link" tabindex="0" (click)="gotoPage('forgetpassword')" (keydown.enter)="gotoPage('forgetpassword')">Forgot Password?</a>
         </div>
 
         <div class="login-form__actions">
@@ -133,7 +133,7 @@
       <div class="login-card__footer">
         <p>
           Don't have an account?
-          <a class="login-card__signup" (click)="gotoPage('signup')">Create Account</a>
+          <a class="login-card__signup" role="link" tabindex="0" (click)="gotoPage('signup')" (keydown.enter)="gotoPage('signup')">Create Account</a>
         </p>
         <p class="login-card__how">
           <a routerLink="/website">Website</a>

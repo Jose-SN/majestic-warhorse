@@ -9,7 +9,7 @@ import {
 import { FormValidators } from 'src/app/shared/form-validators';
 import { RegistrationPageService } from './registration-page.service';
 import { Subject, takeUntil } from 'rxjs';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UserModel, isOrganization } from '../login-page/model/user-model';
 import type { Organization } from 'src/app/models/organization.model';
@@ -59,6 +59,8 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   public showConfirmPassword: boolean = false;
   readonly isGoogleLoading = signal(false);
   readonly organizationsList = signal<Organization[]>([]);
+  /** Organization named by an invitation link (`?organization=<id>`), preselected once the list loads. */
+  private invitedOrganizationId = '';
   readonly brandLogo = signal('');
   readonly appName = signal('');
   readonly tagline = signal('');
@@ -74,7 +76,8 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
     private iam: IamFacade,
     private oauthService: OAuthService,
     private brandingService: BrandingService,
-    private session: SessionFacade
+    private session: SessionFacade,
+    private route: ActivatedRoute
   ) {
     this.createAccountForm = this.formBuilder.group(
       {
@@ -111,6 +114,7 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
       .pipe(takeUntil(this.destroy$))
       .subscribe((b) => this.applyBrand(b));
     this.applyBrand(this.brandingService.branding);
+    this.readInvitation();
     this.loadOrganizations();
     this.setupRoleValidators();
 
@@ -247,7 +251,8 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
         firstNameControl?.clearValidators();
       } else {
         nameControl?.clearValidators();
-        orgIdControl?.setValidators([Validators.required]);
+        // An organization is optional: without one, the user studies or teaches on their own.
+        orgIdControl?.clearValidators();
         firstNameControl?.setValidators([Validators.required]);
       }
       nameControl?.updateValueAndValidity();
@@ -266,15 +271,26 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
       .subscribe({
         next: (organizations) => {
           this.organizationsList.set(organizations ?? []);
-          const list = this.organizationsList();
-          if (list.length > 0) {
-            this.createAccountForm.get('organization_id')?.setValue(list[0].id);
+          const invited = this.invitedOrganizationId;
+          const control = this.createAccountForm.get('organization_id');
+          if (invited && !control?.value && (organizations ?? []).some((o) => o.id === invited)) {
+            control?.setValue(invited);
           }
         },
         error: (err) => {
           console.error('Error loading organizations:', err);
         },
       });
+  }
+
+  /** An invitation link carries the organization and the role the person is invited to. */
+  private readInvitation(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const role = params.get('role');
+    if (role === 'teacher' || role === 'student') {
+      this.setRegistrationRole(role);
+    }
+    this.invitedOrganizationId = params.get('organization')?.trim() ?? '';
   }
 
   async signInWithGoogle(): Promise<void> {

@@ -56,6 +56,8 @@ import { paymentsReducer } from './payments/payments.reducer';
 import { PaymentsState } from './payments/payments.state';
 import { liveClassesReducer } from './live-classes/live-classes.reducer';
 import { LiveClassesState } from './live-classes/live-classes.state';
+import { teacherLinksReducer } from './teacher-links/teacher-links.reducer';
+import { TeacherLinksState } from './teacher-links/teacher-links.state';
 import { categoryReducer } from './category/category.reducer';
 import { CategoryState } from './category/category.state';
 
@@ -94,6 +96,7 @@ export interface AppState {
   payments: PaymentsState;
   liveClasses: LiveClassesState;
   category: CategoryState;
+  teacherLinks: TeacherLinksState;
 }
 
 export const reducers: ActionReducerMap<AppState> = {
@@ -126,6 +129,7 @@ export const reducers: ActionReducerMap<AppState> = {
   payments: paymentsReducer,
   liveClasses: liveClassesReducer,
   category: categoryReducer,
+  teacherLinks: teacherLinksReducer,
 };
 
 export const metaReducers: MetaReducer<AppState>[] = [sessionPersistenceMetaReducer];

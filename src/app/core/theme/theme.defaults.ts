@@ -20,16 +20,16 @@ export const DARK_THEME_SURFACES: ThemeSurfacePalette = {
  * can still override it.
  */
 export const LIGHT_THEME_SURFACES: ThemeSurfacePalette = {
-  surfaceContainerLow: '#F7F7FB',
+  surfaceContainerLow: '#E8E8E8',
   surface: '#FFFFFF',
-  surfaceContainer: '#F6F8FB',
+  surfaceContainer: '#EEF2F6',
   onSurface: '#0F172A',
   onSurfaceVariant: '#475569',
-  outline: '#ECEBF5',
+  outline: '#DEE4EB',
   ink: '#0F172A',
   onInk: '#FFFFFF',
   live: '#E11D48',
-  shadowCard: 'none',
+  shadowCard: '0 2px 10px rgba(15, 23, 42, 0.08)',
 };
 
 /** Sand uses this in place of the organisation accent (the mockup's ink). */

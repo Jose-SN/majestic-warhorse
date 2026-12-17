@@ -22,8 +22,8 @@
       <p class="lcm-muted">No materials yet.</p>
     }
     <div class="lcm-form">
-      <input class="lcm-input" [(ngModel)]="resourceTitle" placeholder="Title" />
-      <input class="lcm-input" [(ngModel)]="resourceUrl" placeholder="https://…" />
+      <input class="lcm-input" [(ngModel)]="resourceTitle" placeholder="Title" aria-label="Resource title" />
+      <input class="lcm-input" [(ngModel)]="resourceUrl" placeholder="https://…" aria-label="Resource link" />
       <button type="button" class="lcm-btn" (click)="addResource()">Add</button>
     </div>
   </section>
@@ -53,8 +53,8 @@
       </div>
     }
     <div class="lcm-form lcm-form--col">
-      <input class="lcm-input" [(ngModel)]="pollQuestion" placeholder="Poll question" />
-      <textarea class="lcm-input" rows="3" [(ngModel)]="pollOptionsText" placeholder="One option per line"></textarea>
+      <input class="lcm-input" [(ngModel)]="pollQuestion" placeholder="Poll question" aria-label="Poll question" />
+      <textarea class="lcm-input" rows="3" [(ngModel)]="pollOptionsText" placeholder="One option per line" aria-label="Poll options, one per line"></textarea>
       <label class="lcm-check">
         <input type="checkbox" [(ngModel)]="pollAllowMultiple" /> Allow multiple answers
       </label>

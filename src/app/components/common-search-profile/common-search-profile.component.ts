@@ -184,18 +184,25 @@ export class CommonSearchProfileComponent implements OnInit, OnDestroy {
     );
   }
 
+  /** Set when the photo URL fails to load, so the brand logo shows instead of a broken image. */
+  readonly profileImageFailed = signal(false);
+
   get hasProfileImage(): boolean {
-    const info = this.commonService.loginedUserInfo || this.loginedUserInfo();
-    return !!(info?.profileImage || info?.profile_image)?.trim();
+    return !this.profileImageFailed() && !!this.commonService.getProfileImageUrl();
   }
 
   get profileImageUrl(): string {
-    const info = this.commonService.loginedUserInfo || this.loginedUserInfo();
-    const url = info?.profileImage || info?.profile_image || '';
-    return url?.trim() ? this.commonService.decodeUrl(url) : this.brandLogo();
+    return this.hasProfileImage ? this.commonService.getProfileImageUrl() : this.brandLogo();
+  }
+
+  onProfileImageError(): void {
+    this.profileImageFailed.set(true);
   }
 
   get organizationName(): string {
+    if (this.session.contextMode() === 'personal') {
+      return 'Learning on your own';
+    }
     const fromSession = this.session.activeOrganizationName()?.trim() || '';
     if (fromSession) {
       return fromSession;

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
@@ -10,20 +11,67 @@ import { ILearningHistory } from 'src/app/services/api-service/learning-history-
 
 describe('LearningHistoryComponent', () => {
   const history$ = new BehaviorSubject<ILearningHistory | null>(null);
-  let facade: { load: jasmine.Spy };
+  let facade: {
+    load: Mock;
+  };
   let router: Router;
 
   const sample: ILearningHistory = {
     courses: [
-      { courseId: 'c1', courseTitle: 'Python for data science', totalLessons: 10, completedLessons: 6, completionPercent: 60, completed: false },
-      { courseId: 'c2', courseTitle: 'Everyday digital skills', totalLessons: 4, completedLessons: 4, completionPercent: 100, completed: true },
+      {
+        courseId: 'c1',
+        courseTitle: 'Python for data science',
+        totalLessons: 10,
+        completedLessons: 6,
+        completionPercent: 60,
+        completed: false,
+      },
+      {
+        courseId: 'c2',
+        courseTitle: 'Everyday digital skills',
+        totalLessons: 4,
+        completedLessons: 4,
+        completionPercent: 100,
+        completed: true,
+      },
     ],
     assessments: [
-      { attemptId: 'a1', assessmentTitle: 'SQL joins check', courseId: 'c1', courseTitle: 'Python for data science', status: 'graded', scorePercent: 92, passed: true },
-      { attemptId: 'a2', assessmentTitle: 'Linear algebra diagnostic', courseId: 'c1', courseTitle: null, status: 'graded', scorePercent: 64, passed: false },
+      {
+        attemptId: 'a1',
+        assessmentTitle: 'SQL joins check',
+        courseId: 'c1',
+        courseTitle: 'Python for data science',
+        status: 'graded',
+        scorePercent: 92,
+        passed: true,
+      },
+      {
+        attemptId: 'a2',
+        assessmentTitle: 'Linear algebra diagnostic',
+        courseId: 'c1',
+        courseTitle: null,
+        status: 'graded',
+        scorePercent: 64,
+        passed: false,
+      },
     ],
-    certificates: [{ id: 'x1', courseId: 'c2', courseTitle: 'Everyday digital skills', serial: 'CERT-1', issuedAt: '2026-12-08' }],
-    stats: { coursesEnrolled: 2, coursesCompleted: 1, assessmentsTaken: 2, assessmentsPassed: 1, averageScorePercent: 78, certificatesEarned: 1 },
+    certificates: [
+      {
+        id: 'x1',
+        courseId: 'c2',
+        courseTitle: 'Everyday digital skills',
+        serial: 'CERT-1',
+        issuedAt: '2026-12-08',
+      },
+    ],
+    stats: {
+      coursesEnrolled: 2,
+      coursesCompleted: 1,
+      assessmentsTaken: 2,
+      assessmentsPassed: 1,
+      averageScorePercent: 78,
+      certificatesEarned: 1,
+    },
     timeline: [{ type: 'certificate', at: '2026-12-08T10:00:00Z', title: 'Certificate earned' }],
   };
 
@@ -33,29 +81,42 @@ describe('LearningHistoryComponent', () => {
     query: Record<string, string> = {},
     data: Record<string, unknown> = {}
   ) {
-    facade = { load: jasmine.createSpy('load') };
+    facade = { load: vi.fn() };
     TestBed.configureTestingModule({
       imports: [LearningHistoryComponent],
       providers: [
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap(params), queryParamMap: convertToParamMap(query), data } },
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap(params),
+              queryParamMap: convertToParamMap(query),
+              data,
+            },
+          },
         },
         {
           provide: LearningHistoryFacade,
-          useValue: { ...facade, history$, loading$: new BehaviorSubject(false), error$: new BehaviorSubject(null) },
+          useValue: {
+            ...facade,
+            history$,
+            loading$: new BehaviorSubject(false),
+            error$: new BehaviorSubject(null),
+          },
         },
         { provide: CommonService, useValue: { loginedUserInfo: { id: 'me', role } } },
         { provide: SessionFacade, useValue: { organizationId: () => 'org1' } },
         {
           provide: RosterDisplayService,
-          useValue: { loadStudents: () => Promise.resolve([{ id: 's1', firstName: 'Maya', lastName: 'Lin' }]) },
+          useValue: {
+            loadStudents: () => Promise.resolve([{ id: 's1', firstName: 'Maya', lastName: 'Lin' }]),
+          },
         },
       ],
     });
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.resolveTo(true);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(LearningHistoryComponent);
     fixture.detectChanges();
     return fixture;
@@ -75,7 +136,9 @@ describe('LearningHistoryComponent', () => {
 
     TestBed.resetTestingModule();
     create('organization');
-    expect(router.navigate).toHaveBeenCalledWith(['/insights', 'organization'], { replaceUrl: true });
+    expect(router.navigate).toHaveBeenCalledWith(['/insights', 'organization'], {
+      replaceUrl: true,
+    });
   });
 
   it('lets a teacher read their own learner history on the own-history route, with a way back', () => {
@@ -87,7 +150,9 @@ describe('LearningHistoryComponent', () => {
     expect(facade.load).toHaveBeenCalledWith('me');
     expect(router.navigate).not.toHaveBeenCalled();
     expect(el.querySelector('h1')?.textContent).toContain('Learning history');
-    expect(el.querySelector('a[aria-label="Back to dashboard"]')?.getAttribute('href')).toBe('/insights');
+    expect(el.querySelector('a[aria-label="Back to dashboard"]')?.getAttribute('href')).toBe(
+      '/insights'
+    );
   });
 
   it('loads a student opened from a roster and links back to it', async () => {
@@ -101,7 +166,9 @@ describe('LearningHistoryComponent', () => {
 
     expect(el.querySelector('h1')?.textContent).toContain('Maya Lin’s learning history');
     expect(el.textContent).toContain('Your courses only');
-    expect(el.querySelector('a[aria-label="Back to students"]')?.getAttribute('href')).toBe('/insights/teachers/t1');
+    expect(el.querySelector('a[aria-label="Back to students"]')?.getAttribute('href')).toBe(
+      '/insights/teachers/t1'
+    );
     expect(el.textContent).not.toContain('Resume');
   });
 

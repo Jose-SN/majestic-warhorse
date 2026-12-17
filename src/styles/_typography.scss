@@ -120,7 +120,7 @@ $typo-mobile-breakpoint: 768px;
 
 @mixin type-body {
   @include type(
-    var(--font-size-md),
+    var(--font-size-base),
     var(--font-weight-regular),
     var(--line-height-body),
     var(--letter-spacing-body)

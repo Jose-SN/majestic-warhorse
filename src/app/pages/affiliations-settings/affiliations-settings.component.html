@@ -1,0 +1,68 @@
+<div class="flex flex-col gap-gutter">
+  <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="context-heading">
+    <div>
+      <h2 id="context-heading" class="ds-card-title">Where you are acting</h2>
+      <p class="m-0 text-ui-sm text-content-muted">
+        You can hold several roles at once. Use Switch context in the account menu to move between
+        organizations and your own space.
+      </p>
+    </div>
+    <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-4" data-testid="context">
+      <span class="truncate font-display text-ui-base font-bold">{{ contextName() }}</span>
+      <span class="ds-chip ds-chip-md shrink-0 bg-cat-green-soft font-bold text-cat-green-fg">Active</span>
+    </div>
+  </section>
+
+  <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="roles-heading">
+    <div>
+      <h2 id="roles-heading" class="ds-card-title">Your roles</h2>
+      <p class="m-0 text-ui-sm text-content-muted">
+        @if (isPersonal()) {
+          Anyone can study on their own. Becoming a teacher needs no approval.
+        } @else {
+          An organization admin approves each role you ask for.
+        }
+      </p>
+    </div>
+    <ul class="m-0 flex list-none flex-col gap-3 p-0">
+      @for (row of rows(); track row.role) {
+        <li class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-4" [attr.data-testid]="'role-' + row.role">
+          <div class="flex min-w-0 flex-col">
+            <span class="font-display text-ui-base font-bold">{{ row.label }}</span>
+            <span class="text-ui-sm text-content-muted">{{ stateLabel(row) }}</span>
+          </div>
+          @if (canAsk(row)) {
+            <button
+              type="button"
+              class="ds-action ds-action-sm ds-action-ink font-semibold"
+              [disabled]="busy()"
+              (click)="ask(row)"
+            >
+              {{ actionLabel(row) }}
+            </button>
+          } @else if (isPersonal() && row.role === 'teacher') {
+            <a class="ds-action ds-action-sm ds-action-outline font-semibold" [routerLink]="connectionsRoute">
+              Manage students
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="can-heading">
+    <h2 id="can-heading" class="ds-card-title">What you can do here</h2>
+    @if (capabilities().length) {
+      <ul class="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
+        @for (label of capabilities(); track label) {
+          <li class="flex items-center gap-2 text-ui-sm">
+            <span class="material-symbols-outlined text-cat-green-fg" aria-hidden="true">check</span>
+            {{ label }}
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="m-0 text-ui-sm text-content-muted">Nothing has been granted in this context yet.</p>
+    }
+  </section>
+</div>

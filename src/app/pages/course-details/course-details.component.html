@@ -4,7 +4,10 @@
       role="tab"
       [attr.aria-selected]="activeTab === 'course'"
       [class.is-active]="activeTab === 'course'"
+      tabindex="0"
       (click)="setActiveTab('course')"
+      (keydown.enter)="setActiveTab('course')"
+      (keydown.space)="setActiveTab('course'); $event.preventDefault()"
     >
       Course
     </li>
@@ -12,7 +15,10 @@
       role="tab"
       [attr.aria-selected]="activeTab === 'quizzes'"
       [class.is-active]="activeTab === 'quizzes'"
+      tabindex="0"
       (click)="setActiveTab('quizzes')"
+      (keydown.enter)="setActiveTab('quizzes')"
+      (keydown.space)="setActiveTab('quizzes'); $event.preventDefault()"
     >
       Quizzes
     </li>
@@ -21,7 +27,10 @@
         role="tab"
         [attr.aria-selected]="activeTab === 'questionnaire'"
         [class.is-active]="activeTab === 'questionnaire'"
+        tabindex="0"
         (click)="setActiveTab('questionnaire')"
+        (keydown.enter)="setActiveTab('questionnaire')"
+        (keydown.space)="setActiveTab('questionnaire'); $event.preventDefault()"
       >
         Questionnaire
       </li>
@@ -31,7 +40,10 @@
         role="tab"
         [attr.aria-selected]="activeTab === 'assessment'"
         [class.is-active]="activeTab === 'assessment'"
+        tabindex="0"
         (click)="setActiveTab('assessment')"
+        (keydown.enter)="setActiveTab('assessment')"
+        (keydown.space)="setActiveTab('assessment'); $event.preventDefault()"
       >
         Assessment
       </li>
@@ -41,7 +53,10 @@
         role="tab"
         [attr.aria-selected]="activeTab === 'answers'"
         [class.is-active]="activeTab === 'answers'"
+        tabindex="0"
         (click)="setActiveTab('answers')"
+        (keydown.enter)="setActiveTab('answers')"
+        (keydown.space)="setActiveTab('answers'); $event.preventDefault()"
       >
         Answers
       </li>
@@ -50,7 +65,10 @@
       role="tab"
       [attr.aria-selected]="activeTab === 'ai'"
       [class.is-active]="activeTab === 'ai'"
+      tabindex="0"
       (click)="setActiveTab('ai')"
+      (keydown.enter)="setActiveTab('ai')"
+      (keydown.space)="setActiveTab('ai'); $event.preventDefault()"
     >
       AI study
     </li>
@@ -346,12 +364,14 @@
                 type="text"
                 class="cd-announcements__title-input"
                 placeholder="Announcement title"
+                aria-label="Announcement title"
                 [(ngModel)]="newAnnouncementTitle"
               />
               <textarea
                 class="cd-notes-compose__input"
                 rows="2"
                 placeholder="Write an announcement for enrolled learners..."
+                aria-label="Announcement message"
                 [(ngModel)]="newAnnouncementBody"
               ></textarea>
               <div class="cd-notes-compose__actions">
@@ -508,6 +528,7 @@
               type="text"
               class="cd-comment-input"
               placeholder="Write a comment"
+              aria-label="Write a comment"
               [(ngModel)]="newCommentText"
               (keydown)="onCommentKeydown($event)"
               [disabled]="submittingComment"

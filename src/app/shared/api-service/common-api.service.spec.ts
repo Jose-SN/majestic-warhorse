@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideAppTesting } from 'src/testing/app-test-providers';
 
 import { CommonApiService } from './common-api.service';
 
@@ -6,7 +7,7 @@ describe('CommonApiService', () => {
   let service: CommonApiService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [provideAppTesting()] });
     service = TestBed.inject(CommonApiService);
   });
 

@@ -38,13 +38,13 @@
 
   &__title {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: var(--text-ui-title);
     color: var(--ds-text);
   }
 
   &__subtitle {
-    margin: 0.25rem 0 0;
-    font-size: 0.875rem;
+    margin: var(--ds-space-1) 0 0;
+    font-size: var(--text-ui-base);
     color: var(--ds-text-muted);
   }
 
@@ -68,9 +68,9 @@
   &__search {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--ds-space-2);
     margin: var(--ds-space-4) var(--ds-space-5) 0;
-    padding: 0 0.75rem;
+    padding: 0 var(--ds-space-3);
     border: 1px solid var(--ds-border);
     border-radius: var(--ds-radius-card);
     background: var(--ds-surface-alt);
@@ -83,7 +83,7 @@
       background: transparent;
       color: var(--ds-text);
       outline: none;
-      font-size: 0.9375rem;
+      font-size: var(--text-ui-card-title);
     }
   }
 
@@ -96,7 +96,7 @@
   &__list {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--ds-space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -116,8 +116,8 @@
   &__row-label {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.625rem 0.75rem;
+    gap: var(--ds-space-3);
+    padding: 0.625rem var(--ds-space-3);
     cursor: pointer;
   }
 
@@ -136,12 +136,12 @@
 
   &__row-name {
     color: var(--ds-text);
-    font-size: 0.9375rem;
+    font-size: var(--text-ui-card-title);
   }
 
   &__row-email {
     color: var(--ds-text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--text-ui-control);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -151,7 +151,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--ds-space-3);
     padding: var(--ds-space-6) var(--ds-space-5);
     color: var(--ds-text-muted);
     text-align: center;
@@ -170,13 +170,13 @@
 
   &__summary {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--ds-space-2);
     margin-bottom: var(--ds-space-4);
   }
 
   &__stat {
     flex: 1;
-    padding: 0.625rem 0.5rem;
+    padding: 0.625rem var(--ds-space-2);
     border: 1px solid var(--ds-border);
     border-radius: var(--ds-radius-card);
     background: var(--ds-surface-alt);
@@ -185,14 +185,14 @@
 
   &__stat-value {
     display: block;
-    font-size: 1.25rem;
+    font-size: var(--text-ui-lg);
     font-weight: 600;
     color: var(--ds-text);
   }
 
   &__stat-label {
     display: block;
-    font-size: 0.75rem;
+    font-size: var(--text-ui-sm);
     color: var(--ds-text-muted);
   }
 
@@ -201,15 +201,15 @@
   }
 
   &__group-title {
-    margin: 0 0 0.5rem;
-    font-size: 0.8125rem;
+    margin: 0 0 var(--ds-space-2);
+    font-size: var(--text-ui-control);
     color: var(--ds-text-muted);
   }
 
   &__result-list {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: var(--ds-space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -219,17 +219,17 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.5rem 0.625rem;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-2) 0.625rem;
     border: 1px solid var(--ds-border);
     border-radius: var(--ds-radius-card);
     background: var(--ds-surface-alt);
-    font-size: 0.875rem;
+    font-size: var(--text-ui-base);
     color: var(--ds-text);
   }
 
   &__result-reason {
-    font-size: 0.8125rem;
+    font-size: var(--text-ui-control);
     color: var(--ds-text-muted);
   }
 
@@ -237,7 +237,7 @@
     display: inline-block;
     width: 0.5rem;
     height: 0.5rem;
-    margin-right: 0.5rem;
+    margin-right: var(--ds-space-2);
     border-radius: var(--ds-radius-full);
 
     &--ok {
@@ -264,19 +264,19 @@
 
   &__count {
     color: var(--ds-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--text-ui-base);
   }
 
   &__actions {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--ds-space-2);
   }
 
   &__btn {
     height: var(--ds-btn-height, 2.5rem);
-    padding: 0 1rem;
+    padding: 0 var(--ds-space-4);
     border-radius: var(--ds-radius-card);
-    font-size: 0.9375rem;
+    font-size: var(--text-ui-card-title);
     cursor: pointer;
 
     &--ghost {
@@ -288,7 +288,7 @@
     &--primary {
       border: 1px solid var(--ds-primary);
       background: var(--ds-primary);
-      color: #fff;
+      color: var(--ds-on-accent);
 
       &:disabled {
         opacity: 0.5;

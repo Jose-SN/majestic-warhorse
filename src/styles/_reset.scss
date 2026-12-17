@@ -135,7 +135,7 @@ input {
 
 /* Error message spans only - exclude account-type cards */
 .input-holder:not(.account-type-holder) span {
-  font-size: 0.75rem;
+  font-size: var(--text-ui-sm);
   color: var(--ds-error, var(--color-error));
   position: absolute;
   right: 1px;
@@ -145,7 +145,7 @@ input {
   position: absolute;
   bottom: auto;
   right: 0;
-  @include mixins.border-radius(var(--ds-radius-md, 12px));
+  @include mixins.border-radius(var(--ds-radius-md));
   border: 1px solid var(--ds-border, var(--bg-input-border));
   background: var(--ds-surface-alt, var(--bg-dark-blue));
   padding: var(--ds-space-2, 8px);

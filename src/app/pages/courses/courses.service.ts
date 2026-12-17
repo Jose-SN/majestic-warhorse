@@ -35,6 +35,15 @@ export class CoursesService {
       return this.getOrganizationCourseList(orgId);
     }
 
+    // On their own, the server already limits the list to what the user may see
+    // (public, own, approved teachers', enrolled), so one call is enough.
+    if (this.session.contextMode() === 'personal') {
+      return this.coursesApi.getCourses({ ...this.baseParams }).pipe(
+        map((courses) => this.enrichCourses(courses)),
+        catchError(() => of([]))
+      );
+    }
+
     if (role === 'teacher' && userId) {
       return this.getTeacherCourseList(userId, orgId);
     }

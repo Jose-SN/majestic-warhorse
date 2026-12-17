@@ -1,7 +1,10 @@
 # System architecture
 
-Entry point. Deep narratives live in [`docs/frontend_architecture/FRONTEND-ARCHITECTURE.md`](docs/frontend_architecture/FRONTEND-ARCHITECTURE.md) and [`docs/service_architecture/`](docs/service_architecture/) (IAM, Learning/Logic, AI). This summarizes the frontend as built.
+Last verified: 2026-12-17.
 
+Entry point. Deep narratives live in [`docs/frontend_architecture/FRONTEND-ARCHITECTURE.md`](../frontend_architecture/FRONTEND-ARCHITECTURE.md) and [`docs/service_architecture/`](../service_architecture/) (IAM, Learning/Logic, AI). This summarizes the frontend as built.
+
+**Learning 2.0 identity model** (organization vs independent teacher, multi-role users, public/private course access, diagrams): [`space-architecture.md`](./space-architecture.md). User journeys: [`USER_FLOWS.md`](./USER_FLOWS.md).
 ## Runtime context
 
 ```
@@ -43,6 +46,22 @@ component → facade → store → effect → *-api.service → API / Supabase
 - **Auth/session:** `src/app/core/auth/` (Supabase OAuth, user/org sync); session state is the single source of truth, persisted by `session.persistence.ts`. Logout orchestration is `core/auth/logout.service.ts`.
 - **Branding:** `BrandingService` paints `--ds-*`/`--mc-*` CSS variables at runtime per organization.
 - **Service worker:** disabled; `main.ts` + `index.html` unregister legacy SWs and clear caches (guarded by `mw-sw-cleanup-v1`). Don't re-enable without coordinating both.
+
+## Identity and tenancy (target)
+
+```mermaid
+flowchart LR
+  User[IAM user one identity]
+  User --> Org[Organization space admin teacher student]
+  User --> Creator[Creator space independent teacher]
+  User --> Browse[Catalog learner public and paid courses]
+  Org --> CoursesO[Org courses public private]
+  Creator --> CoursesC[Indie courses public private]
+```
+
+- **IAM:** login, user profile, organization **accounts** (no learning permission matrix).
+- **Logic:** roster (`user_roles`), teacher↔student links, courses (`access`, pricing), effective permissions.
+- **UI:** active org from `session` + org picker; future creator context for indie teachers.
 
 ## Deploy
 

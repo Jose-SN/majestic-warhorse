@@ -43,7 +43,7 @@
   color: var(--ds-text-muted);
 
   .material-symbols-outlined {
-    font-size: 1.1rem;
+    font-size: var(--text-ui-title);
   }
 }
 
@@ -52,7 +52,7 @@
   border-radius: var(--ds-radius-full);
   background: var(--ds-surface-alt);
   color: var(--ds-text-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-ui-control);
 }
 
 .lc-leave {
@@ -61,7 +61,7 @@
   border: none;
   border-radius: var(--ds-radius-md);
   background: var(--ds-error);
-  color: #fff;
+  color: var(--ds-media-fg);
   cursor: pointer;
   font-weight: 600;
 }
@@ -109,7 +109,7 @@
 
 .lc-panel-h {
   margin: 0 0 var(--ds-space-2);
-  font-size: 0.9rem;
+  font-size: var(--text-ui-base);
   font-weight: 600;
 }
 
@@ -120,15 +120,15 @@
 .lc-poll-q {
   margin: 0 0 var(--ds-space-1);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--text-ui-base);
 }
 
 .lc-poll-opt {
   display: flex;
   justify-content: space-between;
   width: 100%;
-  margin-bottom: 4px;
-  padding: 6px 10px;
+  margin-bottom: var(--ds-space-1);
+  padding: var(--ds-space-2) var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-md);
   background: var(--ds-surface-alt);
@@ -149,9 +149,9 @@
 .lc-part {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-  font-size: 0.85rem;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-2);
+  font-size: var(--text-ui-base);
 }
 
 .lc-part-name {
@@ -167,8 +167,8 @@
   background: var(--ds-surface-alt);
   color: var(--ds-text);
   cursor: pointer;
-  font-size: 0.75rem;
-  padding: 2px 6px;
+  font-size: var(--text-ui-sm);
+  padding: 2px var(--ds-space-2);
 }
 
 .lc-part-btn--danger {
@@ -198,20 +198,20 @@
   cursor: pointer;
 
   .material-symbols-outlined {
-    font-size: 1.4rem;
+    font-size: var(--text-ui-xl);
   }
 }
 
 .lc-ctl--off {
   background: var(--ds-error);
   border-color: var(--ds-error);
-  color: #fff;
+  color: var(--ds-media-fg);
 }
 
 .lc-ctl--on {
   background: var(--ds-primary);
   border-color: var(--ds-primary);
-  color: #fff;
+  color: var(--ds-media-fg);
 }
 
 // Tiles are created imperatively from LiveKit tracks, so they sit outside this
@@ -221,7 +221,7 @@
     position: relative;
     border-radius: var(--ds-radius-card);
     overflow: hidden;
-    background: #000;
+    background: var(--ds-media-bg);
     aspect-ratio: 16 / 9;
   }
 
@@ -239,8 +239,8 @@
     padding: 2px var(--ds-space-2);
     border-radius: var(--ds-radius-sm);
     background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    font-size: 0.8rem;
+    color: var(--ds-media-fg);
+    font-size: var(--text-ui-control);
   }
 
   .lc-audio {

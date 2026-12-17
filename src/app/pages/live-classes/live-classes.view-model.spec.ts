@@ -1,19 +1,35 @@
 import { ILiveClass } from 'src/app/services/api-service/live-classes-api.service';
-import { buildIcs, categoryPills, matchesFilter, pickFeatured, safeLink, weekDays } from './live-classes.view-model';
+import {
+  buildIcs,
+  categoryPills,
+  matchesFilter,
+  pickFeatured,
+  safeLink,
+  weekDays,
+} from './live-classes.view-model';
 
 const NOW = new Date(2026, 11, 10, 12, 0).getTime();
-const at = (hours: number) => new Date(NOW + hours * 3_600_000).toISOString();
+const at = (hours: number) => new Date(NOW + hours * 3600000).toISOString();
 const cls = (over: Partial<ILiveClass>): ILiveClass => ({
-  id: 'a', courseId: 'c', title: 'T', scheduledStart: at(1), status: 'scheduled', provider: 'demo', ...over,
+  id: 'a',
+  courseId: 'c',
+  title: 'T',
+  scheduledStart: at(1),
+  status: 'scheduled',
+  provider: 'demo',
+  ...over,
 });
 
 describe('live classes view-model', () => {
   it('features the earliest live class', () => {
     const picked = pickFeatured(
-      [cls({ id: 'late', status: 'live', scheduledStart: at(-1) }), cls({ id: 'early', status: 'live', scheduledStart: at(-2) })],
+      [
+        cls({ id: 'late', status: 'live', scheduledStart: at(-1) }),
+        cls({ id: 'early', status: 'live', scheduledStart: at(-2) }),
+      ],
       NOW
     );
-    expect(picked).toEqual(jasmine.objectContaining({ kind: 'live' }));
+    expect(picked).toEqual(expect.objectContaining({ kind: 'live' }));
     expect(picked?.liveClass.id).toBe('early');
   });
 
@@ -32,23 +48,30 @@ describe('live classes view-model', () => {
 
   it('merges categories ignoring case and spaces, skipping blanks', () => {
     const pills = categoryPills([
-      { courseCategory: 'Maths' }, { courseCategory: ' maths ' }, { courseCategory: '  ' }, {}, { courseCategory: 'Art' },
+      { courseCategory: 'Maths' },
+      { courseCategory: ' maths ' },
+      { courseCategory: '  ' },
+      {},
+      { courseCategory: 'Art' },
     ]);
     expect(pills).toEqual(['Art', 'Maths']);
   });
 
   it('keeps the standing programmes first without repeating them', () => {
-    const pills = categoryPills([{ courseCategory: 'sunday school' }, { courseCategory: 'Art' }], ['Sunday School']);
+    const pills = categoryPills(
+      [{ courseCategory: 'sunday school' }, { courseCategory: 'Art' }],
+      ['Sunday School']
+    );
     expect(pills).toEqual(['Sunday School', 'Art']);
   });
 
   it('matches title, course or host, ignoring case', () => {
     const item = { title: 'Fractions', courseTitle: 'Algebra', courseCategory: 'Maths' };
-    expect(matchesFilter(item, 'Ada Lovelace', 'FRAC', null)).toBeTrue();
-    expect(matchesFilter(item, 'Ada Lovelace', 'algeb', null)).toBeTrue();
-    expect(matchesFilter(item, 'Ada Lovelace', 'lovelace', ' maths')).toBeTrue();
-    expect(matchesFilter(item, 'Ada Lovelace', 'zzz', null)).toBeFalse();
-    expect(matchesFilter(item, 'Ada Lovelace', '', 'Art')).toBeFalse();
+    expect(matchesFilter(item, 'Ada Lovelace', 'FRAC', null)).toBe(true);
+    expect(matchesFilter(item, 'Ada Lovelace', 'algeb', null)).toBe(true);
+    expect(matchesFilter(item, 'Ada Lovelace', 'lovelace', ' maths')).toBe(true);
+    expect(matchesFilter(item, 'Ada Lovelace', 'zzz', null)).toBe(false);
+    expect(matchesFilter(item, 'Ada Lovelace', '', 'Art')).toBe(false);
   });
 
   it('puts Sunday 13 Dec 2026 in the week starting Monday 7 Dec', () => {
@@ -66,12 +89,16 @@ describe('live classes view-model', () => {
   it('escapes commas, semicolons and newlines, with CRLF endings', () => {
     const ics = buildIcs([cls({ title: 'a,b;c\nd' })], new Date(NOW));
     expect(ics).toContain('SUMMARY:a\\,b\\;c\\nd\r\n');
-    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBeTrue();
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
   });
 
   it('omits canceled and ended classes and defaults a missing end to one hour', () => {
     const ics = buildIcs(
-      [cls({ scheduledStart: '2026-12-10T10:00:00Z' }), cls({ id: 'x', status: 'canceled' }), cls({ id: 'y', status: 'ended' })],
+      [
+        cls({ scheduledStart: '2026-12-10T10:00:00Z' }),
+        cls({ id: 'x', status: 'canceled' }),
+        cls({ id: 'y', status: 'ended' }),
+      ],
       new Date(NOW)
     );
     expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(1);

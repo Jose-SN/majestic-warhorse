@@ -7,13 +7,12 @@ import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
 import { ParticleComponent } from './particle/particle.component';
-import { ToastrModule } from 'ngx-toastr';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SpinnerInterceptor } from './interceptors/spinner.interceptor';
 import { HeaderInterceptors } from './interceptors/header.interceptor';
 import { StarRatingModule } from 'angular-star-rating';
-import { CommonDialogComponent } from './components/common-dialog/common-dialog.component';
+import { CommonDialogComponent } from './shared/ui/common-dialog/common-dialog.component';
 import { DatePipe } from '@angular/common';
 import { PortalModule } from '@angular/cdk/portal';
 import { FormsModule } from '@angular/forms';
@@ -49,11 +48,14 @@ import { PrivacyEffects } from './store/privacy/privacy.effects';
 import { PaymentsEffects } from './store/payments/payments.effects';
 import { LiveClassesEffects } from './store/live-classes/live-classes.effects';
 import { CategoryEffects } from './store/category/category.effects';
+import { TeacherLinksEffects } from './store/teacher-links/teacher-links.effects';
 import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
+import { AuditEffects } from './store/audit/audit.effects';
+import { MediaUrlEffects } from './store/media-url/media-url.effects';
 
 @NgModule({
-  declarations: [AppComponent],
   imports: [
+    AppComponent,
     BrowserModule,
     FormsModule,
     AppRoutingModule,
@@ -64,7 +66,6 @@ import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
     }),
     HttpClientModule,
     ParticleComponent,
-    ToastrModule.forRoot(),
     NgxSpinnerModule,
     StarRatingModule.forRoot(),
     CommonDialogComponent,
@@ -100,6 +101,8 @@ import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
       NotesEffects,
       AnnouncementsEffects,
       CertificatesEffects,
+      AuditEffects,
+      MediaUrlEffects,
       AssessmentsEffects,
       NotificationsEffects,
       LearningHistoryEffects,
@@ -109,6 +112,7 @@ import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
       PaymentsEffects,
       LiveClassesEffects,
       CategoryEffects,
+      TeacherLinksEffects,
       AiLearningEffects,
     ]),
     ...(environment.production

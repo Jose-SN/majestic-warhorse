@@ -7,9 +7,15 @@ import { ThemeService } from 'src/app/core/theme/theme.service';
 import { LiveClassesComponent } from './live-classes.component';
 
 describe('LiveClassesComponent', () => {
-  const inHours = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
+  const inHours = (h: number) => new Date(Date.now() + h * 3600000).toISOString();
   const cls = (id: string, title: string, over: object = {}) => ({
-    id, courseId: 'c', title, scheduledStart: inHours(2), status: 'scheduled', provider: 'demo', ...over,
+    id,
+    courseId: 'c',
+    title,
+    scheduledStart: inHours(2),
+    status: 'scheduled',
+    provider: 'demo',
+    ...over,
   });
   let search: BehaviorSubject<string>;
 
@@ -21,7 +27,11 @@ describe('LiveClassesComponent', () => {
         provideRouter([]),
         {
           provide: LiveClassesFacade,
-          useValue: { loadUpcoming: () => classes$, loadReplays: () => replays$, loadResources: () => of([]) },
+          useValue: {
+            loadUpcoming: () => classes$,
+            loadReplays: () => replays$,
+            loadResources: () => of([]),
+          },
         },
         {
           provide: CommonService,
@@ -57,12 +67,23 @@ describe('LiveClassesComponent', () => {
 
   it('keeps the whole layout when there is nothing to show', () => {
     const { el } = render(of([]));
-    for (const text of ['Streaming Now', 'Replay Library', 'Upcoming & Replay Sessions', 'Pre-Class Prep', 'Sunday School', 'Ask AI Guide']) expect(el.textContent).toContain(text);
+    for (const text of [
+      'Streaming Now',
+      'Replay Library',
+      'Upcoming & Replay Sessions',
+      'Pre-Class Prep',
+      'Sunday School',
+      'Ask AI Guide',
+    ])
+      expect(el.textContent).toContain(text);
     expect(el.querySelector('app-week-calendar')).not.toBeNull();
   });
 
   it('hides replays when they fail but still shows classes', () => {
-    const { el } = render(of([cls('a', 'Fractions')]), throwError(() => new Error('x')));
+    const { el } = render(
+      of([cls('a', 'Fractions')]),
+      throwError(() => new Error('x'))
+    );
     expect(el.textContent).toContain('Fractions');
     expect(el.textContent).not.toContain('Watch Replay');
     expect(el.textContent).not.toContain('Try again');
@@ -73,20 +94,25 @@ describe('LiveClassesComponent', () => {
   });
 
   it('copies the in-app class page link, never the meeting URL', async () => {
-    const write = spyOn(navigator.clipboard, 'writeText').and.resolveTo();
-    const { fixture, el } = render(of([cls('a', 'Fractions', { status: 'live', joinUrl: 'https://meet.example/secret' })]));
+    const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const { fixture, el } = render(
+      of([cls('a', 'Fractions', { status: 'live', joinUrl: 'https://meet.example/secret' })])
+    );
     el.querySelector<HTMLButtonElement>('[aria-label="Copy link to Fractions"]')!.click();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(write).toHaveBeenCalledOnceWith(location.origin + '/live-class/a');
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(write).toHaveBeenCalledWith(location.origin + '/live-class/a');
     expect(el.querySelector('[aria-label="Link copied for Fractions"]')).not.toBeNull();
   });
 
   it('saves only the featured class to the calendar', () => {
     const blobs: Blob[] = [];
-    spyOn(URL, 'createObjectURL').and.callFake((b: Blob | MediaSource) => (blobs.push(b as Blob), 'blob:x'));
-    spyOn(URL, 'revokeObjectURL');
-    spyOn(HTMLAnchorElement.prototype, 'click');
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(
+      (b: Blob | MediaSource) => (blobs.push(b as Blob), 'blob:x')
+    );
+    vi.spyOn(URL, 'revokeObjectURL');
+    vi.spyOn(HTMLAnchorElement.prototype, 'click');
     const { el } = render(of([cls('a', 'Fractions', { status: 'live' }), cls('b', 'Painting')]));
     el.querySelector<HTMLButtonElement>('[aria-label="Add Fractions to calendar"]')!.click();
     expect(blobs.length).toBe(1);
@@ -104,13 +130,18 @@ describe('LiveClassesComponent', () => {
         cls('c', 'Algebra', { courseCategory: 'Maths' }),
       ])
     );
-    const cards = () => ['featured', 'cards'].map((id) => el.querySelector('[data-testid="' + id + '"]')?.textContent ?? '').join(' ');
+    const cards = () =>
+      ['featured', 'cards']
+        .map((id) => el.querySelector('[data-testid="' + id + '"]')?.textContent ?? '')
+        .join(' ');
     search.next('paint');
     fixture.detectChanges();
     expect(cards()).toContain('Painting');
     expect(cards()).not.toContain('Algebra');
     search.next('');
-    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim().endsWith('Maths'))!.click();
+    Array.from(el.querySelectorAll('button'))
+      .find((b) => b.textContent?.trim().endsWith('Maths'))!
+      .click();
     fixture.detectChanges();
     expect(cards()).toContain('Algebra');
     expect(cards()).not.toContain('Painting');

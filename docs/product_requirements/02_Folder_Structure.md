@@ -702,7 +702,7 @@ Web app manifest referenced from `index.html` / assets list. Service worker regi
 | | |
 |--|--|
 | **Purpose** | Placeholder page component |
-| **Relationships** | **Not** imported by `app-routing.module.ts` (router uses `components/under-construction`) |
+| **Relationships** | **Not** imported by `app-routing.module.ts` (router uses `shared/ui/under-construction`) |
 | **Best practices** | Remove after confirming no dynamic import; keep single canonical placeholder |
 
 ---
@@ -889,7 +889,7 @@ Resolves/caches application id for `x-app-id` / `app_id` headers (works with `ap
 | `particle/` | Angular component wrapping particles.js |
 | `particles/` | `particles-json.ts` configuration |
 
-Used on auth routes listed in `PARTICLE_ROUTES_LIST`. Global `particles.js` script is loaded via `angular.json`.
+Used on auth routes listed in `PARTICLE_ROUTES_LIST`. `ParticleComponent` lazy-loads `particles.js` via dynamic `import()` (not a global `angular.json` script).
 
 ### 15.6 `backups/back-up-listing/` — **LEGACY**
 
@@ -991,7 +991,7 @@ These exist on disk during development/CI but are **not** source-of-truth produc
 | `src/app/store/` | **EMPTY** | Remove or adopt a real store deliberately |
 | `src/app/pages/join-role/` | **EMPTY** | Remove or implement + route |
 | `src/app/shared/demo-mode-banner/` | **EMPTY** | Remove or add the banner component referenced by name |
-| `src/app/pages/under-construction/` | **DUPLICATE** | Prefer `components/under-construction`; delete pages copy after verification |
+| `src/app/pages/under-construction/` | **DUPLICATE** | Prefer `shared/ui/under-construction`; delete pages copy after verification |
 
 ---
 
@@ -1018,7 +1018,7 @@ flowchart TD
 
 | Quirk | Location | Guidance |
 |-------|----------|----------|
-| `file-viwer` typo | `components/file-viwer` | Rename only with project-wide import update |
+| `file-viwer` typo | `shared/ui/file-viwer` | Rename only with project-wide import update |
 | `forgetpassword` route spelling | routing | Keep unless coordinated redirect added |
 | `modal/` meaning “models” | `courses/modal`, `dashboard/modal` | New code should use `model/` |
 | Logo filename `hourse` | `assets/images/petaxai-learning-logo.svg` | Spelling is baked into templates |

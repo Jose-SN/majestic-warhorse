@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
@@ -10,11 +10,9 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 })
 export class DocumentViewerComponent {
   readonly url = input.required<string>();
-  public documentUrl!: SafeResourceUrl;
+  readonly documentUrl = computed(() => this.sanitizeUrl(this.url()));
 
-  constructor(private sanitizer: DomSanitizer) {
-    this.documentUrl = this.sanitizeUrl(this.url());
-  }
+  constructor(private sanitizer: DomSanitizer) {}
   sanitizeUrl(url: string): SafeResourceUrl {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }

@@ -66,6 +66,34 @@ export class CertificatesEffects {
     )
   );
 
+  loadTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CertificatesActions.loadTemplate),
+      switchMap(({ organizationId }) =>
+        this.certificatesApi.getTemplate(organizationId).pipe(
+          map((template) => CertificatesActions.loadTemplateSuccess({ template })),
+          catchError((error) =>
+            of(CertificatesActions.loadTemplateFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
+  saveTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CertificatesActions.saveTemplate),
+      exhaustMap(({ template }) =>
+        this.certificatesApi.saveTemplate(template).pipe(
+          map((saved) => CertificatesActions.saveTemplateSuccess({ template: saved })),
+          catchError((error) =>
+            of(CertificatesActions.saveTemplateFailure({ error: getErrorMessage(error) }))
+          )
+        )
+      )
+    )
+  );
+
   issue$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CertificatesActions.issue),

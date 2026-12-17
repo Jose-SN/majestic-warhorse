@@ -601,7 +601,7 @@ All dashboard child components are **statically imported** at the top of `app-ro
 
 | Screen | Route | Component |
 |--------|-------|-----------|
-| Under construction | `/dashboard/**` unknown | `components/under-construction` |
+| Under construction | `/dashboard/**` unknown | `shared/ui/under-construction` |
 | Catch-all | `/**` | redirect login |
 
 ### 10.6 Design prototypes (not runtime screens)

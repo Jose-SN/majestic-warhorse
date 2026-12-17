@@ -174,16 +174,8 @@ export class OrgPickerComponent implements OnInit {
       await this.loadUserOrganizations();
 
       if (!this.organizations().length) {
-        this.session.setNeedsOrgPicker(false);
-        this.commonService.openToaster({
-          message: 'No organizations found.',
-          messageType: TOASTER_MESSAGE_TYPE.ERROR,
-        });
-        this.router.navigate(['/approval-pending'], {
-          state: {
-            infoMessage: 'No organizations are available yet. Please contact your administrator.',
-          },
-        });
+        // Not in any organization: study on their own instead of dead-ending.
+        await this.continueOnMyOwn();
         return;
       }
 
@@ -279,6 +271,29 @@ export class OrgPickerComponent implements OnInit {
     } catch (error: any) {
       this.commonService.openToaster({
         message: error?.message || 'Unable to select organization.',
+        messageType: TOASTER_MESSAGE_TYPE.ERROR,
+      });
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  /** Skip organizations: public courses, plus an independent teacher's courses once approved. */
+  async continueOnMyOwn(): Promise<void> {
+    if (this.submitting()) return;
+
+    this.submitting.set(true);
+    try {
+      await this.postLoginWorkflow.enterPersonalMode();
+      if (this.isSwitchMode()) {
+        this.commonService.openToaster({
+          message: 'Switched to your own learning space.',
+          messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
+        });
+      }
+    } catch (error: unknown) {
+      this.commonService.openToaster({
+        message: error instanceof Error ? error.message : 'Unable to continue on your own.',
         messageType: TOASTER_MESSAGE_TYPE.ERROR,
       });
     } finally {

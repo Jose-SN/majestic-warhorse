@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NgClass } from '@angular/common';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NgxSpinnerModule } from 'ngx-spinner';
+import { ParticleComponent } from './particle/particle.component';
 import { PARTICLE_ROUTES_LIST } from './constants/common-constant';
 import { CommonService } from './shared/services/common.service';
 import { Subject, takeUntil } from 'rxjs';
-import { IModelInfo } from './components/common-dialog/model/popupmodel';
-import { CommonDialogComponent } from './components/common-dialog/common-dialog.component';
+import { IModelInfo } from './shared/ui/common-dialog/model/popupmodel';
+import { ActivityToastStackComponent } from './shared/ui/activity-toast-stack/activity-toast-stack.component';
+import { CommonDialogComponent } from './shared/ui/common-dialog/common-dialog.component';
 import { COMPONENT_NAME } from './constants/popup-constants';
-import { FileViwerComponent } from './components/file-viwer/file-viwer.component';
-import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
+import { FileViwerComponent } from './shared/ui/file-viwer/file-viwer.component';
+import { ConfirmDialogComponent } from './shared/ui/confirm-dialog/confirm-dialog.component';
 import { AppContextService } from './core/app-context.service';
 import { SessionFacade } from './store/session/session.facade';
 import { AppDataBootstrapService } from './shared/services/app-data-bootstrap.service';
@@ -25,7 +29,14 @@ import { environment } from '../environments/environment';
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false,
+  imports: [
+    NgClass,
+    RouterOutlet,
+    NgxSpinnerModule,
+    ParticleComponent,
+    CommonDialogComponent,
+    ActivityToastStackComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit, OnDestroy {

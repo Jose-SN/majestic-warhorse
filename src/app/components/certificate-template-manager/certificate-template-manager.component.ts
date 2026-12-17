@@ -7,10 +7,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SessionFacade } from 'src/app/store/session/session.facade';
-import {
-  CertificatesApiService,
-  ICertificateTemplate,
-} from 'src/app/services/api-service/certificates-api.service';
+import { ICertificateTemplate } from 'src/app/services/api-service/certificates-api.service';
+import { CertificatesFacade } from 'src/app/store/certificates/certificates.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 
@@ -24,7 +22,7 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 })
 export class CertificateTemplateManagerComponent implements OnInit {
   private readonly session = inject(SessionFacade);
-  private readonly api = inject(CertificatesApiService);
+  private readonly certificates = inject(CertificatesFacade);
   private readonly common = inject(CommonService);
 
   readonly loading = signal(true);
@@ -37,7 +35,7 @@ export class CertificateTemplateManagerComponent implements OnInit {
       this.loading.set(false);
       return;
     }
-    this.api.getTemplate(orgId).subscribe({
+    this.certificates.template(orgId).subscribe({
       next: (t) => {
         this.draft = { ...t, organization_id: orgId };
         this.loading.set(false);
@@ -51,7 +49,7 @@ export class CertificateTemplateManagerComponent implements OnInit {
       return;
     }
     this.saving.set(true);
-    this.api.saveTemplate(this.draft).subscribe({
+    this.certificates.saveTemplate(this.draft).subscribe({
       next: (saved) => {
         this.draft = saved;
         this.saving.set(false);

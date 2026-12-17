@@ -1,4 +1,4 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <header class="ds-card flex min-w-0 flex-col gap-gutter-tile">
     <div class="flex flex-wrap items-start justify-between gap-gutter-tile">
       <div class="flex min-w-0 flex-col gap-2">
@@ -68,7 +68,7 @@
       @if (filteredList.length > 0) {
         <ul class="m-0 grid list-none gap-gutter p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           @for (course of filteredList; track course.id || $index) {
-            <li data-testid="course-card" class="ds-card flex min-w-0 flex-col gap-2 p-tile">
+            <li data-testid="course-card" class="ds-card ds-hover-scale flex min-w-0 flex-col gap-2 p-tile">
               <div class="relative aspect-video overflow-hidden rounded-icon bg-surface-alt">
                 @if (course.courseCoverImage) {
                   <img [src]="course.courseCoverImage" alt="" aria-hidden="true" class="h-full w-full object-cover" />
@@ -171,7 +171,7 @@
 <ng-template #emptyState let-icon="icon" let-title="title" let-text="text" let-tips="tips">
   <section class="ds-card flex flex-col items-center gap-2 py-10 text-center">
     <span class="material-symbols-outlined flex h-12 w-12 items-center justify-center rounded-icon bg-primary-soft text-ui-xl text-link" aria-hidden="true">{{ icon }}</span>
-    <h2 class="m-0 font-display text-ui-title font-bold">{{ title }}</h2>
+    <h2 class="ds-card-title-lg">{{ title }}</h2>
     <p class="m-0 text-ui-sm text-content-muted">{{ text }}</p>
     <ul class="m-0 mt-1 flex list-none flex-col gap-1 p-0 text-ui-sm text-content-muted">
       @for (tip of tips; track tip) {

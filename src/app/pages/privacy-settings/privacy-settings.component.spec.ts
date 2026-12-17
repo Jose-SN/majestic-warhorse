@@ -9,16 +9,19 @@ describe('PrivacySettingsComponent', () => {
   function create() {
     const facade = {
       busy$: of(false),
-      exportData: jasmine.createSpy('exportData').and.returnValue(of({ data: { assessmentAttempts: [] } })),
-      deleteData: jasmine.createSpy('deleteData').and.returnValue(of({})),
+      exportData: vi.fn().mockReturnValue(of({ data: { assessmentAttempts: [] } })),
+      deleteData: vi.fn().mockReturnValue(of({})),
     };
-    const logout = { logOutApplication: jasmine.createSpy('logOutApplication') };
+    const logout = { logOutApplication: vi.fn() };
     TestBed.configureTestingModule({
       imports: [PrivacySettingsComponent],
       providers: [
         { provide: PrivacyFacade, useValue: facade },
         { provide: LogoutService, useValue: logout },
-        { provide: CommonService, useValue: { loginedUserInfo: { id: 'u1' }, openToaster: jasmine.createSpy('openToaster') } },
+        {
+          provide: CommonService,
+          useValue: { loginedUserInfo: { id: 'u1' }, openToaster: vi.fn() },
+        },
       ],
     });
     const fixture = TestBed.createComponent(PrivacySettingsComponent);
@@ -26,7 +29,8 @@ describe('PrivacySettingsComponent', () => {
     return { fixture, facade, logout, el: fixture.nativeElement as HTMLElement };
   }
 
-  const click = (el: HTMLElement, id: string) => el.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)?.click();
+  const click = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)?.click();
 
   it('lists what an export contains', () => {
     const { el } = create();
@@ -35,18 +39,18 @@ describe('PrivacySettingsComponent', () => {
 
   it('fetches the export for the signed-in user when downloading the archive', () => {
     const { el, facade } = create();
-    spyOn(URL, 'createObjectURL').and.returnValue('blob:x');
-    spyOn(URL, 'revokeObjectURL');
-    spyOn(HTMLAnchorElement.prototype, 'click');
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL');
+    vi.spyOn(HTMLAnchorElement.prototype, 'click');
     click(el, 'export-json');
     expect(facade.exportData).toHaveBeenCalledWith('u1');
   });
 
   it('builds the responses CSV from the same export', () => {
     const { el, facade } = create();
-    spyOn(URL, 'createObjectURL').and.returnValue('blob:x');
-    spyOn(URL, 'revokeObjectURL');
-    const anchorClick = spyOn(HTMLAnchorElement.prototype, 'click');
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    vi.spyOn(URL, 'revokeObjectURL');
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click');
     click(el, 'export-csv');
     expect(facade.exportData).toHaveBeenCalledWith('u1');
     expect(anchorClick).toHaveBeenCalledTimes(1);
@@ -57,14 +61,14 @@ describe('PrivacySettingsComponent', () => {
     click(el, 'open-delete');
     fixture.detectChanges();
     const confirm = el.querySelector<HTMLButtonElement>('[data-testid="confirm-delete"]')!;
-    expect(confirm.disabled).toBeTrue();
+    expect(confirm.disabled).toBe(true);
 
     const input = el.querySelector<HTMLInputElement>('input[aria-label="Type DELETE to confirm"]')!;
     input.value = 'delete';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(confirm.disabled).toBeFalse();
+    expect(confirm.disabled).toBe(false);
     confirm.click();
     expect(facade.deleteData).toHaveBeenCalledWith('u1');
     expect(logout.logOutApplication).toHaveBeenCalled();

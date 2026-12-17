@@ -1,7 +1,7 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <header class="ds-card flex flex-col justify-between gap-4 p-bento lg:flex-row lg:items-center">
     <div class="flex flex-col gap-0.5">
-      <h1 class="m-0 font-display text-ui-section font-bold">My assessments and attempt history</h1>
+      <h1 class="ds-page-title">My assessments and attempt history</h1>
       <p class="m-0 text-ui-sm text-content-muted">
         Take assigned quizzes, review your previous responses, and practice missed questions with AI.
       </p>
@@ -59,7 +59,7 @@
                   @default { Not started }
                 }
               </span>
-              <h2 class="m-0 font-display text-ui-md font-bold">{{ a.title }}</h2>
+              <h2 class="ds-card-title">{{ a.title }}</h2>
               <span class="text-ui-sm text-content-muted">{{ detailLine(a) }}</span>
             </div>
             <span
@@ -108,7 +108,7 @@
       <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="responses-heading" data-testid="responses">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="responses-heading" class="m-0 font-display text-ui-md font-bold">Previous responses: {{ current.title }}</h2>
+            <h2 id="responses-heading" class="ds-card-title">Previous responses: {{ current.title }}</h2>
             <p class="m-0 text-ui-sm text-content-muted">Compare your previous attempts and read your instructor’s feedback.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Choose an attempt">

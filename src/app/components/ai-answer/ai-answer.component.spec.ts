@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { AiLearningFacade } from 'src/app/store/ai-learning/ai-learning.facade';
@@ -5,10 +6,12 @@ import { AiAnswerComponent } from './ai-answer.component';
 
 describe('AiAnswerComponent', () => {
   let fixture: ComponentFixture<AiAnswerComponent>;
-  let facade: jasmine.SpyObj<AiLearningFacade>;
+  let facade: MockedObject<AiLearningFacade>;
 
   beforeEach(async () => {
-    facade = jasmine.createSpyObj<AiLearningFacade>('AiLearningFacade', ['reportResponse']);
+    facade = {
+      reportResponse: vi.fn().mockName('AiLearningFacade.reportResponse'),
+    } as unknown as typeof facade;
     await TestBed.configureTestingModule({
       imports: [AiAnswerComponent],
       providers: [{ provide: AiLearningFacade, useValue: facade }],
@@ -39,7 +42,7 @@ describe('AiAnswerComponent', () => {
   });
 
   it('sends a report with the response excerpt', () => {
-    facade.reportResponse.and.returnValue(
+    facade.reportResponse.mockReturnValue(
       of({ id: 'r1', feature: 'tutor', reason: 'incorrect', status: 'open', createdAt: '' })
     );
     const component = fixture.componentInstance;
@@ -54,13 +57,13 @@ describe('AiAnswerComponent', () => {
       comment: 'wrong lesson',
       responseExcerpt: 'Chlorophyll absorbs light [S2].',
     });
-    expect(component.reported()).toBeTrue();
+    expect(component.reported()).toBe(true);
   });
 
   it('shows the error when reporting fails', () => {
-    facade.reportResponse.and.returnValue(throwError(() => ({ message: 'Unknown reason' })));
+    facade.reportResponse.mockReturnValue(throwError(() => ({ message: 'Unknown reason' })));
     fixture.componentInstance.submitReport();
     expect(fixture.componentInstance.reportError()).toBe('Unknown reason');
-    expect(fixture.componentInstance.reported()).toBeFalse();
+    expect(fixture.componentInstance.reported()).toBe(false);
   });
 });

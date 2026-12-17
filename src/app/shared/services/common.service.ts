@@ -3,9 +3,9 @@ import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { IToasterModel } from '../toaster/toaster.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Subject, throwError } from 'rxjs';
-import { ToastrService } from 'ngx-toastr';
+import { ActivityService } from 'src/app/core/activity/activity.service';
 import { TOASTER_MESSAGE_TYPE } from '../toaster/toaster-info';
-import { IConfirmOptions, IModelInfo } from 'src/app/components/common-dialog/model/popupmodel';
+import { IConfirmOptions, IModelInfo } from 'src/app/shared/ui/common-dialog/model/popupmodel';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { isActiveStatus } from 'src/app/models/user-status.model';
 import { SessionFacade } from 'src/app/store/session/session.facade';
@@ -29,7 +29,7 @@ export class CommonService {
   private userProfile$ = new BehaviorSubject<UserModel | null>(null);
   public onlineStatusChanged = new EventEmitter<boolean>();
   constructor(
-    private toastrService: ToastrService,
+    private activity: ActivityService,
     private session: SessionFacade
   ) {
     this.initializeStatus();
@@ -61,21 +61,18 @@ export class CommonService {
     return this.allUsersList$.asObservable();
   }
   public openToaster(toasterData: IToasterModel) {
-    const commonConfig = {
-      timeOut: 5000,
-    };
     switch (toasterData.messageType) {
       case TOASTER_MESSAGE_TYPE.SUCCESS:
-        this.toastrService.success(toasterData.message, '', commonConfig);
+        this.activity.success(toasterData.message);
         break;
       case TOASTER_MESSAGE_TYPE.WARNING:
-        this.toastrService.warning(toasterData.message, '', commonConfig);
+        this.activity.warn(toasterData.message);
         break;
       case TOASTER_MESSAGE_TYPE.ERROR:
-        this.toastrService.error(toasterData.message, '', commonConfig);
+        this.activity.error(toasterData.message);
         break;
       case TOASTER_MESSAGE_TYPE.INFO:
-        this.toastrService.info(toasterData.message, '', commonConfig);
+        this.activity.info(toasterData.message);
         break;
     }
   }
@@ -136,6 +133,10 @@ export class CommonService {
 
   /** Teacher/student waiting on organization approval (no active user-roles). */
   isAwaitingOrganizationApproval(): boolean {
+    // On their own (no organization) there is nothing to wait for.
+    if (this.session.contextMode() === 'personal') {
+      return false;
+    }
     const role = this.loginedUserInfo?.role || '';
     if (role !== 'teacher' && role !== 'student') {
       return false;
@@ -165,6 +166,17 @@ export class CommonService {
   decodeUrl(url: string = '') {
     return url.replace(/&#x2F;/g, '/');
     // return new DOMParser().parseFromString(url, "text/html").documentElement.textContent;
+  }
+  /**
+   * Profile photo URL for the signed-in user, decoded and ready for `<img src>`.
+   * Prefers the full record in `allUsersList` (what account settings shows) over the
+   * login payload, and returns '' when the user has no photo.
+   */
+  getProfileImageUrl(): string {
+    const logged = this.loginedUserInfo;
+    const record = this.allUsersList.find((user) => user.id === logged?.id) ?? logged;
+    const raw = record?.profileImage || record?.profile_image || logged?.profileImage || logged?.profile_image || '';
+    return typeof raw === 'string' ? this.decodeUrl(raw.trim()) : '';
   }
   setCommonSearchText(searchText: string) {
     this.commonSearchText.next(searchText);

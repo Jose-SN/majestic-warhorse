@@ -17,7 +17,7 @@
     header,
     .side-nav,
     .upgrade-card,
-    footer {
+    .sidepanel-footer {
       pointer-events: none;
       user-select: none;
       opacity: 0.58;
@@ -34,22 +34,31 @@
 ::-webkit-scrollbar-thumb:horizontal,
 ::-webkit-scrollbar-thumb:vertical {
   background: color-mix(in srgb, var(--ds-primary) 45%, transparent);
-  border-radius: var(--ds-radius-full, 999px);
+  border-radius: var(--ds-radius-full);
 }
 
+
+.sidepanel-card {
+  box-shadow: var(--ds-shadow-panel);
+}
+
+/* Floating card: its shadow must not be clipped by the host. */
+:host {
+  overflow: visible;
+}
 
 .sidebar-bottom {
   flex-shrink: 0;
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--ds-space-3);
 }
 
 header {
   @include mixins.flex(flex, null, space-between, flex-start);
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-2);
 
   .icon-mobile {
     display: none;
@@ -57,33 +66,7 @@ header {
 }
 
 
-footer {
+.sidepanel-footer {
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
   line-height: 1.4;
-  padding-top: 10px;
-  margin-top: 8px;
-  flex-shrink: 0;
-
-  span {
-    @include typography.type-caption;
-    color: inherit;
-  }
-
-  .footer-brand {
-    display: inline;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-
-    &:hover {
-      color: var(--ds-text, var(--mc-on-surface));
-    }
-  }
-}
-
-/* Collapsed: icons only */
-:host.sidepanel--collapsed {
-  footer {
-    display: none;
-  }
 }

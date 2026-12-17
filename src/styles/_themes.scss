@@ -22,6 +22,10 @@ html[data-theme='light'] {
 :root,
 html[data-theme='default'],
 html[data-theme='dark'] {
+  /* Floating shell sections sit between the canvas and the cards (same layout as Light). */
+  --ds-panel: color-mix(in srgb, var(--ds-background) 55%, var(--ds-surface));
+  --ds-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --ds-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.55);
   --ds-hero-gradient: linear-gradient(100deg, #1a1e35 0%, #201f44 55%, #2a2152 100%);
   --ds-ai-gradient: linear-gradient(135deg, #5b3fe0 0%, #43309f 100%);
   --ds-ai-fg: #ffffff;
@@ -46,6 +50,12 @@ html[data-theme='dark'] {
   --ds-on-live: #ffffff;
   /* Active nav icon on the ink pill (ink is light here, so no gold). */
   --ds-nav-active-icon: var(--ds-on-ink);
+  /* Selected item (active nav, pressed segment, chosen row): ink pill in dark and Signature. */
+  --ds-selected-bg: var(--ds-ink);
+  --ds-selected-fg: var(--ds-on-ink);
+  /* Active icon in the collapsed rail: solid accent with a white icon. */
+  --ds-rail-active-bg: var(--ds-primary);
+  --ds-rail-active-fg: var(--ds-on-accent);
   --ds-cat-blue-soft: color-mix(in srgb, var(--ds-cat-blue) 18%, var(--ds-surface));
   --ds-cat-violet-soft: color-mix(in srgb, var(--ds-cat-violet) 18%, var(--ds-surface));
   --ds-cat-amber-soft: color-mix(in srgb, var(--ds-cat-amber) 18%, var(--ds-surface));
@@ -79,7 +89,18 @@ html[data-theme='light'] {
   --ds-live-soft: color-mix(in srgb, var(--ds-live) 12%, var(--ds-surface));
   --ds-live-strong: color-mix(in srgb, var(--ds-live) 82%, #000000);
   --ds-on-live: #ffffff;
-  --ds-nav-active-icon: var(--ds-highlight);
+  /* Floating shell sections: pale panels on the grey canvas, cards inside them are white. */
+  --ds-panel: #f8fbfe;
+  --ds-shadow-hover: 0 10px 28px rgba(15, 23, 42, 0.14);
+  --ds-shadow-panel: 0 4px 16px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.06);
+  /* Selected item: white on the pale panel, with accent text and icon. */
+  --ds-selected-bg: #ffffff;
+  --ds-selected-fg: var(--ds-link);
+  --ds-rail-active-bg: #ffffff;
+  --ds-rail-active-fg: var(--ds-link);
+  /* Text fields stay white on the pale panels. */
+  --ds-field-bg: #ffffff;
+  --ds-nav-active-icon: var(--ds-primary);
   /* Accent-filled primary buttons (PetaxAI mockup), white label. */
   --ds-btn-primary-bg: var(--ds-primary);
   --ds-btn-primary-fg: #ffffff;
@@ -304,6 +325,12 @@ html[data-theme='light'] {
   }
 
   /* Cards + glass panels that assumed dark translucent white */
+  /* The white selected item needs an edge to read on the pale panel. */
+  .side-nav a[aria-current='page'],
+  .dashboard-mobile-nav__item.is-active {
+    box-shadow: 0 0 0 1px var(--ds-border), var(--shadow-card);
+  }
+
   .customize-app__card,
   .ds-card,
   .login-card,
@@ -379,7 +406,7 @@ html[data-theme='light'] {
   .signup-field input,
   .signup-field select,
   .customize-app__field input[type='text'] {
-    background: var(--ds-surface, #ffffff) !important;
+    background: var(--ds-field-bg, var(--ds-surface, #ffffff)) !important;
     color: var(--ds-text, #0f172a) !important;
     border-color: var(--ds-border, #cbd5e1) !important;
     caret-color: var(--ds-text, #0f172a);
@@ -432,7 +459,6 @@ html[data-theme='light'] {
   }
 
   /* Sidepanel / nav — replace glass wash with solid light surfaces */
-  .dashboard-left,
   .theme-holder__trigger,
   .role-btn,
   .signup-role,
@@ -539,7 +565,6 @@ html[data-theme='light'] {
   }
 
   /* Soft borders that were white@10% (invisible on light) */
-  .dashboard-left,
   .login-card,
   .signup-card,
   .customize-app__card,
@@ -668,6 +693,13 @@ html[data-theme='light'][data-skin='sand'] {
   --ds-link: var(--ds-ink);
   --ds-primary-soft: var(--ds-highlight-soft);
   --ds-badge: var(--ds-highlight);
+  --ds-panel: var(--ds-surface);
+  /* Sand keeps the charcoal pill with a gold icon. */
+  --ds-selected-bg: var(--ds-ink);
+  --ds-selected-fg: var(--ds-on-ink);
+  --ds-rail-active-bg: var(--ds-primary);
+  --ds-rail-active-fg: var(--ds-on-accent);
+  --ds-nav-active-icon: var(--ds-highlight);
 
   /* Buttons: ink pill with a gold icon; secondary is a borderless tile. */
   --ds-btn-height: 40px;
@@ -682,7 +714,9 @@ html[data-theme='light'][data-skin='sand'] {
 
   /* Active navigation and tabs: charcoal pill, yellow label. */
   .side-nav a[aria-current='page'],
+  .dashboard-mobile-nav__item.is-active,
   .settings-page__tabs li.is-active {
+    box-shadow: none;
     background: var(--ds-ink) !important;
     color: var(--ds-highlight) !important;
     border-radius: var(--ds-radius-full);
@@ -692,4 +726,14 @@ html[data-theme='light'][data-skin='sand'] {
   .bg-badge {
     color: var(--ds-ink) !important;
   }
+}
+
+/* Cards float in every theme: each card carries the card shadow; shell sections the panel one. */
+.ds-card,
+[class~='rounded-card'] {
+  box-shadow: var(--shadow-card);
+}
+
+.sidepanel-card {
+  box-shadow: var(--ds-shadow-panel);
 }

@@ -72,7 +72,7 @@ export class MorePageComponent {
       },
       {
         id: 'switch-org',
-        label: 'Switch org',
+        label: 'Switch context',
         icon: 'swap_horiz',
         route: DASHBOARD_NAV_ROUTES.switchOrg,
         queryParams: { switch: true },

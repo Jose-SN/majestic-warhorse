@@ -31,6 +31,8 @@ const FIELDS: FieldMap[] = [
   { field: 'organizationId', keys: ['organization_id'], backing: 'session', kind: 'string' },
   { field: 'organizationName', keys: ['organization_name'], backing: 'session', kind: 'string' },
   { field: 'activeOrganizationName', keys: ['activeOrganizationName'], backing: 'session', kind: 'string' },
+  { field: 'contextMode', keys: ['contextMode'], backing: 'session', kind: 'string' },
+  { field: 'contextRoleCodes', keys: ['contextRoleCodes'], backing: 'session', kind: 'json' },
   { field: 'needsOrgPicker', keys: ['needsOrgPicker'], backing: 'session', kind: 'bool' },
   { field: 'pendingUserOrganizations', keys: ['pendingUserOrganizations'], backing: 'session', kind: 'json' },
   { field: 'pendingRoleIntent', keys: ['pendingRoleIntent'], backing: 'session', kind: 'string' },
@@ -39,6 +41,7 @@ const FIELDS: FieldMap[] = [
   { field: 'socialAuthMode', keys: ['socialAuthMode'], backing: 'session', kind: 'string' },
   { field: 'pendingSocialLoginType', keys: ['pendingSocialLoginType'], backing: 'local', kind: 'string' },
   { field: 'pendingSocialAuthMode', keys: ['pendingSocialAuthMode'], backing: 'local', kind: 'string' },
+  { field: 'pendingJoinCode', keys: ['pendingJoinCode'], backing: 'local', kind: 'string' },
   { field: 'sidebarCollapsed', keys: ['mw-sidebar-collapsed'], backing: 'local', kind: 'bool' },
 ];
 

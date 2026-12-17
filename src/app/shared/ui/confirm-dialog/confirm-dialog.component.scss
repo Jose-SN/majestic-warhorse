@@ -7,7 +7,7 @@
   &__message {
     margin: 0;
     color: var(--ds-text, #fff);
-    font-size: 1rem;
+    font-size: var(--text-ui-md);
     line-height: 1.5;
   }
 
@@ -21,8 +21,8 @@
     min-height: var(--ds-btn-height, 44px);
     padding: 0 var(--ds-space-5, 24px);
     border: 1px solid transparent;
-    border-radius: var(--ds-radius-full, 999px);
-    font-size: 0.9375rem;
+    border-radius: var(--ds-radius-full);
+    font-size: var(--text-ui-card-title);
     font-weight: 600;
     cursor: pointer;
     transition:

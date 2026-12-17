@@ -15,13 +15,69 @@ working.
 - Utilities are imported `important`. The global SCSS (element rules in
   `_reset.scss`, the light theme's `span, p, li { color: inherit }`) is unlayered
   and would otherwise beat every layered utility.
-- `.postcssrc.json` runs `@tailwindcss/postcss` over the stylesheets.
+- `.postcssrc.json` runs `@tailwindcss/postcss` once on each global stylesheet
+  entry from `angular.json` (including `src/tailwind.css`). That entry plus this
+  PostCSS config is the intended Tailwind v4 pipeline — not two separate passes.
 - Preflight (Tailwind's base reset) is **not** imported. The app already has
   `src/styles/_reset.scss`, and a global reset would fight Angular Material.
+
+### Build wiring (do not drop from PRs)
+
+These files work together; a diff that only touches `angular.json` or
+`.postcssrc.json` without `src/tailwind.css` is incomplete.
+
+| File | Role |
+| ---- | ---- |
+| `angular.json` → `projects.*.architect.build.options.styles` | Lists `src/styles/styles.scss` then `src/tailwind.css` (same order on `test-build`). |
+| `.postcssrc.json` | `{ "@tailwindcss/postcss": {} }` for the CLI PostCSS step. |
+| `src/tailwind.css` | `@import 'tailwindcss/utilities.css' layer(utilities) important;` and `@theme inline { … }` mapping `--color-*`, `--radius-*`, etc. to `--ds-*` tokens. |
+
+The `important` import is required: see the header comment in `src/tailwind.css`.
+New semantic colours belong in `_design-system.scss` / `_themes.scss`, then map
+them in `@theme inline` in `src/tailwind.css`.
 
 Because Tailwind v4 applies opacity with `color-mix`, modifiers like
 `bg-primary/50` work against the full-value `--ds-*` variables. No channel-triplet
 refactor is needed.
+
+## Single source of truth
+
+Sizes live in one place: `src/styles/_variables.scss`. Tailwind classes and the
+`ds-*` controls only read those tokens, so changing a token changes every page
+that uses the class. Colours follow the same rule in `_themes.scss`.
+
+- Base font size is `--font-size-base` (14px). Body text uses it. The root
+  `rem` stays at the browser default, so spacing in `rem` does not shrink with it.
+- To see every token with its current value and a live preview, open
+  `/design-tokens` (button, chip and field sizes, card padding, radius,
+  spacing, heading and UI type scale, core colours). The page reads the live
+  CSS, so it cannot drift from the styles. Add a token to
+  `src/app/pages/design-tokens/design-tokens.data.ts` when you create one.
+- Every page starts with `ds-page-frame` (frame: width, gutter, padding). The dashboard
+  shell adds no side padding, so the frame alone sets the gap from the sidebar and the
+  right edge (`--ds-page-padding-lg` on desktop); the header strip uses the same inset.
+  Do not wrap a page in its own `p-*` or `px-*` padding. Headings use one
+  class per role: `ds-hero-title`, `ds-page-title` (h1), `ds-section-title`,
+  `ds-card-title-lg`, `ds-card-title`, `ds-sub-title`. Their sizes are
+  `--ds-title-*` in `_variables.scss`.
+- Motion lives in one file, `src/animations.css` (imported by `tailwind.css`). Use its classes
+  (`ds-hover-scale` for cards that grow under a pointer) instead of writing a hover transition in a
+  page. The duration, curve and hover scale are `--ds-anim`, `--ds-ease` and `--ds-hover-scale` in
+  `_variables.scss` (separate from `--motion-*`, which the calm themes zero);
+  add new shared animations to that file.
+- Component SCSS uses the same tokens: `var(--text-ui-*)` for font size,
+  `var(--ds-radius-*)` for radius, `var(--ds-space-*)` for padding, margin and gap,
+  `var(--ds-on-accent)` for text on a coloured fill.
+- In a component, reach for a token class before anything else: `ds-action` +
+  size + tone for buttons, `ds-card` / `p-card` for cards, `rounded-card`,
+  `rounded-tile`, `rounded-icon`, `rounded-pill` for radius, `gap-gutter`,
+  `p-tile` and the other layout roles for spacing, `text-ui-*` for type.
+- If a size you need has no token, add the token first (`_variables.scss`,
+  then a utility in `tailwind.css` if it needs a class), then use the class.
+  Do not write a one-off `px` or `rem` value in a component.
+- A component with its own SCSS moves to these classes when you next edit it.
+  Replace the hardcoded values you are already touching, keep the look
+  identical, and leave the rest of the file alone.
 
 ## Where to change the design
 
@@ -32,6 +88,7 @@ refactor is needed.
 | Sand gold, red variants, buttons   | `html[data-theme='light'][data-skin='sand']` block in `src/styles/_themes.scss` |
 | Control sizes (buttons, pills, chips, icon buttons, fields) | `--ds-action-*`, `--ds-pill-*`, `--ds-chip-*`, `--ds-icon-btn-*`, `--ds-input-*` in `_variables.scss` |
 | Default accent (cobalt)            | `DEFAULT_THEME_COLORS.primaryContainer` in `src/app/core/branding/branding.defaults.ts` (orgs can override) |
+| Base font size                     | `--font-size-base` in `_variables.scss`                         |
 | Pre-boot colours, radii, fonts, spacing, type scale | `src/styles/_variables.scss` `:root`                |
 | Button fills                       | `--ds-btn-primary-*` / `--ds-btn-secondary-*` in `_variables.scss` (per theme in `_themes.scss`) |
 | Font files                         | Google Fonts links in `src/index.html`                          |
@@ -152,7 +209,51 @@ Example:
 </section>
 ```
 
+## Responsive
+
+Every screen works on phone, tablet and desktop. Build mobile-first: a utility
+with no prefix is the phone layout, and the prefixes add to it.
+
+| Prefix | From   | Device                      |
+| ------ | ------ | --------------------------- |
+| (none) | 0      | Phone, 375px and up         |
+| `sm:`  | 640px  | Large phone, small tablet   |
+| `md:`  | 768px  | Tablet portrait             |
+| `lg:`  | 1024px | Tablet landscape, laptop    |
+| `xl:`  | 1280px | Desktop                     |
+
+Most pages today jump from `sm:` to `lg:`, so a tablet in portrait gets a
+stretched phone layout. Give `md:` a real layout (two columns instead of one,
+a compact sidebar) when the content has room for it.
+
+`npm run e2e` (Playwright, see `e2e/responsive.spec.ts`) opens the main pages at
+375px, 768px and 1280px with the APIs mocked, fails on sideways page scroll, and
+saves screenshots to `e2e/screenshots/` so you can look at each layout. Add a
+page to its list when you add a screen. First run on a machine:
+`npx playwright install chromium`.
+
+Checklist before you call a UI change done:
+
+- Check 375px, 768px and 1280px (`npm run e2e`, or the browser device toolbar).
+- Nothing scrolls sideways at the page level. Tables and wide content sit in
+  `overflow-x-auto`.
+- Containers use `w-full` and `max-w-*`, not fixed widths. Flex children that
+  hold text have `min-w-0`.
+- Touch targets are at least 44px (`ds-action-md` plus padding, or `min-h-11`).
+  Icon buttons that are smaller get extra hit area.
+- No action depends on hover.
+- Full-height layouts use `dvh`, not `vh`.
+- Dialogs, drawers and side panels become full-width sheets on phones.
+- Form fields stack on phones and use 16px text there, so iOS does not zoom.
+- New media queries in component SCSS use the breakpoints above. Prefer
+  utilities.
+
 ## Rules
+
+`npm run lint:styles` (stylelint) warns about hex colours, raw `px`/`rem` font sizes
+and radii, and `text-transform: uppercase` in SCSS. It reports warnings only, so
+existing files do not block a change. Do not add new ones; fix the ones in the
+file you touch.
 
 - Do not hard-code hex, gradients, glows, or px sizes in components. Gradients
   and extra colours are allowed only through named `--ds-*` tokens: define the
@@ -164,3 +265,7 @@ Example:
   no bulk migration.
 - Keep Angular Material for complex controls; style layout and spacing around it
   with utilities.
+
+## Toasts (success, error, warning)
+
+One channel for every message: inject `ActivityService` (`core/activity/`) and call `success`, `error`, `warn` or `notifyFailure(summary, thrownValue)`. `CommonService.openToaster` forwards to it. `<app-activity-toast-stack />` in `app.component.html` renders them: a bottom-right stack of up to several toasts (5s each) on tablet and desktop, one top banner (2s) at 767px and below. Colours come from `--ds-success`, `--ds-warning` and `--ds-error` through the `ds-toast-*` utilities, so all themes work without extra tokens. Do not add another toast library.

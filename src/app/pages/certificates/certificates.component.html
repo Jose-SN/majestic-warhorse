@@ -1,7 +1,7 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <header class="ds-card flex flex-col justify-between gap-4 p-bento lg:flex-row lg:items-center">
     <div class="flex flex-col gap-1">
-      <h1 class="m-0 font-display text-ui-section font-bold">
+      <h1 class="ds-page-title">
         {{ isOrganization ? 'Certificates' : 'Credential wallet' }}
       </h1>
       <p class="m-0 text-ui-sm text-content-muted">
@@ -36,7 +36,7 @@
   @if (isOrganization && showForm()) {
     <section id="award-panel" class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="award-heading">
       <div>
-        <h2 id="award-heading" class="m-0 font-display text-ui-md font-bold">Award a certificate</h2>
+        <h2 id="award-heading" class="ds-card-title">Award a certificate</h2>
         <p class="m-0 text-ui-sm text-content-muted">
           The certificate is issued at once, without checking the course’s completion rules. The student is notified.
         </p>
@@ -112,7 +112,7 @@
       <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="featured-heading">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="featured-heading" class="m-0 font-display text-ui-md font-bold">
+            <h2 id="featured-heading" class="ds-card-title">
               {{ isOrganization ? 'Certificate preview' : 'Your certificate' }}
             </h2>
             <p class="m-0 text-ui-sm text-content-muted">Check the details, then print it or save it as a PDF.</p>
@@ -176,7 +176,7 @@
 
     <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="ledger-heading">
       <div class="flex items-center justify-between gap-3">
-        <h2 id="ledger-heading" class="m-0 font-display text-ui-md font-bold">
+        <h2 id="ledger-heading" class="ds-card-title">
           {{ isOrganization ? 'Issued certificates' : 'Issued and pending credentials' }}
         </h2>
         <span class="text-ui-sm tabular-nums text-content-muted">{{ rows().length + pending().length }} total</span>

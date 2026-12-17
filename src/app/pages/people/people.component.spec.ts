@@ -1,4 +1,6 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
+import { flushPromises } from 'src/testing/flush';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { PeopleComponent } from './people.component';
@@ -6,36 +8,77 @@ import { SessionFacade } from 'src/app/store/session/session.facade';
 import { TeacherStudentMapFacade } from 'src/app/store/teacher-student-map/teacher-student-map.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
-import { RosterDisplayService, RosterDisplayUser } from 'src/app/services/api-service/roster-display.service';
+import {
+  RosterDisplayService,
+  RosterDisplayUser,
+} from 'src/app/services/api-service/roster-display.service';
 import { ApproveTeacherService } from '../approval-list/approve-teacher.service';
 import { AssignTeacherService } from 'src/app/components/assign-teachers/assign-teacher.service';
 
 describe('PeopleComponent', () => {
   const teachers = [
-    { id: 't1', rosterRowId: 'rt1', firstName: 'Elena', lastName: 'Vance', email: 'elena@school.org', status: 'active' },
-    { id: 't2', rosterRowId: 'rt2', firstName: 'Aisha', lastName: 'Mansoor', email: 'aisha@school.org', status: 'pending' },
-    { id: 't3', rosterRowId: 'rt3', firstName: 'Marcus', lastName: 'Chen', email: 'marcus@school.org', status: 'suspended' },
+    {
+      id: 't1',
+      rosterRowId: 'rt1',
+      firstName: 'Elena',
+      lastName: 'Vance',
+      email: 'elena@school.org',
+      status: 'active',
+    },
+    {
+      id: 't2',
+      rosterRowId: 'rt2',
+      firstName: 'Aisha',
+      lastName: 'Mansoor',
+      email: 'aisha@school.org',
+      status: 'pending',
+    },
+    {
+      id: 't3',
+      rosterRowId: 'rt3',
+      firstName: 'Marcus',
+      lastName: 'Chen',
+      email: 'marcus@school.org',
+      status: 'suspended',
+    },
   ] as RosterDisplayUser[];
   const students = [
-    { id: 's1', rosterRowId: 'rs1', firstName: 'Maya', lastName: 'Lin', email: 'maya@school.org', status: 'active' },
-    { id: 's2', rosterRowId: 'rs2', firstName: 'Liam', lastName: 'Patel', email: 'liam@school.org', status: 'active' },
+    {
+      id: 's1',
+      rosterRowId: 'rs1',
+      firstName: 'Maya',
+      lastName: 'Lin',
+      email: 'maya@school.org',
+      status: 'active',
+    },
+    {
+      id: 's2',
+      rosterRowId: 'rs2',
+      firstName: 'Liam',
+      lastName: 'Patel',
+      email: 'liam@school.org',
+      status: 'active',
+    },
   ] as RosterDisplayUser[];
 
-  let approve: Record<string, jasmine.Spy>;
+  let approve: Record<string, Mock>;
 
   async function create(role = 'organization', tab = 'teachers') {
     approve = {
-      approveTeachers: jasmine.createSpy().and.returnValue(of({})),
-      approveStudents: jasmine.createSpy().and.returnValue(of({})),
-      setTeacherStatus: jasmine.createSpy().and.returnValue(of({})),
-      setStudentStatus: jasmine.createSpy().and.returnValue(of({})),
+      approveTeachers: vi.fn().mockReturnValue(of({})),
+      approveStudents: vi.fn().mockReturnValue(of({})),
+      setTeacherStatus: vi.fn().mockReturnValue(of({})),
+      setStudentStatus: vi.fn().mockReturnValue(of({})),
     };
-    const router = { navigate: jasmine.createSpy('navigate').and.resolveTo(true) };
+    const router = { navigate: vi.fn().mockResolvedValue(true) };
     TestBed.configureTestingModule({
       imports: [PeopleComponent],
       providers: [
         { provide: Router, useValue: router },
-        { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(convertToParamMap({ tab })) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: new BehaviorSubject(convertToParamMap({ tab })) },
+        },
         { provide: SessionFacade, useValue: { organizationId: () => 'org1' } },
         {
           provide: CommonService,
@@ -43,7 +86,7 @@ describe('PeopleComponent', () => {
             loginedUserInfo: { id: 'me', role },
             getCommonSearchText: () => of(''),
             decodeUrl: (value: string) => value,
-            openToaster: jasmine.createSpy('openToaster'),
+            openToaster: vi.fn(),
           },
         },
         { provide: DashboardService, useValue: { getAllUsers: () => undefined } },
@@ -77,14 +120,23 @@ describe('PeopleComponent', () => {
     const fixture = TestBed.createComponent(PeopleComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    await flushPromises();
     fixture.detectChanges();
     return fixture;
   }
 
   const root = (f: { nativeElement: HTMLElement }) => f.nativeElement;
-  const rows = (f: { nativeElement: HTMLElement }) => Array.from(root(f).querySelectorAll('[data-testid="person-row"]'));
-  const btn = (f: { nativeElement: HTMLElement }, text: string) =>
-    Array.from(root(f).querySelectorAll('button')).find((b) => b.textContent?.trim().startsWith(text)) as HTMLButtonElement;
+  const rows = (f: { nativeElement: HTMLElement }) =>
+    Array.from(root(f).querySelectorAll('[data-testid="person-row"]'));
+  const btn = (
+    f: {
+      nativeElement: HTMLElement;
+    },
+    text: string
+  ) =>
+    Array.from(root(f).querySelectorAll('button')).find((b) =>
+      b.textContent?.trim().startsWith(text)
+    ) as HTMLButtonElement;
 
   it('lists the teachers with how many students each has', async () => {
     const f = await create();
@@ -103,10 +155,14 @@ describe('PeopleComponent', () => {
 
   it('opens the first person in the inspector and switches when another row is chosen', async () => {
     const f = await create();
-    expect(root(f).querySelector('[data-testid="inspector-name"]')?.textContent).toContain('Elena Vance');
+    expect(root(f).querySelector('[data-testid="inspector-name"]')?.textContent).toContain(
+      'Elena Vance'
+    );
     (rows(f)[1].querySelector('button') as HTMLButtonElement).click();
     f.detectChanges();
-    expect(root(f).querySelector('[data-testid="inspector-name"]')?.textContent).toContain('Aisha Mansoor');
+    expect(root(f).querySelector('[data-testid="inspector-name"]')?.textContent).toContain(
+      'Aisha Mansoor'
+    );
   });
 
   it('filters by status without reloading', async () => {
@@ -127,7 +183,11 @@ describe('PeopleComponent', () => {
   it('approves a pending teacher from the row', async () => {
     const f = await create();
     const pendingRow = rows(f)[1];
-    (Array.from(pendingRow.querySelectorAll('button')).find((b) => b.textContent?.includes('Approve')) as HTMLButtonElement).click();
+    (
+      Array.from(pendingRow.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Approve')
+      ) as HTMLButtonElement
+    ).click();
     expect(approve['approveTeachers']).toHaveBeenCalledWith(['rt2']);
   });
 

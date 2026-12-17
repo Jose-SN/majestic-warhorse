@@ -32,7 +32,10 @@ describe('CoursesComponent', () => {
         { provide: CoursesService, useValue: { getCourseList: () => of(courses) } },
         {
           provide: CourseDetailsService,
-          useValue: { getCourseStatusList: () => Promise.resolve(), getOrganizationStatusQuery: () => ({}) },
+          useValue: {
+            getCourseStatusList: () => Promise.resolve(),
+            getOrganizationStatusQuery: () => ({}),
+          },
         },
         {
           provide: CommonService,
@@ -53,7 +56,9 @@ describe('CoursesComponent', () => {
   }
 
   const titles = (el: HTMLElement) =>
-    Array.from(el.querySelectorAll('[data-testid="course-card"] h3')).map((h) => h.textContent?.trim());
+    Array.from(el.querySelectorAll('[data-testid="course-card"] h3')).map((h) =>
+      h.textContent?.trim()
+    );
 
   it('shows a card per course with progress and author', async () => {
     const { el } = await render([
@@ -71,7 +76,9 @@ describe('CoursesComponent', () => {
       course('a', 'Fractions', { courseStatusLevel: 'Completed' }),
       course('b', 'Painting', { courseStatusLevel: 'New' }),
     ]);
-    const pill = Array.from(el.querySelectorAll<HTMLButtonElement>('.ds-pill')).find((b) => b.textContent?.trim() === 'Completed')!;
+    const pill = Array.from(el.querySelectorAll<HTMLButtonElement>('.ds-pill')).find(
+      (b) => b.textContent?.trim() === 'Completed'
+    )!;
     pill.click();
     fixture.detectChanges();
     expect(pill.getAttribute('aria-pressed')).toBe('true');
@@ -80,9 +87,9 @@ describe('CoursesComponent', () => {
 
   it('opens the course page from the title', async () => {
     const { el } = await render([course('a', 'Fractions')]);
-    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     el.querySelector<HTMLButtonElement>('[data-testid="course-card"] h3 button')!.click();
-    expect(navigate.calls.mostRecent().args[0]).toEqual(['/course-details/a']);
+    expect(vi.mocked(navigate).mock.lastCall![0]).toEqual(['/course-details/a']);
   });
 
   it('shows the empty state when there are no courses', async () => {

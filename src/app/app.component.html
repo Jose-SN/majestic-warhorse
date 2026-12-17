@@ -33,5 +33,6 @@
 @if (PARTICLE_ROUTES_LIST.includes(activeRouteName())) {
   <app-particle></app-particle>
 }
+<app-activity-toast-stack />
 <ngx-spinner size="medium" type="ball-clip-rotate-pulse"></ngx-spinner>
 <app-common-dialog [ngClass]="{'d-none': !isDialogOpen()}" [customStyle]="popupModelInfo().customStyle || {}" (closed)="closeModel();"></app-common-dialog>

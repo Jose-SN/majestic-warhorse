@@ -18,7 +18,7 @@ describe('liveClassesReducer upcoming list', () => {
     );
 
     expect(state.upcoming).toEqual(classes);
-    expect(state.busy).toBeFalse();
+    expect(state.busy).toBe(false);
   });
 
   it('forgets the list when the session is cleared', () => {
@@ -35,7 +35,10 @@ describe('liveClassesReducer upcoming list', () => {
       initialLiveClassesState,
       LiveClassesActions.loadUpcomingSuccess({ classes })
     );
-    const state = liveClassesReducer(loaded, LiveClassesActions.loadManagedSuccess({ classes: [] }));
+    const state = liveClassesReducer(
+      loaded,
+      LiveClassesActions.loadManagedSuccess({ classes: [] })
+    );
 
     expect(state.upcoming).toEqual(classes);
   });
@@ -44,9 +47,14 @@ describe('liveClassesReducer upcoming list', () => {
 describe('liveClassesReducer replays', () => {
   it('is busy while replays load and settles on success or failure', () => {
     const loading = liveClassesReducer(initialLiveClassesState, LiveClassesActions.loadReplays());
-    expect(loading.busy).toBeTrue();
-    expect(liveClassesReducer(loading, LiveClassesActions.loadReplaysSuccess({ replays: [] })).busy).toBeFalse();
-    const failed = liveClassesReducer(loading, LiveClassesActions.loadReplaysFailure({ error: 'nope' }));
-    expect(failed).toEqual(jasmine.objectContaining({ busy: false, error: 'nope' }));
+    expect(loading.busy).toBe(true);
+    expect(
+      liveClassesReducer(loading, LiveClassesActions.loadReplaysSuccess({ replays: [] })).busy
+    ).toBe(false);
+    const failed = liveClassesReducer(
+      loading,
+      LiveClassesActions.loadReplaysFailure({ error: 'nope' })
+    );
+    expect(failed).toEqual(expect.objectContaining({ busy: false, error: 'nope' }));
   });
 });

@@ -1,4 +1,4 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   @if (isManager) {
     <!-- Manager welcome -->
     <section class="ds-card flex min-w-0 flex-col gap-2" aria-labelledby="dashboard-greeting">
@@ -119,7 +119,7 @@
     <div class="grid gap-gutter md:grid-cols-2 xl:grid-cols-12">
       <section class="ds-card flex min-w-0 flex-col gap-gutter-tile md:col-span-2 xl:col-span-6" aria-labelledby="dashboard-continue-heading">
         <div class="flex items-center justify-between gap-3">
-          <h2 id="dashboard-continue-heading" class="m-0 font-display text-ui-title font-bold">Continue learning</h2>
+          <h2 id="dashboard-continue-heading" class="ds-card-title-lg">Continue learning</h2>
           <a class="inline-flex items-center gap-1 py-2 text-ui-sm font-semibold text-link" [routerLink]="routes.courses">
             View all <span class="material-symbols-outlined text-ui-md" aria-hidden="true">arrow_forward</span>
           </a>
@@ -199,7 +199,7 @@
 
       <section class="ds-card flex min-w-0 flex-col gap-gutter-tile xl:col-span-3" aria-labelledby="dashboard-upcoming-heading">
         <div class="flex items-center justify-between gap-3">
-          <h2 id="dashboard-upcoming-heading" class="m-0 font-display text-ui-title font-bold">Upcoming activities</h2>
+          <h2 id="dashboard-upcoming-heading" class="ds-card-title-lg">Upcoming activities</h2>
           <a class="inline-flex items-center gap-1 py-2 text-ui-sm font-semibold text-link" [routerLink]="routes.liveClasses">
             View all <span class="material-symbols-outlined text-ui-md" aria-hidden="true">arrow_forward</span>
           </a>
@@ -284,7 +284,7 @@
     <div class="grid gap-gutter md:grid-cols-2 lg:grid-cols-12">
       <section class="ds-card flex min-w-0 flex-col gap-gutter-tile md:col-span-2 lg:col-span-4" aria-labelledby="dashboard-progress-chart-heading">
         <div class="flex items-center justify-between gap-3">
-          <h2 id="dashboard-progress-chart-heading" class="m-0 font-display text-ui-title font-bold">Your learning progress</h2>
+          <h2 id="dashboard-progress-chart-heading" class="ds-card-title-lg">Your learning progress</h2>
           <a class="inline-flex items-center gap-1 py-2 text-ui-sm font-semibold text-link" [routerLink]="routes.learningHistory">
             View insights <span class="material-symbols-outlined text-ui-md" aria-hidden="true">arrow_forward</span>
           </a>
@@ -340,7 +340,7 @@
 
       <section class="ds-card flex min-w-0 flex-col gap-gutter-tile lg:col-span-4" aria-labelledby="dashboard-topics-heading">
         <div class="flex items-center justify-between gap-3">
-          <h2 id="dashboard-topics-heading" class="m-0 font-display text-ui-title font-bold">Topics you need to practise</h2>
+          <h2 id="dashboard-topics-heading" class="ds-card-title-lg">Topics you need to practise</h2>
           @if (view().focusCourse; as focus) {
             <a class="inline-flex shrink-0 items-center gap-1 py-2 text-ui-sm font-semibold text-link" [routerLink]="routes.courseDetailsFor(focus.id)">
               View details <span class="material-symbols-outlined text-ui-md" aria-hidden="true">arrow_forward</span>
@@ -376,7 +376,7 @@
 
       <section class="ds-card flex min-w-0 flex-col gap-gutter-tile lg:col-span-4" aria-labelledby="dashboard-plan-heading">
         <div class="flex items-center justify-between gap-3">
-          <h2 id="dashboard-plan-heading" class="m-0 font-display text-ui-title font-bold">Personal learning plan</h2>
+          <h2 id="dashboard-plan-heading" class="ds-card-title-lg">Personal learning plan</h2>
           @if (view().focusCourse; as focus) {
             <a class="inline-flex shrink-0 items-center gap-1 py-2 text-ui-sm font-semibold text-link" [routerLink]="routes.courseDetailsFor(focus.id)">
               View plan <span class="material-symbols-outlined text-ui-md" aria-hidden="true">arrow_forward</span>
@@ -422,7 +422,7 @@
   <!-- AI-personalised recommendations -->
   <section class="flex min-w-0 flex-col gap-gutter-tile" aria-labelledby="dashboard-recommendations-heading">
     <div class="flex items-center justify-between gap-3">
-      <h2 id="dashboard-recommendations-heading" class="m-0 font-display text-ui-title font-bold">
+      <h2 id="dashboard-recommendations-heading" class="ds-card-title-lg">
         <span class="sm:hidden">AI recommendations</span>
         <span class="hidden sm:inline">AI-personalised recommendations</span>
       </h2>
@@ -447,7 +447,7 @@
       >
         <ul class="m-0 flex list-none snap-x snap-mandatory gap-gutter p-0 lg:grid lg:grid-cols-4">
           @for (item of recommendations(); track item.id) {
-            <li class="ds-card flex w-64 shrink-0 snap-start flex-col gap-gutter-tile p-tile sm:w-72 lg:w-auto">
+            <li class="ds-card ds-hover-scale flex w-64 shrink-0 snap-start flex-col gap-gutter-tile p-tile sm:w-72 lg:w-auto">
               <div class="aspect-video overflow-hidden rounded-tile bg-surface-alt">
                 <img
                   [src]="item.imageUrl || brandLogo()"
@@ -481,7 +481,7 @@
   <!-- My courses / your courses, filterable -->
   <section class="flex min-w-0 flex-col gap-gutter-tile" aria-labelledby="dashboard-courses-heading">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <h2 id="dashboard-courses-heading" class="m-0 font-display text-ui-title font-bold">
+      <h2 id="dashboard-courses-heading" class="ds-card-title-lg">
         {{ isManager ? 'Your courses' : 'My courses' }}
       </h2>
       <div
@@ -493,7 +493,7 @@
           <button
             type="button"
             class="min-h-9 shrink-0 rounded-pill border px-3 text-ui-sm font-medium"
-            [class]="courseFilter() === filter.id ? 'border-ink bg-ink font-semibold text-on-ink' : 'border-border bg-surface-alt text-content'"
+            [class]="courseFilter() === filter.id ? 'border-selected bg-selected font-semibold text-on-selected' : 'border-border bg-surface-alt text-content'"
             [attr.aria-pressed]="courseFilter() === filter.id"
             (click)="setCourseFilter(filter.id)"
           >{{ filter.label }}</button>
@@ -538,7 +538,7 @@
     <!-- Upcoming activities (managers; learners see them in row 2) -->
     <section class="flex flex-col gap-gutter-tile" aria-labelledby="dashboard-upcoming-heading">
       <div class="flex items-center justify-between gap-3">
-        <h2 id="dashboard-upcoming-heading" class="m-0 font-display text-ui-title font-bold">Upcoming activities</h2>
+        <h2 id="dashboard-upcoming-heading" class="ds-card-title-lg">Upcoming activities</h2>
         <a class="py-2 text-ui-sm font-semibold text-content hover:text-link" [routerLink]="routes.liveClasses">
           View all
         </a>
@@ -591,7 +591,7 @@
 
   <!-- Progress & activity -->
   <section aria-labelledby="dashboard-progress-heading" class="flex flex-col gap-gutter-tile">
-    <h2 id="dashboard-progress-heading" class="m-0 font-display text-ui-title font-bold">
+    <h2 id="dashboard-progress-heading" class="ds-card-title-lg">
       {{ isManager ? 'Workspace activity' : 'Goals & achievements' }}
     </h2>
     <div class="grid gap-gutter sm:grid-cols-2 xl:grid-cols-3">
@@ -728,7 +728,7 @@
 
 <!-- Course card: compact row on phones, stacked card from tablet up. -->
 <ng-template #courseCard let-course>
-  <li class="ds-card flex min-w-0 gap-gutter-tile p-tile sm:flex-col">
+  <li class="ds-card ds-hover-scale flex min-w-0 gap-gutter-tile p-tile sm:flex-col">
     <div class="relative aspect-square w-24 shrink-0 overflow-hidden rounded-icon bg-surface-alt sm:aspect-video sm:w-full sm:rounded-tile">
       <img
         [src]="course.imageUrl || brandLogo()"

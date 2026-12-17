@@ -36,6 +36,12 @@ const routes: Routes = [
     loadComponent: () => import('./pages/website-page/website-page.component').then((m) => m.WebsitePageComponent),
   },
   {
+    // Outside the shell and the guard: a signed-out visitor's code is kept until they sign in.
+    path: 'join/:code',
+    loadComponent: () =>
+      import('./pages/join-teacher/join-teacher.component').then((m) => m.JoinTeacherComponent),
+  },
+  {
     path: 'org-picker',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/org-picker/org-picker.component').then((m) => m.OrgPickerComponent),
@@ -88,6 +94,11 @@ const routes: Routes = [
       {
         path: 'more',
         loadComponent: () => import('./pages/more-page/more-page.component').then((m) => m.MorePageComponent),
+      },
+      {
+        path: 'design-tokens',
+        loadComponent: () =>
+          import('./pages/design-tokens/design-tokens.component').then((m) => m.DesignTokensComponent),
       },
       { path: 'account', redirectTo: 'settings/account', pathMatch: 'full' },
       { path: 'customize-app', redirectTo: 'settings/customize', pathMatch: 'full' },
@@ -176,6 +187,11 @@ const routes: Routes = [
         loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
       },
       {
+        path: 'connections',
+        loadComponent: () =>
+          import('./pages/connections/connections.component').then((m) => m.ConnectionsComponent),
+      },
+      {
         path: 'people',
         loadComponent: () => import('./pages/people/people.component').then((m) => m.PeopleComponent),
       },
@@ -205,7 +221,7 @@ const routes: Routes = [
       {
         path: '**',
         loadComponent: () =>
-          import('./components/under-construction/under-construction.component').then((m) => m.UnderConstructionComponent),
+          import('./shared/ui/under-construction/under-construction.component').then((m) => m.UnderConstructionComponent),
       },
     ],
   },

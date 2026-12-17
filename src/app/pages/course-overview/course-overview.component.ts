@@ -55,8 +55,8 @@ export class CourseOverviewComponent implements OnInit, OnDestroy {
   ) {
     this.fetchCourseList();
     this.profileUrl = this.commonService.decodeUrl(
-      (this.commonService.loginedUserInfo.profileImage ||
-        this.commonService.loginedUserInfo.profile_image) ??
+      (this.commonService.loginedUserInfo?.profileImage ||
+        this.commonService.loginedUserInfo?.profile_image) ??
         ''
     );
   }

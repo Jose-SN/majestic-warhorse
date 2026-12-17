@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideAppTesting } from 'src/testing/app-test-providers';
 
 import { RegistrationApiService } from './registration-api.service';
 
@@ -6,7 +7,7 @@ describe('RegistrationApiService', () => {
   let service: RegistrationApiService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [provideAppTesting()] });
     service = TestBed.inject(RegistrationApiService);
   });
 

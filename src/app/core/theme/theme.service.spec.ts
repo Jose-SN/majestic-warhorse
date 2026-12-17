@@ -26,7 +26,9 @@ describe('ThemeService sand mode', () => {
   });
 
   afterEach(() => {
-    originalStyle === null ? root.removeAttribute('style') : root.setAttribute('style', originalStyle);
+    originalStyle === null
+      ? root.removeAttribute('style')
+      : root.setAttribute('style', originalStyle);
     originalTheme === null
       ? root.removeAttribute('data-theme')
       : root.setAttribute('data-theme', originalTheme);
@@ -52,9 +54,9 @@ describe('ThemeService sand mode', () => {
     service.setTheme('sand');
     service.setTheme('light');
 
-    expect(root.hasAttribute('data-skin')).toBeFalse();
+    expect(root.hasAttribute('data-skin')).toBe(false);
     expect(token('--ds-primary')).toBe('#6B4EFF');
-    expect(token('--ds-background')).toBe('#F7F7FB');
+    expect(token('--ds-background')).toBe('#E8E8E8');
   });
 
   it('keeps the charcoal accent after a branding update', async () => {

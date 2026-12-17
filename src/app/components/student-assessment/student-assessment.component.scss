@@ -22,11 +22,11 @@
   }
 
   .course-top {
-    margin-bottom: 24px;
+    margin-bottom: var(--ds-space-5);
     h2 {
       @include typography.type-h3;
       color: var(--white);
-      margin: 0 0 8px 0;
+      margin: 0 0 var(--ds-space-2) 0;
     }
     span {
       @include typography.type-body-small;
@@ -36,30 +36,30 @@
 
   .loading-state,
   .empty-state {
-    padding: 40px 20px;
+    padding: var(--ds-space-7) 20px;
     text-align: center;
     color: var(--bg-light-grey);
     .help-text {
       @include typography.type-body-small;
-      margin-top: 12px;
+      margin-top: var(--ds-space-3);
       opacity: 0.8;
     }
   }
 
   .questionnire-form {
     counter-reset: q-counter;
-    margin-bottom: 24px;
+    margin-bottom: var(--ds-space-5);
     width: 100%;
 
     .input-holder {
-      margin-bottom: 24px;
+      margin-bottom: var(--ds-space-5);
       width: 100%;
     }
 
     .input-holder--textarea {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: var(--ds-space-3);
       width: 100%;
     }
 
@@ -74,7 +74,7 @@
       display: block;
       @include typography.type-quiz-question;
       color: var(--white);
-      margin-bottom: 10px;
+      margin-bottom: var(--ds-space-3);
       &::before {
         counter-increment: q-counter;
         content: counter(q-counter) '. ';
@@ -88,8 +88,8 @@
       box-sizing: border-box;
       background: var(--bg-input);
       border: 1px solid var(--bg-border-input);
-      padding: 11px 10px;
-      @include mixins.border-radius(8px);
+      padding: var(--ds-space-3) var(--ds-space-3);
+      @include mixins.border-radius(var(--ds-radius-sm));
     }
 
     .answer-textarea,
@@ -101,9 +101,9 @@
       display: block;
       box-sizing: border-box;
       background: var(--bg-input);
-      padding: 11px 10px;
+      padding: var(--ds-space-3) var(--ds-space-3);
       border: 1px solid var(--bg-border-input);
-      @include mixins.border-radius(8px);
+      @include mixins.border-radius(var(--ds-radius-sm));
       resize: vertical;
       min-height: 120px;
     }
@@ -111,16 +111,16 @@
     .submitted-answer {
       width: 100%;
       box-sizing: border-box;
-      padding: 14px 16px;
-      border: 1px solid color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 35%, var(--bg-border-input));
-      background: color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 8%, var(--bg-input));
-      @include mixins.border-radius(10px);
+      padding: 14px var(--ds-space-4);
+      border: 1px solid color-mix(in srgb, var(--mc-primary-container) 35%, var(--bg-border-input));
+      background: color-mix(in srgb, var(--mc-primary-container) 8%, var(--bg-input));
+      @include mixins.border-radius(var(--ds-radius-sm));
 
       &__label {
-        margin: 0 0 6px;
+        margin: 0 0 var(--ds-space-2);
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--ds-space-2);
         @include typography.type-caption;
         text-transform: none;
         letter-spacing: normal;
@@ -131,12 +131,12 @@
         display: inline-flex;
         align-items: center;
         min-height: 20px;
-        padding: 0 7px;
-        @include mixins.border-radius(999px);
+        padding: 0 var(--ds-space-2);
+        @include mixins.border-radius(var(--ds-radius-full));
         text-transform: none;
         letter-spacing: normal;
         color: var(--white);
-        background: color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 55%, transparent);
+        background: color-mix(in srgb, var(--mc-primary-container) 55%, transparent);
       }
 
       &__body {
@@ -151,19 +151,19 @@
     .answer-attempts {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: var(--ds-space-3);
       width: 100%;
 
       &__row {
-        padding: 12px 14px;
+        padding: var(--ds-space-3) 14px;
         border: 1px solid var(--bg-border-input);
-        border-left: 3px solid color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 55%, transparent);
+        border-left: 3px solid color-mix(in srgb, var(--mc-primary-container) 55%, transparent);
         background: var(--bg-input);
-        @include mixins.border-radius(10px);
+        @include mixins.border-radius(var(--ds-radius-sm));
 
         &--current {
-          border-left-color: var(--mc-primary-container, #ff6b2c);
-          background: color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 8%, var(--bg-input));
+          border-left-color: var(--mc-primary-container);
+          background: color-mix(in srgb, var(--mc-primary-container) 8%, var(--bg-input));
         }
       }
 
@@ -171,8 +171,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 6px;
+        gap: var(--ds-space-2);
+        margin-bottom: var(--ds-space-2);
       }
 
       &__label {
@@ -187,12 +187,12 @@
         display: inline-flex;
         align-items: center;
         min-height: 20px;
-        padding: 0 7px;
-        @include mixins.border-radius(999px);
+        padding: 0 var(--ds-space-2);
+        @include mixins.border-radius(var(--ds-radius-full));
         @include typography.type-caption;
         @include typography.type-weight-semibold;
         color: var(--white);
-        background: color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 55%, transparent);
+        background: color-mix(in srgb, var(--mc-primary-container) 55%, transparent);
       }
 
       &__body {
@@ -211,8 +211,8 @@
       box-sizing: border-box;
       background: var(--bg-input);
       border: 1px solid var(--bg-border-input);
-      padding: 11px 10px;
-      @include mixins.border-radius(8px);
+      padding: var(--ds-space-3) var(--ds-space-3);
+      @include mixins.border-radius(var(--ds-radius-sm));
       option {
         background: var(--bg-input);
         color: var(--white);
@@ -221,7 +221,7 @@
 
     .checkbox-holder {
       margin-top: 20px;
-      margin-bottom: 24px;
+      margin-bottom: var(--ds-space-5);
 
       .checkbox-label {
         @include typography.type-quiz-option;
@@ -229,11 +229,11 @@
         display: block;
         position: relative;
         cursor: pointer;
-        margin: 15px 0 15px 20px;
+        margin: var(--ds-space-4) 0 var(--ds-space-4) 20px;
         padding-left: 35px;
         user-select: none;
         &:not(:last-child) {
-          margin-bottom: 12px;
+          margin-bottom: var(--ds-space-3);
         }
         input {
           position: absolute;
@@ -249,10 +249,10 @@
           left: 0;
           height: 22px;
           width: 22px;
-          @include mixins.border-radius(5px);
+          @include mixins.border-radius(var(--ds-radius-sm));
         }
         input:checked ~ .checkmark {
-          background-color: #fd7859;
+          background-color: var(--mc-primary-container);
           border: none;
           &::after {
             display: block;
@@ -281,11 +281,11 @@
         display: block;
         position: relative;
         cursor: pointer;
-        margin: 15px 0 15px 20px;
-        padding-left: 32px;
+        margin: var(--ds-space-4) 0 var(--ds-space-4) 20px;
+        padding-left: var(--ds-space-6);
         user-select: none;
         &:not(:last-child) {
-          margin-bottom: 12px;
+          margin-bottom: var(--ds-space-3);
         }
         input[type='radio'] {
           position: absolute;
@@ -294,7 +294,7 @@
           width: 20px;
           height: 20px;
           cursor: pointer;
-          accent-color: #fd7859;
+          accent-color: var(--mc-primary-container);
         }
         strong {
           @include typography.type-weight-medium;
@@ -307,9 +307,9 @@
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); // 60% / 40%
     align-items: start;
-    gap: 16px;
+    gap: var(--ds-space-4);
     width: 100%;
-    margin: 8px 0 24px;
+    margin: var(--ds-space-2) 0 var(--ds-space-5);
 
     &__main {
       min-width: 0;
@@ -326,11 +326,11 @@
     width: 100%;
     box-sizing: border-box;
     padding: 20px;
-    border: 1px solid color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 40%, transparent);
+    border: 1px solid color-mix(in srgb, var(--mc-primary-container) 40%, transparent);
     background:
-      linear-gradient(160deg, color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 12%, transparent), transparent 55%),
+      linear-gradient(160deg, color-mix(in srgb, var(--mc-primary-container) 12%, transparent), transparent 55%),
       var(--bg-input);
-    @include mixins.border-radius(12px);
+    @include mixins.border-radius(var(--ds-radius-md));
 
     &--loading {
       color: var(--bg-light-grey);
@@ -341,11 +341,11 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: var(--ds-space-3);
+      margin-bottom: var(--ds-space-4);
 
       h3 {
-        margin: 0 0 4px;
+        margin: 0 0 var(--ds-space-1);
         @include typography.type-h4;
         color: var(--white);
       }
@@ -361,42 +361,42 @@
       display: inline-flex;
       align-items: center;
       min-height: 28px;
-      padding: 0 10px;
-      @include mixins.border-radius(999px);
+      padding: 0 var(--ds-space-3);
+      @include mixins.border-radius(var(--ds-radius-full));
       @include typography.type-caption;
       @include typography.type-weight-semibold;
       letter-spacing: normal;
-      color: #fff;
-      background: var(--mc-brand-gradient, linear-gradient(135deg, #ff6b2c, #ab0063));
+      color: var(--ds-on-status);
+      background: var(--mc-brand-gradient);
     }
 
     &__status {
-      --fp-accent: #8b95a8;
+      --fp-accent: var(--ds-status-incomplete);
       --fp-accent-soft: color-mix(in srgb, var(--fp-accent) 16%, transparent);
       --fp-accent-border: color-mix(in srgb, var(--fp-accent) 45%, transparent);
-      --fp-accent-text: color-mix(in srgb, var(--fp-accent) 82%, #fff);
+      --fp-accent-text: color-mix(in srgb, var(--fp-accent) 82%, var(--ds-on-status));
 
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding: 10px 12px;
+      gap: var(--ds-space-2);
+      margin-bottom: var(--ds-space-4);
+      padding: 10px var(--ds-space-3);
       border: 1px solid var(--fp-accent-border);
       background: var(--fp-accent-soft);
-      @include mixins.border-radius(10px);
+      @include mixins.border-radius(var(--ds-radius-sm));
 
-      &[data-status='fail'] { --fp-accent: #e5484d; }
-      &[data-status='pass'] { --fp-accent: #30a46c; }
-      &[data-status='dist'] { --fp-accent: #e2a336; }
-      &[data-status='retry'] { --fp-accent: #ff6b2c; }
-      &[data-status='incomplete'] { --fp-accent: #8b95a8; }
+      &[data-status='fail'] { --fp-accent: var(--ds-status-fail); }
+      &[data-status='pass'] { --fp-accent: var(--ds-status-pass); }
+      &[data-status='dist'] { --fp-accent: var(--ds-status-dist); }
+      &[data-status='retry'] { --fp-accent: var(--ds-status-retry); }
+      &[data-status='incomplete'] { --fp-accent: var(--ds-status-incomplete); }
     }
 
     &__status-dot {
       width: 8px;
       height: 8px;
-      @include mixins.border-radius(999px);
+      @include mixins.border-radius(var(--ds-radius-full));
       background: var(--fp-accent);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--fp-accent) 25%, transparent);
     }
@@ -413,40 +413,40 @@
       display: inline-flex;
       align-items: center;
       min-height: 22px;
-      padding: 0 8px;
-      @include mixins.border-radius(999px);
+      padding: 0 var(--ds-space-2);
+      @include mixins.border-radius(var(--ds-radius-full));
       @include typography.type-caption;
       @include typography.type-weight-semibold;
       letter-spacing: normal;
-      color: #fff;
+      color: var(--ds-on-status);
       background: var(--fp-accent);
     }
 
     &__section {
-      --fp-accent: #8b95a8;
+      --fp-accent: var(--ds-status-incomplete);
       --fp-accent-soft: color-mix(in srgb, var(--fp-accent) 10%, transparent);
       --fp-accent-border: color-mix(in srgb, var(--fp-accent) 40%, transparent);
-      --fp-accent-text: color-mix(in srgb, var(--fp-accent) 82%, #fff);
+      --fp-accent-text: color-mix(in srgb, var(--fp-accent) 82%, var(--ds-on-status));
 
-      padding: 12px 14px;
+      padding: var(--ds-space-3) 14px;
       border: 1px solid var(--fp-accent-border);
       border-left: 3px solid var(--fp-accent);
       background: var(--fp-accent-soft);
-      @include mixins.border-radius(10px);
+      @include mixins.border-radius(var(--ds-radius-sm));
 
       & + & {
-        margin-top: 12px;
+        margin-top: var(--ds-space-3);
       }
 
-      &[data-status='fail'] { --fp-accent: #e5484d; }
-      &[data-status='pass'] { --fp-accent: #30a46c; }
-      &[data-status='dist'] { --fp-accent: #e2a336; }
-      &[data-status='retry'] { --fp-accent: #ff6b2c; }
-      &[data-status='incomplete'] { --fp-accent: #8b95a8; }
+      &[data-status='fail'] { --fp-accent: var(--ds-status-fail); }
+      &[data-status='pass'] { --fp-accent: var(--ds-status-pass); }
+      &[data-status='dist'] { --fp-accent: var(--ds-status-dist); }
+      &[data-status='retry'] { --fp-accent: var(--ds-status-retry); }
+      &[data-status='incomplete'] { --fp-accent: var(--ds-status-incomplete); }
     }
 
     &__section-label {
-      margin: 0 0 6px;
+      margin: 0 0 var(--ds-space-2);
       @include typography.type-caption;
       @include typography.type-weight-semibold;
       letter-spacing: normal;
@@ -472,17 +472,17 @@
   .feedback-history {
     width: 100%;
     box-sizing: border-box;
-    padding: 18px;
+    padding: var(--ds-space-4);
     border: 1px solid var(--bg-border-input);
     background: var(--bg-input);
-    @include mixins.border-radius(12px);
+    @include mixins.border-radius(var(--ds-radius-md));
 
     &__head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: var(--ds-space-3);
+      margin-bottom: var(--ds-space-3);
 
       h3 {
         margin: 0;
@@ -497,12 +497,12 @@
       justify-content: center;
       min-width: 22px;
       height: 22px;
-      padding: 0 6px;
-      @include mixins.border-radius(999px);
+      padding: 0 var(--ds-space-2);
+      @include mixins.border-radius(var(--ds-radius-full));
       @include typography.type-caption;
       @include typography.type-weight-semibold;
       color: var(--white);
-      background: color-mix(in srgb, var(--mc-primary-container, #ff6b2c) 45%, transparent);
+      background: color-mix(in srgb, var(--mc-primary-container) 45%, transparent);
     }
 
     &__empty {
@@ -517,33 +517,33 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: var(--ds-space-3);
       max-height: 360px;
       overflow-y: auto;
     }
 
     &__item {
-      --fh-accent: #8b95a8;
-      font-size: 16px;
-      padding: 12px;
+      --fh-accent: var(--ds-status-incomplete);
+      font-size: var(--text-ui-md);
+      padding: var(--ds-space-3);
       border: 1px solid color-mix(in srgb, var(--fh-accent) 35%, transparent);
       border-left: 3px solid var(--fh-accent);
       background: color-mix(in srgb, var(--fh-accent) 8%, transparent);
-      @include mixins.border-radius(10px);
+      @include mixins.border-radius(var(--ds-radius-sm));
 
-      &[data-status='fail'] { --fh-accent: #e5484d; }
-      &[data-status='pass'] { --fh-accent: #30a46c; }
-      &[data-status='dist'] { --fh-accent: #e2a336; }
-      &[data-status='retry'] { --fh-accent: #ff6b2c; }
-      &[data-status='incomplete'] { --fh-accent: #8b95a8; }
+      &[data-status='fail'] { --fh-accent: var(--ds-status-fail); }
+      &[data-status='pass'] { --fh-accent: var(--ds-status-pass); }
+      &[data-status='dist'] { --fh-accent: var(--ds-status-dist); }
+      &[data-status='retry'] { --fh-accent: var(--ds-status-retry); }
+      &[data-status='incomplete'] { --fh-accent: var(--ds-status-incomplete); }
     }
 
     &__meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: var(--ds-space-2);
+      margin-bottom: var(--ds-space-2);
     }
 
     &__who {
@@ -558,22 +558,22 @@
       display: inline-flex;
       align-items: center;
       min-height: 22px;
-      padding: 0 8px;
-      @include mixins.border-radius(999px);
+      padding: 0 var(--ds-space-2);
+      @include mixins.border-radius(var(--ds-radius-full));
       @include typography.type-caption;
       @include typography.type-weight-semibold;
       letter-spacing: normal;
     }
 
     &__grade {
-      color: #fff;
+      color: var(--ds-on-status);
       background: var(--fh-accent);
     }
 
     &__retry {
-      color: #ff6b2c;
-      border: 1px solid color-mix(in srgb, #ff6b2c 45%, transparent);
-      background: color-mix(in srgb, #ff6b2c 10%, transparent);
+      color: var(--ds-status-retry);
+      border: 1px solid color-mix(in srgb, var(--ds-status-retry) 45%, transparent);
+      background: color-mix(in srgb, var(--ds-status-retry) 10%, transparent);
     }
 
     &__version {
@@ -584,7 +584,7 @@
 
     &__summary {
       margin: 0;
-      font-size: 16px;
+      font-size: var(--text-ui-md);
       line-height: 1.5;
       color: var(--white);
       white-space: pre-wrap;
@@ -593,18 +593,18 @@
 
     &__date {
       display: block;
-      margin-top: 8px;
+      margin-top: var(--ds-space-2);
       @include typography.type-caption;
       color: var(--bg-light-grey);
     }
   }
 
   .disclaimer-holder {
-    margin: 20px 0 16px 0;
-    padding: 12px 16px;
+    margin: 20px 0 var(--ds-space-4) 0;
+    padding: var(--ds-space-3) var(--ds-space-4);
     background: rgba(253, 120, 89, 0.12);
     border: 1px solid rgba(253, 120, 89, 0.3);
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     .disclaimer-text {
       margin: 0;
       @include typography.type-quiz-explanation;
@@ -615,33 +615,33 @@
   .submitted-banner {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--ds-space-3);
     margin-top: 20px;
-    padding: 12px 16px;
+    padding: var(--ds-space-3) var(--ds-space-4);
     border: 1px solid var(--bg-border-input);
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     color: var(--bg-light-grey);
     @include typography.type-body-small;
 
     .material-symbols-outlined {
-      color: var(--mc-primary-container, #ff6b2c);
+      color: var(--mc-primary-container);
     }
 
     p { margin: 0; }
   }
 
   .data-refreshed-holder {
-    margin-top: 24px;
+    margin-top: var(--ds-space-5);
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--ds-space-3);
 
     button {
       @include typography.type-button;
       color: var(--white);
-      padding: 12px 32px;
+      padding: var(--ds-space-3) var(--ds-space-6);
       min-width: 180px;
-      @include mixins.border-radius(20px);
+      @include mixins.border-radius(var(--ds-radius-tile));
       @include mixins.gradient();
       border: none;
       cursor: pointer;

@@ -13,15 +13,21 @@ import { CommonSearchProfileComponent } from './common-search-profile.component'
 describe('CommonSearchProfileComponent', () => {
   let fixture: ComponentFixture<CommonSearchProfileComponent>;
   let el: HTMLElement;
+  let contextMode: 'organization' | 'personal' | null;
 
   beforeEach(() => {
+    contextMode = null;
     TestBed.configureTestingModule({
       imports: [CommonSearchProfileComponent],
       providers: [
         provideRouter([]),
         {
           provide: SessionFacade,
-          useValue: { loginType: () => 'student', activeOrganizationName: () => '' },
+          useValue: {
+            loginType: () => 'student',
+            activeOrganizationName: () => '',
+            contextMode: () => contextMode,
+          },
         },
         { provide: LogoutService, useValue: {} },
         {
@@ -29,6 +35,7 @@ describe('CommonSearchProfileComponent', () => {
           useValue: {
             loginedUserInfo: { id: 'u1', role: 'student', firstName: 'Ada', contact: { email: 'ada@example.org', phone: '07990268510' } },
             decodeUrl: (value: string) => value,
+            getProfileImageUrl: () => 'https://cdn.test/ada.png',
             getUserProfile$: () => of(null),
             transformText: (value: string) => value,
           },
@@ -66,6 +73,18 @@ describe('CommonSearchProfileComponent', () => {
     expect(el.querySelector('app-notification-bell')).not.toBeNull();
   });
 
+  it('shows the profile photo in the avatar', () => {
+    const img = el.querySelector<HTMLImageElement>('button[aria-label="Open account menu"] img')!;
+    expect(img.getAttribute('src')).toBe('https://cdn.test/ada.png');
+  });
+
+  it('falls back to the brand logo when the photo fails to load', () => {
+    const img = el.querySelector<HTMLImageElement>('button[aria-label="Open account menu"] img')!;
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(img.getAttribute('src')).toBe('assets/logo.svg');
+  });
+
   it('opens the account menu from the avatar', () => {
     const avatar = el.querySelector<HTMLButtonElement>('button[aria-label="Open account menu"]')!;
     expect(avatar.getAttribute('aria-expanded')).toBe('false');
@@ -77,7 +96,12 @@ describe('CommonSearchProfileComponent', () => {
     const items = Array.from(el.querySelectorAll('[role="menu"] [role="menuitem"]')).map((node) =>
       node.textContent?.replace('logout', '').trim()
     );
-    expect(items).toEqual(['Account', 'Switch Organization', 'Log Out']);
+    expect(items).toEqual(['Account', 'Switch context', 'Log Out']);
+  });
+
+  it('names the active context when the user is on their own', () => {
+    contextMode = 'personal';
+    expect(fixture.componentInstance.organizationName).toBe('Learning on your own');
   });
 
   it('shows who is signed in at the top of the account menu', () => {
@@ -88,5 +112,17 @@ describe('CommonSearchProfileComponent', () => {
     expect(details).toContain('student');
     expect(details).toContain('ada@example.org');
     expect(details).toContain('07990268510');
+  });
+
+  it('toggles the navigation menu from the keyboard', () => {
+    const menu = el.querySelector<HTMLElement>('[data-menu="6"]')!;
+    expect(menu.getAttribute('role')).toBe('button');
+    expect(menu.tabIndex).toBe(0);
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
   });
 });

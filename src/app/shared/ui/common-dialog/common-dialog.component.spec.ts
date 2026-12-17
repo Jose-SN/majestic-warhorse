@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { CommonDialogComponent } from './common-dialog.component';
 
@@ -8,7 +9,8 @@ describe('CommonDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonDialogComponent]
+      imports: [CommonDialogComponent],
+      providers: [provideNoopAnimations()],
     })
     .compileComponents();
     

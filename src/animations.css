@@ -1,0 +1,129 @@
+/*
+ * Shared motion utilities. Every hover, press or entrance animation lives here so a
+ * page uses a class (and a --ds-* token) instead of its own keyframes or transition.
+ * Imported by tailwind.css. Durations and scale come from tokens in _variables.scss.
+ *
+ *   ds-hover-scale   cards and tiles that grow slightly under a pointer
+ *   ds-smooth        colour, padding and shadow changes ease instead of jumping
+ *   ds-fade-in       content that appears (a sidebar label, a panel) fades in
+ *   ds-pop           an icon that just became active bounces once
+ *   ds-press         buttons shrink slightly while pressed (pair with ds-smooth)
+ *
+ * All of them are off for prefers-reduced-motion and only react to a real hover
+ * pointer, so touch screens never get a stuck "hovered" card.
+ */
+@utility ds-hover-scale {
+  transition:
+    transform var(--ds-anim) var(--ds-ease),
+    box-shadow var(--ds-anim) var(--ds-ease),
+    border-color var(--ds-anim) var(--ds-ease);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: scale(var(--ds-hover-scale));
+      box-shadow: var(--ds-shadow-hover, var(--shadow-card));
+      z-index: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+/* State changes (active nav item, hover colour, card padding) ease instead of jumping. */
+@utility ds-smooth {
+  transition:
+    background-color var(--ds-anim) var(--ds-ease),
+    color var(--ds-anim) var(--ds-ease),
+    border-color var(--ds-anim) var(--ds-ease),
+    box-shadow var(--ds-anim) var(--ds-ease),
+    padding var(--ds-anim) var(--ds-ease),
+    transform var(--ds-anim) var(--ds-ease);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@keyframes ds-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Content rendered after a state change (e.g. sidebar labels when it expands). */
+@utility ds-fade-in {
+  animation: ds-fade-in var(--ds-anim) var(--ds-ease) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes ds-pop {
+  0% {
+    transform: scale(0.7);
+  }
+
+  60% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Add it with a class binding so it replays each time the item becomes active. */
+@utility ds-pop {
+  animation: ds-pop calc(var(--ds-anim) * 1.4) var(--ds-ease) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Use with ds-smooth, which supplies the transform transition. */
+@utility ds-press {
+  &:active {
+    transform: scale(0.94);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+@keyframes ds-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A toast or snackbar sliding in. */
+@utility ds-toast-in {
+  animation: ds-toast-in var(--ds-anim) var(--ds-ease) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

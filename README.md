@@ -21,7 +21,7 @@ npm run build             # dev build → dist/majestic-warhorse
 npm run build:cloudflare  # production build (environment.prod.ts)
 npm run deploy:cloudflare # prod build + wrangler deploy (Cloudflare Workers)
 npm run preview:static    # serve the built dist/ locally
-npm test                  # ng test (Karma + Jasmine, Chrome)
+npm test                  # ng test (Vitest + jsdom)
 npm run lint              # ng lint
 npm run prettier          # format src/**
 ```

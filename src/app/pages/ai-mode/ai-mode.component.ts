@@ -81,7 +81,7 @@ const MAX_PREFILL_LENGTH = 2000;
   selector: 'app-ai-mode',
   imports: [CommonModule, FormsModule, NgTemplateOutlet],
   templateUrl: './ai-mode.component.html',
-  host: { class: 'block' },
+  host: { class: 'block lg:flex lg:min-h-0 lg:flex-1 lg:flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiModeComponent implements OnInit, OnDestroy {

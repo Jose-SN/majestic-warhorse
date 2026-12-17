@@ -13,11 +13,11 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ChapterDetail, CreatedBy, FileDetail, ICourseList } from '../courses/modal/course-list';
 import { CoursesService } from '../courses/courses.service';
-import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
+import { VideoPlayerComponent } from 'src/app/shared/ui/video-player/video-player.component';
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { FileDownloadService } from 'src/app/shared/services/file-download.service';
-import { MediaUrlApiService } from 'src/app/services/api-service/media-url-api.service';
+import { MediaUrlFacade } from 'src/app/store/media-url/media-url.facade';
 import { CourseDetailsService } from './course-details.service';
 import { ClickEvent, StarRatingModule } from 'angular-star-rating';
 import { Subject, takeUntil } from 'rxjs';
@@ -147,7 +147,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     private logoutService: LogoutService,
     public commonService: CommonService,
     private fileDownloadService: FileDownloadService,
-    private mediaUrlApi: MediaUrlApiService,
+    private mediaUrl: MediaUrlFacade,
     private courseDetailsService: CourseDetailsService,
     private videoDurationService: VideoDurationService,
     private router: Router,
@@ -820,7 +820,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
       this.playbackUrl = '';
       return;
     }
-    this.mediaUrlApi
+    this.mediaUrl
       .getSignedUrl({ fileUrl, courseId: this.selectedCourseInfo?.id })
       .pipe(takeUntil(this.destroy$))
       .subscribe({

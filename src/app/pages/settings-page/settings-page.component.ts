@@ -10,6 +10,8 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { canManageBranding } from 'src/app/shared/utils/session-role.util';
 import { SessionFacade } from 'src/app/store/session/session.facade';
 import { AccountSettingsComponent } from '../account-settings/account-settings.component';
+import { AffiliationsSettingsComponent } from '../affiliations-settings/affiliations-settings.component';
+import { OrgInviteComponent } from '../org-invite/org-invite.component';
 import { CustomizeAppComponent } from '../customize-app/customize-app.component';
 import { OrgPermissionsComponent } from '../org-permissions/org-permissions.component';
 import { PrivacySettingsComponent } from '../privacy-settings/privacy-settings.component';
@@ -19,6 +21,8 @@ export type SettingsTab =
   | 'security'
   | 'privacy'
   | 'permissions'
+  | 'invite'
+  | 'roles'
   | 'customize'
   | 'categories'
   | 'certificates'
@@ -31,6 +35,8 @@ interface SectionInfo {
   title: string;
   description: string;
   group: 'organization' | 'account';
+  /** Not for an organization account, which has no personal roles. */
+  userOnly?: boolean;
   /** Header button that submits the form with this id (the form lives in the section). */
   save?: { label: string; formId: string };
 }
@@ -42,6 +48,14 @@ const SECTIONS: SectionInfo[] = [
     icon: 'shield_person',
     title: 'Roles and access',
     description: 'See which capabilities each role holds in your organization.',
+    group: 'organization',
+  },
+  {
+    id: 'invite',
+    label: 'Invite people',
+    icon: 'person_add',
+    title: 'Invite people',
+    description: 'Share sign-up links for teachers and students. You approve each request.',
     group: 'organization',
   },
   {
@@ -87,6 +101,15 @@ const SECTIONS: SectionInfo[] = [
     save: { label: 'Save profile', formId: 'account-form' },
   },
   {
+    id: 'roles',
+    label: 'Roles and affiliations',
+    icon: 'badge',
+    title: 'Roles and affiliations',
+    description: 'See where you act, which roles you hold, and ask for another role.',
+    group: 'account',
+    userOnly: true,
+  },
+  {
     id: 'security',
     label: 'Security',
     icon: 'lock',
@@ -121,6 +144,8 @@ const ROLE_LABELS: Record<string, string> = {
   selector: 'app-settings-page',
   imports: [
     AccountSettingsComponent,
+    AffiliationsSettingsComponent,
+    OrgInviteComponent,
     CategoryManagerComponent,
     CertificateTemplateManagerComponent,
     CustomizeAppComponent,
@@ -148,11 +173,15 @@ export class SettingsPageComponent implements OnInit {
   }
 
   private readonly sections = computed(() =>
-    SECTIONS.filter((section) => section.group === 'account' || this.isOrganization)
+    SECTIONS.filter((section) =>
+      section.group === 'organization' ? this.isOrganization : !section.userOnly || !this.isOrganization
+    )
   );
   readonly organizationSections = computed(() => this.sections().filter((s) => s.group === 'organization'));
   readonly accountSections = computed(() => this.sections().filter((s) => s.group === 'account'));
-  readonly current = computed(() => SECTIONS.find((s) => s.id === this.activeTab()) ?? SECTIONS[5]);
+  readonly current = computed(
+    () => SECTIONS.find((s) => s.id === this.activeTab()) ?? SECTIONS.find((s) => s.id === 'account')!
+  );
 
   readonly profile = computed(() => {
     const info = this.commonService.loginedUserInfo as unknown as
@@ -169,7 +198,7 @@ export class SettingsPageComponent implements OnInit {
       initial: name.charAt(0).toUpperCase(),
       email: info?.contact?.email || text(info?.['email']),
       role: ROLE_LABELS[role] ?? (role ? role.charAt(0).toUpperCase() + role.slice(1) : ''),
-      image: text(info?.['profile_image'] ?? info?.['profileImage']),
+      image: this.commonService.getProfileImageUrl(),
     };
   });
 

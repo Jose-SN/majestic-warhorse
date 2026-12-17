@@ -1,4 +1,4 @@
-<div class="mx-auto flex w-full flex-col gap-gutter-tile py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <!-- Studio header -->
   <header class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-5 py-2.5 sm:rounded-pill">
     <div class="flex min-w-0 items-center gap-3">
@@ -78,7 +78,7 @@
     <!-- Left: course outline -->
     <aside class="ds-card flex flex-col gap-4 p-bento-sm lg:col-span-3" aria-label="Course outline">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="m-0 font-display text-ui-base font-bold">Course outline</h2>
+        <h2 class="ds-sub-title">Course outline</h2>
         <button type="button" class="ds-action ds-action-sm ds-action-ink font-semibold" (click)="addNewChapter(true)">
           <span class="material-symbols-outlined" aria-hidden="true">add</span>
           Chapter
@@ -118,7 +118,7 @@
               <button
                 type="button"
                 class="flex w-full items-center gap-2.5 rounded-tile border-0 p-3 text-left"
-                [class]="isActive ? 'bg-ink text-on-ink' : 'bg-surface-alt text-content hover:bg-border'"
+                [class]="isActive ? 'bg-selected text-on-selected' : 'bg-surface-alt text-content hover:bg-border'"
                 [attr.aria-current]="selection === item.index ? 'true' : null"
                 (click)="selectChapter(item.index)"
               >
@@ -155,7 +155,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-border pb-3">
           <div>
             <p class="m-0 text-ui-2xs font-semibold text-content-muted">Preview</p>
-            <h2 class="m-0 font-display text-ui-title font-bold">Student view</h2>
+            <h2 class="ds-card-title-lg">Student view</h2>
           </div>
           <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" (click)="togglePreview()">Back to editor</button>
         </div>
@@ -488,7 +488,7 @@
 
     <!-- Right: course settings -->
     <aside class="ds-card flex flex-col gap-4 p-bento-sm lg:col-span-3" aria-label="Course settings">
-      <h2 class="m-0 font-display text-ui-base font-bold">Course settings</h2>
+      <h2 class="ds-sub-title">Course settings</h2>
 
       <div class="flex flex-col gap-1">
         <label for="course-category" class="text-ui-2xs font-semibold text-content-muted">Category</label>

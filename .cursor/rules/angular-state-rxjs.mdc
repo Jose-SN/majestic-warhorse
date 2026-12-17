@@ -9,6 +9,10 @@ The mandatory one-direction call path (`component → facade → store → effec
 
 Editing a facade, reducer, effect, or service is not a complete change on its own. Also inspect the components, templates, interactions, and specs that consume the state.
 
+## Migrating a feature to the facade path
+
+Do it when you touch the feature, one slice at a time. A component that still injects an `*-api.service` or `Store` moves to a facade in that change. Add the missing pieces in this order, each with a spec: actions, reducer, selectors, effect (the only caller of the api service), then the facade, then switch the component. Remove the component's own loading, error and cache fields once the selectors replace them. Do not convert a feature that has no reason to share state: a one-off read that no other component needs can stay a facade-owned `toSignal` of a single effect result.
+
 ## Signals
 
 - Local synchronous UI state → `signal()`; derived state → `computed()`. Do not duplicate state across a signal and a field.

@@ -13,7 +13,20 @@ UI review covers the template and styles, not only the component class. Canonica
 - No hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components. Define a colour once in `src/styles/_design-system.scss` / `_themes.scss`, expose it in `src/tailwind.css` via `@theme inline`, then use the utility. Sentence case for labels; one accent per screen.
 - Add node_modules CSS through the `angular.json` `styles` array, not a `~` import inside SCSS (Tailwind's PostCSS pass does not resolve the webpack `~` prefix).
 - Prefer `host: { class: '…' }` over `:host` SCSS. Do not construct partial Tailwind class names dynamically (`text-${entity}`); use an explicit map of complete strings.
+- **Single source of truth.** Sizes, radii, spacing, heading sizes and control sizes come from tokens in `src/styles/_variables.scss` through token classes (`ds-action`, `ds-card`, `rounded-card`, `gap-gutter`, `ds-page-title`, `text-ui-*`). A page must not carry its own pixel value for something a token covers. If no token fits, add the token first, then use it. `/design-tokens` shows every token with its live value.
+- **Migrate slowly.** Move a component to Tailwind and tokens only when you are changing it, and only the part you are changing. Do not open a migration on its own.
 - A styling migration preserves the design: do not change colours, spacing, dimensions, radii, shadows, responsive layout, or interaction states incidentally. CSS/SCSS is justified only for keyframes, complex pseudo-elements, native behaviour utilities can't express, or Material/third-party integration a token can't own.
+
+## Responsive (mobile, tablet, desktop)
+
+Applies to every UI change, not only to new pages. Full checklist in `STYLING.md`.
+
+- Mobile-first. Unprefixed utilities are the phone layout. `sm:` 640px, `md:` 768px (tablet), `lg:` 1024px, `xl:` 1280px add to it. Do not jump from the phone layout straight to `lg:`: look at 768px to 1023px as well.
+- Check 375px, 768px and 1280px, in portrait and landscape where the page has side-by-side content. `npm run e2e` does this for the main pages and saves screenshots; add new screens to `e2e/responsive.spec.ts`.
+- No fixed widths on containers. Use `w-full`, `max-w-*`, `min-w-0` on flex children that hold text, and `overflow-x-auto` around tables and wide content.
+- Touch targets are at least 44px. Do not hide an action behind hover. Use `dvh` for full-height layouts so mobile browser bars do not clip them.
+- Dialogs, drawers and sidebars become full-width or full-screen sheets on phones. Form fields stack on phones and use 16px input text there so iOS does not zoom.
+- Media queries in component SCSS use the same breakpoints as Tailwind. A new one is a sign the layout should be utilities.
 
 ## Accessibility (WCAG 2.1 AA)
 

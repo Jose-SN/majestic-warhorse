@@ -1,8 +1,7 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
+import { LibraryApiService } from 'src/app/services/api-service/library-api.service';
 import {
   LIBRARY_ALLOWED_EXTENSIONS,
   LIBRARY_MAX_FILE_BYTES,
@@ -77,14 +76,12 @@ const DEFAULT_QUOTA_GB = 100;
 
 @Injectable({ providedIn: 'root' })
 export class LibraryService {
-  private readonly apiUrl = environment.majesticWarhorseApi;
-
   /** In-memory demo copies (reset when entering demo). */
   private demoFiles: LibraryFileItem[] = [...LIBRARY_MOCK_FILES];
   private demoStats: LibraryStats = { ...LIBRARY_MOCK_STATS };
   private demoUsage: LibraryUserUsage[] = [...LIBRARY_MOCK_USAGE];
 
-  constructor(private http: HttpClient) {}
+  private readonly api = inject(LibraryApiService);
 
   resetDemoData(): void {
     this.demoFiles = [...LIBRARY_MOCK_FILES];
@@ -192,8 +189,8 @@ export class LibraryService {
     formData.append('file', file, file.name);
     // Do NOT send createdBy / uploadedBy / organizationId — Logic derives from JWT + role.
 
-    return this.http
-      .post<LibraryUploadResponse>(`${this.apiUrl}file/upload`, formData)
+    return this.api
+      .upload<LibraryUploadResponse>(formData)
       .pipe(
         map((res) => {
           const mapped = res.data
@@ -253,9 +250,7 @@ export class LibraryService {
       return of(void 0).pipe(delay(250));
     }
 
-    return this.http
-      .delete(`${this.apiUrl}file/library/${encodeURIComponent(id)}`)
-      .pipe(map(() => void 0));
+    return this.api.remove(id).pipe(map(() => void 0));
   }
 
   canDelete(file: LibraryFileItem, role: LibraryUserRole, currentUserId: string): boolean {
@@ -329,8 +324,7 @@ export class LibraryService {
 
   private fetchLibraryFiles(sessionRole: LibraryUserRole): Observable<LibraryFileItem[]> {
     const role = resolveLibrarySessionRole(sessionRole);
-    const params = { role };
-    return this.http.get<LibraryListResponse>(`${this.apiUrl}file/library`, { params }).pipe(
+    return this.api.list<LibraryListResponse>(role).pipe(
       map((res) => {
         const rows = Array.isArray(res)
           ? res

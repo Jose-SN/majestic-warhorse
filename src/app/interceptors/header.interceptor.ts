@@ -12,6 +12,7 @@ import { TOASTER_MESSAGE_TYPE } from '../shared/toaster/toaster-info';
 import { LogoutService } from '../core/auth/logout.service';
 import { AppContextService } from '../core/app-context.service';
 import { SessionFacade } from '../store/session/session.facade';
+import { environment } from 'src/environments/environment';
 @Injectable()
 export class HeaderInterceptors implements HttpInterceptor {
   constructor(
@@ -29,6 +30,17 @@ export class HeaderInterceptors implements HttpInterceptor {
     }
     if (appId) {
       headers['x-app-id'] = appId;
+    }
+    // Learning context only matters to the Logic backend; other origins would
+    // need CORS allowances for these headers.
+    if (token && req.url.startsWith(environment.majesticWarhorseApi)) {
+      const mode = this.session.contextMode();
+      const orgId = this.session.organizationId();
+      if (mode === 'personal') {
+        headers['x-learning-context'] = 'personal';
+      } else if (mode === 'organization' && orgId) {
+        headers['x-organization-id'] = orgId;
+      }
     }
     const clonedRequest = Object.keys(headers).length > 0
       ? req.clone({ setHeaders: headers })

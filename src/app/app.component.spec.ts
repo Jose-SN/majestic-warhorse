@@ -1,33 +1,32 @@
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideAppTesting } from 'src/testing/app-test-providers';
+
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [AppComponent],
+      imports: [AppComponent],
+      providers: [provideAppTesting(), provideNoopAnimations()],
     })
   );
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
   it(`should have as title 'majestic-warhorse'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('majestic-warhorse');
+    expect(fixture.componentInstance.title).toEqual('majestic-warhorse');
   });
 
-  it('should render title', () => {
+  it('shows the beta badge and the router outlet', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.content span')?.textContent).toContain(
-      'majestic-warhorse app is running!'
-    );
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.app-beta-version-badge')?.textContent).toContain('BETA');
+    expect(el.querySelector('router-outlet')).not.toBeNull();
   });
 });

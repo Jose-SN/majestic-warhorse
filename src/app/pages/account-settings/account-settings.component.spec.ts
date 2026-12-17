@@ -11,15 +11,18 @@ describe('AccountSettingsComponent', () => {
       loginedUserInfo: user,
       allUsersList: [],
       decodeUrl: (u: string) => u,
-      openToaster: jasmine.createSpy('openToaster'),
-      notifyUserProfileUpdated: jasmine.createSpy('notifyUserProfileUpdated'),
+      openToaster: vi.fn(),
+      notifyUserProfileUpdated: vi.fn(),
     };
     TestBed.configureTestingModule({
       imports: [AccountSettingsComponent],
       providers: [
         { provide: CommonService, useValue: common },
         { provide: IamFacade, useValue: { loadOrganizations: () => of([]) } },
-        { provide: RegistrationPageService, useValue: { imageUrl: '', onFileSelected: jasmine.createSpy(), registerUserInfo: jasmine.createSpy() } },
+        {
+          provide: RegistrationPageService,
+          useValue: { imageUrl: '', onFileSelected: vi.fn(), registerUserInfo: vi.fn() },
+        },
       ],
     });
     const fixture = TestBed.createComponent(AccountSettingsComponent);
@@ -42,12 +45,17 @@ describe('AccountSettingsComponent', () => {
     expect(el.querySelector('[data-testid="display-name"]')?.textContent).toContain('Maya Lin');
     const email = el.querySelector<HTMLInputElement>('#email')!;
     expect(email.value).toBe('maya@example.org');
-    expect(email.disabled).toBeTrue();
+    expect(email.disabled).toBe(true);
     expect(el.querySelector('[data-testid="account-status"]')?.textContent).toContain('Active');
   });
 
   it('asks for an organization name instead of first and last name for an organization login', () => {
-    const { el } = create({ id: 'o1', role: 'organization', name: 'Sunday School', contact: { email: 'o@example.org', phone: '+14155550194' } });
+    const { el } = create({
+      id: 'o1',
+      role: 'organization',
+      name: 'Sunday School',
+      contact: { email: 'o@example.org', phone: '+14155550194' },
+    });
     expect(el.querySelector('#organizationName')).not.toBeNull();
     expect(el.querySelector('#firstname')).toBeNull();
   });
@@ -74,7 +82,9 @@ describe('AccountSettingsComponent', () => {
     const { fixture, common } = create(student, 'security');
     fixture.componentInstance.onSubmit();
     expect(common.openToaster).toHaveBeenCalled();
-    expect(common.openToaster.calls.mostRecent().args[0].message).toContain('Enter a new password');
+    expect(vi.mocked(common.openToaster).mock.lastCall![0].message).toContain(
+      'Enter a new password'
+    );
   });
 
   it('exposes the form id the settings header save button targets', () => {

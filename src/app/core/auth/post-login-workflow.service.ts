@@ -71,6 +71,13 @@ export class PostLoginWorkflowService {
       mappedUser.email || mappedUser.contact?.email
     );
 
+    // No organization: the user studies public courses on their own, and can
+    // become an independent teacher later.
+    if (!organizations.length && !mappedUser.organization_id) {
+      await this.enterPersonalMode();
+      return;
+    }
+
     const organizationId = mappedUser.organization_id || '';
     if (organizationId && mappedUser.id) {
       const overview = await firstValueFrom(
@@ -151,6 +158,7 @@ export class PostLoginWorkflowService {
     mappedUser.organization_id = organizationId;
     this.session.patch({
       organizationId,
+      contextMode: 'organization',
       pendingRoleIntent: null,
       pendingOrganizationId: null,
       pendingUserOrganizations: [],
@@ -187,20 +195,78 @@ export class PostLoginWorkflowService {
     // login. On a hard refresh AppComponent does this instead.
     this.appDataBootstrap.loadCoreData();
 
-    await this.loadUserPermissions(organizationId, userId);
+    await this.loadContextPermissions();
 
     return overview;
   }
 
-  private async loadUserPermissions(organizationId: string, userId: string): Promise<void> {
+  /** Continue without an organization (called from the org picker, or at login with none). */
+  async enterPersonalMode(options: { skipRouting?: boolean } = {}): Promise<void> {
+    const user = this.commonService.loginedUserInfo;
+    if (!user?.id) {
+      throw new Error('User session expired. Please sign in again.');
+    }
+
+    // Someone who signed up as a teacher and has no organization teaches on their own.
+    const wantsToTeach = this.session.pendingRoleIntent() === 'teacher';
+
+    this.session.patch({
+      contextMode: 'personal',
+      contextRoleCodes: [],
+      organizationId: null,
+      organizationName: null,
+      activeOrganizationName: null,
+      userRoles: [],
+      pendingUserOrganizations: [],
+      pendingRoleIntent: null,
+      pendingOrganizationId: null,
+      needsOrgPicker: false,
+    });
+    user.organization_id = undefined;
+    this.commonService.loginedUserInfo = user;
+    await this.brandingService.reloadForOrganization();
+
+    if (wantsToTeach) {
+      // Best effort: they can still become a teacher later from Connections.
+      await firstValueFrom(this.userRoleApi.becomeTeacher()).catch(() => undefined);
+    }
+    await this.refreshContext();
+
+    // Courses and statuses only; the user directory and rosters are organization data.
+    this.appDataBootstrap.loadCoreData();
+
+    if (!options.skipRouting) {
+      this.router.navigate([this.postLoginTarget()]);
+    }
+  }
+
+  /**
+   * Re-read the server-side context (permissions and role codes). In personal
+   * mode the single UI role follows it: teacher once the user has become one,
+   * otherwise student. Call after `becomeTeacher`.
+   */
+  async refreshContext(): Promise<void> {
+    await this.loadContextPermissions();
+    if (this.session.contextMode() !== 'personal') return;
+
+    const user = this.commonService.loginedUserInfo;
+    if (!user) return;
+    user.role = this.session.contextRoleCodes().includes('teacher') ? 'teacher' : 'student';
+    user.status = 'active';
+    this.session.setLoginDetails(user);
+    this.commonService.loginedUserInfo = user;
+  }
+
+  private async loadContextPermissions(): Promise<void> {
     try {
-      const permissions = await firstValueFrom(
-        this.userRoleApi.getPermissions(organizationId, userId)
-      );
-      this.session.patch({ userPermissions: permissions });
-      this.commonService.userPermissions = permissions;
+      const context = await firstValueFrom(this.userRoleApi.myContext());
+      this.session.patch({
+        userPermissions: context.permissions,
+        contextRoleCodes: context.role_codes,
+      });
+      this.commonService.userPermissions = context.permissions;
     } catch {
-      this.session.patch({ userPermissions: [] });
+      this.session.patch({ userPermissions: [], contextRoleCodes: [] });
       this.commonService.userPermissions = [];
     }
   }
@@ -239,7 +305,7 @@ export class PostLoginWorkflowService {
   }
 
   /** Self-join as teacher or student (Flow E / Flow I). */
-  async joinOrganization(role: RoleIntent): Promise<void> {
+  async joinOrganization(role: RoleIntent, options: { skipRouting?: boolean } = {}): Promise<void> {
     const user = this.commonService.loginedUserInfo;
     const orgId = this.session.organizationId() || user?.organization_id || '';
     if (!orgId || !user?.id) {
@@ -254,6 +320,7 @@ export class PostLoginWorkflowService {
     }
     this.session.setLoginDetails(user);
     this.commonService.loginedUserInfo = user;
+    if (options.skipRouting) return;
     await this.routeUserByRoles(user, overview, orgId);
   }
 
@@ -396,7 +463,7 @@ export class PostLoginWorkflowService {
           this.commonService.hasAssignedTeachers = false;
         }
       }
-      this.router.navigate(['/dashboard']);
+      this.router.navigate([this.postLoginTarget()]);
       return;
     }
 
@@ -441,7 +508,13 @@ export class PostLoginWorkflowService {
       }
     }
 
-    this.router.navigate(['/dashboard']);
+    this.router.navigate([this.postLoginTarget()]);
+  }
+
+  /** A teacher join link opened before signing in takes priority over the dashboard. */
+  private postLoginTarget(): string {
+    const code = this.session.pendingJoinCode();
+    return code ? `/join/${encodeURIComponent(code)}` : '/dashboard';
   }
 
   private persistUserSession(
@@ -457,6 +530,8 @@ export class PostLoginWorkflowService {
       authProvider,
       loginDetails: user,
       loginType: accountLoginType,
+      contextMode: null,
+      contextRoleCodes: [],
       ...(user.organization_id ? { organizationId: user.organization_id } : {}),
     });
     this.commonService.loginedUserInfo = user;
@@ -474,9 +549,13 @@ export class PostLoginWorkflowService {
       isAuthenticated: true,
       authProvider,
       loginType: 'organization',
+      // An organization account does not join teachers; drop a link saved earlier.
+      pendingJoinCode: null,
       organizationId: mappedOrg.id ?? '',
       loginDetails: mappedOrg,
       userRoles: [],
+      contextMode: null,
+      contextRoleCodes: [],
     });
     this.commonService.loginedUserInfo = mappedOrg;
   }

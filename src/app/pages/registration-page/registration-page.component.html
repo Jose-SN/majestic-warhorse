@@ -139,16 +139,16 @@
               }
             </div>
             <div class="signup-field signup-field--full">
-              <label for="organization">Organization</label>
-              <select id="organization" formControlName="organization_id">
-                <option value="">Select an organization</option>
+              <label for="organization">Organization (optional)</label>
+              <select id="organization" formControlName="organization_id" aria-describedby="organization-hint">
+                <option value="">No organization, I will learn or teach on my own</option>
                 @for (org of organizationsList(); track org.id) {
                   <option [value]="org.id">{{ unescapeHtml(org.name || '') || org.id }}</option>
                 }
               </select>
-              @if (isFieldInvalid(createAccountForm, 'organization_id')) {
-                <span class="signup-field__error">Organization is required.</span>
-              }
+              <span id="organization-hint" class="mt-1 block text-ui-2xs text-content-muted">
+                Joining an organization sends a request its admin approves. You can change this later.
+              </span>
             </div>
           }
 
@@ -259,7 +259,7 @@
       <div class="signup-card__footer">
         <p>
           Already have an account?
-          <a (click)="navigateLogin()">Log In</a>
+          <a role="link" tabindex="0" (click)="navigateLogin()" (keydown.enter)="navigateLogin()">Log In</a>
         </p>
         <p>
           <a routerLink="/website">Website</a>

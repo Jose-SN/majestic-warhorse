@@ -234,7 +234,7 @@
                           (change)="toggleCorrect(o.id)"
                           [attr.aria-label]="'Mark option ' + (i + 1) + ' correct'"
                         />
-                        <input type="text" [(ngModel)]="o.text" placeholder="Option {{ i + 1 }}" />
+                        <input type="text" [(ngModel)]="o.text" placeholder="Option {{ i + 1 }}" [attr.aria-label]="'Option ' + (i + 1)" />
                         @if (newQuestion.type !== 'truefalse') {
                           <button type="button" class="aq-link-danger" (click)="removeOption(i)">×</button>
                         }
@@ -346,6 +346,7 @@
               [ngModel]="shortValue(q.id)"
               (ngModelChange)="setShort(q.id, $event)"
               placeholder="Your answer"
+              aria-label="Your answer"
             />
           } @else {
             <div class="aq-take__opts">

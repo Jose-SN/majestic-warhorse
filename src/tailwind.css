@@ -20,6 +20,8 @@
 
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) important;
+/* Shared hover / motion utilities (one file; see its header). */
+@import './animations.css';
 
 @theme inline {
   --color-background: var(--ds-background);
@@ -63,6 +65,13 @@
   --color-on-live: var(--ds-on-live);
   /* Icon of the active (ink) nav item. */
   --color-nav-active-icon: var(--ds-nav-active-icon);
+  /* Selected item surface and its text (tint in Light, ink pill elsewhere). */
+  --color-selected: var(--ds-selected-bg);
+  --color-on-selected: var(--ds-selected-fg);
+  /* Floating shell sections (sidebar, header, main listing). */
+  --color-panel: var(--ds-panel);
+  --color-rail-active: var(--ds-rail-active-bg);
+  --color-on-rail-active: var(--ds-rail-active-fg);
 
   /* rounded-card (bento cards) · rounded-tile (nested tiles, video, list cards)
      · rounded-icon (icon squares, thumbnails) · rounded-pill (chips, buttons). */
@@ -111,6 +120,71 @@
 
   /* max-w-page-max (not `page`: max-w-* resolves --spacing-page first) */
   --container-page-max: var(--ds-page-max);
+}
+
+/*
+ * Page frame and heading roles. Change a size in _variables.scss (--ds-title-*)
+ * and every page that uses the class follows.
+ *   ds-page-frame · ds-hero-title · ds-page-title · ds-section-title
+ *   ds-card-title-lg · ds-card-title · ds-sub-title
+ */
+@utility ds-page-frame {
+  margin-inline: auto;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--ds-gutter);
+  padding-block: 0.5rem;
+  color: var(--ds-text);
+  @media (min-width: 40rem) {
+    padding-block: 1rem;
+  }
+  @media (min-width: 64rem) {
+    padding: var(--ds-page-padding-lg);
+  }
+}
+
+@utility ds-hero-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-hero);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.025em;
+}
+
+@utility ds-page-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-page);
+  font-weight: var(--font-weight-bold);
+}
+
+@utility ds-section-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-section);
+  font-weight: var(--font-weight-bold);
+}
+
+@utility ds-card-title-lg {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-card-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+@utility ds-card-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-card);
+  font-weight: var(--font-weight-bold);
+}
+
+@utility ds-sub-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-sub);
+  font-weight: var(--font-weight-bold);
 }
 
 /* Named gradient surfaces (tokens in _themes.scss): bg-hero · bg-ai. */
@@ -175,8 +249,8 @@
 
 /* Compact header action (pill-height, control-size text). */
 @utility ds-action-xs {
-  padding: var(--ds-chip-lg-pad-y) var(--ds-chip-lg-pad-x);
-  font-size: var(--ds-action-font);
+  padding: var(--ds-action-xs-pad-y) var(--ds-action-xs-pad-x);
+  font-size: var(--ds-action-xs-font);
 }
 
 @utility ds-action-sm {
@@ -381,6 +455,10 @@
   font-size: var(--text-ui-control);
   line-height: 1.4;
 
+  @media (max-width: 39.99rem) {
+    font-size: var(--ds-input-font-phone);
+  }
+
   &::placeholder {
     color: var(--ds-text-muted);
   }
@@ -400,6 +478,10 @@
   padding: var(--ds-input-sm-pad-y) var(--ds-input-sm-pad-x);
   border-radius: var(--ds-radius-icon);
   font-size: var(--text-ui-sm);
+
+  @media (max-width: 39.99rem) {
+    font-size: var(--ds-input-font-phone);
+  }
 }
 
 /* One option of a segmented choice; aria-pressed="true" = selected. */
@@ -428,12 +510,43 @@
   }
 
   &[aria-pressed='true'] {
-    background-color: var(--ds-ink);
-    color: var(--ds-on-ink);
+    background-color: var(--ds-selected-bg);
+    color: var(--ds-selected-fg);
     font-weight: 600;
   }
 
   &[aria-pressed='true'] .material-symbols-outlined {
-    color: var(--ds-highlight);
+    color: var(--ds-nav-active-icon);
   }
+}
+
+/*
+ * Activity toasts (ActivityToastStackComponent). Severity colours are mixed from the
+ * semantic --ds-success / --ds-warning / --ds-error tokens and the theme surface and
+ * text, so light, dark and sand all get readable pairs without per-theme values.
+ */
+@utility ds-toast {
+  /* --toast-accent comes from ds-toast-success / -error / -warn. */
+  border-color: color-mix(in srgb, var(--toast-accent, var(--ds-primary)) 40%, var(--ds-surface));
+  background: color-mix(in srgb, var(--toast-accent, var(--ds-primary)) 14%, var(--ds-surface));
+  color: var(--ds-text);
+  box-shadow: var(--ds-shadow-panel);
+  backdrop-filter: blur(10px);
+}
+
+@utility ds-toast-success {
+  --toast-accent: var(--ds-success);
+}
+
+@utility ds-toast-error {
+  --toast-accent: var(--ds-error);
+}
+
+@utility ds-toast-warn {
+  --toast-accent: var(--ds-warning);
+}
+
+@utility ds-toast-icon {
+  color: var(--toast-accent);
+  font-size: 1.375rem;
 }

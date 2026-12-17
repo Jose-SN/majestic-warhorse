@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideAppTesting } from 'src/testing/app-test-providers';
 
 import { ApproveTeacherService } from './approve-teacher.service';
 
@@ -6,7 +7,7 @@ describe('ApproveTeacherService', () => {
   let service: ApproveTeacherService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [provideAppTesting()] });
     service = TestBed.inject(ApproveTeacherService);
   });
 

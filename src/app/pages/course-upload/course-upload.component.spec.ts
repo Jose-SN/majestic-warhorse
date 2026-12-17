@@ -32,17 +32,31 @@ describe('CourseUploadComponent', () => {
       completionMinPercent: 100,
       completionRequiresAssessment: false,
     },
-    CHAPTER_INFO: { attachments: [], chapterTitle: '', chapterDescription: '', moduleTitle: '', fileDetails: [] },
+    CHAPTER_INFO: {
+      attachments: [],
+      chapterTitle: '',
+      chapterDescription: '',
+      moduleTitle: '',
+      fileDetails: [],
+    },
     fetchUploadedCourses: () => Promise.resolve([]),
     courseSaveValidation: () => Promise.resolve(true),
     validateChapterVideosBeforeAdd: () => true,
   };
 
-  const chapter = (title: string, moduleTitle = '', videoUrl = '', attachments = 0): IChapterInfo => ({
+  const chapter = (
+    title: string,
+    moduleTitle = '',
+    videoUrl = '',
+    attachments = 0
+  ): IChapterInfo => ({
     chapterTitle: title,
     chapterDescription: '',
     moduleTitle,
-    attachments: Array.from({ length: attachments }, (_, i) => ({ fileURL: `f${i}`, name: `f${i}.docx` })),
+    attachments: Array.from({ length: attachments }, (_, i) => ({
+      fileURL: `f${i}`,
+      name: `f${i}.docx`,
+    })),
     fileDetails: [{ fileURL: videoUrl, name: '', description: '', completedPercentage: '' }],
   });
 
@@ -90,7 +104,7 @@ describe('CourseUploadComponent', () => {
   it('lays out outline, editor and settings panes', () => {
     expect(query('[aria-label="Course outline"]')).toBeTruthy();
     expect(query('[aria-label="Course settings"]')).toBeTruthy();
-    expect(query('#course-title')).withContext('starts on course details').toBeTruthy();
+    expect(query('#course-title'), 'starts on course details').toBeTruthy();
   });
 
   it('opens a chapter editor when a chapter is picked in the outline', async () => {
@@ -122,7 +136,9 @@ describe('CourseUploadComponent', () => {
 
   it('describes each chapter in the outline', () => {
     expect(component.chapterOutlineMeta(chapter('A'))).toBe('Draft · No video');
-    expect(component.chapterOutlineMeta(chapter('A', '', 'https://youtu.be/x', 1))).toBe('Video + 1 file');
+    expect(component.chapterOutlineMeta(chapter('A', '', 'https://youtu.be/x', 1))).toBe(
+      'Video + 1 file'
+    );
   });
 
   it('selects a new chapter in the same module when one is added', async () => {
