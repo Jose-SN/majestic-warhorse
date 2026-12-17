@@ -1,19 +1,22 @@
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   HostListener,
   OnDestroy,
   OnInit,
-  ViewChild,
+  inject,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { UserModel } from '../login-page/model/user-model';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import {
-  ChatApiService,
   ChatAskResult,
   ChatCitation,
   ChatConversation,
@@ -21,6 +24,7 @@ import {
   ChatReasoning,
   ChatStreamEvent,
 } from 'src/app/services/api-service/chat-api.service';
+import { ChatFacade } from 'src/app/store/chat/chat.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import {
@@ -70,21 +74,26 @@ type SpeechRecognitionResultEventLike = {
   }>;
 };
 
+/** Longest question accepted from the `?q=` deep link. */
+const MAX_PREFILL_LENGTH = 2000;
+
 @Component({
   selector: 'app-ai-mode',
-  standalone: true,
   imports: [CommonModule, FormsModule, NgTemplateOutlet],
   templateUrl: './ai-mode.component.html',
-  styleUrl: './ai-mode.component.scss',
+  host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiModeComponent implements OnInit, OnDestroy {
   readonly suggestions: AiModeSuggestion[] = AI_MODE_SUGGESTIONS;
   readonly commands: AiModeCommandItem[] = AI_MODE_COMMANDS;
   readonly galleryTabs: { id: AiModeGalleryTab; label: string }[] = [
     { id: 'suggested', label: 'Suggested' },
-    { id: 'recent', label: 'Recently asked' },
+    { id: 'recent', label: 'Recent' },
     { id: 'starred', label: 'Starred' },
   ];
+  /** Filled glyph for a starred quick starter. */
+  readonly starFill = "'FILL' 1";
   readonly formatCitationLabel = formatCitationLabel;
   readonly formatCitationTitle = formatCitationTitle;
   readonly formatReasoningHitLabel = formatReasoningHitLabel;
@@ -115,9 +124,9 @@ export class AiModeComponent implements OnInit, OnDestroy {
   voiceError = '';
   audioLevel = 0;
 
-  @ViewChild('promptInput') promptInput?: ElementRef<HTMLTextAreaElement>;
-  @ViewChild('composerRoot') composerRoot?: ElementRef<HTMLElement>;
-  @ViewChild('threadScroll') threadScroll?: ElementRef<HTMLElement>;
+  readonly promptInput = viewChild<ElementRef<HTMLTextAreaElement>>('promptInput');
+  readonly composerRoot = viewChild<ElementRef<HTMLElement>>('composerRoot');
+  readonly threadScroll = viewChild<ElementRef<HTMLElement>>('threadScroll');
 
   private recognition: BrowserSpeechRecognition | null = null;
   private mediaStream: MediaStream | null = null;
@@ -126,16 +135,21 @@ export class AiModeComponent implements OnInit, OnDestroy {
   private levelRaf = 0;
   private streamAbort: AbortController | null = null;
   private readonly destroy$ = new Subject<void>();
+  private readonly route = inject(ActivatedRoute);
 
   constructor(
+    private session: SessionFacade,
     public commonService: CommonService,
-    private chatApi: ChatApiService,
-    private router: Router
+    private chatApi: ChatFacade,
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.loginedUserInfo = this.commonService.loginedUserInfo ?? {};
     this.speechSupported = this.createRecognition() != null;
+    // Deep link from the dashboard assistant card: pre-fill, never auto-send.
+    this.query = (this.route.snapshot.queryParamMap.get('q') ?? '').trim().slice(0, MAX_PREFILL_LENGTH);
     this.loadConversations();
   }
 
@@ -148,7 +162,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
 
   get isOrganizationAccount(): boolean {
     return (
-      sessionStorage.getItem('loginType') === 'organization' ||
+      this.session.loginType() === 'organization' ||
       this.loginedUserInfo.role === 'organization'
     );
   }
@@ -156,7 +170,9 @@ export class AiModeComponent implements OnInit, OnDestroy {
   get userDisplayName(): string {
     const info = this.loginedUserInfo;
     if (this.isOrganizationAccount) {
-      return info.name?.trim() || sessionStorage.getItem('activeOrganizationName')?.trim() || 'there';
+      return (
+        info.name?.trim() || this.session.activeOrganizationName()?.trim() || 'there'
+      );
     }
 
     const first = (info.firstName || info.first_name || '').trim();
@@ -238,7 +254,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
     if (!this.menuOpen && !this.attachPanelOpen) {
       return;
     }
-    const root = this.composerRoot?.nativeElement;
+    const root = this.composerRoot()?.nativeElement;
     if (root && !root.contains(event.target as Node)) {
       this.menuOpen = false;
       this.attachPanelOpen = false;
@@ -246,7 +262,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
   }
 
   focusInput(): void {
-    this.promptInput?.nativeElement.focus();
+    this.promptInput()?.nativeElement.focus();
   }
 
   toggleMenu(event: Event): void {
@@ -310,7 +326,10 @@ export class AiModeComponent implements OnInit, OnDestroy {
 
   applySuggestion(suggestion: AiModeSuggestion): void {
     this.query = suggestion.text;
-    this.recentIds = [suggestion.id, ...this.recentIds.filter((id) => id !== suggestion.id)].slice(0, 8);
+    this.recentIds = [suggestion.id, ...this.recentIds.filter((id) => id !== suggestion.id)].slice(
+      0,
+      8
+    );
     this.focusInput();
   }
 
@@ -351,9 +370,23 @@ export class AiModeComponent implements OnInit, OnDestroy {
           if (this.activeThreadId === threadId) {
             this.activeThreadId = null;
           }
+          this.cdr.markForCheck();
         },
         error: (err) => this.toastError(err, 'Could not delete conversation'),
       });
+  }
+
+  goHome(): void {
+    void this.router.navigate([DASHBOARD_NAV_ROUTES.overview]);
+  }
+
+  /** History subtitle: message count for the open chat, otherwise when it was last updated. */
+  threadMeta(thread: AiChatThread): string {
+    if (thread.id === this.activeThreadId && thread.messagesLoaded) {
+      const count = thread.messages.filter((msg) => msg.role !== 'system').length;
+      return `Active · ${count} ${count === 1 ? 'message' : 'messages'}`;
+    }
+    return this.formatThreadTime(thread.updatedAt);
   }
 
   threadPreview(thread: AiChatThread): string {
@@ -462,11 +495,15 @@ export class AiModeComponent implements OnInit, OnDestroy {
               content: draft.text,
             });
           }
-          this.threads = this.threads.map((item) => (item.id === thread!.id ? { ...thread! } : item));
+          this.threads = this.threads.map((item) =>
+            item.id === thread!.id ? { ...thread! } : item
+          );
+          this.cdr.markForCheck();
           this.toastError(err, 'Could not get an answer');
         },
         complete: () => {
           this.isSending = false;
+          this.cdr.markForCheck();
         },
       });
   }
@@ -537,6 +574,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
           content: draft.text,
         });
       }
+      this.cdr.markForCheck();
       this.toastError({ message: event.message }, event.message || 'Could not get an answer');
       return;
     }
@@ -584,12 +622,20 @@ export class AiModeComponent implements OnInit, OnDestroy {
       item.id === previousId || item.id === nextId ? { ...thread } : item
     );
     this.activeThreadId = nextId;
+    this.cdr.markForCheck();
     queueMicrotask(() => this.scrollThreadToBottom());
   }
 
-  private patchAssistant(thread: AiChatThread, messageId: string, patch: Partial<AiChatMessage>): void {
-    thread.messages = thread.messages.map((msg) => (msg.id === messageId ? { ...msg, ...patch } : msg));
+  private patchAssistant(
+    thread: AiChatThread,
+    messageId: string,
+    patch: Partial<AiChatMessage>
+  ): void {
+    thread.messages = thread.messages.map((msg) =>
+      msg.id === messageId ? { ...msg, ...patch } : msg
+    );
     this.threads = this.threads.map((item) => (item.id === thread.id ? { ...thread } : item));
+    this.cdr.markForCheck();
   }
 
   onPromptKeydown(event: KeyboardEvent): void {
@@ -632,9 +678,11 @@ export class AiModeComponent implements OnInit, OnDestroy {
                 : item;
             });
           }
+          this.cdr.markForCheck();
         },
         error: (err) => {
           this.loadingHistory = false;
+          this.cdr.markForCheck();
           this.toastError(err, 'Could not load chat history');
         },
       });
@@ -671,10 +719,12 @@ export class AiModeComponent implements OnInit, OnDestroy {
                 }
               : thread
           );
+          this.cdr.markForCheck();
           queueMicrotask(() => this.scrollThreadToBottom());
         },
         error: (err) => {
           this.loadingThread = false;
+          this.cdr.markForCheck();
           this.toastError(err, 'Could not load conversation');
         },
       });
@@ -782,6 +832,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
     if (!recognition) {
       this.speechSupported = false;
       this.voiceError = 'Speech recognition unavailable';
+      this.cdr.markForCheck();
       return;
     }
 
@@ -795,6 +846,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
 
     recognition.onstart = () => {
       this.isListening = true;
+      this.cdr.markForCheck();
     };
 
     recognition.onresult = (event) => {
@@ -814,6 +866,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
         this.appendToQuery(finalChunk.trim());
       }
       this.interimTranscript = interim.trim();
+      this.cdr.markForCheck();
     };
 
     recognition.onerror = (event) => {
@@ -826,20 +879,24 @@ export class AiModeComponent implements OnInit, OnDestroy {
         this.voiceError = `Voice error: ${code}`;
       }
       this.stopListening();
+      this.cdr.markForCheck();
     };
 
     recognition.onend = () => {
       this.isListening = false;
       this.stopAudioMeter();
+      this.cdr.markForCheck();
     };
 
     try {
       await this.startAudioMeter();
       recognition.start();
       this.isListening = true;
+      this.cdr.markForCheck();
     } catch {
       this.voiceError = 'Could not start microphone';
       this.stopListening(true);
+      this.cdr.markForCheck();
     }
   }
 
@@ -848,6 +905,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
     this.recognition = null;
     this.isListening = false;
     this.stopAudioMeter();
+    this.cdr.markForCheck();
 
     if (!recognition) {
       return;
@@ -893,11 +951,13 @@ export class AiModeComponent implements OnInit, OnDestroy {
         }
         const rms = Math.sqrt(sum / data.length);
         this.audioLevel = Math.min(1, rms * 4);
+        this.cdr.markForCheck();
         this.levelRaf = requestAnimationFrame(tick);
       };
       this.levelRaf = requestAnimationFrame(tick);
     } catch {
       this.audioLevel = 0;
+      this.cdr.markForCheck();
     }
   }
 
@@ -930,7 +990,7 @@ export class AiModeComponent implements OnInit, OnDestroy {
 
   private scrollThreadToBottom(): void {
     const attempt = (remaining: number) => {
-      const scroller = this.threadScroll?.nativeElement;
+      const scroller = this.threadScroll()?.nativeElement;
       if (scroller) {
         scroller.scrollTop = scroller.scrollHeight;
         if (remaining > 0) {

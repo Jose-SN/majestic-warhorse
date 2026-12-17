@@ -10,13 +10,27 @@
   </header>
 
   <ul class="more-page__grid" role="list">
-    @for (item of items; track item.id) {
+    @for (item of primaryItems; track item.id) {
       <li>
         <a
           class="more-page__tile"
           [routerLink]="item.route"
           [queryParams]="item.queryParams || null"
         >
+          <span class="more-page__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">{{ item.icon }}</span>
+          </span>
+          <span class="more-page__label">{{ item.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+
+  <h2 class="more-page__section-title">Help</h2>
+  <ul class="more-page__grid" role="list">
+    @for (item of helpItems; track item.id) {
+      <li>
+        <a class="more-page__tile" [routerLink]="item.route">
           <span class="more-page__icon" aria-hidden="true">
             <span class="material-symbols-outlined">{{ item.icon }}</span>
           </span>

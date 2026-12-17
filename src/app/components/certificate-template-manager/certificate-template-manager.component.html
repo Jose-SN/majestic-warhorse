@@ -1,0 +1,35 @@
+<section class="ds-card flex flex-col gap-4 p-bento" aria-label="Certificate template">
+  @if (loading()) {
+    <p class="m-0 text-ui-sm text-content-muted" role="status">Loading template…</p>
+  } @else if (draft) {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1.5">
+        <label for="cert-title" class="text-ui-sm font-semibold">Title</label>
+        <input id="cert-title" type="text" class="ds-input" [(ngModel)]="draft.title" name="certTitle" />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="cert-subtitle" class="text-ui-sm font-semibold">Subtitle</label>
+        <input id="cert-subtitle" type="text" class="ds-input" [(ngModel)]="draft.subtitle" name="certSub" />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="cert-signatory" class="text-ui-sm font-semibold">Signatory name</label>
+        <input id="cert-signatory" type="text" class="ds-input" [(ngModel)]="draft.signatory_name" name="certSig" />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="cert-signatory-title" class="text-ui-sm font-semibold">Signatory title</label>
+        <input id="cert-signatory-title" type="text" class="ds-input" [(ngModel)]="draft.signatory_title" name="certSigTitle" />
+      </div>
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="cert-footer" class="text-ui-sm font-semibold">Footer note</label>
+        <textarea id="cert-footer" class="ds-input" rows="2" [(ngModel)]="draft.footer_note" name="certFooter"></textarea>
+      </div>
+    </div>
+    <div class="flex justify-end border-t border-border pt-4">
+      <button type="button" class="ds-action ds-action-md ds-action-ink" [disabled]="saving()" (click)="save()">
+        {{ saving() ? 'Saving…' : 'Save template' }}
+      </button>
+    </div>
+  } @else {
+    <p class="m-0 text-ui-sm text-content-muted">The certificate template is not available for this account.</p>
+  }
+</section>

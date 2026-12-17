@@ -2,21 +2,10 @@
   <div class="mobile-brand-header">
     <img
       class="mobile-brand-header__logo"
-      [src]="brandLogo"
-      [alt]="appName"
+      [src]="brandLogo()"
+      [alt]="appName()"
     />
-    <button
-      type="button"
-      class="mobile-brand-header__demo"
-      [class.is-active]="demoModeService.isDemoMode"
-      [disabled]="demoModeService.isDemoLoading"
-      [attr.aria-busy]="demoModeService.isDemoLoading"
-      (click)="toggleDemoMode()"
-    >
-      {{ demoModeService.isDemoLoading ? 'Loading…' : (demoModeService.isDemoMode ? 'Exit Demo' : 'Demo') }}
-    </button>
-
-    @if (isMobileViewport) {
+    @if (isMobileViewport()) {
       <div
         #themeMenu
         class="theme-holder theme-holder--mobile-header"
@@ -46,7 +35,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">close</span>
               </button>
             </div>
-            <ul class="theme-holder__list" role="listbox" [attr.aria-activedescendant]="'theme-mobile-' + activeTheme">
+            <ul class="theme-holder__list" role="listbox" [attr.aria-activedescendant]="'theme-mobile-' + activeTheme()">
               @for (option of themeOptions; track option.id) {
                 <li>
                   <button
@@ -54,8 +43,8 @@
                     class="theme-holder__option"
                     [id]="'theme-mobile-' + option.id"
                     role="option"
-                    [attr.aria-selected]="activeTheme === option.id"
-                    [class.is-active]="activeTheme === option.id"
+                    [attr.aria-selected]="activeTheme() === option.id"
+                    [class.is-active]="activeTheme() === option.id"
                     (click)="selectTheme(option.id)"
                   >
                     <span class="theme-holder__option-icon" aria-hidden="true">
@@ -65,7 +54,7 @@
                       <strong>{{ option.label }}</strong>
                       <small>{{ option.description }}</small>
                     </span>
-                    @if (activeTheme === option.id) {
+                    @if (activeTheme() === option.id) {
                       <span class="material-symbols-outlined theme-holder__check" aria-hidden="true">check</span>
                     }
                   </button>
@@ -77,10 +66,81 @@
       </div>
     }
 
-    <div #userMenu class="sidenav-user sidenav-user--mobile-header" [class.is-open]="userMenuOpen">
-      @if (userMenuOpen) {
-        <div class="sidenav-user__popup insight-card hologram-card" role="menu">
-          <div class="hologram-ring hologram-ring--popup">
+    @if (isMobileViewport()) {
+      <div #userMenu class="sidenav-user sidenav-user--mobile-header" [class.is-open]="userMenuOpen">
+        @if (userMenuOpen) {
+          <div class="sidenav-user__popup insight-card hologram-card" role="menu">
+            <div class="hologram-ring hologram-ring--popup">
+              <div class="hologram-ring__glow" aria-hidden="true"></div>
+              <figure class="hologram-figure">
+                <img
+                  [src]="profileImageUrl"
+                  [alt]="userDisplayName || 'Profile'"
+                  [class.is-brand-fallback]="!hasProfileImage"
+                />
+              </figure>
+            </div>
+
+            @if (userDisplayName) {
+              <h3 class="hologram-name">{{ userDisplayName }}</h3>
+            }
+            @if (userRoleLabel) {
+              <span class="hologram-account-type">{{ userRoleLabel }}</span>
+            }
+            @if (userEmail) {
+              <p class="hologram-email">{{ userEmail }}</p>
+            }
+            @if (userPhone) {
+              <p class="hologram-email">{{ userPhone }}</p>
+            }
+            @if (organizationName) {
+              <p class="hologram-label">{{ organizationName }}</p>
+            }
+
+            <div class="sidenav-user__actions">
+              <button
+                type="button"
+                class="hologram-profile-btn"
+                role="menuitem"
+                (click)="goToAccount()"
+              >
+                Account
+              </button>
+              @if (showSwitchOrganization) {
+                <button
+                  type="button"
+                  class="hologram-profile-btn"
+                  role="menuitem"
+                  (click)="goToSwitchOrganization()"
+                >
+                  Switch Organization
+                </button>
+              }
+            </div>
+
+            <div class="sidenav-user__logout-wrap">
+              <button
+                type="button"
+                class="account-profile__logout"
+                role="menuitem"
+                (click)="logOut()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                Log Out
+              </button>
+            </div>
+          </div>
+        }
+
+        <button
+          type="button"
+          class="sidenav-user__trigger mobile-brand-header__user"
+          [attr.aria-expanded]="userMenuOpen"
+          aria-haspopup="menu"
+          aria-label="Open account menu"
+          (click)="toggleUserMenu($event)"
+        >
+          <div class="hologram-ring hologram-ring--compact">
             <div class="hologram-ring__glow" aria-hidden="true"></div>
             <figure class="hologram-figure">
               <img
@@ -90,88 +150,19 @@
               />
             </figure>
           </div>
-
-          @if (userDisplayName) {
-            <h3 class="hologram-name">{{ userDisplayName }}</h3>
-          }
-          @if (userRoleLabel) {
-            <span class="hologram-account-type">{{ userRoleLabel }}</span>
-          }
-          @if (userEmail) {
-            <p class="hologram-email">{{ userEmail }}</p>
-          }
-          @if (userPhone) {
-            <p class="hologram-email">{{ userPhone }}</p>
-          }
-          @if (organizationName) {
-            <p class="hologram-label">{{ organizationName }}</p>
-          }
-
-          <div class="sidenav-user__actions">
-            <button
-              type="button"
-              class="hologram-profile-btn"
-              role="menuitem"
-              (click)="goToAccount()"
-            >
-              Account
-            </button>
-            @if (showSwitchOrganization) {
-              <button
-                type="button"
-                class="hologram-profile-btn"
-                role="menuitem"
-                (click)="goToSwitchOrganization()"
-              >
-                Switch Organization
-              </button>
-            }
-          </div>
-
-          <div class="sidenav-user__logout-wrap">
-            <button
-              type="button"
-              class="account-profile__logout"
-              role="menuitem"
-              (click)="logOut()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-              Log Out
-            </button>
-          </div>
-        </div>
-      }
-
-      <button
-        type="button"
-        class="sidenav-user__trigger mobile-brand-header__user"
-        [attr.aria-expanded]="userMenuOpen"
-        aria-haspopup="menu"
-        aria-label="Open account menu"
-        (click)="toggleUserMenu($event)"
-      >
-        <div class="hologram-ring hologram-ring--compact">
-          <div class="hologram-ring__glow" aria-hidden="true"></div>
-          <figure class="hologram-figure">
-            <img
-              [src]="profileImageUrl"
-              [alt]="userDisplayName || 'Profile'"
-              [class.is-brand-fallback]="!hasProfileImage"
-            />
-          </figure>
-        </div>
-      </button>
-    </div>
+        </button>
+      </div>
+    }
   </div>
 
-  @if (isCourseDetailsRoute) {
+  @if (isCourseDetailsRoute()) {
     <h1 class="page-title">
       <button type="button" class="page-title-back" (click)="navigateBackToCourses()">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
         <span>Back to Courses Listing</span>
       </button>
     </h1>
-  } @else {
+  } @else if (!isLiveClassesRoute() && (isMobileViewport() || !isHomeRoute())) {
     <h1 class="page-title">
       <figure aria-hidden="true">
         <svg viewBox="0 0 33 31" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -186,12 +177,13 @@
       <span>Home</span>
     </h1>
   }
-  <div class="search-left">
-    <div class="search-holder">
-      <div class="input-holder">
+  <div class="search-left max-w-none flex-1">
+    <div class="search-holder flex-1 justify-start">
+      <div class="input-holder max-w-xl">
         <input
           type="text"
-          placeholder="Search courses, AI recommendations"
+          class="rounded-pill border border-border bg-surface text-content"
+          placeholder="Search courses, lessons and topics…"
           [(ngModel)]="searchText"
           (input)="setInputSearch()"
           aria-label="Search courses"
@@ -200,19 +192,7 @@
       </div>
     </div>
     <div class="profile-area">
-      <button
-        type="button"
-        class="demo-mode-btn"
-        [class.is-active]="demoModeService.isDemoMode"
-        [disabled]="demoModeService.isDemoLoading"
-        [attr.aria-busy]="demoModeService.isDemoLoading"
-        (click)="toggleDemoMode()"
-        [attr.aria-pressed]="demoModeService.isDemoMode"
-      >
-        {{ demoModeService.isDemoLoading ? 'Loading…' : (demoModeService.isDemoMode ? 'Exit Demo' : 'Demo') }}
-      </button>
-
-      @if (!isMobileViewport) {
+      @if (!isMobileViewport()) {
         <div
           #themeMenu
           class="theme-holder"
@@ -242,7 +222,7 @@
                   <span class="material-symbols-outlined" aria-hidden="true">close</span>
                 </button>
               </div>
-              <ul class="theme-holder__list" role="listbox" [attr.aria-activedescendant]="'theme-' + activeTheme">
+              <ul class="theme-holder__list" role="listbox" [attr.aria-activedescendant]="'theme-' + activeTheme()">
                 @for (option of themeOptions; track option.id) {
                   <li>
                     <button
@@ -250,8 +230,8 @@
                       class="theme-holder__option"
                       [id]="'theme-' + option.id"
                       role="option"
-                      [attr.aria-selected]="activeTheme === option.id"
-                      [class.is-active]="activeTheme === option.id"
+                      [attr.aria-selected]="activeTheme() === option.id"
+                      [class.is-active]="activeTheme() === option.id"
                       (click)="selectTheme(option.id)"
                     >
                       <span class="theme-holder__option-icon" aria-hidden="true">
@@ -261,7 +241,7 @@
                         <strong>{{ option.label }}</strong>
                         <small>{{ option.description }}</small>
                       </span>
-                      @if (activeTheme === option.id) {
+                      @if (activeTheme() === option.id) {
                         <span class="material-symbols-outlined theme-holder__check" aria-hidden="true">check</span>
                       }
                     </button>
@@ -273,68 +253,72 @@
         </div>
       }
 
-      <div
-        #notificationMenu
-        class="notification-holder"
-        [class.is-open]="activityFeedOpen"
-      >
-        <button
-          type="button"
-          class="notification-holder__trigger"
-          (click)="toggleActivityFeed($event)"
-          [attr.aria-expanded]="activityFeedOpen"
-          aria-haspopup="true"
-          aria-label="Open activity feed"
-        >
-          <figure>
-            <img src="../../../assets/images/icon-notification.svg" alt="" />
-          </figure>
-          @if (activityFeedItems.length) {
-            <span class="notification-holder__badge" aria-hidden="true">{{ activityFeedItems.length }}</span>
-          }
-        </button>
+      <app-notification-bell></app-notification-bell>
 
-        @if (activityFeedOpen) {
-          <div class="notification-holder__popup" role="dialog" aria-label="Activity Feed">
-            <div class="notification-holder__popup-head">
-              <h3>Activity Feed</h3>
-              <button
-                type="button"
-                class="notification-holder__close"
-                (click)="closeActivityFeed()"
-                aria-label="Close activity feed"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      <a
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill border border-border bg-surface text-content-muted no-underline hover:text-primary"
+        [routerLink]="routes.howItWorks"
+        aria-label="Help"
+        title="Help"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">help</span>
+      </a>
+
+      @if (!isMobileViewport()) {
+        <div #userMenu class="relative">
+          <button
+            type="button"
+            class="flex cursor-pointer items-center gap-1 rounded-pill border-0 bg-transparent p-0 text-content-muted"
+            [attr.aria-expanded]="userMenuOpen"
+            aria-haspopup="menu"
+            aria-label="Open account menu"
+            (click)="toggleUserMenu($event)"
+          >
+            <img
+              [src]="profileImageUrl"
+              alt=""
+              class="h-10 w-10 rounded-pill border border-border bg-surface-alt"
+              [class]="hasProfileImage ? 'object-cover' : 'object-contain p-1.5'"
+            />
+            <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+          </button>
+
+          @if (userMenuOpen) {
+            <div
+              class="absolute right-0 top-full z-50 mt-2 flex w-64 flex-col gap-1 rounded-tile border border-border bg-surface p-2 shadow-lg"
+              role="menu"
+            >
+              <div class="flex min-w-0 flex-col gap-0.5 border-b border-border px-2 pb-2 pt-1" data-testid="user-menu-details">
+                <span class="truncate text-ui-base font-semibold text-content">{{ userDisplayName || 'Account' }}</span>
+                @if (userRoleLabel) {
+                  <span class="text-ui-sm text-content-muted">{{ userRoleLabel }}</span>
+                }
+                @if (userEmail) {
+                  <span class="truncate text-ui-sm text-content-muted">{{ userEmail }}</span>
+                }
+                @if (userPhone) {
+                  <span class="truncate text-ui-sm text-content-muted">{{ userPhone }}</span>
+                }
+                @if (organizationName && organizationName !== userDisplayName) {
+                  <span class="truncate text-ui-sm font-semibold text-content">{{ organizationName }}</span>
+                }
+              </div>
+              <button type="button" role="menuitem" class="min-h-10 cursor-pointer rounded-icon border-0 bg-transparent px-2 text-left text-ui-base text-content hover:bg-surface-alt" (click)="goToAccount()">
+                Account
+              </button>
+              @if (showSwitchOrganization) {
+                <button type="button" role="menuitem" class="min-h-10 cursor-pointer rounded-icon border-0 bg-transparent px-2 text-left text-ui-base text-content hover:bg-surface-alt" (click)="goToSwitchOrganization()">
+                  Switch Organization
+                </button>
+              }
+              <button type="button" role="menuitem" class="flex min-h-10 cursor-pointer items-center gap-2 rounded-icon border-0 bg-transparent px-2 text-left text-ui-base text-content hover:bg-surface-alt" (click)="logOut()">
+                <span class="material-symbols-outlined text-ui-lg" aria-hidden="true">logout</span>
+                Log Out
               </button>
             </div>
-
-            @if (!activityFeedItems.length) {
-              <div class="notification-holder__empty">
-                <span class="material-symbols-outlined" aria-hidden="true">timeline</span>
-                <p>No activity found</p>
-                <small>Recent completions and milestones will show up here.</small>
-              </div>
-            } @else {
-              <ul class="notification-holder__feed">
-                @for (item of activityFeedItems; track $index) {
-                  <li class="notification-holder__item">
-                    <span class="notification-holder__icon" aria-hidden="true">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                        <path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                      </svg>
-                    </span>
-                    <span class="notification-holder__text">
-                      <strong>{{ item.title }}</strong>
-                      <small>{{ item.subtitle }}</small>
-                    </span>
-                    <span class="notification-holder__dot" aria-hidden="true"></span>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-        }
-      </div>
+          }
+        </div>
+      }
     </div>
   </div>
   <div class="menu btn6" data-menu="6" [class.open]="isMobileNav" (click)="btnMob()">

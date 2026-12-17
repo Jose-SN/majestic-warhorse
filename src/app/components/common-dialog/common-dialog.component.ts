@@ -1,18 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
   ViewContainerRef,
+  input,
+  viewChild,
+  output,
 } from '@angular/core';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-common-dialog',
-  standalone: true,
   imports: [CommonModule], // Include CommonModule for ngTemplateOutlet and other directives
   templateUrl: './common-dialog.component.html',
   styleUrl: './common-dialog.component.scss',
@@ -31,14 +29,13 @@ import { CommonModule } from '@angular/common';
 })
 export class CommonDialogComponent {
   public title: string = '';
-  @Output() closed = new EventEmitter<boolean>();
-  @ViewChild('popupContainer', { read: ViewContainerRef, static: true })
-  container!: ViewContainerRef;
-  @Input() customStyle: Record<string, string> = {};
+  readonly closed = output<boolean>();
+  readonly container = viewChild.required('popupContainer', { read: ViewContainerRef });
+  readonly customStyle = input<Record<string, string>>({});
 
   loadComponent(component: any, inputs?: { [key: string]: any }) {
-    this.container.clear();
-    const componentRef: any = this.container.createComponent(component);
+    this.container().clear();
+    const componentRef: any = this.container().createComponent(component);
     if (inputs) {
       Object.keys(inputs).forEach((key) => {
         componentRef.instance[key] = inputs[key];

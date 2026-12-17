@@ -1,0 +1,31 @@
+---
+description: Retries, timeouts, typed errors, and partial failures — use when integrating externals, adding async jobs, handling provider/network errors, or designing failure/reconciliation paths
+---
+
+# Resilience & Error Handling
+
+Every external/failure-prone boundary considers: timeout, cancellation, transient vs permanent errors, retry safety, backoff, jitter, terminal failure, partial failure, reconciliation.
+
+## Retries
+
+- Safe, bounded, idempotency-aware; exponential/truncated backoff with jitter in distributed paths.
+- Honor provider `Retry-After`; avoid retry multiplication across frontend, backend, SDK, and queue layers.
+- Do not retry permanent validation, auth, or business-rule failures.
+
+## Errors
+
+- Canonical typed taxonomy per domain (`*Error` classes extending shared base).
+- Public responses: safe messages, stable codes — no stack traces, SQL, secrets, or provider internals.
+- Never swallow meaningful errors.
+
+## Async work
+
+Dead-letter or `DEAD` state + alert + reconciliation for jobs/Pub/Sub (existing mail/cloud patterns). Provider acceptance ≠ confirmed delivery.
+
+## Scheduled workflows
+
+Consider bounded retries, transient vs permanent failures, backoff/jitter, timeout/deadline behavior, partial failures, and retry multiplication across scheduler HTTP, Pub/Sub, and application layers. Do not blindly retry permanent failures. For Pub/Sub scheduled paths, define dead-letter or reconciliation strategy where appropriate. See `backend/13-jobs-integrations.mdc`.
+
+## Frontend/native
+
+Graceful degradation; preserve user state where appropriate on recoverable failures.

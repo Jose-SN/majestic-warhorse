@@ -1,0 +1,160 @@
+@let item = liveClass();
+@if (featured()) {
+  <article class="flex flex-col gap-block rounded-card border border-border bg-surface p-bento">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex min-w-0 flex-col gap-1">
+      <div class="flex flex-wrap items-center gap-2">
+        @if (item.status === 'live') {
+          <span class="ds-chip ds-chip-sm ds-chip-live font-bold tracking-wide">LIVE NOW</span>
+        } @else {
+          <span class="text-ui-sm font-semibold text-content-muted">
+            @if (featured() === 'next') {
+              Next up
+            } @else if (item.status === 'ended') {
+              Ended
+            } @else if (item.status === 'canceled') {
+              Canceled
+            } @else {
+              Scheduled
+            }
+          </span>
+        }
+        @if (item.courseCategory) {
+          <span class="text-ui-sm font-medium text-content-muted">{{ item.courseCategory }}</span>
+        }
+      </div>
+      <h2 class="m-0 font-display text-ui-title font-bold">{{ item.title }}</h2>
+    </div>
+    @if (canJoin()) {
+      <div class="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          class="ds-icon-btn-lg"
+          [attr.aria-label]="(linkCopied() ? 'Link copied for ' : 'Copy link to ') + item.title"
+          [attr.title]="linkCopied() ? 'Link copied' : 'Copy class link'"
+          (click)="copyLink.emit()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">{{ linkCopied() ? 'check' : 'link' }}</span>
+        </button>
+        <button
+          type="button"
+          class="ds-icon-btn-lg"
+          [attr.aria-label]="'Add ' + item.title + ' to calendar'"
+          title="Add to calendar"
+          (click)="calendar.emit()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">download</span>
+        </button>
+      </div>
+    }
+    </div>
+    <div class="grid grid-cols-1 items-center gap-block sm:grid-cols-12">
+      <div class="relative flex aspect-video max-h-80 w-full items-center justify-center overflow-hidden rounded-tile bg-ink sm:col-span-7">
+        <span class="material-symbols-outlined text-5xl text-highlight" aria-hidden="true">videocam</span>
+        @if (hostName()) {
+          <span class="ds-chip ds-chip-overlay absolute left-2.5 top-2.5 px-2.5 py-1 text-ui-2xs font-medium">Hosted by {{ hostName() }}</span>
+        }
+      </div>
+      <div class="flex flex-col gap-3 sm:col-span-5">
+        <div class="flex flex-col gap-1.5 rounded-tile bg-surface-alt p-tile text-ui-sm text-content">
+          <span class="tabular-nums">
+            {{ item.scheduledStart | date: 'EEE d MMM, h:mm a' }}
+            @if (item.scheduledEnd) {
+              – {{ item.scheduledEnd | date: 'shortTime' }}
+            }
+          </span>
+          <a class="w-fit font-semibold text-content" [routerLink]="routes.courseDetailsFor(item.courseId)">{{ item.courseTitle || 'View course' }}</a>
+        </div>
+        @if (canJoin()) {
+          <a class="ds-action ds-action-join ds-action-ink w-full font-semibold" [routerLink]="routes.liveClassFor(item.id)" [attr.aria-label]="'Join ' + item.title">
+            <span class="material-symbols-outlined" aria-hidden="true">videocam</span>
+            Join Live Classroom
+          </a>
+        }
+        @if (isManager()) {
+          <div class="flex flex-wrap gap-2">
+            @if (item.status === 'scheduled') {
+              <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="busy()" (click)="statusChange.emit('live')">Start</button>
+            }
+            @if (item.status === 'live') {
+              <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="busy()" (click)="statusChange.emit('ended')">End</button>
+            }
+            @if (canJoin()) {
+              <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="busy()" (click)="statusChange.emit('canceled')">Cancel class</button>
+            }
+            <button
+              type="button"
+              class="ds-action ds-action-sm ds-action-tile font-semibold"
+              [attr.aria-expanded]="attendanceOpen()"
+              [attr.aria-controls]="'attendance-' + item.id"
+              (click)="attendanceToggle.emit()"
+            >Attendance</button>
+          </div>
+        }
+      </div>
+    </div>
+    <ng-container *ngTemplateOutlet="extra" />
+  </article>
+} @else {
+  <article class="flex h-full flex-col justify-between gap-block rounded-card border border-border bg-surface p-bento-sm">
+    <div class="flex items-center gap-gutter-tile">
+      <span class="material-symbols-outlined flex size-11 shrink-0 items-center justify-center rounded-tile bg-surface-alt text-content" aria-hidden="true">videocam</span>
+      <div class="flex min-w-0 flex-col">
+        <p class="m-0 text-ui-2xs font-semibold" [class]="item.status === 'live' ? 'text-live' : 'text-content-muted'">
+          @if (item.status === 'live') {
+            LIVE NOW
+          } @else if (featured() === 'next') {
+            Next up
+          } @else if (item.status === 'ended') {
+            Ended
+          } @else if (item.status === 'canceled') {
+            Canceled
+          } @else {
+            Scheduled
+          }
+          @if (item.courseCategory) {
+            · {{ item.courseCategory }}
+          }
+        </p>
+        <h3 class="m-0 font-display text-ui-card-title font-bold leading-snug">{{ item.title }}</h3>
+        @if (hostName()) {
+          <p class="m-0 text-ui-sm text-content-muted">Hosted by {{ hostName() }}</p>
+        }
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+      <p class="m-0 text-ui-sm tabular-nums text-content-muted">
+        {{ item.scheduledStart | date: 'EEE d MMM, h:mm a' }}
+        @if (item.scheduledEnd) {
+          – {{ item.scheduledEnd | date: 'shortTime' }}
+        }
+        · <a class="font-semibold text-content" [routerLink]="routes.courseDetailsFor(item.courseId)">{{ item.courseTitle || 'View course' }}</a>
+      </p>
+      <div class="flex flex-wrap gap-2">
+        @if (canJoin()) {
+          <a class="ds-action ds-action-sm ds-action-ink font-semibold" [routerLink]="routes.liveClassFor(item.id)" [attr.aria-label]="'Join ' + item.title">Join Room</a>
+        }
+        @if (isManager()) {
+          @if (item.status === 'scheduled') {
+            <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="busy()" (click)="statusChange.emit('live')">Start</button>
+          }
+          @if (item.status === 'live') {
+            <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="busy()" (click)="statusChange.emit('ended')">End</button>
+          }
+          @if (canJoin()) {
+            <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold" [disabled]="busy()" (click)="statusChange.emit('canceled')">Cancel class</button>
+          }
+          <button
+            type="button"
+            class="ds-action ds-action-sm ds-action-tile font-semibold"
+            [attr.aria-expanded]="attendanceOpen()"
+            [attr.aria-controls]="'attendance-' + item.id"
+            (click)="attendanceToggle.emit()"
+          >Attendance</button>
+        }
+      </div>
+    </div>
+    <ng-container *ngTemplateOutlet="extra" />
+  </article>
+}
+<ng-template #extra><ng-content /></ng-template>

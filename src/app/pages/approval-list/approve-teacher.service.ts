@@ -4,16 +4,16 @@ import {
   ApprovalNotificationService,
   StudentApprovalRecipient,
 } from 'src/app/services/approval-notification.service';
-import { TeachersApiService } from 'src/app/services/api-service/teachers-api.service';
-import { StudentsApiService } from 'src/app/services/api-service/students-api.service';
+import { TeachersFacade } from 'src/app/store/teachers/teachers.facade';
+import { StudentsFacade } from 'src/app/store/students/students.facade';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ApproveTeacherService {
   constructor(
-    private teachersApi: TeachersApiService,
-    private studentsApi: StudentsApiService,
+    private teachersApi: TeachersFacade,
+    private studentsApi: StudentsFacade,
     private approvalNotification: ApprovalNotificationService
   ) {}
 
@@ -26,6 +26,14 @@ export class ApproveTeacherService {
   }
 
   /** Approve pending students by roster row ids (course backend). */
+  setTeacherStatus(rosterRowId: string, status: 'active' | 'suspended'): Observable<unknown> {
+    return this.teachersApi.approveTeacher(rosterRowId, status);
+  }
+
+  setStudentStatus(rosterRowId: string, status: 'active' | 'suspended'): Observable<unknown> {
+    return this.studentsApi.approveStudent(rosterRowId, status);
+  }
+
   approveStudents(
     rosterRowIds: string[],
     recipients: StudentApprovalRecipient[] = []

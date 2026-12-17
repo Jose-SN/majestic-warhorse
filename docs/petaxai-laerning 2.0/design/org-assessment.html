@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessments 1 — Organization Hub &amp; Impersonation — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'accent-red-dark': '#BE123C',
+              'accent-red-soft': '#FFE4E6',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../org-people-directory/PeopleDirectoryBento.html" title="People &amp; Assignments" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">group</span>
+            </a>
+            <a href="#" aria-current="page" title="Assessments" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">quiz</span>
+            </a>
+            <a href="../reports-org-bento/OrgReportBento.html" title="Reports" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">bar_chart</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFJpjA0kjsYUV2JSz5bOYJazVlKieJs5leNfoxHymF1gzRsexWxACrmis-ZVeB_r2vOcywofEHd76z5OQN3NTJP-r4UVayF6acotj6WNQptwUhpXX4NSHRbVpWEP7hSODP7Sso3gLutYNcPFQ5Pe2jgs_92mjOwjamgtiMeJjKX_81hpXIf0rIMyyKaeXGbUdMeeuhv_M-m1qfPsmbKlaci8hNtYebU62FwqC2tTW--jmiSXRH4w" alt="Org Admin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main Organization Assessments Workspace -->
+      <main class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Top Search & Primary Actions -->
+        <header class="flex flex-wrap items-center justify-between gap-3">
+          <div class="relative w-full sm:w-72">
+            <input type="search" placeholder="Search assessments, courses, teachers..." aria-label="Search assessments" class="w-full pl-4 pr-10 py-2.5 rounded-full bg-card border border-border-soft text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+            <span class="material-symbols-outlined text-[18px] text-ink-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          </div>
+  
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="px-4 py-2 rounded-full bg-accent-gold-soft border border-border-soft text-[12px] font-bold text-ink inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+              AI Quiz Builder
+            </button>
+            <button type="button" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-accent-gold">add</span>
+              Create Assessment
+            </button>
+          </div>
+        </header>
+  
+        <!-- Organization Impersonation Bar -->
+        <section class="bg-ink text-white rounded-3xl p-4 lg:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-2xl bg-accent-gold text-ink flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">supervised_user_circle</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-accent-gold">Perspective Switcher</span>
+              <span id="org-imp-status" class="text-[13px] font-semibold text-white">Viewing All Organization Assessments (14 Teachers)</span>
+            </div>
+          </div>
+  
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="org-imp-select" class="text-[12px] text-white/80">Impersonate:</label>
+            <select id="org-imp-select" onchange="setImpScope(this.value)" class="rounded-full bg-white text-ink text-[12px] font-semibold px-4 py-1.5 border-0 focus:ring-2 focus:ring-accent-gold">
+              <option value="all">Organization-Wide (All Teachers)</option>
+              <option value="elena">Teacher: Dr. Elena Vance</option>
+              <option value="marcus">Teacher: Prof. Marcus Chen</option>
+              <option value="jose">Teacher: Jose SN</option>
+            </select>
+          </div>
+        </section>
+  
+        <!-- Title & 4 KPI Cards (Upgraded from reference) -->
+        <section class="flex flex-col gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h1 class="font-display text-[24px] font-bold text-ink tracking-tight">Assessments</h1>
+            <p class="text-[13px] text-ink-muted">Every quiz and exam across your courses. Create new assessments, grade submissions, or inspect attempts.</p>
+          </div>
+  
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-ink-muted">Assessments</span>
+              <span id="kpi-total" class="font-display text-[26px] font-bold text-ink tabular-nums">24</span>
+              <span class="text-[11px] text-ink-muted">Across 15 courses</span>
+            </div>
+            <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-ink-muted">Published</span>
+              <span id="kpi-pub" class="font-display text-[26px] font-bold text-ink tabular-nums">21</span>
+              <span class="text-[11px] font-semibold text-emerald-dark">3 drafts ready</span>
+            </div>
+            <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-ink-muted">Graded Attempts</span>
+              <span id="kpi-graded" class="font-display text-[26px] font-bold text-ink tabular-nums">1,457</span>
+              <span class="text-[11px] font-semibold text-accent-red-dark">12 awaiting review</span>
+            </div>
+            <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-ink-muted">Avg Pass Rate</span>
+              <span id="kpi-pass" class="font-display text-[26px] font-bold text-ink tabular-nums">91.2%</span>
+              <span class="text-[11px] font-semibold text-emerald-dark">+2.4% this month</span>
+            </div>
+          </div>
+        </section>
+  
+        <!-- All Assessments Catalog Table -->
+        <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold">All (24)</button>
+              <button type="button" class="px-3.5 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted hover:text-ink text-[12px] font-semibold">Published</button>
+              <button type="button" class="px-3.5 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted hover:text-ink text-[12px] font-semibold">Needs Grading (12)</button>
+              <button type="button" class="px-3.5 py-1.5 rounded-full bg-tile border border-border-soft text-ink-muted hover:text-ink text-[12px] font-semibold">Drafts</button>
+            </div>
+            <a href="../assessments-teacher-bento/AssessmentsTeacherBento.html" class="text-[12px] font-bold text-ink hover:underline inline-flex items-center gap-1">
+              Open Grading Queue
+              <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </a>
+          </div>
+  
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[820px]">
+              <thead>
+                <tr class="border-b border-border-soft text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <th class="py-3 pr-4">Assessment</th>
+                  <th class="py-3 px-3">Course &amp; Teacher</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Questions</th>
+                  <th class="py-3 px-3 text-right">Attempts</th>
+                  <th class="py-3 px-3 text-right">Avg Score</th>
+                  <th class="py-3 pl-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-soft text-[13px]">
+                <tr class="hover:bg-tile/60">
+                  <td class="py-3.5 pr-4">
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-ink">Attention Heads Checkpoint</span>
+                      <span class="text-[11px] text-ink-muted">Timed Quiz · 20 min · 70% pass</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3">
+                    <div class="flex flex-col">
+                      <span class="font-medium text-ink">Applied Transformer Lab</span>
+                      <span class="text-[11px] text-ink-muted">Dr. Elena Vance</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Published</span></td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">12</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">418</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums font-semibold">89.2%</td>
+                  <td class="py-3.5 pl-3 text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../assessments-teacher-bento/AssessmentsTeacherBento.html" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold">View All</a>
+                      <button type="button" class="px-3 py-1.5 rounded-full bg-tile border border-border-soft text-ink text-[11px] font-semibold">Edit</button>
+                    </div>
+                  </td>
+                </tr>
+  
+                <tr class="hover:bg-tile/60">
+                  <td class="py-3.5 pr-4">
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-ink">Dataframes &amp; Vectorization Exam</span>
+                      <span class="text-[11px] text-ink-muted">Practical + MCQ · 45 min</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3">
+                    <div class="flex flex-col">
+                      <span class="font-medium text-ink">Python for Data Science</span>
+                      <span class="text-[11px] text-ink-muted">Dr. Elena Vance</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-accent-red-soft text-accent-red-dark text-[11px] font-bold">5 To Grade</span></td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">18</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">388</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums font-semibold">87.4%</td>
+                  <td class="py-3.5 pl-3 text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../assessments-teacher-bento/AssessmentsTeacherBento.html" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold">Grade (5)</a>
+                      <button type="button" class="px-3 py-1.5 rounded-full bg-tile border border-border-soft text-ink text-[11px] font-semibold">Edit</button>
+                    </div>
+                  </td>
+                </tr>
+  
+                <tr class="hover:bg-tile/60">
+                  <td class="py-3.5 pr-4">
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-ink">Digital Safety &amp; Cloud Basics</span>
+                      <span class="text-[11px] text-ink-muted">Final Assessment · Auto-graded</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3">
+                    <div class="flex flex-col">
+                      <span class="font-medium text-ink">Everyday Digital Skills</span>
+                      <span class="text-[11px] text-ink-muted">Prof. Marcus Chen</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Published</span></td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">15</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">309</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums font-semibold">85.6%</td>
+                  <td class="py-3.5 pl-3 text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <a href="../assessments-teacher-bento/AssessmentsTeacherBento.html" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold">View All</a>
+                      <button type="button" class="px-3 py-1.5 rounded-full bg-tile border border-border-soft text-ink text-[11px] font-semibold">Edit</button>
+                    </div>
+                  </td>
+                </tr>
+  
+                <tr class="hover:bg-tile/60">
+                  <td class="py-3.5 pr-4">
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-ink">Abhihu Reflections Quiz</span>
+                      <span class="text-[11px] text-ink-muted">Short Answer + MCQ · 15 min</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3">
+                    <div class="flex flex-col">
+                      <span class="font-medium text-ink">Abhihu Introduction</span>
+                      <span class="text-[11px] text-ink-muted">Jose SN</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-accent-gold-soft text-ink text-[11px] font-bold">Draft</span></td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">10</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">0</td>
+                  <td class="py-3.5 px-3 text-right text-ink-muted">—</td>
+                  <td class="py-3.5 pl-3 text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button type="button" class="px-3 py-1.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Publish</button>
+                      <button type="button" class="px-3 py-1.5 rounded-full bg-tile border border-border-soft text-ink text-[11px] font-semibold">Edit</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+  
+      </main>
+    </div>
+  
+    <script>
+      const SCOPE_KPIS = {
+        all: ['Viewing All Organization Assessments (14 Teachers)', '24', '21', '1,457', '91.2%'],
+        elena: ['Impersonating Teacher: Dr. Elena Vance', '10', '9', '806', '93.5%'],
+        marcus: ['Impersonating Teacher: Prof. Marcus Chen', '8', '7', '437', '90.1%'],
+        jose: ['Impersonating Teacher: Jose SN', '6', '5', '214', '88.0%'],
+      };
+  
+      function setImpScope(val) {
+        const d = SCOPE_KPIS[val];
+        document.getElementById('org-imp-status').textContent = d[0];
+        document.getElementById('kpi-total').textContent = d[1];
+        document.getElementById('kpi-pub').textContent = d[2];
+        document.getElementById('kpi-graded').textContent = d[3];
+        document.getElementById('kpi-pass').textContent = d[4];
+      }
+    </script>
+  
+  
+  </body></html>

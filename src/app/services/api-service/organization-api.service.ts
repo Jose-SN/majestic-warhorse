@@ -1,4 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Injectable } from '@angular/core';
 import { catchError, from, map, Observable, switchMap, throwError } from 'rxjs';
 import { AppContextService } from 'src/app/core/app-context.service';
@@ -22,6 +23,7 @@ export class OrganizationApiService {
   private _apiUrl: string = environment.iamApi;
 
   constructor(
+    private session: SessionFacade,
     private http: HttpClient,
     private commonService: CommonService,
     private appContext: AppContextService
@@ -100,12 +102,7 @@ export class OrganizationApiService {
   }
 
   private readUserFromSession(): UserModel | null {
-    try {
-      const raw = sessionStorage.getItem('login_details');
-      return raw ? (JSON.parse(raw) as UserModel) : null;
-    } catch {
-      return null;
-    }
+    return this.session.loginDetailsValue;
   }
 
   /** Login as organization - returns org data with role 'organization' */

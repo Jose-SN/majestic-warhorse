@@ -1,165 +1,154 @@
-<section class="library-page" aria-label="Library">
-  <div class="library-page__backdrop" aria-hidden="true">
-    <div class="library-page__glow library-page__glow--a"></div>
-    <div class="library-page__glow library-page__glow--b"></div>
-  </div>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-col gap-0.5">
+      <h1 class="m-0 font-display text-ui-section font-bold" data-testid="library-title">Library</h1>
+      <p class="m-0 text-ui-sm text-content-muted">
+        Upload, preview and manage learning files. {{ roleLabel(role) }} view.
+      </p>
+    </div>
+    <button type="button" class="ds-action ds-action-md ds-action-ink" (click)="openFilePicker()">
+      <span class="material-symbols-outlined text-highlight" aria-hidden="true">upload_file</span>
+      Upload files
+    </button>
+  </header>
 
-  <div class="library-page__content">
-    <header class="library-page__header">
-      <div class="library-page__header-text">
-        <nav class="library-page__crumb" aria-label="Breadcrumb">
-          <a [routerLink]="homeRoute">Home</a>
-          <span aria-hidden="true">/</span>
-          <span>Library</span>
-        </nav>
-        <h1 class="library-page__title">Library</h1>
-        <p class="library-page__subtitle">
-          Upload, preview, and manage learning files · {{ roleLabel(role) }} view
-        </p>
-      </div>
-      <button type="button" class="library-page__upload-btn" (click)="openFilePicker()">
-        <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
-        Upload files
-      </button>
-    </header>
-
-    <section class="library-stats" aria-label="Storage analytics">
-      @if (loadingStats || !stats) {
-      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-      <div class="library-stats__card is-skeleton" aria-hidden="true"></div>
+  <section class="grid grid-cols-2 gap-gutter-tile sm:grid-cols-3 lg:grid-cols-5" aria-label="Storage analytics">
+    @if (loadingStats || !stats) {
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="h-24 rounded-card bg-surface motion-safe:animate-pulse" aria-hidden="true"></div>
       }
-      } @else {
-      <article class="library-stats__card library-stats__card--wide">
-        <p class="library-stats__label">Total storage used</p>
-        <p class="library-stats__value">
-          {{ stats.usedGb }} GB <span>/ {{ stats.quotaGb }} GB</span>
-        </p>
-        <div class="library-stats__bar" role="progressbar" [attr.aria-valuenow]="stats.percentUsed" aria-valuemin="0"
-          aria-valuemax="100">
-          <span [style.width.%]="stats.percentUsed"></span>
+    } @else {
+      <article class="ds-card col-span-2 flex flex-col gap-1.5 p-bento-sm sm:col-span-1" data-testid="stat-storage">
+        <span class="text-ui-sm font-medium text-content-muted">Storage used</span>
+        <span class="font-display text-ui-lg font-bold tabular-nums">{{ stats.usedGb }} / {{ stats.quotaGb }} GB</span>
+        <div
+          class="h-1.5 w-full overflow-hidden rounded-pill bg-surface-alt"
+          role="progressbar"
+          aria-label="Storage used"
+          [attr.aria-valuenow]="stats.percentUsed"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="h-full rounded-pill bg-ink" [style.width.%]="stats.percentUsed"></div>
         </div>
-        <p class="library-stats__meta">{{ stats.percentUsed }}% used</p>
+        <span class="text-ui-2xs text-content-muted">{{ stats.remainingGb }} GB free ({{ percentRemaining }}%)</span>
       </article>
-
-      <article class="library-stats__card">
-        <p class="library-stats__label">Remaining storage</p>
-        <p class="library-stats__value">{{ stats.remainingGb }} GB</p>
-        <p class="library-stats__meta">{{ percentRemaining }}% free</p>
+      <article class="ds-card flex flex-col gap-1 p-bento-sm">
+        <span class="text-ui-sm font-medium text-content-muted">Videos</span>
+        <span class="font-display text-ui-lg font-bold tabular-nums">{{ stats.videos.count }}</span>
+        <span class="text-ui-2xs text-content-muted">{{ stats.videos.sizeGb }} GB</span>
       </article>
-
-      <article class="library-stats__card">
-        <p class="library-stats__label">Videos</p>
-        <p class="library-stats__value">{{ stats.videos.count }}</p>
-        <p class="library-stats__meta">{{ stats.videos.sizeGb }} GB</p>
+      <article class="ds-card flex flex-col gap-1 p-bento-sm">
+        <span class="text-ui-sm font-medium text-content-muted">Documents</span>
+        <span class="font-display text-ui-lg font-bold tabular-nums">{{ stats.documents.count }}</span>
+        <span class="text-ui-2xs text-content-muted">{{ stats.documents.sizeGb }} GB</span>
       </article>
-
-      <article class="library-stats__card">
-        <p class="library-stats__label">Documents</p>
-        <p class="library-stats__value">{{ stats.documents.count }}</p>
-        <p class="library-stats__meta">{{ stats.documents.sizeGb }} GB</p>
+      <article class="ds-card flex flex-col gap-1 p-bento-sm">
+        <span class="text-ui-sm font-medium text-content-muted">Images</span>
+        <span class="font-display text-ui-lg font-bold tabular-nums">{{ stats.images.count }}</span>
+        <span class="text-ui-2xs text-content-muted">{{ stats.images.sizeGb }} GB</span>
       </article>
-
-      <article class="library-stats__card">
-        <p class="library-stats__label">Images</p>
-        <p class="library-stats__value">{{ stats.images.count }}</p>
-        <p class="library-stats__meta">{{ stats.images.sizeGb }} GB</p>
+      <article class="ds-card flex flex-col gap-1 p-bento-sm">
+        <span class="text-ui-sm font-medium text-content-muted">Audio and other</span>
+        <span class="font-display text-ui-lg font-bold tabular-nums">{{ stats.others.count }}</span>
+        <span class="text-ui-2xs text-content-muted">{{ stats.others.sizeGb }} GB</span>
       </article>
+    }
+  </section>
 
-      <article class="library-stats__card">
-        <p class="library-stats__label">Audio / others</p>
-        <p class="library-stats__value">{{ stats.others.count }}</p>
-        <p class="library-stats__meta">{{ stats.others.sizeGb }} GB</p>
-      </article>
-      }
-    </section>
-
-    <!-- User storage section + library-usage__detail removed from view; filter lives in toolbar popup. -->
-
-    <section class="library-dropzone" [class.is-dragover]="dragOver" [class.is-uploading]="uploading"
-      (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
-      aria-label="Upload dropzone">
-      <span class="material-symbols-outlined library-dropzone__icon" aria-hidden="true">cloud_upload</span>
-      <div class="library-dropzone__copy">
-        <p class="library-dropzone__title">Drag & drop files here</p>
-        <p class="library-dropzone__hint">
-          Max {{ maxSizeLabel }} · PDF, Office, images, MP4/MOV/AVI, MP3
-        </p>
+  <section
+    class="ds-card flex flex-col flex-wrap justify-between gap-4 border-2 border-dashed p-bento-sm lg:flex-row lg:items-center"
+    [class.border-ink]="dragOver"
+    [class.opacity-70]="uploading"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+    aria-label="Upload dropzone"
+    data-testid="dropzone"
+  >
+    <div class="flex items-center gap-3.5">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-icon bg-ink text-highlight">
+        <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+      </span>
+      <div class="flex flex-col">
+        <span class="font-display text-ui-base font-bold">Drag and drop files here</span>
+        <span class="text-ui-sm text-content-muted">Max {{ maxSizeLabel }}. PDF, Office, images, MP4/MOV/AVI, MP3</span>
       </div>
-      <label class="library-dropzone__visibility">
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <label class="flex items-center gap-2 text-ui-sm font-semibold">
         <span>Visibility</span>
-        <select [(ngModel)]="uploadVisibility" [disabled]="uploading" aria-label="Upload visibility">
+        <select [(ngModel)]="uploadVisibility" [disabled]="uploading" aria-label="Upload visibility" class="ds-input ds-input-sm w-auto">
           @for (option of visibilityOptions; track option.id) {
             <option [ngValue]="option.id">{{ option.label }}</option>
           }
         </select>
       </label>
-      <button type="button" class="library-page__btn-secondary" (click)="openFilePicker()">
-        Browse files
-      </button>
-      <input #fileInput type="file" class="library-dropzone__input" multiple [attr.accept]="acceptAttr"
-        (change)="onFilesPicked($event)" />
-      @if (uploading) {
-      <div class="library-dropzone__progress" role="progressbar" [attr.aria-valuenow]="uploadProgress" aria-valuemin="0"
-        aria-valuemax="100">
-        <span [style.width.%]="uploadProgress"></span>
+      <button type="button" class="ds-action ds-action-md ds-action-ink" (click)="openFilePicker()">Browse files</button>
+      <input #fileInput type="file" class="sr-only" tabindex="-1" aria-label="Choose files to upload" multiple [attr.accept]="acceptAttr" (change)="onFilesPicked($event)" />
+    </div>
+    @if (uploading) {
+      <div
+        class="h-1.5 basis-full overflow-hidden rounded-pill bg-surface-alt"
+        role="progressbar"
+        aria-label="Upload progress"
+        [attr.aria-valuenow]="uploadProgress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="h-full rounded-pill bg-ink" [style.width.%]="uploadProgress"></div>
       </div>
-      }
-    </section>
+    }
+  </section>
 
-    <section class="library-files" aria-label="File library">
-      <div class="library-files__toolbar">
-        <ul class="library-tabs" role="tablist" aria-label="Library filters">
+  <div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+    <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-8" aria-label="File library">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Library filters">
           @for (tab of tabs; track tab.id) {
-          <li role="tab" [attr.aria-selected]="activeTab === tab.id" [class.is-active]="activeTab === tab.id"
-            (click)="setTab(tab.id)">
-            {{ tab.label }}
-          </li>
+            <button type="button" class="ds-segment" [attr.aria-pressed]="activeTab === tab.id" (click)="setTab(tab.id)">
+              {{ tab.label }}
+            </button>
           }
-        </ul>
+        </div>
 
-        <div class="library-files__tools">
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           @if (role === 'organization') {
-            <p class="library-usage__summary">{{ usageFilterSummary }}</p>
-
-            <div class="library-user-filter" [class.is-open]="usageFilterOpen">
+            <div class="relative">
               <button
                 type="button"
-                class="library-user-filter__trigger"
+                class="ds-action ds-action-sm ds-action-tile"
                 [attr.aria-expanded]="usageFilterOpen"
                 aria-haspopup="dialog"
                 (click)="toggleUsageFilterPopup()"
               >
                 <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
-                <span class="library-user-filter__selected">{{ usageFilterSelectedLabel }}</span>
+                <span class="max-w-40 truncate">{{ usageFilterSelectedLabel }}</span>
                 <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
               </button>
 
               @if (usageFilterOpen) {
-                <button
-                  type="button"
-                  class="library-user-filter__scrim"
-                  aria-label="Close user filter"
-                  (click)="closeUsageFilterPopup()"
-                ></button>
-                <div class="library-user-filter__popup" role="dialog" aria-label="Filter by teacher or student">
-                  <p class="library-user-filter__popup-title">Filter by user</p>
-                  <ul class="library-user-filter__types" role="listbox" aria-label="User type">
+                <button type="button" class="fixed inset-0 z-10 cursor-default border-0 bg-transparent" aria-label="Close user filter" (click)="closeUsageFilterPopup()"></button>
+                <div class="absolute right-0 top-full z-20 mt-2 flex w-72 flex-col gap-3 rounded-card border border-border bg-surface p-3.5 shadow-lg" role="dialog" aria-label="Filter by teacher or student">
+                  <p class="m-0 text-ui-sm font-bold">Filter by user</p>
+                  <ul class="m-0 flex list-none flex-col gap-1 p-0" role="listbox" aria-label="User type">
                     @for (option of usageFilterOptions; track option.id) {
                       <li>
                         <button
                           type="button"
                           role="option"
+                          class="flex w-full items-center justify-between rounded-tile border-0 px-3 py-2 text-left text-ui-sm font-semibold"
+                          [class]="usageFilter === option.id && !selectedUsage ? 'bg-ink text-on-ink' : 'bg-surface-alt'"
                           [attr.aria-selected]="usageFilter === option.id && !selectedUsage"
-                          [class.is-active]="usageFilter === option.id && !selectedUsage"
                           (click)="setUsageFilter(option.id)"
                         >
                           <span>{{ option.label }}</span>
                           @if (option.id === 'teacher') {
-                            <span class="is-mono">{{ usageTeacherCount }}</span>
+                            <span class="font-mono text-ui-2xs">{{ usageTeacherCount }}</span>
                           } @else if (option.id === 'student') {
-                            <span class="is-mono">{{ usageStudentCount }}</span>
+                            <span class="font-mono text-ui-2xs">{{ usageStudentCount }}</span>
                           } @else {
-                            <span class="is-mono">{{ usageRows.length }}</span>
+                            <span class="font-mono text-ui-2xs">{{ usageRows.length }}</span>
                           }
                         </button>
                       </li>
@@ -167,29 +156,26 @@
                   </ul>
 
                   @if (usageFilter !== 'all') {
-                    <div class="library-user-filter__users">
-                      <p class="library-user-filter__users-label">
-                        {{ usageFilter === 'teacher' ? 'Teachers' : 'Students' }}
-                      </p>
+                    <div class="flex flex-col gap-1.5 border-t border-border pt-3">
+                      <p class="m-0 text-ui-2xs font-semibold text-content-muted">{{ usageFilter === 'teacher' ? 'Teachers' : 'Students' }}</p>
                       @if (!filteredUsageRows.length) {
-                        <p class="library-user-filter__empty">No {{ usageFilter === 'teacher' ? 'teachers' : 'students' }} found.</p>
+                        <p class="m-0 text-ui-sm text-content-muted">No {{ usageFilter === 'teacher' ? 'teachers' : 'students' }} found.</p>
                       } @else {
-                        <ul role="listbox" [attr.aria-label]="usageFilter === 'teacher' ? 'Teachers' : 'Students'">
+                        <ul class="m-0 flex max-h-56 list-none flex-col gap-1 overflow-y-auto p-0" role="listbox" [attr.aria-label]="usageFilter === 'teacher' ? 'Teachers' : 'Students'">
                           @for (row of filteredUsageRows; track row.userId) {
                             <li>
                               <button
                                 type="button"
                                 role="option"
+                                class="flex w-full items-center gap-2.5 rounded-tile border-0 px-2.5 py-2 text-left"
+                                [class]="selectedUsage?.userId === row.userId ? 'bg-highlight-soft' : 'bg-transparent hover:bg-surface-alt'"
                                 [attr.aria-selected]="selectedUsage?.userId === row.userId"
-                                [class.is-active]="selectedUsage?.userId === row.userId"
                                 (click)="applyUsageUserFilter(row)"
                               >
-                                <span class="library-usage__avatar library-usage__avatar--sm" aria-hidden="true">
-                                  {{ row.userName.charAt(0) }}
-                                </span>
-                                <span class="library-user-filter__user-copy">
-                                  <strong>{{ row.userName }}</strong>
-                                  <small>{{ row.files }} files · {{ row.usedGb }} GB used</small>
+                                <span class="flex size-7 shrink-0 items-center justify-center rounded-pill bg-ink text-ui-2xs font-bold text-on-ink" aria-hidden="true">{{ row.userName.charAt(0) }}</span>
+                                <span class="flex min-w-0 flex-col">
+                                  <strong class="truncate text-ui-sm">{{ row.userName }}</strong>
+                                  <small class="text-ui-2xs text-content-muted">{{ row.files }} files, {{ row.usedGb }} GB used</small>
                                 </span>
                               </button>
                             </li>
@@ -200,260 +186,251 @@
                   }
 
                   @if (usageFilter !== 'all' || selectedUsage) {
-                    <button type="button" class="library-user-filter__clear" (click)="clearUsageFilter()">
-                      Clear filter
-                    </button>
+                    <button type="button" class="ds-action ds-action-sm ds-action-tile self-start" (click)="clearUsageFilter()">Clear filter</button>
                   }
                 </div>
               }
             </div>
           }
 
-          <label class="library-search">
-            <span class="material-symbols-outlined" aria-hidden="true">search</span>
-            <input type="search" [ngModel]="search" (ngModelChange)="onSearchInput($event)"
-              placeholder="Search files, uploader, type" aria-label="Search library" />
+          <div class="relative w-full sm:w-56">
+            <input
+              type="search"
+              class="ds-input ds-input-sm pr-9"
+              [ngModel]="search"
+              (ngModelChange)="onSearchInput($event)"
+              placeholder="Search files"
+              aria-label="Search library"
+            />
             @if (search) {
-            <button type="button" class="library-search__clear" aria-label="Clear search" (click)="clearSearch()">
-              <span class="material-symbols-outlined">close</span>
-            </button>
+              <button type="button" class="ds-icon-btn absolute right-1.5 top-1/2 -translate-y-1/2 border-0" aria-label="Clear search" (click)="clearSearch()">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+              </button>
+            } @else {
+              <span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-content-muted" aria-hidden="true">search</span>
             }
-          </label>
+          </div>
         </div>
       </div>
 
-      @if (canBulkDelete) {
-      <div class="library-files__bulk">
-        <span>{{ selectedCount }} selected</span>
-        <button type="button" class="library-page__btn-danger" (click)="bulkDelete()">
-          Delete selected
-        </button>
-      </div>
+      @if (role === 'organization' && selectedCount > 0) {
+        <div class="flex items-center justify-between gap-3 rounded-tile bg-highlight-soft px-3.5 py-2" data-testid="bulk-bar">
+          <span class="text-ui-sm font-semibold">{{ selectedCount }} selected</span>
+          <button type="button" class="ds-action ds-action-sm bg-live-soft font-bold text-live-strong" (click)="bulkDelete()">Delete selected</button>
+        </div>
       }
 
       @if (loadingFiles || isDemoTransitionLoading) {
-      <div class="library-files__loading" aria-busy="true">
-        @for (i of [1, 2, 3, 4]; track i) {
-        <div class="library-files__skeleton"></div>
-        }
-      </div>
-      } @else if (!files.length) {
-      <div class="library-empty">
-        <span class="material-symbols-outlined" aria-hidden="true">folder_off</span>
-        <h2>{{ emptyTitle }}</h2>
-        <p>{{ emptyMessage }}</p>
-      </div>
-      } @else {
-      <div class="library-table-wrap library-table-wrap--files">
-        <table class="library-table">
-          <thead>
-            <tr>
-              @if (role === 'organization') {
-              <th class="is-check">
-                <input type="checkbox" [checked]="allSelectedOnPage"
-                  (change)="toggleSelectAll(($any($event.target)).checked)" aria-label="Select all on page" />
-              </th>
-              }
-              <th>File</th>
-              <th>Type</th>
-              <th>Uploaded by</th>
-              <th>Visibility</th>
-              <th>Status</th>
-              <th>Size</th>
-              <th>Uploaded on</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (file of files; track file.id) {
-            <tr>
-              @if (role === 'organization') {
-              <td class="is-check">
-                <input type="checkbox" [checked]="isSelected(file.id)"
-                  (change)="toggleSelect(file.id, ($any($event.target)).checked)"
-                  [attr.aria-label]="'Select ' + file.name" />
-              </td>
-              }
-              <td>
-                <div class="library-file">
-                  @if (file.thumbnailUrl) {
-                  <img [src]="file.thumbnailUrl" [alt]="''" class="library-file__thumb" />
-                  } @else {
-                  <span class="library-file__icon" aria-hidden="true">
-                    <span class="material-symbols-outlined">{{ fileIcon(file) }}</span>
-                  </span>
-                  }
-                  <div class="library-file__meta">
-                    <span class="library-file__name">{{ file.name }}.{{ file.extension }}</span>
-                    @if (file.storageKey) {
-                    <span class="library-file__key" [title]="file.storageKey">{{ file.storageKey }}</span>
-                    } @else if (file.downloadUrl && file.downloadUrl !== '#') {
-                    <span class="library-file__key" [title]="file.downloadUrl">{{ file.downloadUrl }}</span>
-                    }
-                  </div>
-                </div>
-              </td>
-              <td>
-                <span class="library-type">{{ file.extension | uppercase }}</span>
-              </td>
-              <td>{{ file.uploadedByName }}</td>
-              <td>{{ visibilityLabel(file.visibility) }}</td>
-              <td>
-                <span class="library-status" [attr.data-status]="file.status || 'unknown'">
-                  {{ statusLabel(file.status) }}
-                </span>
-              </td>
-              <td class="is-mono">{{ formatBytes(file.sizeBytes) }}</td>
-              <td class="is-mono">{{ formatDate(file.uploadedAt) }}</td>
-              <td>
-                <div class="library-actions">
-                  <button type="button" class="library-icon-btn" aria-label="Preview" (click)="openPreview(file)">
-                    <span class="material-symbols-outlined">visibility</span>
-                  </button>
-                  <button type="button" class="library-icon-btn" aria-label="Download" (click)="downloadFile(file)">
-                    <span class="material-symbols-outlined">download</span>
-                  </button>
-                  @if (canDelete(file)) {
-                  <button type="button" class="library-icon-btn is-danger" aria-label="Delete"
-                    (click)="deleteFile(file)">
-                    <span class="material-symbols-outlined">delete</span>
-                  </button>
-                  }
-                </div>
-              </td>
-            </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="library-cards" aria-label="Files list">
-        @for (file of files; track file.id) {
-        <article class="library-card">
-          <div class="library-card__top">
-            <span class="library-file__icon" aria-hidden="true">
-              <span class="material-symbols-outlined">{{ fileIcon(file) }}</span>
-            </span>
-            <div>
-              <h3>{{ file.name }}.{{ file.extension }}</h3>
-              @if (file.storageKey) {
-              <p class="library-card__key" [title]="file.storageKey">{{ file.storageKey }}</p>
-              }
-              <p>
-                {{ file.uploadedByName }} · {{ formatBytes(file.sizeBytes) }}
-                · {{ visibilityLabel(file.visibility) }}
-                · {{ statusLabel(file.status) }}
-              </p>
-            </div>
-          </div>
-          <div class="library-actions">
-            <button type="button" class="library-icon-btn" aria-label="Preview" (click)="openPreview(file)">
-              <span class="material-symbols-outlined">visibility</span>
-            </button>
-            <button type="button" class="library-icon-btn" aria-label="Download" (click)="downloadFile(file)">
-              <span class="material-symbols-outlined">download</span>
-            </button>
-            @if (canDelete(file)) {
-            <button type="button" class="library-icon-btn is-danger" aria-label="Delete" (click)="deleteFile(file)">
-              <span class="material-symbols-outlined">delete</span>
-            </button>
-            }
-          </div>
-        </article>
-        }
-      </div>
-
-      <div class="library-pagination">
-        <p>{{ totalItems }} files</p>
-        <div class="library-pagination__controls">
-          <button type="button" class="library-page__btn-secondary" [disabled]="page <= 1" (click)="goToPage(page - 1)">
-            Previous
-          </button>
-          <span>Page {{ page }} / {{ totalPages }}</span>
-          <button type="button" class="library-page__btn-secondary" [disabled]="page >= totalPages"
-            (click)="goToPage(page + 1)">
-            Next
-          </button>
+        <div class="flex flex-col gap-2" aria-busy="true">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="h-14 rounded-tile bg-surface-alt motion-safe:animate-pulse"></div>
+          }
         </div>
-      </div>
+      } @else if (!files.length) {
+        <div class="flex flex-col items-center gap-1 py-10 text-center">
+          <span class="material-symbols-outlined text-content-muted" aria-hidden="true">folder_off</span>
+          <h2 class="m-0 font-display text-ui-md font-bold">{{ emptyTitle }}</h2>
+          <p class="m-0 text-ui-sm text-content-muted">{{ emptyMessage }}</p>
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] border-collapse text-left">
+            <caption class="sr-only">Files in the library</caption>
+            <thead>
+              <tr class="border-b border-border text-ui-2xs font-semibold text-content-muted">
+                @if (role === 'organization') {
+                  <th scope="col" class="w-8 py-3 pr-2">
+                    <input type="checkbox" [checked]="allSelectedOnPage" (change)="toggleSelectAll(($any($event.target)).checked)" aria-label="Select all on page" />
+                  </th>
+                }
+                <th scope="col" class="py-3 pr-3">File</th>
+                <th scope="col" class="px-2.5 py-3">Type</th>
+                <th scope="col" class="px-2.5 py-3">AI indexing</th>
+                <th scope="col" class="px-2.5 py-3">Visibility</th>
+                <th scope="col" class="py-3 pl-2.5 text-right">Size</th>
+              </tr>
+            </thead>
+            <tbody class="text-ui-sm">
+              @for (file of files; track file.id) {
+                <tr
+                  class="cursor-pointer border-b border-border last:border-b-0 hover:bg-surface-alt"
+                  [class.bg-highlight-soft]="selectedFile?.id === file.id"
+                  data-testid="file-row"
+                  (click)="inspect(file)"
+                >
+                  @if (role === 'organization') {
+                    <td class="py-3 pr-2" (click)="$event.stopPropagation()">
+                      <input
+                        type="checkbox"
+                        [checked]="isSelected(file.id)"
+                        (change)="toggleSelect(file.id, ($any($event.target)).checked)"
+                        [attr.aria-label]="'Select ' + file.name"
+                      />
+                    </td>
+                  }
+                  <td class="py-3 pr-3">
+                    <div class="flex items-center gap-2.5">
+                      @if (file.thumbnailUrl) {
+                        <img [src]="file.thumbnailUrl" alt="" class="size-8 shrink-0 rounded-tile object-cover" />
+                      } @else {
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-tile" [class]="file.category === 'video' ? 'bg-ink text-highlight' : 'bg-surface-alt'">
+                          <span class="material-symbols-outlined" aria-hidden="true">{{ fileIcon(file) }}</span>
+                        </span>
+                      }
+                      <div class="flex min-w-0 flex-col">
+                        <button type="button" class="truncate border-0 bg-transparent p-0 text-left font-display font-bold" (click)="inspect(file); $event.stopPropagation()">
+                          {{ file.name }}.{{ file.extension }}
+                        </button>
+                        <span class="truncate text-ui-2xs text-content-muted">{{ file.uploadedByName }}, {{ formatDate(file.uploadedAt) }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-2.5 py-3 font-mono text-ui-2xs">{{ file.extension.toUpperCase() }}</td>
+                  <td class="px-2.5 py-3">
+                    <span class="ds-chip ds-chip-sm font-bold" [class]="aiState(file).chip" data-testid="ai-state">{{ aiState(file).label }}</span>
+                  </td>
+                  <td class="px-2.5 py-3 text-ui-2xs text-content-muted">{{ visibilityLabel(file.visibility) }}</td>
+                  <td class="py-3 pl-2.5 text-right font-mono text-ui-2xs tabular-nums">{{ formatBytes(file.sizeBytes) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <p class="m-0 text-ui-sm text-content-muted">{{ totalItems }} files</p>
+          <div class="flex items-center gap-2">
+            <button type="button" class="ds-action ds-action-sm ds-action-tile" [disabled]="page <= 1" (click)="goToPage(page - 1)">Previous</button>
+            <span class="text-ui-sm">Page {{ page }} of {{ totalPages }}</span>
+            <button type="button" class="ds-action ds-action-sm ds-action-tile" [disabled]="page >= totalPages" (click)="goToPage(page + 1)">Next</button>
+          </div>
+        </div>
       }
     </section>
+
+    <aside class="ds-card flex flex-col gap-4 p-bento lg:sticky lg:top-4 lg:col-span-4" aria-labelledby="inspector-heading" data-testid="inspector">
+      @if (selectedFile; as file) {
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex min-w-0 flex-col">
+            <span class="text-ui-2xs font-semibold text-content-muted">File inspector</span>
+            <h2 id="inspector-heading" class="m-0 truncate font-display text-ui-md font-bold" [title]="file.name + '.' + file.extension" data-testid="inspector-name">
+              {{ file.name }}.{{ file.extension }}
+            </h2>
+            <span class="text-ui-2xs text-content-muted">{{ file.extension.toUpperCase() }}, {{ formatBytes(file.sizeBytes) }}, {{ file.uploadedByName }}</span>
+          </div>
+          @if (canDelete(file)) {
+            <button type="button" class="ds-icon-btn-lg shrink-0 border-0 bg-live-soft text-live-strong" aria-label="Delete file" (click)="deleteFile(file)">
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            </button>
+          }
+        </div>
+
+        <div class="overflow-hidden rounded-card border border-border bg-surface-alt">
+          @switch (previewKind(file)) {
+            @case ('image') {
+              <img [src]="file.previewUrl || file.thumbnailUrl || file.downloadUrl" [alt]="file.name" class="h-40 w-full object-cover" />
+            }
+            @case ('video') {
+              <video controls preload="metadata" class="h-40 w-full bg-ink" [src]="file.previewUrl || file.downloadUrl" [attr.aria-label]="'Video preview of ' + file.name"></video>
+            }
+            @case ('audio') {
+              <div class="p-4"><audio controls class="w-full" [src]="file.previewUrl || file.downloadUrl"></audio></div>
+            }
+            @default {
+              <div class="flex h-40 flex-col items-center justify-center gap-2 p-4 text-center">
+                <span class="material-symbols-outlined text-content-muted" aria-hidden="true">{{ fileIcon(file) }}</span>
+                <span class="text-ui-sm text-content-muted">Open the full preview to read this file.</span>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="flex items-center justify-between gap-3 rounded-card border p-3.5" [class]="aiState(file).panel">
+          <div class="flex flex-col">
+            <span class="text-ui-sm font-bold">AI and RAG indexing</span>
+            <span class="text-ui-2xs font-semibold" data-testid="inspector-ai-hint">{{ aiState(file).hint }}</span>
+          </div>
+          <span class="ds-chip ds-chip-md font-bold" [class]="aiState(file).chip">{{ aiState(file).label }}</span>
+        </div>
+
+        <dl class="m-0 grid grid-cols-2 gap-x-3 gap-y-2 text-ui-sm">
+          <dt class="text-content-muted">Visibility</dt>
+          <dd class="m-0 text-right font-semibold">{{ visibilityLabel(file.visibility) }}</dd>
+          <dt class="text-content-muted">Uploaded by</dt>
+          <dd class="m-0 truncate text-right font-semibold">{{ file.uploadedByName }}</dd>
+          <dt class="text-content-muted">Uploaded on</dt>
+          <dd class="m-0 text-right font-semibold">{{ formatDate(file.uploadedAt) }}</dd>
+        </dl>
+
+        <div class="flex items-center gap-2 border-t border-border pt-3">
+          <button type="button" class="ds-action ds-action-md ds-action-ink flex-1" (click)="openPreview(file)" data-testid="open-preview">Open full preview</button>
+          <button type="button" class="ds-action ds-action-md ds-action-tile" (click)="downloadFile(file)">Download</button>
+        </div>
+      } @else {
+        <div class="flex flex-col items-center gap-1 py-10 text-center">
+          <h2 id="inspector-heading" class="m-0 font-display text-ui-md font-bold">File inspector</h2>
+          <p class="m-0 text-ui-sm text-content-muted">Select a file to preview it and see its AI indexing status.</p>
+        </div>
+      }
+    </aside>
   </div>
 
   @if (previewOpen && previewFile) {
-  <div class="library-preview" role="dialog" aria-modal="true" [attr.aria-label]="'Preview ' + previewFile.name">
-    <button type="button" class="library-preview__scrim" aria-label="Close preview" (click)="closePreview()"></button>
-    <aside class="library-preview__panel">
-      <header class="library-preview__head">
-        <div>
-          <h2>{{ previewFile.name }}.{{ previewFile.extension }}</h2>
-          <p>{{ previewFile.uploadedByName }} · {{ formatBytes(previewFile.sizeBytes) }}</p>
-          @if (previewFile.storageKey) {
-          <p class="library-card__key" [title]="previewFile.storageKey">{{ previewFile.storageKey }}</p>
+    <div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" [attr.aria-label]="'Preview ' + previewFile.name">
+      <button type="button" class="absolute inset-0 cursor-default border-0 bg-ink/40" aria-label="Close preview" (click)="closePreview()"></button>
+      <aside class="relative flex h-full w-full max-w-3xl flex-col gap-4 overflow-hidden bg-surface p-bento shadow-xl">
+        <header class="flex items-start justify-between gap-3">
+          <div class="flex min-w-0 flex-col">
+            <h2 class="m-0 truncate font-display text-ui-md font-bold">{{ previewFile.name }}.{{ previewFile.extension }}</h2>
+            <p class="m-0 text-ui-sm text-content-muted">{{ previewFile.uploadedByName }}, {{ formatBytes(previewFile.sizeBytes) }}</p>
+            <p class="m-0 text-ui-2xs text-content-muted">{{ visibilityLabel(previewFile.visibility) }}, {{ statusLabel(previewFile.status) }}</p>
+          </div>
+          <button type="button" class="ds-icon-btn-lg border-0" aria-label="Close" (click)="closePreview()">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-card border border-border bg-surface-alt">
+          @switch (previewKind(previewFile)) {
+            @case ('pdf') {
+              @if (safePreviewUrl(previewFile); as url) {
+                <iframe [src]="url" title="PDF preview" class="size-full min-h-96 border-0"></iframe>
+              } @else {
+                <p class="m-0 p-6 text-center text-ui-sm text-content-muted">Preview is not available for this file. Download to open locally.</p>
+              }
+            }
+            @case ('image') {
+              <img [src]="previewFile.previewUrl || previewFile.thumbnailUrl || previewFile.downloadUrl" [alt]="previewFile.name" class="max-h-full max-w-full object-contain" />
+            }
+            @case ('video') {
+              <video controls class="max-h-full max-w-full" [src]="previewFile.previewUrl || previewFile.downloadUrl"></video>
+            }
+            @case ('audio') {
+              <audio controls [src]="previewFile.previewUrl || previewFile.downloadUrl"></audio>
+            }
+            @case ('text') {
+              @if (safePreviewUrl(previewFile); as url) {
+                <iframe [src]="url" title="Text preview" class="size-full min-h-96 border-0"></iframe>
+              } @else {
+                <p class="m-0 p-6 text-center text-ui-sm text-content-muted">Preview is not available for this file. Download to open locally.</p>
+              }
+            }
+            @default {
+              <p class="m-0 p-6 text-center text-ui-sm text-content-muted">Preview is not available for this format. Download to open locally.</p>
+            }
           }
-          <p>{{ visibilityLabel(previewFile.visibility) }} · {{ statusLabel(previewFile.status) }}</p>
         </div>
-        <button type="button" class="library-icon-btn" aria-label="Close" (click)="closePreview()">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </header>
 
-      <div class="library-preview__body">
-        @switch (previewKind(previewFile)) {
-        @case ('pdf') {
-        @if (safePreviewUrl(previewFile); as url) {
-        <iframe [src]="url" title="PDF preview"></iframe>
-        } @else {
-        <div class="library-preview__fallback">
-          <span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>
-          <p>Preview is not available for this file. Download to open locally.</p>
-        </div>
-        }
-        }
-        @case ('image') {
-        <img [src]="previewFile.previewUrl || previewFile.thumbnailUrl || previewFile.downloadUrl" [alt]="previewFile.name" />
-        }
-        @case ('video') {
-        <video controls [src]="previewFile.previewUrl || previewFile.downloadUrl"></video>
-        }
-        @case ('audio') {
-        <audio controls [src]="previewFile.previewUrl || previewFile.downloadUrl"></audio>
-        }
-        @case ('text') {
-        @if (safePreviewUrl(previewFile); as url) {
-        <iframe [src]="url" title="Text preview"></iframe>
-        } @else {
-        <div class="library-preview__fallback">
-          <span class="material-symbols-outlined" aria-hidden="true">draft</span>
-          <p>Preview is not available for this file. Download to open locally.</p>
-        </div>
-        }
-        }
-        @default {
-        <div class="library-preview__fallback">
-          <span class="material-symbols-outlined" aria-hidden="true">draft</span>
-          <p>Preview is not available for this format. Download to open locally.</p>
-        </div>
-        }
-        }
-      </div>
-
-      <footer class="library-preview__foot">
-        <button type="button" class="library-page__btn-secondary" (click)="downloadFile(previewFile)">
-          Download
-        </button>
-        @if (previewFile.previewUrl) {
-        <a class="library-page__btn-secondary" [href]="previewFile.previewUrl" target="_blank" rel="noopener">
-          Open in new tab
-        </a>
-        }
-        @if (canDelete(previewFile)) {
-        <button type="button" class="library-page__btn-danger" (click)="deleteFile(previewFile)">
-          Delete
-        </button>
-        }
-      </footer>
-    </aside>
-  </div>
+        <footer class="flex flex-wrap items-center gap-2">
+          <button type="button" class="ds-action ds-action-md ds-action-tile" (click)="downloadFile(previewFile)">Download</button>
+          @if (previewFile.previewUrl) {
+            <a class="ds-action ds-action-md ds-action-tile" [href]="previewFile.previewUrl" target="_blank" rel="noopener">Open in new tab</a>
+          }
+          @if (canDelete(previewFile)) {
+            <button type="button" class="ds-action ds-action-md bg-live-soft font-bold text-live-strong" (click)="deleteFile(previewFile)">Delete</button>
+          }
+        </footer>
+      </aside>
+    </div>
   }
-</section>
+</div>

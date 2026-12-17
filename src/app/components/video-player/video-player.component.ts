@@ -1,12 +1,12 @@
 import {
   AfterViewChecked,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
   Input,
   OnDestroy,
-  Output,
-  ViewChild,
+  viewChild,
+  output,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 
@@ -17,6 +17,8 @@ type YtPlayer = {
   getCurrentTime: () => number;
   getDuration: () => number;
   getPlayerState: () => number;
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  setPlaybackRate: (rate: number) => void;
 };
 
 type YtPlayerStateChangeEvent = { data: number };
@@ -26,6 +28,8 @@ type VimeoPlayerLike = {
   off?: (event: string, cb?: (...args: any[]) => void) => void;
   getCurrentTime: () => Promise<number>;
   getDuration: () => Promise<number>;
+  setCurrentTime: (seconds: number) => Promise<number> | void;
+  setPlaybackRate: (rate: number) => Promise<number> | void;
   destroy: () => Promise<void> | void;
 };
 
@@ -131,10 +135,10 @@ function loadVimeoApi(): Promise<void> {
 
 @Component({
   selector: 'app-video-player',
-  standalone: true,
   imports: [],
   templateUrl: './video-player.component.html',
   styleUrl: './video-player.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
   mode: VideoPlayerMode = 'file';
@@ -144,10 +148,12 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
   embedUrl: SafeResourceUrl | undefined;
   iframePlayerId = `vp-frame-${Math.random().toString(36).slice(2, 10)}`;
 
-  @Output() videoDuration: EventEmitter<number> = new EventEmitter<number>();
-  @Output() videoStatusUpdate: EventEmitter<string> = new EventEmitter<string>();
-  @ViewChild('videoPlayer') videoPlayer?: ElementRef<HTMLVideoElement>;
-  @ViewChild('apiFrame') apiFrame?: ElementRef<HTMLIFrameElement>;
+  readonly videoDuration = output<number>();
+  readonly videoStatusUpdate = output<string>();
+  /** Emitted when the native video source fails to load (e.g. an expired URL). */
+  readonly mediaError = output<void>();
+  readonly videoPlayer = viewChild<ElementRef<HTMLVideoElement>>('videoPlayer');
+  readonly apiFrame = viewChild<ElementRef<HTMLIFrameElement>>('apiFrame');
 
   private lastResolvedUrl = '';
   private pendingPlayerInit = false;
@@ -159,18 +165,30 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private initToken = 0;
   private destroyed = false;
+  /** Seconds to resume playback from; applied once per loaded source. */
+  private startPositionSeconds = 0;
+  private seekApplied = false;
+  /** Playback speed options and the current selection. */
+  readonly playbackRates = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  playbackRate = 1;
 
   constructor(private readonly sanitizer: DomSanitizer) {}
 
   @Input()
   set videoUrl(value: string | { [key: string]: string } | null | undefined) {
-    const url = typeof value === 'string' ? value : value?.['url'] ?? '';
+    const url = typeof value === 'string' ? value : (value?.['url'] ?? '');
     this.resolveSource(url?.trim() ?? '');
+  }
+
+  /** Resume position in seconds. Set before/with the source to take effect on load. */
+  @Input()
+  set startPosition(value: number | null | undefined) {
+    this.startPositionSeconds = value != null && value > 0 ? value : 0;
   }
 
   get getVideoTimeUpdate() {
     if (this.mode === 'file') {
-      const el = this.videoPlayer?.nativeElement;
+      const el = this.videoPlayer()?.nativeElement;
       if (!el) {
         return { duration: 0, currentTime: 0 };
       }
@@ -193,7 +211,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
     if (!this.pendingPlayerInit || this.destroyed) {
       return;
     }
-    if ((this.mode === 'youtube' || this.mode === 'vimeo') && this.apiFrame?.nativeElement) {
+    if ((this.mode === 'youtube' || this.mode === 'vimeo') && this.apiFrame()?.nativeElement) {
       this.pendingPlayerInit = false;
       void this.initTrackedPlayer();
     }
@@ -204,9 +222,62 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
     this.teardownTrackedPlayer();
   }
 
+  /** Jump to a position (seconds) in the current source, e.g. a saved bookmark. */
+  seekTo(seconds: number): void {
+    if (!(seconds >= 0)) {
+      return;
+    }
+    try {
+      if (this.mode === 'file') {
+        const el = this.videoPlayer()?.nativeElement;
+        if (el) {
+          el.currentTime = seconds;
+          void el.play();
+        }
+        return;
+      }
+      if (this.mode === 'youtube' && this.ytPlayer) {
+        this.ytPlayer.seekTo(seconds, true);
+        return;
+      }
+      if (this.mode === 'vimeo' && this.vimeoPlayer) {
+        void this.vimeoPlayer.setCurrentTime(seconds);
+      }
+    } catch {
+      // Seeking is best-effort for embedded players.
+    }
+  }
+
+  /** Set playback speed on whichever player backs the current source. */
+  setPlaybackRate(rate: number): void {
+    this.playbackRate = rate;
+    this.applyPlaybackRate();
+  }
+
+  private applyPlaybackRate(): void {
+    try {
+      if (this.mode === 'file') {
+        const el = this.videoPlayer()?.nativeElement;
+        if (el) {
+          el.playbackRate = this.playbackRate;
+        }
+        return;
+      }
+      if (this.mode === 'youtube' && this.ytPlayer) {
+        this.ytPlayer.setPlaybackRate(this.playbackRate);
+        return;
+      }
+      if (this.mode === 'vimeo' && this.vimeoPlayer) {
+        void this.vimeoPlayer.setPlaybackRate(this.playbackRate);
+      }
+    } catch {
+      // Speed control is best-effort for embedded players.
+    }
+  }
+
   playVideo() {
     if (this.mode === 'file') {
-      void this.videoPlayer?.nativeElement?.play();
+      void this.videoPlayer()?.nativeElement?.play();
       return;
     }
     if (this.rawUrl) {
@@ -234,11 +305,32 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
     this.videoStatusUpdate.emit('ENDED');
   }
 
+  onError() {
+    this.mediaError.emit();
+  }
+
   setVideoDuration(event: Event): void {
     const video = event.target as HTMLVideoElement;
     if (Number.isFinite(video.duration)) {
       this.videoDuration.emit(video.duration);
     }
+    this.applyFileSeek(video);
+    this.applyPlaybackRate();
+  }
+
+  /** Resume a native <video> at the saved position, once per source. */
+  private applyFileSeek(video: HTMLVideoElement): void {
+    if (this.seekApplied || this.startPositionSeconds <= 0) {
+      return;
+    }
+    const duration = Number.isFinite(video.duration) ? video.duration : 0;
+    // Guard against seeking past the end; leave a small margin when near complete.
+    const target =
+      duration > 0 ? Math.min(this.startPositionSeconds, Math.max(0, duration - 1)) : this.startPositionSeconds;
+    if (target > 0) {
+      video.currentTime = target;
+    }
+    this.seekApplied = true;
   }
 
   private resolveSource(url: string): void {
@@ -253,6 +345,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
     this.trackedCurrentTime = 0;
     this.trackedDuration = 0;
     this.forceComplete = false;
+    this.seekApplied = false;
     this.iframePlayerId = `vp-frame-${Math.random().toString(36).slice(2, 10)}`;
 
     const youtubeId = this.extractYouTubeId(url);
@@ -318,7 +411,7 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
 
   private async initTrackedPlayer(): Promise<void> {
     const token = ++this.initToken;
-    const frame = this.apiFrame?.nativeElement;
+    const frame = this.apiFrame()?.nativeElement;
     if (!frame || this.destroyed) {
       return;
     }
@@ -340,6 +433,15 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
                 this.trackedDuration = duration;
                 this.videoDuration.emit(duration);
               }
+              if (!this.seekApplied && this.startPositionSeconds > 0) {
+                try {
+                  event.target.seekTo(this.startPositionSeconds, true);
+                } catch {
+                  // Seek is best-effort for embedded players.
+                }
+                this.seekApplied = true;
+              }
+              this.applyPlaybackRate();
             },
             onStateChange: (event) => this.onYouTubeStateChange(event),
           },
@@ -363,6 +465,16 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
           this.trackedDuration = duration;
           this.videoDuration.emit(duration);
         }
+
+        if (!this.seekApplied && this.startPositionSeconds > 0) {
+          try {
+            void player.setCurrentTime(this.startPositionSeconds);
+          } catch {
+            // Seek is best-effort for embedded players.
+          }
+          this.seekApplied = true;
+        }
+        this.applyPlaybackRate();
 
         player.on('play', () => {
           this.startProgressPoll();
@@ -556,7 +668,12 @@ export class VideoPlayerComponent implements AfterViewChecked, OnDestroy {
           return parsed.searchParams.get('v');
         }
         const parts = parsed.pathname.split('/').filter(Boolean);
-        if (parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live' || parts[0] === 'v') {
+        if (
+          parts[0] === 'embed' ||
+          parts[0] === 'shorts' ||
+          parts[0] === 'live' ||
+          parts[0] === 'v'
+        ) {
           return parts[1] || null;
         }
       }

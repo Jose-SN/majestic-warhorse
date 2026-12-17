@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { PARTICLE_ROUTES_LIST } from './constants/common-constant';
 import { CommonService } from './shared/services/common.service';
@@ -7,9 +7,10 @@ import { IModelInfo } from './components/common-dialog/model/popupmodel';
 import { CommonDialogComponent } from './components/common-dialog/common-dialog.component';
 import { COMPONENT_NAME } from './constants/popup-constants';
 import { FileViwerComponent } from './components/file-viwer/file-viwer.component';
-import { AssignTeachersComponent } from './components/assign-teachers/assign-teachers.component';
+import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { AppContextService } from './core/app-context.service';
-import { AuthService } from './services/api-service/auth.service';
+import { SessionFacade } from './store/session/session.facade';
+import { AppDataBootstrapService } from './shared/services/app-data-bootstrap.service';
 import { DashboardService } from './pages/dashboard/dashboard.service';
 import {
   HealthCheckService,
@@ -24,23 +25,26 @@ import { environment } from '../environments/environment';
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'majestic-warhorse';
-  public activeRouteName: string = '';
-  public isDialogOpen: boolean = false;
-  public healthState: ServicesHealthState | null = null;
+  readonly activeRouteName = signal('');
+  readonly isDialogOpen = signal(false);
+  readonly healthState = signal<ServicesHealthState | null>(null);
   public betaVersionText = `BETA v${environment.appVersion}`;
   private destroy$ = new Subject<void>();
-  @ViewChild(CommonDialogComponent) commonDialogComponent!: CommonDialogComponent;
-  public popupModelInfo: IModelInfo = {} as IModelInfo;
+  readonly commonDialogComponent = viewChild.required(CommonDialogComponent);
+  readonly popupModelInfo = signal<IModelInfo>({} as IModelInfo);
   public PARTICLE_ROUTES_LIST: string[] = PARTICLE_ROUTES_LIST;
 
   constructor(
     private router: Router,
     private commonService: CommonService,
     private appContext: AppContextService,
-    private authService: AuthService,
+    private session: SessionFacade,
+    private appDataBootstrap: AppDataBootstrapService,
     private dashboardService: DashboardService,
     private healthCheckService: HealthCheckService,
     private brandingService: BrandingService,
@@ -55,18 +59,20 @@ export class AppComponent implements OnInit, OnDestroy {
     this.oauthService.initDeepLinkListener();
 
     this.healthCheckService.state$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
-      this.healthState = state;
+      this.healthState.set(state);
     });
     // One-time health check on app load only
     this.healthCheckService.checkOnAppLoad().pipe(takeUntil(this.destroy$)).subscribe();
 
+    // Resolve the application id (app/get) once — every API request needs the
+    // x-app-id header, and login needs it before it can run. Cached in the store.
     this.appContext.ensureAppId().catch((error) => {
       console.error('Error loading application context:', error);
     });
 
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.activeRouteName = event?.url?.split('/')?.[1]?.toUpperCase();
+        this.activeRouteName.set(event?.url?.split('/')?.[1]?.toUpperCase());
       }
     });
     this.commonService
@@ -81,8 +87,16 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.closeModel();
       });
-    if (this.authService.isLoggedIn()) {
+    // Already signed in on a hard refresh: warm the shared data in the store so
+    // pages read from it instead of each fetching on their own. On a fresh login
+    // the post-login workflow does the same. loadUsers is deduped in IamFacade.
+    if (this.session.isAuthenticated()) {
+      // User list (users/get-for-users): needed by dashboard, rosters, approvals.
       this.dashboardService.getAllUsers();
+      // Warm the shared store data. On a fresh login the post-login workflow
+      // does the same, since this component is already alive and ngOnInit
+      // won't run again.
+      this.appDataBootstrap.loadCoreData();
     }
   }
 
@@ -95,19 +109,19 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   loadPopupComponent(modelInfo: IModelInfo) {
-    this.commonDialogComponent.title = modelInfo.title;
+    this.commonDialogComponent().title = modelInfo.title;
     let componentName;
     switch (modelInfo.componentName) {
       case COMPONENT_NAME.FILE_VIEWER:
         componentName = FileViwerComponent;
         break;
-      case COMPONENT_NAME.ASSIGN_TEACHER:
-        componentName = AssignTeachersComponent;
+      case COMPONENT_NAME.CONFIRM:
+        componentName = ConfirmDialogComponent;
         break;
     }
-    this.commonDialogComponent.loadComponent(componentName, { popupModelInfo: modelInfo });
-    this.popupModelInfo = modelInfo;
-    this.isDialogOpen = true;
+    this.commonDialogComponent().loadComponent(componentName, { popupModelInfo: modelInfo });
+    this.popupModelInfo.set(modelInfo);
+    this.isDialogOpen.set(true);
   }
 
   ngOnDestroy(): void {
@@ -116,7 +130,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   closeModel() {
-    this.isDialogOpen = !this.isDialogOpen;
-    this.popupModelInfo = {} as IModelInfo;
+    // If a confirm dialog is open and the user closed it via the header X,
+    // treat it as a cancel. No-op when nothing is pending.
+    this.commonService.settleConfirm(false);
+    this.isDialogOpen.set(!this.isDialogOpen());
+    this.popupModelInfo.set({} as IModelInfo);
   }
 }

@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Performance &amp; Teacher Perspective — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'accent-red': '#E11D48',
+              'accent-red-dark': '#BE123C',
+              'accent-red-soft': '#FFE4E6',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../live-classes-bento/LiveClassesBento.html" title="Live Classes" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">videocam</span>
+            </a>
+            <a href="../learning-history-bento/LearningHistoryBento.html" title="Learning History" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">history</span>
+            </a>
+            <a href="#" aria-current="page" title="Organization Analytics" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">corporate_fare</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAbHL2tUMZtB1jZpAOby2g3LmWGVnq4tnWIt_4uucxz_-3fqzByLVQvJbCNzZ3QhFaRVF0WSK4jhqo8ROUJcza7RyEofkUBZ-7wXnuWHbe9Rz_NPjNtEKIXiuhfjMj0DkcnoyEaxvvFgdy-kI0Ic5C_dsvwW7JmYS6FxFALXAdnePfwEgcX8sA7_MePquS8a_YsJdETaVvASTF1E5PRF4spr07_Xs1-MP9a461usRcmSpF5ylkbsB4" alt="Org Admin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main Organization Workspace -->
+      <div class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Top Bar with 3-Way Perspective Switcher -->
+        <header class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="px-4 py-2 rounded-full bg-card border border-border-soft text-[13px] font-bold text-ink inline-flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-dark"></span>
+              Majestic Academy · Org Admin
+            </span>
+          </div>
+  
+          <!-- 3-Way Perspective Switcher -->
+          <div class="inline-flex flex-wrap p-1 rounded-full bg-card border border-border-soft gap-1">
+            <button type="button" onclick="switchOrgTab(&#39;teachers&#39;, this)" class="org-tab px-4 py-2 rounded-full bg-ink text-white text-[13px] font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-accent-gold">co_present</span>
+              Teachers Performance
+            </button>
+            <button type="button" onclick="switchOrgTab(&#39;students&#39;, this)" class="org-tab px-4 py-2 rounded-full text-ink-muted hover:text-ink text-[13px] font-medium inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">groups</span>
+              Students Performance
+            </button>
+            <button type="button" onclick="switchOrgTab(&#39;perspective&#39;, this)" class="org-tab px-4 py-2 rounded-full text-ink-muted hover:text-ink text-[13px] font-medium inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">visibility</span>
+              Teacher&#39;s Perspective
+            </button>
+          </div>
+        </header>
+  
+        <!-- Organization KPI Bento Row -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-tile text-ink flex items-center justify-center">
+                <span class="material-symbols-outlined text-[19px]">co_present</span>
+              </span>
+              <span class="text-[11px] font-semibold text-emerald-dark">96% on-time</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display text-[24px] font-bold text-ink tabular-nums">14</span>
+              <span class="text-[12px] text-ink-muted">Active Teachers</span>
+            </div>
+          </div>
+  
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-accent-gold-soft text-ink flex items-center justify-center">
+                <span class="material-symbols-outlined text-[19px]">groups</span>
+              </span>
+              <span class="text-[11px] font-semibold text-emerald-dark">84% completion</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display text-[24px] font-bold text-ink tabular-nums">412</span>
+              <span class="text-[12px] text-ink-muted">Enrolled Students</span>
+            </div>
+          </div>
+  
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-ink text-accent-gold flex items-center justify-center">
+                <span class="material-symbols-outlined text-[19px]">star</span>
+              </span>
+              <span class="text-[11px] font-semibold text-emerald-dark">+0.2 this term</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display text-[24px] font-bold text-ink tabular-nums">4.8 / 5</span>
+              <span class="text-[12px] text-ink-muted">Avg Teaching Rating</span>
+            </div>
+          </div>
+  
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-emerald-soft text-emerald-dark flex items-center justify-center">
+                <span class="material-symbols-outlined text-[19px]">trending_up</span>
+              </span>
+              <span class="text-[11px] font-semibold text-emerald-dark">+6% vs last mo</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display text-[24px] font-bold text-ink tabular-nums">79%</span>
+              <span class="text-[12px] text-ink-muted">Avg Student Score</span>
+            </div>
+          </div>
+        </section>
+  
+        <!-- TAB 1: Teachers Performance -->
+        <main id="panel-teachers" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Teacher Performance List (8 cols) -->
+          <section class="lg:col-span-8 bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h1 class="font-display text-[18px] font-bold text-ink">Teachers Performance</h1>
+                <p class="text-[12px] text-ink-muted">Compare course completion, learner satisfaction, and inspect any teacher&#39;s live workspace.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-tile text-[12px] font-medium text-ink">Fall Term 2026</span>
+            </div>
+  
+            <div class="flex flex-col gap-3">
+              <!-- Teacher 1 -->
+              <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrANzzD-b-pjKCF-UazeypF8htgB55OT_4TU86yCd5ElxCHGrNPhJ0MBvnKC2hSJXdakDRTvir3A1chRtKyBEPAMsSVN2IT_FRlkTNaRz4ZpocZLzn4-TEL6TZ_PXukEjHKjOakZXe9sVz7tvtTDQ2l-zOxMJsXWcqNuutGsWlxIMGVL4ni8lMRBrtTfyzWVsH68Z-lECNxroWr5PvB4mf2ewE6Yuq3FgVvEChoVgyBsXEdjsGxxSw" alt="Dr. Elena Vance" class="w-11 h-11 rounded-full object-cover shrink-0 border border-border-soft">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-display text-[14px] font-bold text-ink">Dr. Elena Vance</span>
+                    <span class="text-[12px] text-ink-muted">AI &amp; Data Science · 3 courses · 142 students</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                  <span class="px-2.5 py-1 rounded-full bg-card text-[12px] font-bold text-ink tabular-nums">4.9 ★</span>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-semibold tabular-nums">92% completion</span>
+                  <button type="button" onclick="inspectTeacher(&#39;Dr. Elena Vance&#39;)" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold hover:opacity-90">View Perspective</button>
+                </div>
+              </div>
+  
+              <!-- Teacher 2 -->
+              <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAbHL2tUMZtB1jZpAOby2g3LmWGVnq4tnWIt_4uucxz_-3fqzByLVQvJbCNzZ3QhFaRVF0WSK4jhqo8ROUJcza7RyEofkUBZ-7wXnuWHbe9Rz_NPjNtEKIXiuhfjMj0DkcnoyEaxvvFgdy-kI0Ic5C_dsvwW7JmYS6FxFALXAdnePfwEgcX8sA7_MePquS8a_YsJdETaVvASTF1E5PRF4spr07_Xs1-MP9a461usRcmSpF5ylkbsB4" alt="Prof. Marcus Chen" class="w-11 h-11 rounded-full object-cover shrink-0 border border-border-soft">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-display text-[14px] font-bold text-ink">Prof. Marcus Chen</span>
+                    <span class="text-[12px] text-ink-muted">Sunday School &amp; Ethics · 4 courses · 168 students</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                  <span class="px-2.5 py-1 rounded-full bg-card text-[12px] font-bold text-ink tabular-nums">4.8 ★</span>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-semibold tabular-nums">88% completion</span>
+                  <button type="button" onclick="inspectTeacher(&#39;Prof. Marcus Chen&#39;)" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold hover:opacity-90">View Perspective</button>
+                </div>
+              </div>
+  
+              <!-- Teacher 3 -->
+              <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBC3aQsuVflk24tIjD5j5YBDzejpCWsB0ADEIbszUyZaNs5jEAKLX2Wm80otOeHKv3KL7djWzVbJyK77nV5iHbuwi-et5fJo4rLC7Gd21zc1-mMDfyYz561OluAVqIJWAmWbxIfpMzOmSAps540b3ybvuxtqFNw1-I9dE46LRNNhxj1FCPRkrnBFwvivVx-5FrHmycpGApaBnZCbT0HEAewhCeBC4aTWnPS30rqvC68AeagensN" alt="Maya Lin" class="w-11 h-11 rounded-full object-cover shrink-0 border border-border-soft">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-display text-[14px] font-bold text-ink">Maya Lin</span>
+                    <span class="text-[12px] text-ink-muted">Kids &amp; Youth STEM · 2 courses · 102 students</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                  <span class="px-2.5 py-1 rounded-full bg-card text-[12px] font-bold text-ink tabular-nums">4.9 ★</span>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-semibold tabular-nums">95% completion</span>
+                  <button type="button" onclick="inspectTeacher(&#39;Maya Lin&#39;)" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold hover:opacity-90">View Perspective</button>
+                </div>
+              </div>
+            </div>
+          </section>
+  
+          <!-- Right 4 cols: Engagement & Q&A Response SLA -->
+          <section class="lg:col-span-4 bg-card border border-border-soft rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h2 class="font-display text-[16px] font-bold text-ink">Teaching Responsiveness</h2>
+              <p class="text-[12px] text-ink-muted">Avg Q&amp;A reply time &amp; live attendance</p>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="p-3.5 rounded-2xl bg-tile flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-ink">Live Class Attendance</span>
+                <span class="font-display text-[16px] font-bold text-ink tabular-nums">91%</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-tile flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-ink">Avg Q&amp;A Reply Time</span>
+                <span class="font-display text-[16px] font-bold text-emerald-dark tabular-nums">14 min</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-tile flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-ink">Weekly Grading SLA</span>
+                <span class="font-display text-[16px] font-bold text-ink tabular-nums">98%</span>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-accent-gold-soft text-[12px] text-ink">
+              <strong>Insight:</strong> Cohorts with live Q&amp;A under 20 min show 18% higher course completion.
+            </div>
+          </section>
+        </main>
+  
+        <!-- TAB 2: Students Performance -->
+        <section id="panel-students" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-8 bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-display text-[18px] font-bold text-ink">Students Performance</h2>
+                <p class="text-[12px] text-ink-muted">Track mastery scores, study hours, and learners who need early intervention.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-accent-red-soft text-accent-red-dark text-[12px] font-semibold">3 Need Support</span>
+            </div>
+  
+            <div class="flex flex-col gap-3">
+              <div class="p-4 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span class="font-display text-[14px] font-bold text-ink">Chloe Park</span>
+                  <span class="text-[12px] text-ink-muted">Python for Data Science · 18.2h studied</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-bold tabular-nums">94% · Top 5%</span>
+              </div>
+  
+              <div class="p-4 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span class="font-display text-[14px] font-bold text-ink">Jose Martinez</span>
+                  <span class="text-[12px] text-ink-muted">Applied Transformer Lab · 12.5h studied</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-bold tabular-nums">78% · On Track</span>
+              </div>
+  
+              <div class="p-4 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span class="font-display text-[14px] font-bold text-ink">Aiden Brooks</span>
+                  <span class="text-[12px] text-ink-muted">Machine Learning · Missed 2 quizzes</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-accent-red-soft text-accent-red-dark text-[12px] font-bold tabular-nums">54% · At Risk</span>
+              </div>
+            </div>
+          </div>
+  
+          <div class="lg:col-span-4 bg-card border border-border-soft rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <h3 class="font-display text-[16px] font-bold text-ink">Cohort Topic Mastery</h3>
+            <div class="flex flex-col gap-3">
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-[12px] font-semibold"><span>Data Visualization</span><span class="tabular-nums">86%</span></div>
+                <div class="w-full h-2 rounded-full bg-tile overflow-hidden"><div class="h-full bg-emerald-dark rounded-full" style="width: 86%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-[12px] font-semibold"><span>SQL Analytics</span><span class="tabular-nums">79%</span></div>
+                <div class="w-full h-2 rounded-full bg-tile overflow-hidden"><div class="h-full bg-ink rounded-full" style="width: 79%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-[12px] font-semibold"><span>Linear Algebra</span><span class="tabular-nums">60%</span></div>
+                <div class="w-full h-2 rounded-full bg-tile overflow-hidden"><div class="h-full bg-accent-gold rounded-full" style="width: 60%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+  
+        <!-- TAB 3: Teacher's Perspective -->
+        <section id="panel-perspective" class="hidden flex flex-col gap-4">
+          <div class="bg-ink text-white rounded-3xl p-4 px-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-accent-gold text-ink flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[19px]">visibility</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-semibold text-accent-gold uppercase tracking-wider">Teacher Perspective Mode</span>
+                <span id="perspective-name" class="font-display text-[15px] font-bold">Viewing workspace as Dr. Elena Vance</span>
+              </div>
+            </div>
+            <button type="button" onclick="switchOrgTab(&#39;teachers&#39;, document.querySelector(&#39;.org-tab&#39;))" class="px-4 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[12px] font-semibold">Back to Org View</button>
+          </div>
+  
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-3">
+              <h3 class="font-display text-[15px] font-bold text-ink">Active Live Cohorts</h3>
+              <div class="p-3.5 rounded-2xl bg-tile flex flex-col gap-1">
+                <span class="text-[13px] font-bold text-ink">Applied Transformer Lab</span>
+                <span class="text-[12px] text-ink-muted">74 learners · Today 11:00 AM</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-tile flex flex-col gap-1">
+                <span class="text-[13px] font-bold text-ink">Python for Data Science</span>
+                <span class="text-[12px] text-ink-muted">68 learners · 60% avg progress</span>
+              </div>
+            </div>
+  
+            <div class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-3">
+              <h3 class="font-display text-[15px] font-bold text-ink">Grading &amp; Q&amp;A Queue</h3>
+              <div class="p-3.5 rounded-2xl bg-tile flex items-center justify-between">
+                <span class="text-[13px] font-medium text-ink">Unanswered Q&amp;A</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-accent-gold text-ink text-[12px] font-bold tabular-nums">12</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-tile flex items-center justify-between">
+                <span class="text-[13px] font-medium text-ink">Lab Submissions</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-card text-ink text-[12px] font-bold tabular-nums">8</span>
+              </div>
+            </div>
+  
+            <div class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-3">
+              <h3 class="font-display text-[15px] font-bold text-ink">AI Student Blocker Alert</h3>
+              <p class="text-[12px] text-ink-muted leading-relaxed">19 students scored below 65% on Linear Algebra Eigenvalues. AI recommends a 10-minute live recap before next session.</p>
+              <button type="button" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold self-start">Add Recap to Next Class</button>
+            </div>
+          </div>
+        </section>
+  
+      </div>
+    </div>
+  
+    <script>
+      function switchOrgTab(tab, btn) {
+        ['teachers', 'students', 'perspective'].forEach(function (t) {
+          document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.org-tab').forEach(function (b) {
+          b.className = 'org-tab px-4 py-2 rounded-full text-ink-muted hover:text-ink text-[13px] font-medium inline-flex items-center gap-1.5';
+          var ic = b.querySelector('.material-symbols-outlined');
+          if (ic) ic.classList.remove('text-accent-gold');
+        });
+        if (btn) {
+          btn.className = 'org-tab px-4 py-2 rounded-full bg-ink text-white text-[13px] font-semibold inline-flex items-center gap-1.5';
+          var ic = btn.querySelector('.material-symbols-outlined');
+          if (ic) ic.classList.add('text-accent-gold');
+        }
+      }
+  
+      function inspectTeacher(name) {
+        document.getElementById('perspective-name').textContent = 'Viewing workspace as ' + name;
+        var perspectiveBtn = document.querySelectorAll('.org-tab')[2];
+        switchOrgTab('perspective', perspectiveBtn);
+      }
+    </script>
+  
+  
+  </body></html>

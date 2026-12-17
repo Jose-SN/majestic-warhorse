@@ -5,9 +5,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Subject, throwError } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { TOASTER_MESSAGE_TYPE } from '../toaster/toaster-info';
-import { IModelInfo } from 'src/app/components/common-dialog/model/popupmodel';
+import { IConfirmOptions, IModelInfo } from 'src/app/components/common-dialog/model/popupmodel';
+import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { isActiveStatus } from 'src/app/models/user-status.model';
-import { ActivityFeedItem } from 'src/app/components/dashboard-overview/data/dashboard-demo.data';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Injectable({
   providedIn: 'root',
@@ -22,11 +23,15 @@ export class CommonService {
   public adminRoleType: string[] = ['organization', 'teacher'];
   private openpopupModel$: Subject<any> = new Subject<any>();
   private closePopupModel$: Subject<any> = new Subject<any>();
+  /** Pending resolver for the current confirm dialog, if one is open. */
+  private confirmResolver?: (result: boolean) => void;
   private commonSearchText: Subject<string> = new BehaviorSubject('');
-  private activityFeed$ = new BehaviorSubject<ActivityFeedItem[]>([]);
   private userProfile$ = new BehaviorSubject<UserModel | null>(null);
   public onlineStatusChanged = new EventEmitter<boolean>();
-  constructor(private toastrService: ToastrService) {
+  constructor(
+    private toastrService: ToastrService,
+    private session: SessionFacade
+  ) {
     this.initializeStatus();
   }
 
@@ -92,22 +97,41 @@ export class CommonService {
   public closePopupModelHandle() {
     return this.closePopupModel$.asObservable();
   }
+
+  /**
+   * Open the shared confirm dialog and resolve with the user's choice.
+   * Replaces native `window.confirm` so confirmations match the app's dialog.
+   */
+  public openConfirm(options: IConfirmOptions): Promise<boolean> {
+    // Settle any dialog still pending (defensive) before opening a new one.
+    this.settleConfirm(false);
+    return new Promise<boolean>((resolve) => {
+      this.confirmResolver = resolve;
+      this.openPopupModel({
+        data: options,
+        title: options.title ?? 'Please confirm',
+        componentName: COMPONENT_NAME.CONFIRM,
+      });
+    });
+  }
+
+  /** Resolve the open confirm dialog once; later calls are a no-op until the next open. */
+  public settleConfirm(result: boolean) {
+    const resolver = this.confirmResolver;
+    this.confirmResolver = undefined;
+    resolver?.(result);
+  }
   transformText(text: string) {
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   /** True when session has at least one active/approved course user-role. */
   hasApprovedUserRole(): boolean {
-    try {
-      const raw = sessionStorage.getItem('userRoles');
-      const roles = raw ? (JSON.parse(raw) as Array<{ status?: string }>) : [];
-      if (!Array.isArray(roles) || !roles.length) {
-        return false;
-      }
-      return roles.some((role) => isActiveStatus(role.status));
-    } catch {
+    const roles = this.session.userRolesValue as Array<{ status?: string }>;
+    if (!Array.isArray(roles) || !roles.length) {
       return false;
     }
+    return roles.some((role) => isActiveStatus(role.status));
   }
 
   /** Teacher/student waiting on organization approval (no active user-roles). */
@@ -147,17 +171,5 @@ export class CommonService {
   }
   getCommonSearchText(){
     return this.commonSearchText.asObservable();
-  }
-
-  setActivityFeed(items: ActivityFeedItem[]): void {
-    this.activityFeed$.next(Array.isArray(items) ? items : []);
-  }
-
-  getActivityFeed(): ActivityFeedItem[] {
-    return this.activityFeed$.value;
-  }
-
-  getActivityFeed$() {
-    return this.activityFeed$.asObservable();
   }
 }

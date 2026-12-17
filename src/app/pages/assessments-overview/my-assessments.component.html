@@ -1,0 +1,189 @@
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <header class="ds-card flex flex-col justify-between gap-4 p-bento lg:flex-row lg:items-center">
+    <div class="flex flex-col gap-0.5">
+      <h1 class="m-0 font-display text-ui-section font-bold">My assessments and attempt history</h1>
+      <p class="m-0 text-ui-sm text-content-muted">
+        Take assigned quizzes, review your previous responses, and practice missed questions with AI.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      @if (averageScore() !== null) {
+        <span class="ds-chip ds-chip-md bg-cat-green-soft font-bold tabular-nums text-cat-green-fg" data-testid="average-score">
+          Avg score: {{ percent(averageScore()) }}
+        </span>
+      }
+      <a class="ds-action ds-action-sm ds-action-ink font-semibold" [routerLink]="routes.aiMode">
+        <span class="material-symbols-outlined text-highlight" aria-hidden="true">auto_awesome</span>
+        Practice missed questions
+      </a>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="m-0 rounded-tile bg-live-soft p-4 text-ui-sm text-live-strong" role="alert">{{ error() }}</p>
+  } @else if (!assessments()) {
+    <div class="grid grid-cols-1 gap-gutter-tile md:grid-cols-2" aria-hidden="true">
+      @for (slot of [1, 2]; track slot) {
+        <div class="h-36 rounded-card bg-surface motion-safe:animate-pulse"></div>
+      }
+    </div>
+    <p class="sr-only" role="status">Loading assessments…</p>
+  } @else if (!assessments()!.length) {
+    <div class="ds-card flex flex-col gap-1 p-bento">
+      <p class="m-0 text-ui-base font-semibold">No assessments yet.</p>
+      <p class="m-0 text-ui-sm text-content-muted">Quizzes from the courses you are enrolled in will show up here.</p>
+    </div>
+  } @else {
+    <section class="grid grid-cols-1 gap-gutter-tile md:grid-cols-2" aria-label="Your assessments">
+      @for (a of assessments(); track a.assessmentId) {
+        @let cardState = this.state(a);
+        <article class="ds-card flex flex-col justify-between gap-4 p-bento" data-testid="assessment-card">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 flex-col gap-1">
+              <span
+                class="ds-chip ds-chip-sm w-fit font-bold"
+                [class]="
+                  cardState === 'passed'
+                    ? 'bg-cat-green-soft text-cat-green-fg'
+                    : cardState === 'failed'
+                      ? 'bg-live-soft text-live-strong'
+                      : cardState === 'in-progress'
+                        ? 'bg-highlight-soft text-content'
+                        : 'border border-border bg-surface-alt text-content'
+                "
+              >
+                @switch (cardState) {
+                  @case ('passed') { Passed · {{ percent(a.bestScorePercent) }} }
+                  @case ('failed') { Not passed · {{ percent(a.bestScorePercent) }} }
+                  @case ('in-progress') { In progress }
+                  @default { Not started }
+                }
+              </span>
+              <h2 class="m-0 font-display text-ui-md font-bold">{{ a.title }}</h2>
+              <span class="text-ui-sm text-content-muted">{{ detailLine(a) }}</span>
+            </div>
+            <span
+              class="flex size-10 shrink-0 items-center justify-center rounded-icon"
+              [class]="cardState === 'passed' ? 'bg-cat-green-soft text-cat-green-fg' : 'bg-ink text-highlight'"
+              aria-hidden="true"
+            >
+              <span class="material-symbols-outlined text-ui-md">{{ cardState === 'passed' ? 'verified' : 'timer' }}</span>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+            <span class="text-ui-sm text-content-muted">
+              {{ attemptsLine(a) }}@if (a.bestScorePercent !== null) { · Best {{ percent(a.bestScorePercent) }} }
+            </span>
+            <div class="flex items-center gap-2">
+              @if (a.lastAttemptId) {
+                <button
+                  type="button"
+                  class="ds-action ds-action-xs ds-action-outline font-semibold"
+                  [attr.aria-pressed]="selectedId() === a.assessmentId"
+                  [attr.aria-label]="'View responses for ' + a.title"
+                  (click)="selectAssessment(a.assessmentId)"
+                >Responses</button>
+              }
+              @if (noAttemptsLeft(a)) {
+                <span class="ds-chip ds-chip-sm border border-border bg-surface-alt font-semibold">No attempts left</span>
+              } @else {
+                <a
+                  class="ds-action ds-action-xs font-semibold"
+                  [class]="cardState === 'new' || cardState === 'in-progress' ? 'ds-action-ink' : 'ds-action-tile'"
+                  [routerLink]="routes.courseDetailsFor(a.courseId)"
+                  [queryParams]="{ tab: 'quizzes' }"
+                  [attr.aria-label]="(cardState === 'new' ? 'Start ' : cardState === 'in-progress' ? 'Continue ' : 'Retake ') + a.title"
+                >
+                  {{ cardState === 'new' ? 'Start assessment' : cardState === 'in-progress' ? 'Continue' : 'Retake quiz' }}
+                </a>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+
+    @if (selected(); as current) {
+      <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="responses-heading" data-testid="responses">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="responses-heading" class="m-0 font-display text-ui-md font-bold">Previous responses: {{ current.title }}</h2>
+            <p class="m-0 text-ui-sm text-content-muted">Compare your previous attempts and read your instructor’s feedback.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Choose an attempt">
+            @for (attempt of attempts(); track attempt.id) {
+              <button
+                type="button"
+                class="ds-segment"
+                [attr.aria-pressed]="attempt.id === selectedAttemptId()"
+                (click)="selectAttempt(attempt.id)"
+              >
+                Attempt #{{ attempt.attemptNumber }} ({{ percent(attempt.scorePercent) }})
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (historyError()) {
+          <p class="m-0 rounded-tile bg-live-soft p-3 text-ui-sm text-live-strong" role="alert">{{ historyError() }}</p>
+        } @else if (historyLoading()) {
+          <p class="m-0 text-ui-sm text-content-muted" role="status">Loading attempts…</p>
+        } @else if (!attempts().length) {
+          <p class="m-0 text-ui-sm text-content-muted">No graded attempts yet.</p>
+        } @else {
+          @if (selectedAttempt()?.feedback; as feedback) {
+            <div class="flex items-start gap-3 rounded-card bg-highlight-soft p-3.5" data-testid="feedback">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-pill bg-ink text-highlight" aria-hidden="true">
+                <span class="material-symbols-outlined text-ui-base">rate_review</span>
+              </span>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-ui-sm font-bold">Instructor feedback</span>
+                <span class="text-ui-sm text-content-muted">“{{ feedback.note }}”</span>
+              </div>
+            </div>
+          }
+
+          @if (review(); as result) {
+            @if (!result.feedbackReleased) {
+              <p class="m-0 rounded-tile bg-surface-alt p-3 text-ui-sm text-content-muted" data-testid="answers-hidden">
+                Your instructor has not released the answers for this assessment. Your score is
+                {{ percent(result.attempt.scorePercent) }}.
+              </p>
+            } @else {
+              <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+                @for (item of result.results; track item.questionId; let i = $index) {
+                  <li class="flex flex-col gap-1.5 rounded-card border border-border bg-surface-alt p-4" data-testid="question">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-ui-base font-bold">Q{{ i + 1 }}. {{ item.prompt || 'Question' }}</span>
+                      <span
+                        class="ds-chip ds-chip-sm shrink-0 font-bold"
+                        [class]="item.isCorrect ? 'bg-cat-green-soft text-cat-green-fg' : 'bg-live-soft text-live-strong'"
+                      >{{ item.isCorrect ? 'Correct' : 'Missed' }}</span>
+                    </div>
+                    <span class="text-ui-sm text-content-muted">
+                      Your response:
+                      @if (answerText(item, item.response); as given) {
+                        <strong [class]="item.isCorrect ? 'text-content' : 'text-live-strong'">{{ given }}</strong>
+                      } @else {
+                        <em>No answer</em>
+                      }
+                    </span>
+                    @if (!item.isCorrect && answerText(item, item.correct); as correct) {
+                      <span class="text-ui-sm font-medium text-cat-green-fg">Correct answer: {{ correct }}</span>
+                    }
+                    @if (item.explanation) {
+                      <span class="text-ui-sm font-medium text-cat-green-fg">Explanation: {{ item.explanation }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="m-0 text-ui-sm text-content-muted" role="status">Loading responses…</p>
+          }
+        }
+      </section>
+    }
+  }
+</div>

@@ -4,8 +4,8 @@ import { RosterRow } from 'src/app/models/roster.model';
 import { normalizeUserStatus } from 'src/app/models/user-status.model';
 import { UserModel } from 'src/app/pages/login-page/model/user-model';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
-import { StudentsApiService } from 'src/app/services/api-service/students-api.service';
-import { TeachersApiService } from 'src/app/services/api-service/teachers-api.service';
+import { StudentsFacade } from 'src/app/store/students/students.facade';
+import { TeachersFacade } from 'src/app/store/teachers/teachers.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { mapUserToLegacy } from 'src/app/shared/utils/user-mapper.util';
 
@@ -18,8 +18,8 @@ export type RosterDisplayUser = UserModel & {
 @Injectable({ providedIn: 'root' })
 export class RosterDisplayService {
   constructor(
-    private teachersApi: TeachersApiService,
-    private studentsApi: StudentsApiService,
+    private teachersApi: TeachersFacade,
+    private studentsApi: StudentsFacade,
     private iam: IamFacade,
     private commonService: CommonService
   ) {}

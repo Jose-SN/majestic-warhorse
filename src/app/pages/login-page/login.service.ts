@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AuthService } from 'src/app/services/api-service/auth.service';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { Subject, takeUntil } from 'rxjs';
@@ -11,7 +11,7 @@ import { IamFacade } from 'src/app/store/iam/iam.facade';
 })
 export class LoginService {
   constructor(
-    private authService: AuthService,
+    private session: SessionFacade,
     private iam: IamFacade,
     private commonService: CommonService,
     private postLoginWorkflow: PostLoginWorkflowService
@@ -22,11 +22,18 @@ export class LoginService {
     loginInfo: { accountType: string; email: string; password: string }
   ) {
     const { accountType, email, password } = loginInfo;
-    if (String(accountType || '').toLowerCase() === 'organization') {
-      this.organizationLogin(_destroy$, { email, password });
-    } else {
-      this.userLogin(_destroy$, { email, password });
-    }
+  void this.iam.ensureAppId().then(
+      () => {
+        if (String(accountType || '').toLowerCase() === 'organization') {
+          this.organizationLogin(_destroy$, { email, password });
+        } else {
+          this.userLogin(_destroy$, { email, password });
+        }
+      },
+      () => {
+        this.loginFailed('Application not loaded. Please refresh the page and try again.');
+      }
+    );
   }
 
   private getAppId(): string | null {
@@ -61,8 +68,8 @@ export class LoginService {
             this.loginFailed();
           }
         },
-        error: () => {
-          this.loginFailed();
+        error: (err) => {
+          this.loginFailed(this.messageFromError(err));
         },
       });
   }
@@ -73,13 +80,25 @@ export class LoginService {
       .pipe(takeUntil(_destroy$))
       .subscribe({
         next: async (response) => {
-          const body = response as { success?: boolean; data?: Record<string, unknown> };
-          const userExist = (body.success === true || body.success === false
-            ? body.data
-            : response) as Record<string, unknown> | undefined;
+          const body = response as {
+            success?: boolean;
+            message?: string;
+            data?: Record<string, unknown>;
+          };
+          if (body.success === false) {
+            this.loginFailed(body.message || 'Please verify login credentials.');
+            return;
+          }
+          const userExist = (body.success === true ? body.data : response) as
+            | Record<string, unknown>
+            | undefined;
           if (Object.keys(userExist || {}).length) {
             const jwt = String(userExist?.['jwt'] || '');
-            const roleIntent = sessionStorage.getItem('pendingRoleIntent') as 'teacher' | 'student' | null;
+            if (!jwt) {
+              this.loginFailed('Sign-in succeeded but no session token was returned. Please try again.');
+              return;
+            }
+            const roleIntent = this.session.pendingRoleIntent() as 'teacher' | 'student' | null;
             await this.postLoginWorkflow.completeLogin({
               jwt,
               loginType: 'user',
@@ -88,20 +107,31 @@ export class LoginService {
               roleIntent: roleIntent ?? undefined,
             });
           } else {
-            this.loginFailed();
+            this.loginFailed(body.message);
           }
         },
-        error: () => {
-          this.loginFailed();
+        error: (err) => {
+          this.loginFailed(this.messageFromError(err));
         },
       });
   }
 
-  private loginFailed() {
+  private messageFromError(err: unknown): string | undefined {
+    if (err && typeof err === 'object') {
+      const body = err as { message?: string; error?: string };
+      const message = body.message || body.error;
+      if (typeof message === 'string' && message.trim()) {
+        return message;
+      }
+    }
+    return undefined;
+  }
+
+  private loginFailed(message?: string) {
     this.commonService.openToaster({
-      message: 'Please verify login credential',
+      message: message?.trim() || 'Please verify login credentials.',
       messageType: TOASTER_MESSAGE_TYPE.ERROR,
     });
-    this.authService.setLogin = false;
+    this.session.patch({ isAuthenticated: false });
   }
 }

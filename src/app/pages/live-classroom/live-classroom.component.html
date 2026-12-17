@@ -1,0 +1,107 @@
+<div class="lc-room">
+  <header class="lc-bar">
+    <div class="lc-bar-info">
+      <span class="lc-status" [class.lc-status--live]="status() === 'connected'">
+        {{ status() === 'connected' ? 'Live' : status() === 'connecting' ? 'Connecting' : 'Ended' }}
+      </span>
+      @if (status() === 'connected') {
+        <span class="lc-count">
+          <span class="material-symbols-outlined" aria-hidden="true">group</span>
+          {{ participantCount() }}
+        </span>
+      }
+      @if (isHost()) {
+        <span class="lc-host-tag">Host</span>
+      }
+    </div>
+    <button type="button" class="lc-leave" (click)="leave()">Leave</button>
+  </header>
+
+  @if (status() === 'connecting') {
+    <div class="lc-message">Connecting to the classroom…</div>
+  }
+  @if (status() === 'error') {
+    <div class="lc-message lc-message--error">{{ errorMessage() }}</div>
+  }
+  @if (status() === 'ended') {
+    <div class="lc-message">You have left the classroom.</div>
+  }
+
+  <div class="lc-main" [class.lc-main--hidden]="status() !== 'connected'">
+    <!-- LiveKit video/audio elements are attached here imperatively. -->
+    <div #stage class="lc-stage"></div>
+
+    @if (polls().length || isHost()) {
+      <aside class="lc-side">
+        @if (polls().length) {
+          <section class="lc-panel">
+            <h4 class="lc-panel-h">Polls</h4>
+            @for (p of polls(); track p.id) {
+              <div class="lc-poll">
+                <p class="lc-poll-q">{{ p.question }}</p>
+                @for (o of p.options; track o.id) {
+                  <button
+                    type="button"
+                    class="lc-poll-opt"
+                    [class.is-mine]="hasVoted(p, o.id)"
+                    (click)="vote(p, o.id)"
+                  >
+                    {{ o.text }} <span class="lc-poll-count">{{ o.votes || 0 }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </section>
+        }
+
+        @if (isHost() && participants().length) {
+          <section class="lc-panel">
+            <h4 class="lc-panel-h">Participants</h4>
+            @for (part of participants(); track part.identity) {
+              <div class="lc-part">
+                <span class="lc-part-name">{{ part.name }}</span>
+                <button type="button" class="lc-part-btn" (click)="moderate(part.identity, 'mute')">Mute</button>
+                <button type="button" class="lc-part-btn" (click)="moderate(part.identity, 'allow')">Allow</button>
+                <button type="button" class="lc-part-btn lc-part-btn--danger" (click)="moderate(part.identity, 'remove')">
+                  Remove
+                </button>
+              </div>
+            }
+          </section>
+        }
+      </aside>
+    }
+  </div>
+
+  @if (status() === 'connected') {
+    <footer class="lc-controls">
+      <button
+        type="button"
+        class="lc-ctl"
+        [class.lc-ctl--off]="!micOn()"
+        [attr.aria-label]="micOn() ? 'Mute microphone' : 'Unmute microphone'"
+        (click)="toggleMic()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ micOn() ? 'mic' : 'mic_off' }}</span>
+      </button>
+      <button
+        type="button"
+        class="lc-ctl"
+        [class.lc-ctl--off]="!camOn()"
+        [attr.aria-label]="camOn() ? 'Turn camera off' : 'Turn camera on'"
+        (click)="toggleCam()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ camOn() ? 'videocam' : 'videocam_off' }}</span>
+      </button>
+      <button
+        type="button"
+        class="lc-ctl"
+        [class.lc-ctl--on]="sharing()"
+        [attr.aria-label]="sharing() ? 'Stop sharing screen' : 'Share screen'"
+        (click)="toggleShare()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">present_to_all</span>
+      </button>
+    </footer>
+  }
+</div>

@@ -1,19 +1,19 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+
 import { Router } from '@angular/router';
 import { OAuthService } from 'src/app/core/auth/oauth.service';
 import { LoaderComponent } from 'src/app/shared/loader/loader.component';
 
 @Component({
   selector: 'app-auth-callback',
-  standalone: true,
-  imports: [CommonModule, LoaderComponent],
+  imports: [LoaderComponent],
   templateUrl: './auth-callback.component.html',
   styleUrl: './auth-callback.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthCallbackComponent implements OnInit {
-  public loading = true;
-  public errorMessage = '';
+  readonly loading = signal(true);
+  readonly errorMessage = signal('');
 
   constructor(
     private oauthService: OAuthService,
@@ -24,9 +24,10 @@ export class AuthCallbackComponent implements OnInit {
     try {
       await this.oauthService.handleGoogleCallback();
     } catch (error: any) {
-      this.loading = false;
-      this.errorMessage =
-        error?.message || 'Something went wrong while signing you in. Please try again.';
+      this.loading.set(false);
+      this.errorMessage.set(
+        error?.message || 'Something went wrong while signing you in. Please try again.'
+      );
     }
   }
 

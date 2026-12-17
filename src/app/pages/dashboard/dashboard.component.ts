@@ -1,11 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { DashboardSidepanelComponent } from 'src/app/components/dashboard-sidepanel/dashboard-sidepanel.component';
-import { DashboardService } from './dashboard.service';
-import { ICourseList } from '../courses/modal/course-list';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, filter, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CommonSearchProfileComponent } from 'src/app/components/common-search-profile/common-search-profile.component';
 import { AssignTeacherService } from 'src/app/components/assign-teachers/assign-teacher.service';
@@ -13,27 +12,29 @@ import { DASHBOARD_NAV_ROUTES, DASHBOARD_TECHNICAL_BACKDROP_SEGMENTS, isDashboar
 import { BannerComponent } from 'src/app/shared/banner/banner.component';
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [
-    FormsModule,
-    CommonModule,
-    RouterModule,
-    DashboardSidepanelComponent,
-    CommonSearchProfileComponent,
-    BannerComponent,
-  ],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss',
+    selector: 'app-dashboard',
+    imports: [
+        FormsModule,
+        CommonModule,
+        RouterModule,
+        DashboardSidepanelComponent,
+        CommonSearchProfileComponent,
+        BannerComponent,
+    ],
+    templateUrl: './dashboard.component.html',
+    styleUrl: './dashboard.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   public isMobileNav = false;
   public infoMessage: string = '';
   public sidebarCollapsed = false;
+  /** Tracks the active URL so route-derived views recompute under OnPush. */
+  private readonly currentUrl = signal('');
   private destroy$ = new Subject<void>();
 
   constructor(
-    private dashboardService: DashboardService,
+    private session: SessionFacade,
     private commonService: CommonService,
     private router: Router,
     private assignTeacherService: AssignTeacherService
@@ -46,28 +47,33 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   get isApprovalPendingRoute(): boolean {
-    return this.router.url.includes(DASHBOARD_NAV_ROUTES.approvalPending);
+    return this.currentUrl().includes(DASHBOARD_NAV_ROUTES.approvalPending);
   }
 
   get showTechnicalBackdrop(): boolean {
-    return isDashboardNavActive(this.router.url, DASHBOARD_TECHNICAL_BACKDROP_SEGMENTS);
+    return isDashboardNavActive(this.currentUrl(), DASHBOARD_TECHNICAL_BACKDROP_SEGMENTS);
+  }
+
+  get isLiveClassesRoute(): boolean {
+    return isDashboardNavActive(this.currentUrl(), ['live-classes']);
   }
 
   ngOnInit(): void {
-    if (sessionStorage.getItem('needsOrgPicker') === 'true') {
+    if (this.session.needsOrgPicker()) {
       this.router.navigate(['/org-picker']);
       return;
     }
 
-    this.dashboardService
-      .getCourseDetailsInfo()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((courseInfo: { [key: string]: boolean | ICourseList }) => {
-        this.handleCourseDetailsView(courseInfo);
-      });
+    this.currentUrl.set(this.router.url);
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((event) => this.currentUrl.set(event.urlAfterRedirects));
 
     const loginedUserData = this.commonService.loginedUserInfo;
-    const organizationId = sessionStorage.getItem('organization_id') || loginedUserData?.organization_id || '';
+    const organizationId = this.session.organizationId() || loginedUserData?.organization_id || '';
 
     if (loginedUserData?.role === 'student') {
       const studentId = loginedUserData.id;
@@ -93,27 +99,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  private handleCourseDetailsView(showCourseView: {
-    [key: string]: boolean | ICourseList;
-  }) {
-    const showCourseDetail = showCourseView['showCourseDetail'] as boolean;
-    const selectedCourse = showCourseView['selectedCourse'] as ICourseList;
-
-    if (showCourseDetail && selectedCourse) {
-      this.router.navigate([DASHBOARD_NAV_ROUTES.courseDetails], {
-        state: { selectedCourse },
-      });
-    } else {
-      this.router.navigate([DASHBOARD_NAV_ROUTES.courses]);
-    }
-  }
-
   btnMobileMenu() {
     this.isMobileNav = !this.isMobileNav;
   }
 
   isMobileNavActive(section: 'overview' | 'courses' | 'network' | 'more' | 'ai-mode'): boolean {
-    const url = this.router.url;
+    const url = this.currentUrl();
     switch (section) {
       case 'overview':
         return (
@@ -130,11 +121,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
           url.includes(DASHBOARD_NAV_ROUTES.more) ||
           url.includes(DASHBOARD_NAV_ROUTES.settings) ||
           url.includes(DASHBOARD_NAV_ROUTES.pricing) ||
-          url.includes(DASHBOARD_NAV_ROUTES.library) ||
-          url.includes(DASHBOARD_NAV_ROUTES.approval)
+          url.includes(DASHBOARD_NAV_ROUTES.library)
         );
       case 'network':
-        return url.includes(DASHBOARD_NAV_ROUTES.directory);
+        return url.includes(DASHBOARD_NAV_ROUTES.people);
       default:
         return false;
     }

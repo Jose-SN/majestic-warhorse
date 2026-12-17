@@ -1,0 +1,29 @@
+---
+description: Tailwind, --ds-* tokens, Angular Material, and WCAG 2.1 AA for components and templates
+globs: src/**/*.ts,src/**/*.html,src/**/*.scss,src/**/*.css
+---
+
+# Styling & accessibility
+
+UI review covers the template and styles, not only the component class. Canonical styling map: `STYLING.md`.
+
+## Styling
+
+- Tailwind utilities for layout, spacing, typography, and new chrome; `--ds-*` semantic tokens for colour; Angular Material for complex controls. Reuse existing components before adding a pattern.
+- No hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components. Define a colour once in `src/styles/_design-system.scss` / `_themes.scss`, expose it in `src/tailwind.css` via `@theme inline`, then use the utility. Sentence case for labels; one accent per screen.
+- Add node_modules CSS through the `angular.json` `styles` array, not a `~` import inside SCSS (Tailwind's PostCSS pass does not resolve the webpack `~` prefix).
+- Prefer `host: { class: '…' }` over `:host` SCSS. Do not construct partial Tailwind class names dynamically (`text-${entity}`); use an explicit map of complete strings.
+- A styling migration preserves the design: do not change colours, spacing, dimensions, radii, shadows, responsive layout, or interaction states incidentally. CSS/SCSS is justified only for keyframes, complex pseudo-elements, native behaviour utilities can't express, or Material/third-party integration a token can't own.
+
+## Accessibility (WCAG 2.1 AA)
+
+Treat visual-only work as in-scope. For touched UI:
+
+- **Perceivable:** every `<img>` has `alt` (decorative `alt=""` + `aria-hidden="true"`); headings in order; never rely on colour alone for state or errors.
+- **Operable:** all actions keyboard-reachable; overlays close on Esc without trapping focus; visible focus ring in every theme; icon-only buttons need an `aria-label`.
+- **Understandable:** every input has a visible label or `aria-labelledby`; errors in text, linked with `aria-describedby` when helpful.
+- **Robust:** native `<button>` / `<a>` first; `role="button"` only with `tabindex="0"` + Enter/Space handling; correct `aria-expanded` / `aria-haspopup` / `aria-pressed` / `aria-selected`.
+- **Overlays:** dialogs trap focus, Esc closes, focus restores to the trigger.
+- **Motion:** respect `prefers-reduced-motion` for non-essential animation.
+
+Contrast minimums: 4.5:1 normal text, 3:1 large text (≥18pt or ≥14pt bold) and UI/icon/focus indicators. When you introduce a new foreground/background pair, check it in every theme and flag a pair that may fail AA rather than assuming it looks fine. Do not invent assistive-tech test results in summaries.

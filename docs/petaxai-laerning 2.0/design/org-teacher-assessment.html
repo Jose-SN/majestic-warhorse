@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assessments 2 — Teacher Grading &amp; Responses — PetaxAI Learning</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#F4F1EA',
+            'card': '#FFFFFF',
+            'tile': '#F6F4EE',
+            'ink': '#18191C',
+            'ink-muted': '#52555C',
+            'accent-gold': '#F5C428',
+            'accent-gold-soft': '#FEF7DB',
+            'emerald-dark': '#047857',
+            'emerald-soft': '#ECFDF5',
+            'accent-red-dark': '#BE123C',
+            'accent-red-soft': '#FFE4E6',
+            'border-soft': '#E7E3DA',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased">
+  <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Slim Floating Icon-Rail Sidebar -->
+    <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-4 w-full">
+        <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+          <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">school</span>
+          </div>
+          <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+        </a>
+
+        <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[20px]">home</span>
+          </a>
+          <a href="../teacher-history-bento/TeacherHistoryBento.html" title="Teaching History" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[20px]">history</span>
+          </a>
+          <a href="#" aria-current="page" title="Assessments &amp; Grading" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">grading</span>
+          </a>
+          <a href="../reports-teacher-bento/TeacherReportBento.html" title="My Reports" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[20px]">analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFJpjA0kjsYUV2JSz5bOYJazVlKieJs5leNfoxHymF1gzRsexWxACrmis-ZVeB_r2vOcywofEHd76z5OQN3NTJP-r4UVayF6acotj6WNQptwUhpXX4NSHRbVpWEP7hSODP7Sso3gLutYNcPFQ5Pe2jgs_92mjOwjamgtiMeJjKX_81hpXIf0rIMyyKaeXGbUdMeeuhv_M-m1qfPsmbKlaci8hNtYebU62FwqC2tTW--jmiSXRH4w" alt="Dr. Elena Vance" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+      </div>
+    </aside>
+
+    <!-- Main Teacher Grading & Response Workspace -->
+    <main class="flex-1 flex flex-col gap-5 min-w-0">
+
+      <!-- Header -->
+      <header class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-col gap-0.5">
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-[22px] font-bold text-ink tracking-tight">Assessment Submissions &amp; Responses</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-accent-gold-soft text-ink text-[11px] font-bold">Dr. Elena Vance</span>
+          </div>
+          <p class="text-[13px] text-ink-muted">Inspect student scores, compare previous attempts, and leave targeted feedback.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="../assessments-org-bento/AssessmentsOrgBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-[12px] font-semibold text-ink hover:bg-border-soft">View All Assessments</a>
+          <button type="button" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-accent-gold">add</span>
+            Create Assessment
+          </button>
+        </div>
+      </header>
+
+      <!-- 2-Column Split: Student Attempts (Left) + Question-by-Question Response Inspector (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Pane: Student Submissions List (5 cols) -->
+        <section class="lg:col-span-5 bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-[17px] font-bold text-ink">Student Attempts</h2>
+            <span class="text-[12px] text-ink-muted tabular-nums">Attention Heads Quiz</span>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <button type="button" onclick="loadStudent(&#39;Maya Lin&#39;, &#39;Attempt #2 (Latest)&#39;, &#39;92%&#39;, &#39;11 / 12 correct&#39;, &#39;14m 20s&#39;)" class="text-left p-4 rounded-2xl bg-accent-gold-soft/70 border-2 border-ink flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-pr25gccpep6d8w_KqrzcTQvjxPygr-WWicg_ME4-unyjsvveHw8SVsMmKqgPrzQ32fgFEeRnAHW5m7Z8-MzUI1O-bjZ20BAPHXqbdfF0lBFyJwmwEzMyU6HkLjfNy7C3hKCARYwNADD-p4PAuk5cfuuq8haCHAYp8II09K3uJWi8vmPaBhRdrLjaNeHTW3TrVF5ZsN5tC2gkF4vSy3w1PAtqmnAcujFl6XzYAKu2Ks-4caD9" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover shrink-0">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-[14px] font-bold text-ink truncate">Maya Lin</span>
+                  <span class="text-[11px] text-ink-muted">2 attempts · Prev: 75% → Latest: 92%</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-bold tabular-nums shrink-0">92%</span>
+            </button>
+
+            <button type="button" onclick="loadStudent(&#39;Liam Patel&#39;, &#39;Attempt #1&#39;, &#39;58%&#39;, &#39;7 / 12 correct&#39;, &#39;18m 05s&#39;)" class="text-left p-4 rounded-2xl bg-tile border border-border-soft hover:border-ink/40 flex items-center justify-between gap-3 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center font-display text-[13px] font-bold shrink-0">LP</div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-[14px] font-bold text-ink truncate">Liam Patel</span>
+                  <span class="text-[11px] text-ink-muted">1 attempt · Needs review</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-accent-red-soft text-accent-red-dark text-[12px] font-bold tabular-nums shrink-0">58%</span>
+            </button>
+
+            <button type="button" onclick="loadStudent(&#39;Chloe Park&#39;, &#39;Attempt #2&#39;, &#39;83%&#39;, &#39;10 / 12 correct&#39;, &#39;16m 42s&#39;)" class="text-left p-4 rounded-2xl bg-tile border border-border-soft hover:border-ink/40 flex items-center justify-between gap-3 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-accent-gold text-ink flex items-center justify-center font-display text-[13px] font-bold shrink-0">CP</div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-[14px] font-bold text-ink truncate">Chloe Park</span>
+                  <span class="text-[11px] text-ink-muted">2 attempts · Prev: 67% → Latest: 83%</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[12px] font-bold tabular-nums shrink-0">83%</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Pane: Previous Responses & Score Override Inspector (7 cols) -->
+        <section class="lg:col-span-7 bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-soft">
+            <div class="flex flex-col">
+              <h2 id="resp-student" class="font-display text-[18px] font-bold text-ink">Maya Lin — Previous Responses</h2>
+              <span id="resp-meta" class="text-[12px] text-ink-muted tabular-nums">Attempt #2 (Latest) · 11 / 12 correct · 14m 20s</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="px-3 py-1.5 rounded-full bg-tile border border-border-soft text-[11px] font-semibold text-ink">Attempt #1 (75%)</button>
+              <button type="button" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold">Attempt #2 (92%)</button>
+            </div>
+          </div>
+
+          <!-- Question-by-Question Responses -->
+          <div class="flex flex-col gap-3">
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[12px] font-bold text-ink">Q1. Why do multi-head attention layers split Q, K, V into subspaces?</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold shrink-0">Correct (+1)</span>
+              </div>
+              <p class="text-[12px] text-ink-muted">Student Answer: <strong class="text-ink">To attend to information from different representation subspaces simultaneously.</strong></p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[12px] font-bold text-ink">Q2. What happens to softmax gradients if dot products are not scaled by √d_k?</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-accent-red-soft text-accent-red-dark text-[11px] font-bold shrink-0">Missed (0/1)</span>
+              </div>
+              <p class="text-[12px] text-ink-muted">Student Answer: <span class="text-accent-red-dark font-semibold">Weights become uniform across all tokens.</span></p>
+              <p class="text-[12px] text-emerald-dark font-medium">Correct Answer: Softmax is pushed into regions with extremely small gradients.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[12px] font-bold text-ink">Q3. Short Reflection: Describe one trade-off of increasing head count.</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold shrink-0">Graded (1/1)</span>
+              </div>
+              <p class="text-[12px] text-ink-muted">Student Response: <strong class="text-ink">&#34;More heads capture richer syntactic relations, though each head gets smaller d_k.&#34;</strong></p>
+            </div>
+          </div>
+
+          <!-- Teacher Feedback & Score Override -->
+          <div class="pt-3 border-t border-border-soft flex flex-col gap-2.5">
+            <label for="teacher-note" class="text-[12px] font-semibold text-ink">Teacher Feedback Note</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="teacher-note" type="text" value="Great improvement from Attempt #1! Review scaling factor √d_k before the midterm." class="flex-1 rounded-xl bg-tile border border-border-soft px-3.5 py-2 text-[13px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+              <button type="button" class="px-4 py-2 rounded-xl bg-ink text-white text-[12px] font-semibold shrink-0">Save Feedback</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function loadStudent(name, attempt, score, ratio, time) {
+      document.getElementById('resp-student').textContent = `${name} — Previous Responses`;
+      document.getElementById('resp-meta').textContent = `${attempt} · ${ratio} · ${time}`;
+    }
+  </script>
+
+
+</body></html>

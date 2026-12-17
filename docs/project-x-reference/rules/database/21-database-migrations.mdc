@@ -1,0 +1,72 @@
+---
+description: PostgreSQL and Prisma migration authoring, pinned release history, rehearsal, Cloud SQL cutover, and recovery
+globs: backend/shared/prisma/migrations/**,backend/shared/prisma/schema/**,backend/scripts/cutover/**,.github/scripts/database/**,.github/actions/staging-db-lease/**,.github/workflows/*database*.yml,.github/workflows/migrate-backend.reusable.yml,.github/workflows/staging-postgres.reusable.yml,.github/workflows/release.yml,backend/infra-config/gcp/staging-sql-lifecycle/**
+---
+
+# Database Migrations
+
+Use Prisma Migrate and the [database release runbook](../../../backend/scripts/cutover/README.md). Apply this rule to schema, SQL, migration plans and runners, migration CI, cutover, recovery, and the staging SQL lifecycle. Keep development migration commands, `db push`, and resets outside hosted releases.
+
+## Inventory and history
+
+- Identify the exact release commit, target project, Cloud SQL instance, database, applied ledger, and pending files. Inspect each in-scope hosted target read-only. Distinguish finished, rolled-back, and unfinished rows. Check the actual schema when the ledger alone cannot prove it.
+- Keep migration directory names unique and ordered so prerequisites exist before consumers. Retain `migration_lock.toml` and the expected `migration.sql` layout. Inventory every SQL file and its exact SHA-256 in [the release manifest](../../../backend/scripts/cutover/migrations.json). An unlisted file or different checksum fails the runner image build.
+- Preserve published plans, pinned migration bytes, and their fingerprints. Repair applied history with a new forward migration. Consolidate unpublished, unapplied work after checking the relevant branches and ledgers. For a reviewed squash or rebaseline, inventory the exact schema and retain custom SQL for extensions, partial indexes, constraints, triggers, views, functions, and policies.
+- Use reviewed, environment-scoped execution variants for recovery where needed. Pin the canonical and variant bytes separately. Have Prisma record the SQL it actually runs and have later releases select the matching source from the observed ledger. Preserve the canonical release fingerprint and the active receipt's plan, hook, and backup bindings.
+- Reuse the current plan for app-only changes and still check the hosted ledger. Pending migrations can outlive the commit that introduced them.
+
+## SQL and transaction boundaries
+
+- Generate new SQL with `prisma migrate dev --create-only` in development, then review the exact statements and order. Check generated drops, casts, defaults, nullability, foreign keys, data rewrites, and changes to ownership or grants.
+- Put each new `CREATE [UNIQUE] INDEX CONCURRENTLY` or `DROP INDEX CONCURRENTLY` in its own `migration.sql` as the only SQL statement. Comments are fine. Keep transaction wrappers, `SET`, other DDL/DML, and further index statements outside that file. Rehearse through the pinned Prisma runner. SQLSTATE `25001` can occur in an implicit transaction even when the file contains no `BEGIN`. [PostgreSQL 17 index builds](https://www.postgresql.org/docs/17/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY) · [PostgreSQL 17 index drops](https://www.postgresql.org/docs/17/sql-dropindex.html)
+- Ordinary index builds block writes to the indexed table. Check lock mode, longest open transactions, table size, elapsed time, and rollback impact. Use the release lane’s bounded lock and statement waits. Verify what remains after a timeout.
+- Use `IF EXISTS` and `IF NOT EXISTS` as replay aids. Verify the schema, ownership, and definition of same-name objects. Check index columns, expressions, predicate, uniqueness, and validity/readiness. Reconcile an invalid index left by a failed concurrent build before retrying. [PostgreSQL 17 index behavior](https://www.postgresql.org/docs/17/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY)
+- Separate adding an enum value from using it when a commit is required. Check extension availability, effective schema and `search_path`, and DDL permissions as the actual migration login. [PostgreSQL 17 enum changes](https://www.postgresql.org/docs/17/sql-altertype.html#SQL-ALTERTYPE-NOTES)
+- Preserve physical names and explicit constraint and index mappings unless a rename is reviewed. An `@@map` or `@map` change can generate a destructive drop and create. Use a data-preserving rename, review dependencies, and keep field reordering out of SQL. See [Database Schema](20-database-schema.mdc).
+
+## Compatibility and data checks
+
+- Expand, backfill, verify, and contract in separate compatible steps when versions overlap. Check the serving and candidate API and worker, queued jobs, older clients, and the intended rollback revision. Keep the old representation available until backfill and rollout evidence supports removal.
+- Check NULLs, duplicates under the new key and collation, orphaned or cross-tenant references, and values the conversion cannot map. Make data repair replay-safe with bounded batches, progress tracking where needed, and guarded updates such as `IS DISTINCT FROM`. Verify row counts, relationships, and parity.
+- Populate and validate existing rows before tightening nullability or retiring old data. Review compatible defaults as well as casts or defaults that can rewrite tables. Where supported and appropriate, stage foreign keys and check constraints with `NOT VALID` and validate them separately. Capture required rollback data at the reviewed pre-migration checkpoint. [PostgreSQL 17 table changes and constraints](https://www.postgresql.org/docs/17/sql-altertable.html)
+- Choose the mode the runner supports. Use `online` for reviewed backward-compatible SQL in the allowlist. Staging `contract` accepts one dependency-free public `DROP COLUMN ... RESTRICT` or standalone non-unique `DROP INDEX CONCURRENTLY` with catalog checks, backfill convergence, and live, fallback, and candidate proof. Use fenced `cutover` for other incompatible SQL or data work. Keep data-changing SQL out of `additive`. [Release modes and evidence](../../../backend/scripts/cutover/README.md)
+
+## Rehearsal and release gates
+
+- From `backend/`, verify the inventory and run the affected runner and workflow tests. The runner Dockerfile also runs `verify-image` against the bundled files. Use the PostgreSQL rehearsal to prove server execution, catalog changes, and data outcomes.
+
+```bash
+node --import tsx scripts/cutover/cli.mjs verify-files
+node --import tsx --test 'scripts/cutover/**/*.test.mjs'
+node --import tsx --test --test-concurrency=1 'scripts/cutover/tests/postgres/*.pg.test.mjs'
+```
+
+- For the PostgreSQL command, set `CUTOVER_REHEARSAL_DATABASE_URL` to `/postgres` on a disposable loopback server and `CUTOVER_WORKSPACE_TEST_DATABASE_URL` to a separate `/cutover_workspace_fixture_*` database there. The staging gate uses PostgreSQL 17 and requires zero skips. Confirm the actual major version of any other target.
+- Exercise the exact pending batch in order through the lockfile Prisma runner, with the reviewed predecessor schema and ledger and representative populated data. Cover the failure path being changed. An empty-database replay and older fixtures cover different states. Verify the resulting schema, data, ledger checksums, and replay or restored retry. Rehearse canonical production SQL separately when staging uses a variant.
+- Match the approved branch, environment, project, instance, private database host, and serving Cloud Run revision. Check the migration job's identity, privileges, network access, and numbered secret references. Keep credentials, raw SQL errors with data, and row contents out of release logs. Keep hosted changes within the requested scope.
+- Acquire the staging SQL lifecycle lease and confirm SQL is ready and Cloud SQL operations have settled. Account for scheduled shutdown and previous lease ownership. Bind the runner and both immutable backend images to the verified database and migration fingerprint. Verify the candidate API, worker, and required smoke evidence before routing traffic or reopening writes. [Staging SQL lifecycle](../../../backend/infra-config/gcp/staging-sql-lifecycle/README.md)
+- For fenced changes, account for every writer, including the exact serving role, workers, independent jobs, and open sessions. Drain or stop them and verify the write fence. Keep the read-only candidate, candidate write group, rollback login, and privileged migration identities distinct. Verify grant authority and the rollback path. Cloud SQL-managed grants can require the supported Cloud SQL control plane.
+
+## Recovery
+
+- Find the exact GitHub run and Cloud Run job execution. Read the Prisma error, named migration, and PostgreSQL SQLSTATE. Inspect the ledger and physical objects. A timeout, cancellation, or transport error leaves the result unknown until the exact execution and Cloud SQL operation have a confirmed terminal state.
+- Confirm the source database, backup ID, and recovery receipt before restoring. Retain maintenance, the write fence, and the lease through restore verification. Check the restored data and ledger and use the guarded handoff for a verified restored or pre-backup pause. Keep protections active while the outcome is unknown. A rerun of an old release uses its original SQL and runner.
+- Use the reviewed recovery path in the runbook. Keep manual ledger edits, checksum overrides, and forced lease clears outside routine release work. Use `prisma migrate resolve` only in approved reconciliation after checking the actual schema and data for the exact migration. After writes reopen, repair forward to preserve new writes. [Prisma migration reconciliation](https://docs.prisma.io/docs/cli/migrate/resolve) · [Failure and rollback runbook](../../../backend/scripts/cutover/README.md#failure-and-rollback)
+
+### Common failure signals
+
+| Signal                                                    | Check next                                                                                                                                                                                         |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Missing release-plan entry or checksum mismatch           | Compare exact bytes, manifest, runner image, and hosted ledger. Establish where the file was applied before choosing a repair.                                                                     |
+| Prisma `P3018`                                            | Find the named migration and database error in the exact execution.                                                                                                                                |
+| `25001`                                                   | Inspect concurrent DDL, neighboring statements, and the transaction boundaries in Prisma.                                                                                                          |
+| Prisma `P3005` or `P3006`                                 | For a nonempty database without the expected history, verify the target and baseline. For shadow replay failure, check ordered dependencies, extensions, and permissions in a disposable database. |
+| Prisma `P3009` or an unfinished row                       | Inspect partial schema/data changes and invalid indexes before reconciling the failed attempt.                                                                                                     |
+| `42P01` or `42703`                                        | Check prerequisite table or column migrations, actual schema, name mappings, and `search_path`.                                                                                                    |
+| `23502`, `23503`, `23505`, or `23514`                     | Check NULLs, orphans, duplicates, or check-constraint violations against the migration’s backfill and validation order.                                                                            |
+| `40P01`, `55P03`, `57014`, or `57P01`                     | Check lock ordering, blockers, deadlines, and Cloud SQL operations. Confirm the execution, catalog, and ledger state before retrying.                                                              |
+| `42501`, writer-fence collision, or standby grant failure | Check the migration login, grantor, object owner, serving writer, and candidate roles.                                                                                                             |
+| Prisma `P1000` or `P1001`                                 | Check the target host and instance state, private connectivity, database login, and pinned secret versions.                                                                                        |
+| `release-lease-owned` or `protected-work-active`          | Check current jobs and pause and lease ownership through the lifecycle and recovery gates.                                                                                                         |
+
+See [Prisma error codes](https://docs.prisma.io/docs/orm/reference/error-reference) and [PostgreSQL 17 SQLSTATE codes](https://www.postgresql.org/docs/17/errcodes-appendix.html).

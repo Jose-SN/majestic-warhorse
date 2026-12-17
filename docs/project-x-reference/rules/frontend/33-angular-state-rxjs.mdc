@@ -1,0 +1,186 @@
+---
+description: State ownership — components call facades only; facades only touch the store; services call the API
+globs: frontend/apps/**/*.ts,frontend/libs/**/*.ts
+---
+
+# Angular State & RxJS
+
+Editing a facade, reducer, effect, or service is not a complete frontend verification. Also inspect the components, templates, interactions, and tests that consume the state — including `shared-ui` when it holds local UI state.
+
+## Architecture map
+
+Match the pattern already used in the file/module you edit. Do not perform repository-wide state migrations during ordinary feature work.
+
+| Concern | Primary tool |
+| --- | --- |
+| Local synchronous UI state | Angular Signals (`signal()`) |
+| Derived UI state | `computed()` |
+| Existing shared dashboard/domain state | NgRx Store through feature facades |
+| Async/event orchestration | RxJS / NgRx Effects where appropriate |
+| Server/API access | Feature HTTP service only. Effects call it. Facades and components do not. |
+| Navigation | Angular Router / URL |
+
+The current dashboard architecture uses lazily registered NgRx feature slices, including entity-backed and custom-shaped state. Inspect the current repository before changing store architecture.
+
+## Preserve what works
+
+Keep and extend good existing use of:
+
+- `@ngrx/store`
+- `@ngrx/effects`
+- `@ngrx/entity`
+- Angular Signals
+- RxJS
+
+Do **not** migrate working NgRx code to Signals merely because Signals are newer.
+
+Do **not** introduce these casually — they are not part of the current architecture:
+
+- `@ngrx/signals` / SignalStore
+- ComponentStore
+- `@ngrx/router-store`
+
+Require a concrete architectural reason and intentional dependency adoption before introducing any of the above.
+
+## State ownership
+
+Use the smallest owner that satisfies the actual lifetime and sharing requirements.
+
+| Need | Owner |
+| --- | --- |
+| Toggle, dialog, local UI | `signal()` in the component (or colocated owner) |
+| Derived UI value | `computed()` |
+| Established shared dashboard entity state | Existing NgRx feature store + facade |
+| Complex async workflow | RxJS / NgRx Effects |
+| Application-wide event-driven state | NgRx Store only when genuinely justified |
+
+Explicitly prevent: every feature → NgRx store. Do not globalize simple local state.
+
+## Call path
+
+```text
+component → facade → store → effect → feature HTTP service → API
+```
+
+- A component, page, or shared UI widget calls the feature facade only. It does not call the API, the generated client, a store HTTP service, or `Store`.
+- A facade only selects and dispatches. It does not call the API, the generated client, or the feature HTTP service.
+- The feature HTTP service (`*.service.ts` beside the facade) is the only layer that calls the API.
+- Effects call that service and dispatch the result. When a facade method must return the saved row, it waits for the success or failure action.
+
+## Components and the store
+
+A component, page, or shared UI widget touches an NgRx feature only through that feature's facade (`*.facade.ts`).
+
+Allowed facade calls: reads, writes (`create`, `update`, `delete`), and filter updates (`setFilter`, `setFilterField`, `clearFilter`, and the table equivalents). Bind reads with `toSignal()`.
+
+Forbidden from components:
+
+- `Store`, actions, selectors, reducers, effects
+- Store HTTP services (`industry.service.ts` and the other `*.service.ts` files next to a facade)
+- Calling the generated Encore client (`client.api…`). Type-only imports of those DTOs are fine
+- Any call that starts a fetch: `load*()`, `ensure*Loaded()`, `refresh()`, `loadNext*()`, including from the constructor or `ngOnInit`
+
+```typescript
+// Forbidden — component starts the fetch
+this.industryFacade.loadIndustries();
+
+// Required — read what the store already has; the lifecycle effect filled it
+readonly industries = toSignal(this.industryFacade.industries$, { initialValue: new Map() });
+```
+
+Local UI state stays a component `signal()` or `computed()`. Session and sign-in stay on the auth service; they are not this store path.
+
+## When data loads
+
+Effects fetch. Components never dispatch a load.
+
+| Trigger | What runs |
+| --- | --- |
+| The session can load the active account | Lifecycle effect loads the catalog once and clears it on logout, lock, or account switch |
+| A facade filter update changes the query | `createSetTableFilterEffect` / `createResetTableFilterEffect` reloads that table |
+
+A filter call does not fetch. The effect owns the request. Do not add a component-facing facade method that dispatches a load.
+
+New and edited components follow this. When a component you are already changing still calls `loadX()` or `ensureLoaded()`, delete that call. Do not sweep untouched screens in the same change.
+
+## NgRx
+
+When editing or extending existing NgRx features:
+
+- Reducers remain pure.
+- Thin registration at the top (`on(...)` / `createEffect(() => this.loadX())`); named callbacks or private methods below, with early exits. Never pass unbound method refs (`createEffect(this.loadX)` loses `this`).
+- Pure helpers with no instance DI stay module-level under the class.
+- Selectors own derived state where appropriate; do not store duplicated derived values in the store.
+- Effects handle appropriate async side effects; do not use Effects for simple synchronous updates.
+- Preserve lazy feature-store registration where appropriate.
+- Use `@ngrx/entity` only when entity-style state is genuinely useful.
+- Components use the facade only. See Components and the store.
+- Test state through public APIs (facades, selectors, reducers) where practical.
+
+New UI binds facade observables with `toSignal()`. It does not subscribe to `Store` or call a load method.
+
+## RxJS (7.8.x)
+
+Keep RxJS for:
+
+- HTTP orchestration
+- Cancellation
+- Debounce / throttle
+- Sockets / events
+- Retries / timeouts
+- Complex async flows
+
+Preserve existing higher-order mapping unless the flow's semantics changed:
+
+| Operator | Semantics to preserve |
+| --- | --- |
+| `switchMap` | Cancel in-flight; latest-wins (search, typeahead) |
+| `exhaustMap` | Ignore while in-flight (submit, duplicate clicks) |
+| `concatMap` | Ordered queue; no overlap |
+| `mergeMap` | Concurrent independent work (bound concurrency when needed) |
+
+Do not swap these by habit or because another file used a different operator. Flatten nested `exhaustMap`/`switchMap` per `core/06-typescript`.
+
+Prefer supported Signal/RxJS interoperability (`toSignal()`, `toObservable()`) instead of unnecessary manual subscribe→signal plumbing.
+
+Review subscription cleanup: `takeUntilDestroyed()` / `DestroyRef`.
+
+Do not replace good RxJS with Signals without a concrete reason.
+
+## Sources of truth
+
+Do not maintain competing copies of the same state across NgRx, Signals, RxJS subjects, and services.
+
+Before putting server data into long-lived client state, consider:
+
+- Ownership
+- Lifetime
+- Freshness
+- Invalidation
+- Mutation flow
+- Whether multiple consumers genuinely require shared state
+
+## When to change state architecture
+
+A state implementation should change only for a concrete reason such as:
+
+- Duplicated sources of truth
+- Unclear ownership
+- Unsafe subscription handling
+- Broken lifecycle behavior
+- Deprecated APIs
+- Unnecessary global state
+- Poor testability
+- Demonstrated performance issue
+- Explicit modernization scope
+
+When intentionally replacing state architecture:
+
+1. Understand existing ownership
+2. Create canonical replacement
+3. Migrate consumers
+4. Validate
+5. Remove old implementation
+6. Remove obsolete tests/config
+
+Do not leave parallel stores permanently.

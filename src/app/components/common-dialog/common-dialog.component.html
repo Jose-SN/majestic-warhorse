@@ -1,11 +1,11 @@
 <div class="dialog-overlay">
-    <div class="dialog-wrapper video" [ngStyle]="customStyle" [@dialogAnimation]>
-        <div class="dialog-header">
-            <h2>{{title}}</h2>
-            <button class="btn-close" (click)="close()">X</button>
-        </div>
-        <div class="dialog-content">
-            <ng-container #popupContainer></ng-container>
-        </div>
+  <div class="dialog-wrapper video" [ngStyle]="customStyle()" [@dialogAnimation]>
+    <div class="dialog-header">
+      <h2>{{ title }}</h2>
+      <button class="btn-close" (click)="close()">X</button>
     </div>
+    <div class="dialog-content">
+      <ng-container #popupContainer></ng-container>
+    </div>
+  </div>
 </div>

@@ -1,0 +1,78 @@
+<div class="flex flex-col gap-3 text-content">
+  <span class="self-start rounded-full border border-border px-2 py-0.5 text-ui-2xs text-content-muted">
+    AI-generated
+  </span>
+
+  @if (text()) {
+    <p class="m-0 whitespace-pre-wrap text-ui-base leading-relaxed">{{ text() }}</p>
+  }
+
+  @if (!grounded()) {
+    <p class="m-0 text-ui-sm text-[var(--ds-warning)]" role="status">
+      No course source was cited for this answer.
+    </p>
+  }
+
+  @if (citations().length) {
+    <div>
+      <p class="m-0 mb-1 text-ui-sm font-semibold">Sources from this course</p>
+      <ul class="m-0 flex list-none flex-col gap-1 p-0">
+        @for (c of citations(); track c.ref) {
+          <li>
+            <details class="rounded-card border border-border bg-surface-alt px-3 py-2 text-ui-sm">
+              <summary class="cursor-pointer">
+                <span class="font-semibold">[{{ c.ref }}]</span> {{ sourceLabel(c) }}
+              </summary>
+              <p class="m-0 mt-1 text-content-muted">{{ c.excerpt }}</p>
+            </details>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (notice()) {
+    <p class="m-0 text-ui-2xs text-content-muted">{{ notice() }}</p>
+  }
+
+  @if (reported()) {
+    <p class="m-0 text-ui-sm text-content-muted" role="status">
+      Thanks — your report was sent to the course team.
+    </p>
+  } @else if (!reporting()) {
+    <button type="button" class="ds-btn-secondary self-start" (click)="reporting.set(true)">
+      Report this response
+    </button>
+  } @else {
+    <form
+      class="flex flex-col gap-2 rounded-card border border-border p-3"
+      [formGroup]="reportForm"
+      (ngSubmit)="submitReport()"
+    >
+      <label class="flex flex-col gap-1 text-ui-sm">
+        What is wrong?
+        <select class="rounded-card border border-border bg-surface p-2" formControlName="reason">
+          @for (r of reasons; track r.value) {
+            <option [value]="r.value">{{ r.label }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-ui-sm">
+        Details (optional)
+        <textarea
+          class="rounded-card border border-border bg-surface p-2"
+          formControlName="comment"
+          rows="2"
+          maxlength="1000"
+        ></textarea>
+      </label>
+      @if (reportError()) {
+        <p class="m-0 text-ui-sm text-[var(--ds-error)]" role="alert">{{ reportError() }}</p>
+      }
+      <div class="flex gap-2">
+        <button type="submit" class="ds-btn-primary" [disabled]="submitting()">Send report</button>
+        <button type="button" class="ds-btn-secondary" (click)="reporting.set(false)">Cancel</button>
+      </div>
+    </form>
+  }
+</div>

@@ -1,0 +1,24 @@
+---
+description: Angular 22 readiness without upgrading — use when refactoring components for future ng update, evaluating zoneless/signal-form patterns, or removing deprecated Angular/Material APIs
+---
+
+# Angular 22 Readiness
+
+Stay on Angular 21.2.x; write code that survives routine `ng update` to 22.
+
+Installed related: `@angular/cdk` 21.2.14, `rxjs` 7.8.2, `zone.js` 0.16.1, TypeScript ~5.9 (pinned — see `core/06-typescript`).
+
+## Do now
+
+- Signal-first component APIs and OnPush.
+- Built-in control flow in new/rewritten templates.
+- Avoid deprecated/private Material/CDK APIs.
+- Avoid arbitrary `setTimeout()` change-detection hacks, unjustified `detectChanges()`/`markForCheck()`, hidden lifecycle timing assumptions.
+
+## Do not yet
+
+- Enable zoneless mode.
+- Adopt Angular 22-only Signal Forms or other 22-exclusive APIs.
+- Introduce APIs marked deprecated for removal in 22 without a migration plan.
+
+Keep forms typed/modular so future Signal Forms migration remains possible.

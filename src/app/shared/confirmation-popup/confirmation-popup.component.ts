@@ -1,17 +1,17 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, Input, output } from '@angular/core';
+
 import { IConfirmationPopupConfig } from './confirmation-popup.model';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-confirmation-popup',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './confirmation-popup.component.html',
   styleUrl: './confirmation-popup.component.scss',
 })
 export class ConfirmationPopupComponent {
   @Input() config: IConfirmationPopupConfig | null = null;
-  @Output() result = new EventEmitter<boolean>();
+  readonly result = output<boolean>();
 
   onConfirm(): void {
     this.result.emit(true);

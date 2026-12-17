@@ -1,0 +1,39 @@
+---
+description: Idempotency and rate limiting — use when adding/changing APIs, jobs, Pub/Sub, webhooks, provider calls, uploads, auth flows, or other retryable or abuse-prone boundaries
+globs: backend/**/*.rate-limit.ts,backend/shared/rate-limit/**,backend/services/api/resource-limits.ts
+---
+
+# Idempotency & Rate Limiting
+
+Project-wide requirements — every external/resource-consuming boundary must assess abuse controls.
+
+## Rate limiting
+
+Apply to APIs, auth, exports, searches, uploads, jobs, provider calls, email/SMS, expensive workflows.
+
+Layered: GCP edge (where configured) → application baseline → auth-specific (Better Auth limiter) → business/resource-specific.
+
+- Production limits must work across instances. HTTP APIs use the shared Redis limiter in `backend/shared/rate-limit/` — do not add a second Redis INCR helper.
+- Use trusted identity, IP, tenant, or resource keys — not client-supplied tenant IDs alone.
+
+Colocate HTTP reject configs as `{feature}.rate-limit.ts` (`defineRateLimit`) and **side-effect import them from** `backend/services/api/resource-limits.ts` so `withRequestContext` can match the prefix before the first request. Default when no file matches: **100 req / 60s** per `{accountId}:{session.id}`. Optional `methods` splits GET vs POST budgets on the same prefix; keep the same `resource` so operation metrics stay grouped. Redis down → HTTP **503** fail-closed; over budget → **429** (no remaining counts in the body). `/api/auth/*`, `/health*`, and `/` are exempt. Better Auth has its own limiter.
+
+Wait mode (`waitForRateLimit`) is for outbound providers (`google-api.rate-limit.ts`, `open-ai.rate-limit.ts`) at the **call site**. HTTP middleware never sleeps.
+
+Rate limits, quotas, and concurrency caps are distinct concerns. Checklist with metrics/permissions/audit: `backend/15-http-cross-cutting`.
+
+## Idempotency
+
+Required for mutating, retryable, replayed, or duplicate-deliverable workflows: APIs (`X-Idempotency-Key` where applicable), jobs, Pub/Sub handlers, webhooks, provider ops, email sends, resource creation, mobile retries.
+
+Prefer: stable operation IDs, idempotency keys, DB uniqueness, transactions, atomic state transitions, deduplication tables.
+
+Do not create idempotency machinery for ordinary reads or pure functions.
+
+## Scheduled workflows
+
+Scheduled operations must assume duplicate or repeated invocation — schedulers and Pub/Sub do not guarantee exactly-once delivery. Where side effects exist, apply stable operation/run identity, DB uniqueness, atomic state transitions, deduplication, or idempotency keys as appropriate. Skip idempotency machinery where repetition is already harmless. See `backend/13-jobs-integrations.mdc`.
+
+## Stripe (when added)
+
+Stripe idempotency keys plus application-level dedup — see `backend/14-stripe-payments-billing.mdc`.

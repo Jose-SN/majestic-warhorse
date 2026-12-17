@@ -5,6 +5,7 @@ export interface ICourseStatus {
   rating: number;
   createdBy: string;
   percentage: number;
+  positionSeconds?: number;
   creation_date?: string;
   modification_date?: string;
 }

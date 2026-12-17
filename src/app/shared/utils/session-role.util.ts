@@ -27,3 +27,8 @@ export function resolveSessionRole(
   // loginType "user" without a roster role — default student
   return 'student';
 }
+
+/** Who may open Settings > Customize and save organization branding. */
+export function canManageBranding(rawRole?: string | null, loginType?: string | null): boolean {
+  return resolveSessionRole(rawRole, loginType) === 'organization';
+}

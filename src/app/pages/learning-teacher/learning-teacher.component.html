@@ -1,0 +1,222 @@
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex min-w-0 items-center gap-3">
+      @if (isOrganization) {
+        <a class="ds-icon-btn-lg shrink-0" [routerLink]="[routes.learningHistory, 'organization']" aria-label="Back to organization overview">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+      }
+      <h1 class="ds-chip ds-chip-lg ds-chip-surface m-0 min-w-0 font-bold">
+        <span class="size-2 shrink-0 rounded-pill bg-cat-green" aria-hidden="true"></span>
+        <span class="truncate">{{ heading() }}</span>
+      </h1>
+    </div>
+    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Dashboard view">
+      <button type="button" class="ds-segment" [attr.aria-pressed]="tab() === 'history'" (click)="tab.set('history')">
+        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        Teaching history
+      </button>
+      <button type="button" class="ds-segment" [attr.aria-pressed]="tab() === 'student'" (click)="previewStudent()">
+        <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+        Student’s perspective
+      </button>
+      @if (!isOrganization) {
+        <a class="ds-segment" [routerLink]="[routes.learningHistory, 'me']">
+          <span class="material-symbols-outlined" aria-hidden="true">school</span>
+          My learning history
+        </a>
+      }
+    </div>
+  </header>
+
+  @if (loading() && !roster()) {
+    <div class="grid grid-cols-2 gap-gutter-tile lg:grid-cols-4" aria-hidden="true">
+      @for (slot of [1, 2, 3, 4]; track slot) {
+        <div class="h-28 rounded-card bg-surface motion-safe:animate-pulse"></div>
+      }
+    </div>
+    <p class="sr-only" role="status">Loading dashboard…</p>
+  } @else if (error()) {
+    <p class="m-0 rounded-tile bg-live-soft p-4 text-ui-sm text-live-strong" role="alert">{{ error() }}</p>
+  } @else if (roster(); as r) {
+    <section class="grid grid-cols-2 items-stretch gap-gutter-tile lg:grid-cols-4" aria-label="Key figures">
+      <app-learning-kpi icon="videocam" label="Live sessions hosted" [value]="r.teaching.sessionsHosted" [hint]="upcomingSessions() + ' upcoming'" />
+      <app-learning-kpi icon="groups" label="Students taught" [value]="r.stats.students" tone="highlight" />
+      <app-learning-kpi icon="menu_book" label="Courses created" [value]="r.teaching.courses.length" tone="ink" [hint]="totalChapters() + ' chapters'" />
+      <app-learning-kpi icon="trending_up" label="Average completion" [value]="r.stats.averageCompletion + '%'" tone="green" />
+    </section>
+
+    @if (tab() === 'history') {
+      <div class="grid grid-cols-1 items-stretch gap-gutter lg:grid-cols-12">
+        <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-7" aria-labelledby="teacher-sessions">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 id="teacher-sessions" class="m-0 font-display text-ui-section font-bold">Teaching history</h2>
+              <p class="m-0 text-ui-sm text-content-muted">Past live classes, published replays and attendance.</p>
+            </div>
+            @if (r.students.length) {
+              <button type="button" class="ds-action ds-action-sm ds-action-ink font-semibold" (click)="previewStudent()">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                Preview as student
+              </button>
+            }
+          </div>
+          <ul class="m-0 flex list-none flex-col gap-3 p-0">
+            @for (session of r.teaching.sessions; track session.id) {
+              @let chip = sessionChip(session);
+              <li data-testid="teacher-session" class="flex flex-col justify-between gap-3 rounded-tile border border-border bg-surface-alt p-4 sm:flex-row sm:items-center">
+                <div class="flex min-w-0 items-center gap-3">
+                  <span class="flex size-11 shrink-0 items-center justify-center rounded-icon bg-surface" aria-hidden="true">
+                    <span class="material-symbols-outlined">videocam</span>
+                  </span>
+                  <div class="flex min-w-0 flex-col">
+                    <span class="truncate font-display text-ui-base font-bold">{{ session.title }}</span>
+                    <span class="text-ui-sm tabular-nums text-content-muted">{{ sessionMeta(session) }}</span>
+                  </div>
+                </div>
+                <span class="ds-chip ds-chip-sm shrink-0 font-semibold" [class]="chip.tone">{{ chip.label }}</span>
+              </li>
+            } @empty {
+              <li class="text-ui-sm text-content-muted">No live classes yet. Schedule one from Live classes.</li>
+            }
+          </ul>
+        </section>
+
+        <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-5" aria-labelledby="teacher-courses">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="teacher-courses" class="m-0 font-display text-ui-section font-bold">Course log</h2>
+            <span class="text-ui-sm text-content-muted">{{ r.teaching.courses.length }} courses</span>
+          </div>
+          <ul class="m-0 flex list-none flex-col gap-3 p-0">
+            @for (course of r.teaching.courses; track course.courseId) {
+              <li data-testid="teacher-course" class="flex items-center gap-3 rounded-tile bg-surface-alt p-3.5">
+                <span class="size-2.5 shrink-0 rounded-pill bg-highlight" aria-hidden="true"></span>
+                <div class="flex min-w-0 flex-col">
+                  <span class="truncate text-ui-control font-semibold">{{ course.title || 'Untitled course' }}</span>
+                  <span class="text-ui-2xs text-content-muted">{{ courseSummary(course) }}</span>
+                </div>
+              </li>
+            } @empty {
+              <li class="text-ui-sm text-content-muted">No courses yet. Create one from Upload course.</li>
+            }
+          </ul>
+        </section>
+      </div>
+    } @else {
+      <section class="flex flex-col gap-gutter" aria-labelledby="teacher-preview">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-card bg-ink p-4 text-on-ink sm:px-5">
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-pill bg-highlight text-ink" aria-hidden="true">
+              <span class="material-symbols-outlined text-ui-md">visibility</span>
+            </span>
+            <div class="flex min-w-0 flex-col">
+              <h2 id="teacher-preview" class="m-0 text-ui-2xs font-semibold text-highlight">Student perspective mode</h2>
+              @if (selectedStudentId()) {
+                <p class="m-0 truncate font-display text-ui-base font-bold">
+                  Previewing courses as {{ selectedStudentName() }} ({{ previewProgress() }}% progress)
+                </p>
+              } @else {
+                <p class="m-0 font-display text-ui-base font-bold">No students to preview yet</p>
+              }
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            @for (student of r.students; track student.studentId) {
+              <button
+                type="button"
+                class="ds-chip ds-chip-md font-medium"
+                [class]="student.studentId === selectedStudentId() ? 'ds-chip-highlight' : 'ds-chip-overlay'"
+                [attr.aria-pressed]="student.studentId === selectedStudentId()"
+                (click)="previewStudent(student.studentId)"
+              >
+                {{ studentName(student.studentId) }}
+              </button>
+            }
+            <button type="button" class="ds-action ds-action-sm ds-action-highlight font-bold" (click)="tab.set('history')">
+              Exit student view
+            </button>
+          </div>
+        </div>
+
+        @if (!selectedStudentId()) {
+          <p class="ds-card m-0 p-bento text-ui-sm text-content-muted">
+            Assign students on the People page, or wait for students to enrol in your courses.
+          </p>
+        } @else if (historyError()) {
+          <p class="m-0 rounded-tile bg-live-soft p-4 text-ui-sm text-live-strong" role="alert">{{ historyError() }}</p>
+        } @else if (historyLoading() && !history()) {
+          <p class="m-0 text-ui-sm text-content-muted" role="status">Loading student…</p>
+        } @else if (history(); as h) {
+          <div class="grid grid-cols-1 items-stretch gap-gutter lg:grid-cols-3">
+            <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="preview-courses">
+              <h3 id="preview-courses" class="m-0 font-display text-ui-base font-bold">Student course view</h3>
+              <ul class="m-0 flex list-none flex-col gap-3 p-0">
+                @for (course of h.courses; track course.courseId) {
+                  <li data-testid="preview-course" class="flex flex-col gap-2 rounded-tile bg-surface-alt p-3.5">
+                    <span class="font-display text-ui-base font-bold">{{ course.courseTitle || 'Course' }}</span>
+                    <span class="text-ui-sm text-content-muted">{{ lessonProgress(course) }}</span>
+                    <div
+                      class="h-1.5 w-full overflow-hidden rounded-pill bg-border"
+                      role="progressbar"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      [attr.aria-valuenow]="course.completionPercent"
+                      [attr.aria-label]="(course.courseTitle || 'Course') + ' progress'"
+                    >
+                      <div class="h-full rounded-pill bg-ink" [style.width.%]="course.completionPercent"></div>
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="text-ui-sm text-content-muted">Not enrolled in any of your courses yet.</li>
+                }
+              </ul>
+            </section>
+
+            <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="preview-grades">
+              <h3 id="preview-grades" class="m-0 font-display text-ui-base font-bold">Grades</h3>
+              <ul class="m-0 flex list-none flex-col gap-3 p-0">
+                @for (attempt of h.assessments; track attempt.attemptId) {
+                  <li data-testid="preview-grade" class="flex items-center justify-between gap-2 rounded-tile bg-surface-alt p-3.5">
+                    <div class="flex min-w-0 flex-col">
+                      <span class="truncate text-ui-control font-bold">{{ attempt.assessmentTitle || 'Assessment' }}</span>
+                      @if (attempt.courseTitle) {
+                        <span class="truncate text-ui-sm text-content-muted">{{ attempt.courseTitle }}</span>
+                      }
+                    </div>
+                    <span
+                      class="text-ui-sm font-bold tabular-nums"
+                      [class]="attempt.passed ? 'text-cat-green-fg' : 'text-content'"
+                    >{{ attempt.scorePercent === null ? 'In progress' : attempt.scorePercent + '%' }}</span>
+                  </li>
+                } @empty {
+                  <li class="text-ui-sm text-content-muted">No quiz attempts in your courses yet.</li>
+                }
+              </ul>
+            </section>
+
+            <section class="ds-card flex flex-col justify-between gap-3 p-bento" aria-labelledby="preview-standing">
+              <h3 id="preview-standing" class="m-0 font-display text-ui-base font-bold">Standing</h3>
+              <p class="m-0 text-ui-sm leading-relaxed text-content-muted">
+                Courses completed: {{ h.stats.coursesCompleted }} of {{ h.stats.coursesEnrolled }}. Quizzes passed:
+                {{ h.stats.assessmentsPassed }} of {{ h.stats.assessmentsTaken }}. Certificates earned:
+                {{ h.stats.certificatesEarned }}.
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                @if (previewStanding(); as standing) {
+                  <span class="ds-chip ds-chip-md font-semibold" [class]="standing.tone">{{ standing.label }}</span>
+                }
+                <a
+                  class="ds-action ds-action-sm ds-action-ink font-semibold"
+                  [routerLink]="[routes.learningHistory, 'students', selectedStudentId()]"
+                  [queryParams]="{ teacher: teacherId() }"
+                >
+                  Open full dashboard
+                </a>
+              </div>
+            </section>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

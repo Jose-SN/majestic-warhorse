@@ -2,12 +2,13 @@
  * Learning Web App Typography System
  * Source: docs/design_v1/learning-web-app-typography.md
  *
- * Mixins only — safe to `@import` from any component SCSS.
- * Tokens live in `_variables.scss`. Base + utility classes are applied in `styles.scss`.
+ * Mixins only — safe to `@use` from any component SCSS.
+ * Owns $font-family-primary; other legacy font aliases live in `_variables.scss`.
+ * Base + utility classes are applied in `styles.scss`.
  */
 
 $font-family-primary: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-$font-family-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+$font-family-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 $typo-mobile-breakpoint: 768px;
 
 /* ─── Core mixin ─── */
@@ -46,7 +47,8 @@ $typo-mobile-breakpoint: 768px;
     var(--font-size-5xl),
     var(--font-weight-semibold),
     var(--line-height-tight),
-    var(--letter-spacing-display)
+    var(--letter-spacing-display),
+    var(--font-family-display)
   );
   @include type-mobile(36px);
 }
@@ -56,7 +58,8 @@ $typo-mobile-breakpoint: 768px;
     var(--font-size-4xl),
     var(--font-weight-semibold),
     1.2,
-    var(--letter-spacing-h1)
+    var(--letter-spacing-h1),
+    var(--font-family-display)
   );
   @include type-mobile(30px);
 }
@@ -66,7 +69,8 @@ $typo-mobile-breakpoint: 768px;
     var(--font-size-3xl),
     var(--font-weight-semibold),
     1.25,
-    var(--letter-spacing-h2)
+    var(--letter-spacing-h2),
+    var(--font-family-display)
   );
   @include type-mobile(24px);
 }
@@ -76,7 +80,8 @@ $typo-mobile-breakpoint: 768px;
     var(--font-size-2xl),
     var(--font-weight-semibold),
     var(--line-height-heading),
-    var(--letter-spacing-h3)
+    var(--letter-spacing-h3),
+    var(--font-family-display)
   );
   @include type-mobile(20px);
 }
@@ -86,7 +91,8 @@ $typo-mobile-breakpoint: 768px;
     var(--font-size-xl),
     var(--font-weight-semibold),
     1.35,
-    var(--letter-spacing-h3)
+    var(--letter-spacing-h3),
+    var(--font-family-display)
   );
   @include type-mobile(18px);
 }
@@ -96,7 +102,8 @@ $typo-mobile-breakpoint: 768px;
     var(--font-size-lg),
     var(--font-weight-semibold),
     1.4,
-    var(--letter-spacing-none)
+    var(--letter-spacing-none),
+    var(--font-family-display)
   );
   @include type-mobile(17px);
 }
@@ -236,7 +243,8 @@ $typo-mobile-breakpoint: 768px;
     var(--font-size-course-title),
     var(--font-weight-semibold),
     1.2,
-    var(--letter-spacing-display)
+    var(--letter-spacing-display),
+    var(--font-family-display)
   );
   @include type-mobile(28px);
 }
@@ -246,7 +254,8 @@ $typo-mobile-breakpoint: 768px;
     var(--font-size-lesson-title),
     var(--font-weight-semibold),
     1.25,
-    var(--letter-spacing-display)
+    var(--letter-spacing-display),
+    var(--font-family-display)
   );
   @include type-mobile(24px);
 }
@@ -341,7 +350,8 @@ $typo-mobile-breakpoint: 768px;
   text-decoration: none;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration: none;
+    color: var(--ds-primary, var(--primary));
   }
 }
 

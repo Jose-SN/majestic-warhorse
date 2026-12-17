@@ -1,0 +1,91 @@
+---
+description: Web UI gate — keyboard, theme (light/dark/black), VoiceOver-ready semantics, WCAG 2.1 AA
+globs: frontend/apps/web/**/*.ts,frontend/apps/web/**/*.html,frontend/apps/web/**/*.scss,frontend/apps/web/**/*.css,frontend/e2e/web-accessibility/**/*
+alwaysApply: false
+---
+
+# Web WCAG 2.1 Level AA
+
+**Target:** WCAG **2.1 Level AA** on `frontend/apps/web/` (success criteria in levels **A + AA**). Prefer semantic tokens over one-off colors.
+
+**Scope:** `frontend/apps/web/` and `frontend/e2e/web-accessibility/` only. Does **not** apply to `apps/mobile/`. Mobile continues to follow `frontend/32-angular-tailwind-ui-accessibility` and mobile-specific rules (`37-mobile-ui-architecture`, `35-capacitor-mobile`).
+
+**Applies whenever you add or change web UI:** templates, styles, components, routes/pages, popups/split chrome, PrimeNG usage, and auth/marketing surfaces under `apps/web/`.
+
+## Mandatory review axes (every web UI change)
+
+Do not treat visual-only work as exempt. Before marking UI done, explicitly address all four:
+
+| Axis | Agent / engineering obligation |
+| ----- | ------------------------------ |
+| **Keyboard** | Tab order, Enter/Space, Esc on overlays, no trap without exit; table header filters use column combobox + `aria-activedescendant` (`headerFilter` / `header-filter-keyboard.util.ts` + `keyboard-overlay-focus.util.ts`; open pre-highlight, Enter commits preview — see `apps/web/README.md` and `components/inputs/filters/README.md`). Vitest for non-obvious focus/ARIA. |
+| **Theme** | Semantic tokens only; verify **light, dark, and black** for every new/changed fg/bg pair; visible focus via `ap-keyboard-focus` / `ring-[var(--color-focus)]`. Run `npm run validate:web-a11y` (includes token contrast). |
+| **VoiceOver** | Ship accessible names, roles, states, landmarks, and spoken errors (`aria-live` where needed). Do **not** invent assistive-tech test results in summaries. Details: `frontend/apps/web/README.md`. |
+| **Accessibility (WCAG)** | Completion gate below (perceivable, operable, understandable, robust); axe smoke when adding stable routes; no `disabledRules` to silence axe. |
+
+If you touch `libs/shared-ui` for web a11y, the change must be presentation-neutral and safe for mobile consumers unless the task explicitly includes mobile. Prefer web-local components for web-only fixes.
+
+Styling, tokens, and PrimeNG mechanics: `frontend/32-angular-tailwind-ui-accessibility`. Folder ownership: `frontend/36-frontend-architecture`.
+
+## Agent obligation — contrast and colour
+
+When the change introduces or changes **foreground/background pairs**, **new hex/rgb/hsl**, **raw Tailwind palette classes**, or **theme-specific overrides** (light / dark / `black-mode`):
+
+1. **Warn in the summary** if the pair may fail AA contrast (do not assume it looks fine).
+2. Check resolved **light, dark, and black** whenever the surface appears there. Do not ship light-only polish.
+3. Use **semantic design tokens** (`text-content*`, `bg-surface`, `bg-page`, `bg-field`, `border-divider`). Flag one-off colours as debt.
+4. Do not add `text-slate-*`, `bg-gray-*`, `border-slate-*`, or `ring-slate-*` / `ring-gray-*`. Keyboard focus uses `ap-keyboard-focus`, `ap-field-focus-border`, or `ring-[var(--color-focus)]`.
+
+### AA contrast thresholds (minimum)
+
+| Content | Ratio |
+| -------- | ----- |
+| Normal text (&lt; 18pt / &lt; 14pt bold) | **4.5:1** |
+| Large text (≥ 18pt or ≥ 14pt bold) | **3:1** |
+| UI components, icons, focus indicator, essential graphics | **3:1** (non-text contrast) |
+
+**Common failure patterns:** muted helper text on tinted cards; placeholder-only labels; icon-only buttons without name or contrast; removing focus outline without a visible replacement; overlay CSS with hex fallbacks instead of `--theme-*`.
+
+## Completion gate (touched web UI)
+
+Before considering UI work done:
+
+| Area | Requirement |
+| ----- | ------------- |
+| **Perceivable** | Meaningful `alt` / decorative `alt=""` + `aria-hidden` on icons; headings in order; don’t rely on color alone for errors/state |
+| **Operable** | All actions keyboard-reachable; no trap without Esc/exit; **visible focus** in every theme; skip to main (`#main-content`) where shell allows |
+| **Understandable** | Every input has a visible label or `aria-labelledby`; errors in text, linked via `aria-describedby` when helpful; `lang` on document |
+| **Robust** | Native `<button>` / `<a>` first; `role="button"` only with `tabindex="0"` + Enter/Space (`RoleButtonKeyboardDirective`); correct name/role/state (`aria-expanded`, `aria-haspopup`, `aria-pressed`, `aria-selected`, `aria-busy`) |
+| **Overlays** | Dialogs/popups: focus trap, Esc closes, focus restored; tooltips/menus dismissible and keyboard-safe |
+| **Motion** | Respect `prefers-reduced-motion` for non-essential animation |
+| **Tables** | Sort/filter usable by keyboard; header association for data tables |
+| **Chrome** | List routes own `main-top-bar` on `*-page`; dropdown filters bind `FILTER_PANEL_SEARCH_*`; no new component SCSS or `::ng-deep` |
+
+Icon-only controls need an accessible name (`aria-label`, `[attr.aria-label]`, visible text, or PrimeNG `label` / `[ariaLabel]`). Decorative `<i>` inside a named control: `aria-hidden="true"`. PrimeNG `p-checkbox` must use `[ariaLabel]` or `inputId` + `<label for>` — host `[attr.aria-label]` does not name the native input.
+
+Manual pass on touched flows: **Tab** through primary actions; confirm Esc on overlays; check the same flow in light, dark, and black.
+
+## Automated regression
+
+- `npm run validate:web-a11y` on web UI changes — preflight/CI for `apps/web`.
+- Token-pair contrast: `validate-web-theme-contrast.mjs` / `SEMANTIC_PAIRS` in `frontend/styles/theme.css` × light, dark, black. Not per-component markup.
+- Axe + keyboard smoke: `npm run e2e:web-accessibility:local` when Encore + web are up (`e2e:web-accessibility` starts `web:serve` if nothing is listening). The runner probes HTTP localhost then LAN TLS — do not hit `http://localhost:4200` against a TLS-only `:4200`. Scope `#main-content`. Mail split seeds via `POST /seed/test/mail-inbox-message`.
+- After large styling PRs: `node scripts/e2e-web-visual-cert.mjs` from `frontend/` (tables, popups, mail HTML, documents/Luckysheet host).
+- After adding viewers or maps: `npm run build:web && npm run analyze:web-bundle` (optional listing, not a standing gate).
+- Extend Vitest for non-obvious keyboard, ARIA, and focus behaviour. Popup write/load I/O belongs in collaborator specs, not host-only stubs.
+- Do not add `disabledRules` to axe helpers to silence violations.
+
+Engineering standard for keyboard, theme, zoom, and assistive-tech-ready markup: `frontend/apps/web/README.md` (Accessibility section). New UI must match existing chrome (tokens, page-owned headers, header-filter keyboard, axe/Esc smoke) — do not restart one-off patterns.
+
+Tags in use: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` — serious/critical blockers only in CI smoke; still fix moderate issues when cheap.
+
+## New pages and routes
+
+- Document title and primary **`h1`** match the screen purpose.
+- Landmarks: `main` (`id="main-content"`), `nav` for primary navigation.
+- Own list chrome on `*-page` (`usesPageOwnedListChrome`).
+- Add **axe smoke** for the route when it is a stable, authenticated or public product surface (`dashboard-accessibility-list.spec.ts` / `dashboard-accessibility-overlays.spec.ts`).
+
+## Out of scope (unless explicitly requested)
+
+Full-site VPAT, AAA (7:1 text) everywhere, certifying third-party HTML (e.g. arbitrary email bodies) — apply best-effort semantics inside our chrome only.

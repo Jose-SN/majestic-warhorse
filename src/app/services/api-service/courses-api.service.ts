@@ -13,6 +13,8 @@ export interface CourseListParams {
   organization_id?: string;
   /** Filter by visibility: `public` or `private` */
   access?: 'public' | 'private';
+  /** Filter by lifecycle: `draft`, `published`, or `archived` */
+  status?: 'draft' | 'published' | 'archived';
 }
 
 export interface CourseStatusListParams {
@@ -47,6 +49,9 @@ export class CoursesApiService {
     }
     if (params.access) {
       httpParams = httpParams.set('access', params.access);
+    }
+    if (params.status) {
+      httpParams = httpParams.set('status', params.status);
     }
     return httpParams;
   }
@@ -93,6 +98,13 @@ export class CoursesApiService {
   deleteCourse(courseId: string) {
     return this.http
       .delete<any>(`${this._apiUrl}course/delete/${encodeURIComponent(courseId)}`)
+      .pipe(catchError(this.commonService.handleError));
+  }
+
+  /** Publish / unpublish / archive a course (lifecycle status, not progress). */
+  setCourseLifecycle(payload: { id: string; status: 'draft' | 'published' | 'archived' }) {
+    return this.http
+      .put<any>(`${this._apiUrl}course/status`, payload)
       .pipe(catchError(this.commonService.handleError));
   }
 

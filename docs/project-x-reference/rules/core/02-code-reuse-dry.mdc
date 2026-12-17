@@ -1,0 +1,35 @@
+---
+description: Code reuse and DRY — search first, local ownership, shared boundaries
+alwaysApply: true
+---
+
+# Code Reuse & DRY
+
+Search before creating helpers, types, validators, or queries.
+
+## Ownership
+
+- Feature-specific code stays with the feature (`backend/services/features/*`, app feature folders).
+- Move to `backend/shared/` or `frontend/libs/shared-*` only when genuinely cross-cutting and stable.
+- Do not use `shared/` as a dumping ground.
+
+## Avoid generic catch-alls
+
+No new `utils.ts`, `helpers.ts`, `common.ts`, or `misc.ts` unless the file has one cohesive responsibility with a descriptive name.
+
+## Share semantics, not syntax
+
+Extract on genuine third repetition or clear cross-service need — not identical-looking one-offs.
+
+## Allowed shared layers
+
+- Contracts and validation schemas
+- Types shared across stack (regenerate client, don't duplicate)
+- Testing fixtures (`backend/test/`, colocated specs)
+- UI components (`frontend/libs/shared-ui/`)
+- Design tokens and theme semantics
+- Infrastructure adapters in `backend/shared/`
+
+## Dependency rule
+
+Features → shared. Shared ↛ features. No hidden cycles through barrel exports.

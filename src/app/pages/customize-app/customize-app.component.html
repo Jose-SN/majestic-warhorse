@@ -1,198 +1,161 @@
-<section class="customize-app" [class.customize-app--embedded]="embedded" *ngIf="draft">
-  <header class="customize-app__toolbar">
-    @if (!embedded) {
-      <div class="customize-app__heading">
-        <p class="customize-app__eyebrow">White-label</p>
-        <h1 class="customize-app__title">Customize your app</h1>
-        <p class="customize-app__lead">
-          Brand identity and theme tokens for your organisation. Preview live, then save.
-        </p>
-      </div>
-    }
-    <div class="customize-app__actions" role="group" aria-label="Branding actions">
-      <button
-        type="button"
-        class="customize-app__btn customize-app__btn--ghost"
-        (click)="reset()"
-        [disabled]="saving"
-      >
-        Reset
-      </button>
-      <button
-        type="button"
-        class="customize-app__btn customize-app__btn--secondary"
-        (click)="previewLive()"
-        [disabled]="saving"
-      >
-        Preview
-      </button>
-      <button
-        type="button"
-        class="customize-app__btn customize-app__btn--primary"
-        [disabled]="saving"
-        (click)="save()"
-      >
-        {{ saving ? 'Saving…' : 'Save changes' }}
-      </button>
-    </div>
-  </header>
-
-  <div class="customize-app__grid">
-    <div class="customize-app__editor">
-      <section class="customize-app__card">
-        <h2 class="customize-app__card-title">Identity</h2>
-        <p class="customize-app__card-desc">App name, tagline, and marks shown across the product.</p>
-        <div class="customize-app__form-grid">
-          <label class="customize-app__field customize-app__field--span-6">
-            <span>App name</span>
-            <input type="text" [(ngModel)]="draft.appName" name="appName" maxlength="80" />
-          </label>
-          <label class="customize-app__field customize-app__field--span-6">
-            <span>Tagline</span>
-            <input type="text" [(ngModel)]="draft.tagline" name="tagline" maxlength="160" />
-          </label>
-          <label class="customize-app__field customize-app__field--span-6 customize-app__field--upload">
-            <span>Logo</span>
-            <div class="customize-app__upload-box">
-              <img [src]="previewLogoUrl" [alt]="draft.appName || 'Logo'" />
-              <input type="file" accept="image/*" (change)="onLogoSelected($event)" aria-label="Upload logo" />
+@if (draft) {
+  <form id="branding-form" class="flex flex-col gap-gutter" (submit)="$event.preventDefault(); save()">
+    <div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+      <div class="flex flex-col gap-gutter lg:col-span-7">
+        <section class="ds-card flex flex-col gap-5 p-bento" aria-labelledby="identity-heading">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="identity-heading" class="m-0 font-display text-ui-md font-bold">Brand identity</h2>
+              <p class="m-0 text-ui-sm text-content-muted">App name, tagline and marks shown across the product.</p>
             </div>
-          </label>
-          <label class="customize-app__field customize-app__field--span-6 customize-app__field--upload">
-            <span>Favicon</span>
-            <div class="customize-app__upload-box customize-app__upload-box--favicon">
-              <img [src]="previewFaviconUrl" alt="Favicon" />
-              <input
-                type="file"
-                accept="image/*"
-                (change)="onFaviconSelected($event)"
-                aria-label="Upload favicon"
-              />
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Branding actions">
+              <button type="button" class="ds-action ds-action-md ds-action-tile" (click)="reset()" [disabled]="saving()">Reset</button>
+              <button type="button" class="ds-action ds-action-md ds-action-outline" (click)="previewLive()" [disabled]="saving()">Preview</button>
             </div>
-          </label>
-        </div>
-      </section>
-
-      <section class="customize-app__card">
-        <h2 class="customize-app__card-title">Theme presets</h2>
-        <p class="customize-app__card-desc">
-          Pick a starting palette. Each preset sets accents and the brand gradient.
-        </p>
-        <div class="customize-app__presets" role="list">
-          <button
-            type="button"
-            class="customize-app__preset"
-            *ngFor="let preset of presets"
-            (click)="applyPreset(preset)"
-            [class.customize-app__preset--active]="activePresetId === preset.id"
-            [attr.aria-pressed]="activePresetId === preset.id"
-            [attr.aria-label]="'Apply ' + preset.label + ' preset'"
-          >
-            <span
-              class="customize-app__preset-swatch"
-              [style.background]="
-                'linear-gradient(135deg,' +
-                preset.colors.gradientStart +
-                ' 0%,' +
-                preset.colors.gradientMid +
-                ' 50%,' +
-                preset.colors.gradientEnd +
-                ' 100%)'
-              "
-            ></span>
-            <span class="customize-app__preset-meta">
-              <span class="customize-app__preset-label">{{ preset.label }}</span>
-              <span class="customize-app__preset-stops">
-                {{ preset.colors.gradientStart }} · {{ preset.colors.gradientMid }}
-              </span>
-            </span>
-          </button>
-        </div>
-      </section>
-
-      <section class="customize-app__card customize-app__card--colors">
-        <div class="customize-app__card-head">
-          <div>
-            <h2 class="customize-app__card-title">Color system</h2>
-            <p class="customize-app__hint">
-              Maps to <code>--ds-*</code> and <code>--mc-*</code> tokens at runtime
-            </p>
           </div>
-        </div>
 
-        <div class="customize-app__color-groups">
-          <div class="customize-app__color-group" *ngFor="let group of colorGroups">
-            <h3>{{ group.title }}</h3>
-            <div class="customize-app__colors">
-              <label class="customize-app__color" *ngFor="let key of group.keys">
-                <input
-                  type="color"
-                  [(ngModel)]="draft.colors[key]"
-                  [name]="key"
-                  [attr.title]="colorLabel(key)"
-                  [attr.aria-label]="colorLabel(key)"
-                  (ngModelChange)="onColorEdited()"
-                />
-                <span>{{ colorLabel(key) }}</span>
-                <input
-                  type="text"
-                  [(ngModel)]="draft.colors[key]"
-                  [name]="key + '-hex'"
-                  maxlength="7"
-                  (ngModelChange)="onColorEdited()"
-                />
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <label for="wl-name" class="text-ui-sm font-semibold">Platform name</label>
+              <input id="wl-name" type="text" [(ngModel)]="draft.appName" name="appName" maxlength="80" class="ds-input" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="wl-tagline" class="text-ui-sm font-semibold">Tagline</label>
+              <input id="wl-tagline" type="text" [(ngModel)]="draft.tagline" name="tagline" maxlength="160" class="ds-input" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-4">
+              <div class="flex min-w-0 items-center gap-3">
+                <img [src]="previewLogoUrl" [alt]="draft.appName || 'Logo'" class="size-11 shrink-0 rounded-icon border border-border bg-surface object-contain" />
+                <div class="flex min-w-0 flex-col">
+                  <span class="text-ui-sm font-bold">Logo</span>
+                  <span class="text-ui-2xs text-content-muted">Image up to 2 MB</span>
+                </div>
+              </div>
+              <label class="ds-action ds-action-sm ds-action-outline cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2">
+                Upload
+                <input type="file" accept="image/*" (change)="onLogoSelected($event)" class="sr-only" aria-label="Upload logo" />
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-4">
+              <div class="flex min-w-0 items-center gap-3">
+                <img [src]="previewFaviconUrl" alt="Favicon" class="size-11 shrink-0 rounded-icon border border-border bg-surface object-contain p-2" />
+                <div class="flex min-w-0 flex-col">
+                  <span class="text-ui-sm font-bold">Favicon</span>
+                  <span class="text-ui-2xs text-content-muted">Image up to 512 KB</span>
+                </div>
+              </div>
+              <label class="ds-action ds-action-sm ds-action-outline cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2">
+                Upload
+                <input type="file" accept="image/*" (change)="onFaviconSelected($event)" class="sr-only" aria-label="Upload favicon" />
               </label>
             </div>
           </div>
-        </div>
-      </section>
-    </div>
 
-    <aside class="customize-app__preview" aria-live="polite">
-      <div class="customize-app__preview-sticky">
-        <h2 class="customize-app__card-title">Live preview</h2>
-        <div
-          class="customize-app__preview-shell"
-          [style.--preview-bg]="draft.colors.surfaceContainerLow"
-          [style.--preview-surface]="draft.colors.surface"
-          [style.--preview-panel]="draft.colors.surfaceContainer"
-          [style.--preview-border]="draft.colors.outline"
-          [style.--preview-text]="draft.colors.onSurface"
-          [style.--preview-muted]="draft.colors.onSurfaceVariant"
-          [style.--preview-secondary]="draft.colors.secondary"
-          [style.--preview-secondary-container]="draft.colors.secondaryContainer"
-          [style.--preview-gradient]="
-            'linear-gradient(135deg,' +
-            draft.colors.gradientStart +
-            ' 0%,' +
-            draft.colors.gradientMid +
-            ' 50%,' +
-            draft.colors.gradientEnd +
-            ' 100%)'
-          "
-        >
-          <div class="customize-app__preview-nav">
-            <img [src]="previewLogoUrl" [alt]="draft.appName" />
-            <span>{{ draft.appName || 'App name' }}</span>
+          <div class="flex flex-col gap-2.5">
+            <span class="text-ui-sm font-semibold" id="presets-label">Accent and surface theme</span>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3" role="group" aria-labelledby="presets-label">
+              @for (preset of presets; track preset.id) {
+                <button
+                  type="button"
+                  class="flex flex-col gap-2 rounded-card border p-3 text-left"
+                  [class]="activePresetId() === preset.id ? 'border-2 border-ink bg-highlight-soft' : 'border-border bg-surface-alt hover:border-ink'"
+                  (click)="applyPreset(preset)"
+                  [attr.aria-pressed]="activePresetId() === preset.id"
+                  data-testid="preset"
+                >
+                  <span
+                    class="h-6 w-full rounded-pill"
+                    [style.background]="'linear-gradient(135deg,' + preset.colors.gradientStart + ' 0%,' + preset.colors.gradientMid + ' 50%,' + preset.colors.gradientEnd + ' 100%)'"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="text-ui-sm font-bold">{{ preset.label }}</span>
+                </button>
+              }
+            </div>
           </div>
-          <div class="customize-app__preview-body">
-            <p class="customize-app__preview-eyebrow">Your organisation</p>
-            <h3>{{ draft.appName || 'App name' }}</h3>
-            <p>{{ draft.tagline || 'Tagline appears here' }}</p>
-            <div class="customize-app__preview-actions">
-              <button type="button" class="customize-app__preview-cta" tabindex="-1">
+        </section>
+
+        <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="colors-heading">
+          <div>
+            <h2 id="colors-heading" class="m-0 font-display text-ui-md font-bold">Color system</h2>
+            <p class="m-0 text-ui-sm text-content-muted">Applied to the app's color tokens when you save or preview.</p>
+          </div>
+          <div class="flex flex-col gap-4">
+            @for (group of colorGroups; track group.title) {
+              <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend class="mb-2 p-0 text-ui-sm font-semibold">{{ group.title }}</legend>
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  @for (key of group.keys; track key) {
+                    <div class="flex items-center gap-2.5 rounded-tile border border-border bg-surface-alt p-2">
+                      <input
+                        type="color"
+                        [(ngModel)]="draft.colors[key]"
+                        [name]="key"
+                        [attr.aria-label]="colorLabel(key)"
+                        (ngModelChange)="onColorEdited()"
+                        class="size-8 shrink-0 cursor-pointer rounded-tile border border-border bg-transparent p-0"
+                      />
+                      <span class="min-w-0 flex-1 truncate text-ui-sm">{{ colorLabel(key) }}</span>
+                      <input
+                        type="text"
+                        [(ngModel)]="draft.colors[key]"
+                        [name]="key + '-hex'"
+                        [attr.aria-label]="colorLabel(key) + ' hex value'"
+                        maxlength="7"
+                        (ngModelChange)="onColorEdited()"
+                        class="ds-input ds-input-sm w-24 font-mono"
+                      />
+                    </div>
+                  }
+                </div>
+              </fieldset>
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="ds-card flex flex-col gap-4 p-bento lg:sticky lg:top-4 lg:col-span-5" aria-live="polite" aria-labelledby="preview-heading">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="preview-heading" class="m-0 font-display text-ui-md font-bold">Live app preview</h2>
+        </div>
+        <div
+          class="flex flex-col gap-4 rounded-card border p-4"
+          [style.background]="draft.colors.surfaceContainerLow"
+          [style.border-color]="draft.colors.outline"
+          data-testid="preview"
+        >
+          <div class="flex items-center justify-between gap-2 border-b pb-2.5" [style.border-color]="draft.colors.outline">
+            <div class="flex min-w-0 items-center gap-2">
+              <img [src]="previewLogoUrl" alt="" class="size-7 rounded-pill object-contain" />
+              <span class="truncate font-display text-ui-sm font-bold" [style.color]="draft.colors.onSurface" data-testid="preview-name">{{ draft.appName || 'App name' }}</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-3 rounded-card border p-4" [style.background]="draft.colors.surface" [style.border-color]="draft.colors.outline">
+            <span class="text-ui-2xs font-semibold" [style.color]="draft.colors.onSurfaceVariant">Your organization</span>
+            <h3 class="m-0 font-display text-ui-md font-bold" [style.color]="draft.colors.onSurface">{{ draft.appName || 'App name' }}</h3>
+            <p class="m-0 text-ui-sm" [style.color]="draft.colors.onSurfaceVariant">{{ draft.tagline || 'Tagline appears here' }}</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="rounded-pill px-3.5 py-1.5 text-ui-2xs font-semibold text-white"
+                [style.background]="'linear-gradient(135deg,' + draft.colors.gradientStart + ' 0%,' + draft.colors.gradientMid + ' 50%,' + draft.colors.gradientEnd + ' 100%)'"
+              >
                 Continue learning
-              </button>
-              <button type="button" class="customize-app__preview-cta customize-app__preview-cta--secondary" tabindex="-1">
+              </span>
+              <span
+                class="rounded-pill px-3.5 py-1.5 text-ui-2xs font-bold"
+                [style.background]="draft.colors.secondaryContainer"
+                [style.color]="draft.colors.secondary"
+              >
                 Secondary
-              </button>
+              </span>
             </div>
           </div>
         </div>
-        <p class="customize-app__note">
-          Primary actions use the brand gradient. Secondary uses the organisation secondary colour.
-        </p>
-      </div>
-    </aside>
-  </div>
-</section>
+        <p class="m-0 text-ui-2xs text-content-muted">Primary actions use the brand gradient. Secondary uses the organization's secondary color.</p>
+      </aside>
+    </div>
+  </form>
+}

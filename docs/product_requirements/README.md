@@ -13,5 +13,8 @@ Product vision, PRDs, and Class MVP vs Gold strategy.
 | [05_AI_Tutor_Adaptive_Learning_Strategy.md](./05_AI_Tutor_Adaptive_Learning_Strategy.md) | AI strategy (vision) |
 | [MAJESTIC_WARHORSE_PRD.md](./MAJESTIC_WARHORSE_PRD.md) | Full PRD |
 | [LIBRARY_MODULE_PRD.md](./LIBRARY_MODULE_PRD.md) | Library PRD |
+| [MULTI_PROGRAMME_KERNEL.md](./MULTI_PROGRAMME_KERNEL.md) | Extensible multi-vertical kernel (planned) |
+| [SUNDAY_SCHOOL_AND_MENTORSHIP.md](./SUNDAY_SCHOOL_AND_MENTORSHIP.md) | P0 Sunday school + P1 mentorship PRD (planned) |
+| [IMPLEMENTATION_PHASES_CLAUDE.md](./IMPLEMENTATION_PHASES_CLAUDE.md) | Phase checklist for Claude / engineers |
 
 API contracts → [../API_DOCUMENTATION.md](../API_DOCUMENTATION.md). Service internals → [../service_architecture/](../service_architecture/).

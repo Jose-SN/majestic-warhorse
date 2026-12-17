@@ -3,7 +3,7 @@
   <div class="ap-page__glow ap-page__glow--primary" aria-hidden="true"></div>
   <div class="ap-page__glow ap-page__glow--secondary" aria-hidden="true"></div>
 
-  <main class="ap-main">
+  <div class="ap-main">
     <div class="ap-content">
       <div class="ap-status-indicator">
         <div class="ap-status-indicator__pulse"></div>
@@ -40,7 +40,7 @@
           <div class="ap-status-board__item">
             <div class="ap-status-board__label">Status</div>
             <div class="ap-status-board__value ap-status-board__value--secondary">
-              <span class="ap-status-board__dot" [class.ap-status-board__dot--active]="isPolling || isRefreshing"></span>
+              <span class="ap-status-board__dot" [class.ap-status-board__dot--active]="isPolling() || isRefreshing()"></span>
               {{ queueStatusLabel }}
             </div>
           </div>
@@ -55,11 +55,11 @@
             type="button"
             class="ap-actions__refresh"
             (click)="refreshStatus()"
-            [disabled]="isRefreshing"
+            [disabled]="isRefreshing()"
           >
             <span
               class="material-symbols-outlined"
-              [class.ap-actions__refresh-icon--spin]="isRefreshing"
+              [class.ap-actions__refresh-icon--spin]="isRefreshing()"
             >
               sync
             </span>
@@ -82,7 +82,7 @@
         </div>
       </div>
     </div>
-  </main>
+  </div>
 
   <footer class="ap-footer">
     <div class="ap-footer__meta">

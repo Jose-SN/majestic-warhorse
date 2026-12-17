@@ -1,63 +1,108 @@
-<div class="approval-grid-page settings-page">
-  <div class="approval-grid-page__backdrop" aria-hidden="true">
-    <div class="approval-grid-page__technical-grid"></div>
-    <div class="approval-grid-page__glow approval-grid-page__glow--purple"></div>
-    <div class="approval-grid-page__glow approval-grid-page__glow--orange"></div>
-    <div class="approval-grid-page__scanline"></div>
-  </div>
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <h1 class="m-0 font-display text-ui-section font-bold" data-testid="settings-heading">Settings</h1>
 
-  <div class="approval-grid-page__content">
-    <header class="approval-grid-page__header">
-      <div class="approval-grid-page__header-text">
-        <h2>Settings</h2>
-        <div class="approval-grid-page__header-meta">
-          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
-          <span>Account & branding</span>
-          <span>|</span>
-          <span class="is-muted">
-            @if (activeTab === 'account') {
-              Account profile
-            } @else {
-              App branding
-            }
-          </span>
-        </div>
-      </div>
-    </header>
-
-    <div class="approval-grid-page__header-actions">
-      <ul
-        class="settings-page__tabs"
-        [class.settings-page__tabs--single]="!showCustomizeTab"
-        role="tablist"
-        aria-label="Settings sections"
+  <div class="flex flex-col gap-gutter lg:flex-row lg:items-start">
+    <nav class="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-4 lg:w-72" aria-label="Settings sections">
+      <button
+        type="button"
+        class="ds-card flex w-full items-center gap-3 border-0 p-3 text-left"
+        (click)="setTab('account')"
+        data-testid="profile-card"
       >
-        <li
-          role="tab"
-          [attr.aria-selected]="activeTab === 'account'"
-          [class.is-active]="activeTab === 'account'"
-          (click)="setTab('account')"
-        >
-          Account
-        </li>
-        @if (showCustomizeTab) {
-          <li
-            role="tab"
-            [attr.aria-selected]="activeTab === 'customize'"
-            [class.is-active]="activeTab === 'customize'"
-            (click)="setTab('customize')"
-          >
-            Customize
-          </li>
+        @if (profile().image) {
+          <img [src]="profile().image" alt="" class="size-11 shrink-0 rounded-icon object-cover" />
+        } @else {
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-icon bg-surface-alt font-display text-ui-md font-bold" aria-hidden="true">{{ profile().initial }}</span>
         }
-      </ul>
-    </div>
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="truncate font-display text-ui-base font-bold">{{ profile().name }}</span>
+          <span class="truncate text-ui-2xs text-content-muted">{{ profile().email }}</span>
+          @if (profile().role) {
+            <span class="ds-chip ds-chip-sm mt-1 self-start bg-cat-green-soft font-bold text-cat-green-fg">{{ profile().role }}</span>
+          }
+        </span>
+        <span class="material-symbols-outlined text-content-muted" aria-hidden="true">chevron_right</span>
+      </button>
 
-    <div class="settings-page__panel" role="tabpanel">
-      @if (activeTab === 'account') {
-        <app-account-settings />
-      } @else if (activeTab === 'customize' && showCustomizeTab) {
-        <app-customize-app [embedded]="true" />
+      @if (organizationSections().length) {
+        <div class="flex flex-col gap-2">
+          <span class="px-1 text-ui-2xs font-semibold text-content-muted">Organization</span>
+          <ul class="ds-card m-0 flex list-none flex-col overflow-hidden p-0">
+            <li>
+              <button type="button" class="flex w-full items-center gap-3 border-0 bg-transparent px-3 py-2.5 text-left hover:bg-surface-alt" (click)="openMembers()" data-testid="members-link">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-tile bg-surface-alt"><span class="material-symbols-outlined" aria-hidden="true">group</span></span>
+                <span class="flex-1 text-ui-sm font-medium">Members</span>
+                <span class="material-symbols-outlined text-content-muted" aria-hidden="true">chevron_right</span>
+              </button>
+            </li>
+            @for (section of organizationSections(); track section.id) {
+              <li class="border-t border-border">
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-3 border-0 px-3 py-2.5 text-left hover:bg-surface-alt"
+                  [class]="activeTab() === section.id ? 'bg-surface-alt' : 'bg-transparent'"
+                  [attr.aria-current]="activeTab() === section.id ? 'page' : null"
+                  data-testid="settings-tab"
+                  (click)="setTab(section.id)"
+                >
+                  <span class="flex size-8 shrink-0 items-center justify-center rounded-tile bg-surface-alt"><span class="material-symbols-outlined" aria-hidden="true">{{ section.icon }}</span></span>
+                  <span data-testid="settings-tab-label" class="flex-1 text-ui-sm" [class]="activeTab() === section.id ? 'font-bold' : 'font-medium'">{{ section.label }}</span>
+                  <span class="material-symbols-outlined text-content-muted" aria-hidden="true">chevron_right</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="flex flex-col gap-2">
+        <span class="px-1 text-ui-2xs font-semibold text-content-muted">My account</span>
+        <ul class="ds-card m-0 flex list-none flex-col overflow-hidden p-0">
+          @for (section of accountSections(); track section.id; let first = $first) {
+            <li [class.border-t]="!first" class="border-border">
+              <button
+                type="button"
+                class="flex w-full items-center gap-3 border-0 px-3 py-2.5 text-left hover:bg-surface-alt"
+                [class]="activeTab() === section.id ? 'bg-surface-alt' : 'bg-transparent'"
+                [attr.aria-current]="activeTab() === section.id ? 'page' : null"
+                data-testid="settings-tab"
+                (click)="setTab(section.id)"
+              >
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-tile bg-surface-alt"><span class="material-symbols-outlined" aria-hidden="true">{{ section.icon }}</span></span>
+                <span data-testid="settings-tab-label" class="flex-1 text-ui-sm" [class]="activeTab() === section.id ? 'font-bold' : 'font-medium'">{{ section.label }}</span>
+                <span class="material-symbols-outlined text-content-muted" aria-hidden="true">chevron_right</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <button type="button" class="ds-card flex w-full items-center gap-3 border-0 px-3 py-2.5 text-left" (click)="signOut()" data-testid="log-out">
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-tile bg-live-soft text-live-strong"><span class="material-symbols-outlined" aria-hidden="true">logout</span></span>
+        <span class="flex-1 text-ui-sm font-medium text-live-strong">Log out</span>
+      </button>
+    </nav>
+
+    <div class="flex min-w-0 w-full flex-1 flex-col gap-gutter">
+      <header class="ds-card flex flex-wrap items-center justify-between gap-3 p-bento">
+        <div class="flex flex-col gap-0.5">
+          <h2 class="m-0 font-display text-ui-md font-bold" data-testid="settings-title">{{ current().title }}</h2>
+          <p class="m-0 text-ui-sm text-content-muted">{{ current().description }}</p>
+        </div>
+        @if (current().save; as save) {
+          <button type="submit" [attr.form]="save.formId" class="ds-action ds-action-md ds-action-ink" data-testid="settings-save">{{ save.label }}</button>
+        }
+      </header>
+
+      @switch (activeTab()) {
+        @case ('account') { <app-account-settings section="profile" /> }
+        @case ('security') { <app-account-settings section="security" /> }
+        @case ('permissions') { <app-org-permissions /> }
+        @case ('customize') { <app-customize-app [embedded]="true" /> }
+        @case ('categories') { <app-category-manager /> }
+        @case ('certificates') { <app-certificate-template-manager /> }
+        @case ('activity') { <app-platform-audit-log /> }
+        @case ('privacy') { <app-privacy-settings /> }
       }
     </div>
   </div>

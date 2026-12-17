@@ -1,0 +1,71 @@
+<div class="flex flex-col gap-gutter">
+  <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="orgs-heading">
+    <div>
+      <h2 id="orgs-heading" class="m-0 font-display text-ui-md font-bold">Authorized organizations</h2>
+      <p class="m-0 text-ui-sm text-content-muted">The organization you are signed in to and the access it has.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-4" data-testid="organization">
+        <div class="flex min-w-0 flex-col">
+          <span class="truncate font-display text-ui-base font-bold">{{ organizationName() }}</span>
+          <span class="text-ui-sm text-content-muted">Organization admin: manages people, courses and branding</span>
+        </div>
+        <span class="ds-chip ds-chip-md shrink-0 bg-cat-green-soft font-bold text-cat-green-fg">Active</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="matrix-heading">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="matrix-heading" class="m-0 font-display text-ui-md font-bold">Role capability matrix</h2>
+      <span class="text-ui-sm text-content-muted">Set by the platform. Assign roles on the People screen.</span>
+    </div>
+
+    @if (error()) {
+      <p class="m-0 rounded-tile bg-live-soft p-3 text-ui-sm text-live-strong" role="alert">{{ error() }}</p>
+    } @else if (!matrix()) {
+      <p class="m-0 text-ui-sm text-content-muted" role="status">Loading capabilities…</p>
+    } @else if (!matrix()!.capabilities.length) {
+      <p class="m-0 text-ui-sm text-content-muted">No capabilities are defined yet.</p>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] border-collapse text-left">
+          <caption class="sr-only">Capabilities held by each role</caption>
+          <thead>
+            <tr class="border-b border-border text-ui-2xs font-semibold text-content-muted">
+              <th scope="col" class="py-3 pr-4">Capability</th>
+              @for (role of roles(); track role.code) {
+                <th scope="col" class="px-4 py-3 text-center">{{ role.name }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody class="text-ui-sm">
+            @for (capability of matrix()!.capabilities; track capability.code) {
+              <tr class="border-b border-border last:border-b-0" data-testid="capability">
+                <td class="py-3.5 pr-4">
+                  <div class="flex flex-col">
+                    <span class="font-display font-bold">{{ capability.name }}</span>
+                    @if (capability.description) {
+                      <span class="text-ui-2xs text-content-muted">{{ capability.description }}</span>
+                    }
+                  </div>
+                </td>
+                @for (role of roles(); track role.code) {
+                  <td class="px-4 py-3.5 text-center">
+                    @if (holds(capability, role.code)) {
+                      <span class="material-symbols-outlined text-cat-green-fg" aria-hidden="true">check_circle</span>
+                      <span class="sr-only">{{ role.name }} has this capability</span>
+                    } @else {
+                      <span class="material-symbols-outlined text-content-muted" aria-hidden="true">remove</span>
+                      <span class="sr-only">{{ role.name }} does not have this capability</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

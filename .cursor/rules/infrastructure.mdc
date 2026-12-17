@@ -1,0 +1,25 @@
+---
+description: Cloudflare Workers deploy and GitHub Actions CI
+globs: wrangler.jsonc,.github/workflows/**,.github/actions/**
+---
+
+# Infrastructure (Cloudflare + CI)
+
+This app deploys as static assets with SPA fallback to Cloudflare Workers via `wrangler.jsonc`. GCP, OpenTofu, and Docker rules from the reference set do not apply here.
+
+## Deploy
+
+- Production build and deploy: `npm run build:cloudflare` then `wrangler deploy` (`npm run deploy:cloudflare`). Preview the built output with `npm run preview:static`.
+- Hashed asset filenames may be cached long and immutable; never long-cache `index.html` (the app shell). Keep the SPA fallback intact.
+- Service worker stays disabled; `main.ts` and `index.html` cooperate to unregister legacy SWs (see CLAUDE.md). Don't re-enable without coordinating both.
+- Secrets go through `wrangler secret` and encrypted GitHub secrets, never in `wrangler.jsonc`, the bundle, logs, or CI output.
+
+## CI (`.github/workflows/`)
+
+Treat CI and YAML as code: keep it formatted, syntax-valid, and least-privilege.
+
+- `permissions` least-privilege; never run untrusted PR code with privileged secrets; be careful with `pull_request_target`.
+- Timeouts and concurrency groups on deploy jobs.
+- Required checks must pass: do not merge or deploy on a failing, cancelled, skipped, or pending required check. No bypass via `|| true`, swallowed exit codes, committed focused/skipped tests, or a manual deploy after a failed gate.
+- A flaky required check is a defect — fix it or quarantine it with an owner and a removal condition.
+- Do not change CI behavior unless the task asks for it.

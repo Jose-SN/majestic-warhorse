@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
-import { StudentsApiService } from './students-api.service';
-import { TeachersApiService } from './teachers-api.service';
+import { StudentsFacade } from 'src/app/store/students/students.facade';
+import { TeachersFacade } from 'src/app/store/teachers/teachers.facade';
 
 export type RosterRole = 'teacher' | 'student';
 
@@ -21,8 +21,8 @@ export interface RegisterOnRosterInput {
 export class RosterRegistrationService {
   constructor(
     private iam: IamFacade,
-    private teachersApi: TeachersApiService,
-    private studentsApi: StudentsApiService
+    private teachersApi: TeachersFacade,
+    private studentsApi: StudentsFacade
   ) {}
 
   /** Register an IAM user on the course-backend roster (teacher or student). */

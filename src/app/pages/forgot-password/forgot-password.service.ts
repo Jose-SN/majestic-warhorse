@@ -22,14 +22,26 @@ export class ForgotPasswordService {
 
   updatePassword(_destroy$: Subject<void>, passwordUpdatePayload: IPassWordUpdate, accountType: string = 'user') {
     return new Promise((resolve, reject) => {
-      if (accountType === 'organization' && !this.getAppId()) {
-        this.commonService.openToaster({
-          message: 'Application not loaded. Please refresh the page and try again.',
-          messageType: TOASTER_MESSAGE_TYPE.ERROR,
-        });
-        reject({ success: false, error: 'app_id required' });
-        return;
-      }
+      void this.iam.ensureAppId().then(
+        () => this.runPasswordUpdate(_destroy$, passwordUpdatePayload, accountType, resolve, reject),
+        () => {
+          this.commonService.openToaster({
+            message: 'Application not loaded. Please refresh the page and try again.',
+            messageType: TOASTER_MESSAGE_TYPE.ERROR,
+          });
+          reject({ success: false, error: 'app_id required' });
+        }
+      );
+    });
+  }
+
+  private runPasswordUpdate(
+    _destroy$: Subject<void>,
+    passwordUpdatePayload: IPassWordUpdate,
+    accountType: string,
+    resolve: (value: unknown) => void,
+    reject: (reason?: unknown) => void
+  ) {
       const apiCall = accountType === 'organization'
         ? this.iam.updateOrganizationPassword(passwordUpdatePayload)
         : this.iam.updateUserPassword(passwordUpdatePayload);
@@ -45,18 +57,30 @@ export class ForgotPasswordService {
             reject({success: false, error: error});
           },
         });
-    });
   }
+
   validateOtp(_destroy$: Subject<void>, passwordUpdatePayload: IPassWordUpdate, accountType: string = 'user') {
     return new Promise((resolve, reject) => {
-      if (accountType === 'organization' && !this.getAppId()) {
-        this.commonService.openToaster({
-          message: 'Application not loaded. Please refresh the page and try again.',
-          messageType: TOASTER_MESSAGE_TYPE.ERROR,
-        });
-        reject({ success: false, error: 'app_id required' });
-        return;
-      }
+      void this.iam.ensureAppId().then(
+        () => this.runValidateOtp(_destroy$, passwordUpdatePayload, accountType, resolve, reject),
+        () => {
+          this.commonService.openToaster({
+            message: 'Application not loaded. Please refresh the page and try again.',
+            messageType: TOASTER_MESSAGE_TYPE.ERROR,
+          });
+          reject({ success: false, error: 'app_id required' });
+        }
+      );
+    });
+  }
+
+  private runValidateOtp(
+    _destroy$: Subject<void>,
+    passwordUpdatePayload: IPassWordUpdate,
+    accountType: string,
+    resolve: (value: unknown) => void,
+    reject: (reason?: unknown) => void
+  ) {
       const otpPayload = {
         email: passwordUpdatePayload.email,
         otp: passwordUpdatePayload.otp!,
@@ -77,6 +101,5 @@ export class ForgotPasswordService {
             reject(error);
           },
         });
-    });
   }
 }

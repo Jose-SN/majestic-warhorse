@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostBinding, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -13,20 +13,21 @@ import { Router, RouterModule } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UserModel, isOrganization } from '../login-page/model/user-model';
 import type { Organization } from 'src/app/models/organization.model';
-import { CommonModule } from '@angular/common';
+
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { IamFacade } from 'src/app/store/iam/iam.facade';
 import { decodeText } from 'src/app/shared/utils/utils';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 import { AppBranding } from 'src/app/core/branding/branding.model';
 import { OAuthService } from 'src/app/core/auth/oauth.service';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 @Component({
   selector: 'app-registration-page',
-  standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, CommonModule, RouterModule],
+  imports: [FormsModule, ReactiveFormsModule, RouterModule],
   templateUrl: './registration-page.component.html',
   styleUrl: './registration-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegistrationPageComponent implements OnDestroy, OnInit {
   @HostBinding('class.signup-standalone')
@@ -56,13 +57,14 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
   public showPassword: boolean = false;
   public showConfirmPassword: boolean = false;
-  public isGoogleLoading: boolean = false;
-  public organizationsList: Organization[] = [];
-  public brandLogo = '';
-  public appName = '';
-  public tagline = '';
+  readonly isGoogleLoading = signal(false);
+  readonly organizationsList = signal<Organization[]>([]);
+  readonly brandLogo = signal('');
+  readonly appName = signal('');
+  readonly tagline = signal('');
   public profileUrl: string = '../../../../assets/images/img-placeholder.jpg';
-  @ViewChild('profileImageInput') profileImageInput!: ElementRef<HTMLInputElement>;
+  readonly profileImageInput =
+    viewChild.required<ElementRef<HTMLInputElement>>('profileImageInput');
 
   constructor(
     private router: Router,
@@ -71,7 +73,8 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
     public registrationService: RegistrationPageService,
     private iam: IamFacade,
     private oauthService: OAuthService,
-    private brandingService: BrandingService
+    private brandingService: BrandingService,
+    private session: SessionFacade
   ) {
     this.createAccountForm = this.formBuilder.group(
       {
@@ -104,7 +107,9 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
-    this.brandingService.branding$.pipe(takeUntil(this.destroy$)).subscribe((b) => this.applyBrand(b));
+    this.brandingService.branding$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((b) => this.applyBrand(b));
     this.applyBrand(this.brandingService.branding);
     this.loadOrganizations();
     this.setupRoleValidators();
@@ -112,8 +117,9 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
     if (this.commonService?.loginedUserInfo) {
       const loginedId = this.commonService.loginedUserInfo?.id;
       const loginedUser: UserModel | Organization =
-        (this.commonService.allUsersList.find((user: UserModel) => user.id === loginedId) as UserModel) ||
-        this.commonService.loginedUserInfo;
+        (this.commonService.allUsersList.find(
+          (user: UserModel) => user.id === loginedId
+        ) as UserModel) || this.commonService.loginedUserInfo;
 
       const firstName = !isOrganization(loginedUser)
         ? loginedUser?.first_name || loginedUser?.firstName || ''
@@ -123,10 +129,14 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
         : '';
       const email = loginedUser?.contact?.email || (loginedUser as UserModel)?.email || '';
       const phone = loginedUser?.contact?.phone || (loginedUser as UserModel)?.phone || '';
-      const profileImage = loginedUser?.profile_image || (loginedUser as UserModel)?.profileImage || '';
+      const profileImage =
+        loginedUser?.profile_image || (loginedUser as UserModel)?.profileImage || '';
       const role =
-        (loginedUser as UserModel)?.role || (isOrganization(loginedUser) ? 'organization' : 'student');
-      const orgName = isOrganization(loginedUser) ? loginedUser.name : (loginedUser as UserModel)?.name || '';
+        (loginedUser as UserModel)?.role ||
+        (isOrganization(loginedUser) ? 'organization' : 'student');
+      const orgName = isOrganization(loginedUser)
+        ? loginedUser.name
+        : (loginedUser as UserModel)?.name || '';
 
       const userFormInfo = {
         password: '',
@@ -166,7 +176,7 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
 
   triggerFileInput(): void {
-    this.profileImageInput?.nativeElement?.click();
+    this.profileImageInput()?.nativeElement?.click();
   }
 
   async onFileSelected(event: Event): Promise<void> {
@@ -192,8 +202,13 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
     if (this.createAccountForm.valid) {
       const userFormInfo = this.createAccountForm.getRawValue();
       userFormInfo.email =
-        this.createAccountForm.get('email')?.value || this.commonService.loginedUserInfo?.contact?.email || '';
-      userFormInfo.phone = this.createAccountForm.get('phone')?.value || this.commonService.loginedUserInfo?.contact?.phone || '';
+        this.createAccountForm.get('email')?.value ||
+        this.commonService.loginedUserInfo?.contact?.email ||
+        '';
+      userFormInfo.phone =
+        this.createAccountForm.get('phone')?.value ||
+        this.commonService.loginedUserInfo?.contact?.phone ||
+        '';
       userFormInfo.firstName = this.createAccountForm.get('firstName')?.value;
       userFormInfo.lastName = this.createAccountForm.get('lastName')?.value;
       userFormInfo.profileImage = this.registrationService.imageUrl;
@@ -203,14 +218,16 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
       userFormInfo.confirmPassword = this.createAccountForm.get('confirmPassword')?.value;
       userFormInfo.organization_id = this.createAccountForm.get('organization_id')?.value;
       userFormInfo.name = this.createAccountForm.get('name')?.value;
-      this.registrationService.registerUserInfo(this.destroy$, userFormInfo, false).then((clearForms) => {
-        if (clearForms) {
-          if (this.isAdminLogin || this.createAccountForm.get('role')?.value === 'organization') {
-            this.createAccountForm.reset();
-            this.router.navigate(['/login']);
+      this.registrationService
+        .registerUserInfo(this.destroy$, userFormInfo, false)
+        .then((clearForms) => {
+          if (clearForms) {
+            if (this.isAdminLogin || this.createAccountForm.get('role')?.value === 'organization') {
+              this.createAccountForm.reset();
+              this.router.navigate(['/login']);
+            }
           }
-        }
-      });
+        });
     } else {
       console.error('Form is invalid');
     }
@@ -248,9 +265,10 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (organizations) => {
-          this.organizationsList = organizations ?? [];
-          if (this.organizationsList.length > 0) {
-            this.createAccountForm.get('organization_id')?.setValue(this.organizationsList[0].id);
+          this.organizationsList.set(organizations ?? []);
+          const list = this.organizationsList();
+          if (list.length > 0) {
+            this.createAccountForm.get('organization_id')?.setValue(list[0].id);
           }
         },
         error: (err) => {
@@ -260,19 +278,17 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
 
   async signInWithGoogle(): Promise<void> {
-    if (this.isGoogleLoading) return;
-    this.isGoogleLoading = true;
+    if (this.isGoogleLoading()) return;
+    this.isGoogleLoading.set(true);
     try {
       const role = this.selectedRole;
       const accountType = role === 'organization' ? 'organization' : 'user';
-      if (role === 'student' || role === 'teacher') {
-        sessionStorage.setItem('pendingRoleIntent', role);
-      } else {
-        sessionStorage.removeItem('pendingRoleIntent');
-      }
+      this.session.patch({
+        pendingRoleIntent: role === 'student' || role === 'teacher' ? role : null,
+      });
       await this.oauthService.signInWithGoogle(accountType);
     } catch (error: any) {
-      this.isGoogleLoading = false;
+      this.isGoogleLoading.set(false);
       this.commonService.openToaster({
         message: error?.message || 'Unable to start Google sign-in. Please try again.',
         messageType: TOASTER_MESSAGE_TYPE.ERROR,
@@ -285,9 +301,9 @@ export class RegistrationPageComponent implements OnDestroy, OnInit {
   }
 
   private applyBrand(branding: AppBranding): void {
-    this.brandLogo = this.brandingService.displayLogoUrl(branding);
-    this.appName = branding.appName;
-    this.tagline = branding.tagline;
+    this.brandLogo.set(this.brandingService.displayLogoUrl(branding));
+    this.appName.set(branding.appName);
+    this.tagline.set(branding.tagline);
   }
 
   ngOnDestroy(): void {

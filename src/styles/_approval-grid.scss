@@ -1,6 +1,6 @@
-@import './mixins';
-@import './variables';
-@import './typography';
+@use 'mixins';
+@use 'variables';
+@use 'typography';
 
 @mixin approval-btn-primary {
   display: inline-flex;
@@ -12,7 +12,7 @@
   border-radius: var(--radius-button, 999px);
   background: var(--mc-brand-gradient);
   color: var(--mc-on-primary, #fff);
-  @include type-button;
+  @include typography.type-button;
   cursor: pointer;
   box-shadow: 0 0 20px color-mix(in srgb, var(--mc-primary-container) 40%, transparent);
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, opacity 0.15s ease-out, filter 0.15s ease-out;
@@ -70,7 +70,7 @@
   border-radius: var(--radius-button, 999px);
   background: var(--ds-surface, var(--mc-surface));
   color: var(--ds-text, var(--mc-on-surface));
-  @include type-button;
+  @include typography.type-button;
   cursor: pointer;
   transition: background 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
 
@@ -96,7 +96,7 @@
   min-height: 0;
   width: 100%;
   padding: 0 0 2rem;
-  @include type-body;
+  @include typography.type-body;
   color: var(--ds-text, var(--mc-on-surface));
   background: var(--ds-background, transparent);
   overflow: hidden;
@@ -242,7 +242,7 @@
   &__header-text {
     h2 {
       margin: 0 0 0.5rem;
-      @include type-h2;
+      @include typography.type-h2;
       color: var(--ds-text, var(--mc-on-surface));
     }
   }
@@ -252,8 +252,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    @include type-body-small;
-    @include type-weight-medium;
+    @include typography.type-body-small;
+    @include typography.type-weight-medium;
     color: var(--ds-primary, var(--mc-primary));
 
     span,
@@ -282,7 +282,7 @@
     padding: 25px;
     background: var(--ds-surface, var(--mc-surface-container-low));
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
-    @include border-radius(var(--radius-card));
+    @include mixins.border-radius(var(--radius-card));
 
     @media screen and (max-width: 1024px) {
       padding: 16px;
@@ -340,7 +340,7 @@
     border: 1px solid var(--ds-border, var(--mc-outline));
     background: var(--ds-surface, var(--mc-surface));
     backdrop-filter: blur(16px);
-    @include border-radius(var(--radius-card));
+    @include mixins.border-radius(var(--radius-card));
     overflow: hidden;
     overflow-y: auto;
   }
@@ -360,7 +360,7 @@
     z-index: 2;
     border-bottom: 1px solid var(--ds-border, var(--mc-outline-variant));
     background: var(--ds-surface-alt, var(--mc-surface-container-high));
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-medium);
     letter-spacing: normal;
     text-transform: none;
@@ -442,7 +442,7 @@
 
     h3 {
       margin: 0 0 0.125rem;
-      @include type-h5;
+      @include typography.type-h5;
       color: var(--ds-text, var(--mc-on-surface));
       white-space: nowrap;
       overflow: hidden;
@@ -458,7 +458,7 @@
   &__list-node,
   &__list-status {
     margin: 0;
-    @include type-metadata;
+    @include typography.type-metadata;
     font-weight: var(--font-weight-medium);
     color: var(--ds-text, var(--mc-on-surface));
     white-space: nowrap;
@@ -516,7 +516,7 @@
 
   &__list-action {
     justify-self: end;
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-medium);
     letter-spacing: normal;
     text-transform: none;
@@ -595,7 +595,7 @@
     backdrop-filter: blur(20px);
     border: 1px solid var(--ds-border, var(--mc-outline));
     cursor: pointer;
-    @include border-radius(var(--radius-card));
+    @include mixins.border-radius(var(--radius-card));
     transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 
     &--roster {
@@ -686,7 +686,7 @@
     overflow: hidden;
     border: 2px solid var(--ds-primary, var(--mc-primary-container));
     box-shadow: 0 0 15px color-mix(in srgb, var(--ds-primary, var(--mc-primary)) 30%, transparent);
-    @include border-radius(50%);
+    @include mixins.border-radius(50%);
 
     img {
       width: 100%;
@@ -707,7 +707,7 @@
     background: var(--mc-success);
     color: var(--mc-on-primary);
     border: 2px solid var(--mc-surface);
-    @include border-radius(50%);
+    @include mixins.border-radius(50%);
 
     .material-symbols-outlined {
       font-size: 0.75rem;
@@ -726,17 +726,17 @@
     span {
       display: inline-block;
       padding: 0.125rem 0.5rem;
-      @include type-caption;
+      @include typography.type-caption;
       font-weight: var(--font-weight-medium);
       color: var(--mc-primary);
       background: color-mix(in srgb, var(--mc-primary) 12%, transparent);
       border: 1px solid color-mix(in srgb, var(--mc-primary) 28%, transparent);
-      @include border-radius(var(--radius-sm));
+      @include mixins.border-radius(var(--radius-sm));
     }
 
     p {
       margin: 0.25rem 0 0;
-      @include type-body-small;
+      @include typography.type-body-small;
       font-weight: var(--font-weight-bold);
       color: var(--mc-on-surface);
     }
@@ -747,7 +747,7 @@
 
     h3 {
       margin: 0 0 0.25rem;
-      @include type-h5;
+      @include typography.type-h5;
       color: var(--mc-on-surface);
     }
   }
@@ -757,7 +757,7 @@
     align-items: center;
     gap: 0.5rem;
     margin: 0;
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-medium);
     color: var(--mc-on-surface-variant);
 
@@ -780,7 +780,7 @@
 
   &__meta-label {
     margin-bottom: 0.25rem;
-    @include type-caption;
+    @include typography.type-caption;
     font-weight: var(--font-weight-medium);
     letter-spacing: normal;
     text-transform: none;
@@ -789,7 +789,7 @@
   }
 
   &__meta-value {
-    @include type-metadata;
+    @include typography.type-metadata;
     font-weight: var(--font-weight-medium);
     color: var(--mc-on-surface);
     word-break: break-word;
@@ -848,14 +848,14 @@
 
     h3 {
       margin: 0 0 0.75rem;
-      @include type-h3;
+      @include typography.type-h3;
       color: var(--ds-text, var(--mc-on-surface));
     }
 
     p {
       margin: 0;
       max-width: 28rem;
-      @include type-body;
+      @include typography.type-body;
       color: var(--ds-text-muted, var(--mc-on-surface-variant));
     }
 
@@ -887,7 +887,7 @@
     padding: 2rem;
     background: var(--ds-surface, var(--mc-surface-container-low));
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
-    @include border-radius(var(--radius-card));
+    @include mixins.border-radius(var(--radius-card));
   }
 
   &__stats {
@@ -899,7 +899,7 @@
   &__stat {
     p:first-child {
       margin: 0 0 0.25rem;
-      @include type-caption;
+      @include typography.type-caption;
       font-weight: var(--font-weight-medium);
       letter-spacing: normal;
       text-transform: none;
@@ -908,7 +908,7 @@
 
     p:last-child {
       margin: 0;
-      @include type-h3;
+      @include typography.type-h3;
       color: var(--ds-text, var(--mc-on-surface));
 
       &.is-accent {
@@ -924,18 +924,18 @@
     padding: 1rem;
     background: var(--mc-surface-container-lowest);
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
-    @include border-radius(var(--radius-sm));
+    @include mixins.border-radius(var(--radius-sm));
 
     span:first-child {
       width: 0.75rem;
       height: 0.75rem;
       background: var(--mc-primary);
-      @include border-radius(50%);
+      @include mixins.border-radius(50%);
       animation: approval-pulse 1.5s ease-in-out infinite;
     }
 
     span:last-child {
-      @include type-caption;
+      @include typography.type-caption;
       font-weight: var(--font-weight-medium);
       color: var(--mc-on-surface);
     }

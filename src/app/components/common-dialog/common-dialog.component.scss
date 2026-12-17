@@ -1,4 +1,8 @@
-@import '../../../styles/index';
+@use "sass:meta";
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 .dialog-overlay {
     position: fixed;
     top: 0;
@@ -7,7 +11,7 @@
     height: 100%;
     background: rgba(0, 0, 0, 0.5);
     z-index: 1000;
-    @include flex(flex, null, center, center);
+    @include mixins.flex(flex, null, center, center);
     .dialog-wrapper {
         background: var(--bg-left-panel);
         color: var(--white);
@@ -16,15 +20,15 @@
         z-index: 1001;
         border-radius: 8px;
         position: relative;
-        @include flex(flex, column, null, null);
-        @include border-radius(15px);
-        @include box-shadow(2px, 2px, 15px, var(--bg-shadow));
+        @include mixins.flex(flex, column, null, null);
+        @include mixins.border-radius(15px);
+        @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
         .dialog-header {
             h2 {
-                @include type-weight-regular;
+                @include typography.type-weight-regular;
                 font-size: 1.25rem;
             }
-            @include flex(flex, null, space-between, center);
+            @include mixins.flex(flex, null, space-between, center);
             .btn-close {
                 font-size: 1.325rem;
                 background-color: transparent;
@@ -33,7 +37,7 @@
                 width: 35px;
                 height: 35px;
                 cursor: pointer;
-                @include border-radius(100%);
+                @include mixins.border-radius(100%);
               }
         }
         
@@ -58,7 +62,7 @@
 .full-width {
     width: 100%;
     height: 100%;
-}@import '../../../styles/index';
+}@include meta.load-css('../../../styles/index');
 .dialog-overlay {
     position: fixed;
     top: 0;
@@ -67,7 +71,7 @@
     height: 100%;
     background: rgba(0, 0, 0, 0.8);
     z-index: 1000;
-    @include flex(flex, null, center, center);
+    @include mixins.flex(flex, null, center, center);
     .dialog-wrapper {
         background: var(--bg-left-panel);
         color: var(--white);
@@ -78,14 +82,14 @@
         z-index: 1001;
         border-radius: 8px;
         position: relative;
-        @include flex(flex, column, null, null);
-        @include border-radius(15px);
+        @include mixins.flex(flex, column, null, null);
+        @include mixins.border-radius(15px);
         .dialog-header {
             h2 {
-                @include type-weight-regular;
+                @include typography.type-weight-regular;
                 font-size: 1.25rem;
             }
-            @include flex(flex, null, space-between, center);
+            @include mixins.flex(flex, null, space-between, center);
             .btn-close {
                 font-size: 1.325rem;
                 background-color: transparent;
@@ -94,7 +98,7 @@
                 width: 35px;
                 height: 35px;
                 cursor: pointer;
-                @include border-radius(100%);
+                @include mixins.border-radius(100%);
               }
         }
                 

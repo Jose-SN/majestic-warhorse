@@ -1,4 +1,6 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/mixins";
+
 
 :host {
   display: flex;
@@ -8,7 +10,7 @@
 }
 
 .common-container {
-  @include flex(flex, column, null, null);
+  @include mixins.flex(flex, column, null, null);
   width: 100%;
   min-height: 0;
   flex: 1;

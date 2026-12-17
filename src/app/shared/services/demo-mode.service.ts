@@ -22,10 +22,6 @@ export class DemoModeService {
     return this.demoLoadingSubject.value;
   }
 
-  toggleDemoMode(): void {
-    this.setDemoMode(!this.isDemoMode, { animate: true });
-  }
-
   setDemoMode(enabled: boolean, options: { animate?: boolean } = {}): void {
     if (options.animate) {
       void this.transitionDemoMode(enabled);

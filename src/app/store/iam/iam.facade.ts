@@ -10,7 +10,7 @@ import { IPassWordUpdate } from 'src/app/pages/forgot-password/model';
 import { IamOrganization, OrganizationSyncPayload } from 'src/app/core/auth/organization-oauth.service';
 import { IamResponse, IamUser, UserSyncPayload } from 'src/app/core/auth/user-oauth.service';
 import { IamApplicationActions, IamAuthActions, IamOrganizationActions } from './iam.actions';
-import { selectAppId } from './iam.selectors';
+import { selectAppId, selectIamUsers } from './iam.selectors';
 import { IamApplication } from './iam.state';
 
 @Injectable({ providedIn: 'root' })
@@ -18,7 +18,12 @@ export class IamFacade {
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
   private readonly appIdSignal = this.store.selectSignal(selectAppId);
+  private readonly usersSignal = this.store.selectSignal(selectIamUsers);
   private loadApplicationPromise: Promise<string> | null = null;
+  /** In-flight guard so concurrent callers share one users request. */
+  private loadUsersPromise: Promise<UserModel[]> | null = null;
+  /** Per-organization cache of resolved users, to avoid duplicate org-user requests. */
+  private readonly resolveUsersByOrg = new Map<string, Promise<UserModel[]>>();
 
   get appId(): string | null {
     return this.appIdSignal();
@@ -71,15 +76,33 @@ export class IamFacade {
     );
   }
 
-  loadUsers(): Promise<UserModel[]> {
-    return firstValueFrom(
+  /**
+   * Load the application's user list once and keep it in the store. The
+   * dashboard, rosters and approval pages all need this list, so after the
+   * first load callers get the stored users instead of a new
+   * `users/get-for-users` request. Concurrent callers share one in-flight
+   * request. Pass `forceReload` to re-fetch after a change that mutates users.
+   * The store is the source of truth, so clearing it (e.g. on logout) makes the
+   * next call reload automatically.
+   */
+  loadUsers(forceReload = false): Promise<UserModel[]> {
+    if (!forceReload && this.usersSignal().length > 0) {
+      return Promise.resolve(this.usersSignal());
+    }
+    if (this.loadUsersPromise) {
+      return this.loadUsersPromise;
+    }
+    this.loadUsersPromise = firstValueFrom(
       this.run(
         IamAuthActions.loadUsers(),
         IamAuthActions.loadUsersSuccess.type,
         IamAuthActions.loadUsersFailure.type,
         (action) => (action['users'] as UserModel[]) || []
       )
-    );
+    ).finally(() => {
+      this.loadUsersPromise = null;
+    });
+    return this.loadUsersPromise;
   }
 
   loadUsersByOrganization(organizationId: string): Promise<UserModel[]> {
@@ -93,15 +116,30 @@ export class IamFacade {
     );
   }
 
+  /**
+   * Resolve an organization's users once per org id and reuse the result.
+   * Roster loads for teachers and students both need this, so caching prevents
+   * the duplicate org-scoped user requests seen when both ran independently.
+   */
   resolveUsersForOrganization(organizationId: string, cached: UserModel[] = []): Promise<UserModel[]> {
-    return firstValueFrom(
+    const existing = this.resolveUsersByOrg.get(organizationId);
+    if (existing) {
+      return existing;
+    }
+    const request = firstValueFrom(
       this.run(
         IamAuthActions.resolveUsersForOrganization({ organizationId, cached }),
         IamAuthActions.resolveUsersForOrganizationSuccess.type,
         IamAuthActions.resolveUsersForOrganizationFailure.type,
         (action) => (action['users'] as UserModel[]) || []
       )
-    );
+    ).catch((error) => {
+      // Don't cache failures — let a later call retry.
+      this.resolveUsersByOrg.delete(organizationId);
+      throw error;
+    });
+    this.resolveUsersByOrg.set(organizationId, request);
+    return request;
   }
 
   loadUserById(userId: string): Promise<UserModel | null> {

@@ -1,4 +1,4 @@
-// Match 100% browser zoom to prior 67% zoom density (67 / 100)
+// Render the design system at its authored size.
 $dashboard-scale: 0.6705882353;
 
 @function ds($px) {

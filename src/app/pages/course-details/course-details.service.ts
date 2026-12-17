@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Subject, takeUntil } from 'rxjs';
-import {
-  CourseStatusListParams,
-  CoursesApiService,
-} from 'src/app/services/api-service/courses-api.service';
+import { CourseStatusListParams } from 'src/app/services/api-service/courses-api.service';
+import { CoursesFacade } from 'src/app/store/courses/courses.facade';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { ICourseStatus } from './model/course-status';
@@ -24,8 +23,9 @@ export class CourseDetailsService {
   public reconfigureStatus$: Subject<any> = new Subject<true>();
   private lastStatusQuery: CourseStatusListParams = {};
   constructor(
+    private session: SessionFacade,
     private commonService: CommonService,
-    private courseApiService: CoursesApiService
+    private courseApiService: CoursesFacade
   ) {}
   formatDuration(seconds: number): string {
     const hours = Math.floor(seconds / 3600);
@@ -70,7 +70,7 @@ export class CourseDetailsService {
               message: 'Course rating saved',
               messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
             });
-            void this.getCourseStatusList();
+            void this.getCourseStatusList(undefined, true);
           },
           error: (error) => {
             resolve(error);
@@ -97,12 +97,18 @@ export class CourseDetailsService {
       const rawPercentage = Math.round(Math.max(existingPercentage, incoming) * 100) / 100;
       const useExistingId = Boolean(existingStatus?.id);
 
+      const positionSeconds =
+        saveInfo.positionSeconds != null && saveInfo.positionSeconds >= 0
+          ? Math.round(saveInfo.positionSeconds * 100) / 100
+          : null;
+
       statusPayload = {
         rating: null,
         createdBy: createdId,
         parentId: saveInfo.activeFile.id,
         parentType: 'File',
         percentage: rawPercentage,
+        ...(positionSeconds != null && { positionSeconds }),
         ...(useExistingId && { id: existingStatus!.id }),
       };
     } else {
@@ -134,7 +140,7 @@ export class CourseDetailsService {
               messageType: TOASTER_MESSAGE_TYPE.SUCCESS,
             });
           }
-          void this.getCourseStatusList();
+          void this.getCourseStatusList(undefined, true);
         },
         error: (error) => {
           resolve(error)
@@ -146,17 +152,24 @@ export class CourseDetailsService {
       });
     })
   }
-  async getCourseStatusList(params?: CourseStatusListParams) {
+  /**
+   * Load the course status list (cached in the store). After saving or updating
+   * a status the caller passes `forceReload` so the stale cache is refreshed.
+   */
+  async getCourseStatusList(params?: CourseStatusListParams, forceReload = false) {
     if (params) {
       this.lastStatusQuery = params;
     }
-    this.courseStatusList = await this.courseApiService.getCourseStatusList(this.lastStatusQuery);
+    this.courseStatusList = await this.courseApiService.getCourseStatusList(
+      this.lastStatusQuery,
+      forceReload
+    );
     this.reconfigureStatus$.next(true);
   }
 
   getOrganizationStatusQuery(): CourseStatusListParams {
     const organizationId =
-      sessionStorage.getItem('organization_id') ||
+      this.session.organizationId() ||
       this.commonService.loginedUserInfo?.organization_id ||
       '';
     return organizationId ? { organization_id: organizationId } : {};

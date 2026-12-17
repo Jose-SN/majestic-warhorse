@@ -36,7 +36,7 @@
           } @else {
             <div class="aa-cadet-id aa-cadet-id--empty">
               <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
-              @if (!courseId) {
+              @if (!courseId()) {
                 <p>Open answers from a course to load submissions.</p>
               } @else if (submissionsLoadError) {
                 <p>Could not load submitted answers for this course.</p>
@@ -52,7 +52,7 @@
         <div class="aa-panel glass-panel aa-cadets__list-panel">
           <h3 class="aa-panel__title">Submissions</h3>
           <div class="aa-cadets__list">
-            @if (!courseId) {
+            @if (!courseId()) {
               <p class="aa-state">No course selected.</p>
             } @else if (loading) {
               <p class="aa-state">Loading submitted answers…</p>
@@ -105,7 +105,7 @@
         </header>
 
         <div class="aa-feed__list">
-          @if (!courseId) {
+          @if (!courseId()) {
             <div class="aa-state aa-state--panel">
               <span class="material-symbols-outlined" aria-hidden="true">link_off</span>
               <p>Open the Answers tab from a course to fetch questions and submitted answers.</p>
@@ -120,7 +120,9 @@
           } @else if (!questionsList.length) {
             <div class="aa-state aa-state--panel">
               <span class="material-symbols-outlined" aria-hidden="true">quiz</span>
-              <p>No questions found for this course. Add questions in the Questionnaire tab first.</p>
+              <p>
+                No questions found for this course. Add questions in the Questionnaire tab first.
+              </p>
             </div>
           } @else if (submissionsLoadError) {
             <div class="aa-state aa-state--panel">
@@ -141,18 +143,29 @@
             @for (question of questionsList; track question.id || $index) {
               @let qId = question.id || $index;
               @let attempts = getAnswerAttempts(qId);
-              <article class="aa-answer glass-panel" [class.aa-answer--text]="isTextAnswer(question)">
+              <article
+                class="aa-answer glass-panel"
+                [class.aa-answer--text]="isTextAnswer(question)"
+              >
                 <div class="aa-answer__top">
-                  <span class="aa-mono aa-answer__index">Question {{ $index + 1 | number: '2.0-0' }}</span>
+                  <span class="aa-mono aa-answer__index"
+                    >Question {{ $index + 1 | number: '2.0-0' }}</span
+                  >
                   <span class="aa-answer__type">{{ getQuestionTypeLabel(question.type) }}</span>
                 </div>
                 <h4>{{ question.question }}</h4>
 
-                <div class="aa-answer__attempts" [class.aa-answer__attempts--multi]="attempts.length > 1">
+                <div
+                  class="aa-answer__attempts"
+                  [class.aa-answer__attempts--multi]="attempts.length > 1"
+                >
                   @for (attempt of attempts; track attempt.attemptNumber) {
                     <div
                       class="aa-attempt"
-                      [attr.data-status]="attempt.statusKey || (attempt.isCurrent && attempts.length > 1 ? 'pending' : null)"
+                      [attr.data-status]="
+                        attempt.statusKey ||
+                        (attempt.isCurrent && attempts.length > 1 ? 'pending' : null)
+                      "
                     >
                       <div class="aa-attempt__meta">
                         <span class="aa-attempt__label">{{ attempt.label }}</span>
@@ -165,11 +178,16 @@
                               {{ attempt.gradeLabel }}
                             </span>
                           } @else if (attempt.isCurrent && attempts.length > 1) {
-                            <span class="aa-attempt__status" data-status="pending">Pending review</span>
+                            <span class="aa-attempt__status" data-status="pending"
+                              >Pending review</span
+                            >
                           }
                         </div>
                       </div>
-                      <div class="aa-attempt__value" [class.aa-attempt__value--muted]="!hasAnswer(attempt.value)">
+                      <div
+                        class="aa-attempt__value"
+                        [class.aa-attempt__value--muted]="!hasAnswer(attempt.value)"
+                      >
                         <p>{{ formatAnswer(attempt.value) || 'No response submitted' }}</p>
                       </div>
                       @if (attempt.teacherComment && attempt.gradeLabel) {
@@ -225,11 +243,7 @@
             </div>
 
             <label class="aa-retry" [class.aa-retry--disabled]="!selectedSubmission">
-              <input
-                type="checkbox"
-                [(ngModel)]="requireRetry"
-                [disabled]="!selectedSubmission"
-              />
+              <input type="checkbox" [(ngModel)]="requireRetry" [disabled]="!selectedSubmission" />
               <span>Allow student to retry answers</span>
             </label>
           </div>

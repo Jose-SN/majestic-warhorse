@@ -1,0 +1,59 @@
+<section class="ds-card flex flex-col gap-4 p-bento" aria-label="Course categories">
+  <form class="flex flex-wrap items-center gap-2" (submit)="$event.preventDefault(); add()">
+    <input
+      type="text"
+      class="ds-input min-w-0 flex-1"
+      placeholder="New category name"
+      [ngModel]="newName()"
+      (ngModelChange)="newName.set($event)"
+      name="newCategory"
+      maxlength="80"
+      aria-label="New category name"
+    />
+    <button type="submit" class="ds-action ds-action-md ds-action-ink" [disabled]="!canAdd()">Add</button>
+  </form>
+
+  @if (loading()) {
+    <p class="m-0 text-ui-sm text-content-muted" role="status" aria-live="polite">Loading categories…</p>
+  } @else if (categories().length === 0) {
+    <p class="m-0 text-ui-sm text-content-muted">No categories yet. Add the first one above.</p>
+  } @else {
+    <ul class="m-0 flex list-none flex-col gap-2 p-0">
+      @for (category of categories(); track category.id) {
+        <li class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-3" data-testid="category-row">
+          @if (editingId() === category.id) {
+            <input
+              type="text"
+              class="ds-input ds-input-sm min-w-0 flex-1"
+              [ngModel]="editName()"
+              (ngModelChange)="editName.set($event)"
+              name="editCategory"
+              maxlength="80"
+              aria-label="Category name"
+            />
+            <div class="flex shrink-0 items-center gap-2">
+              <button type="button" class="ds-action ds-action-sm ds-action-ink" [disabled]="busy()" (click)="saveEdit(category)">Save</button>
+              <button type="button" class="ds-action ds-action-sm ds-action-tile" (click)="cancelEdit()">Cancel</button>
+            </div>
+          } @else if (pendingDeleteId() === category.id) {
+            <span class="min-w-0 flex-1 truncate text-ui-sm font-semibold">Delete "{{ category.name }}"?</span>
+            <div class="flex shrink-0 items-center gap-2">
+              <button type="button" class="ds-action ds-action-sm bg-live-soft font-bold text-live-strong" [disabled]="busy()" (click)="confirmDelete(category)">Delete</button>
+              <button type="button" class="ds-action ds-action-sm ds-action-tile" (click)="cancelDelete()">Cancel</button>
+            </div>
+          } @else {
+            <span class="min-w-0 flex-1 truncate text-ui-sm font-semibold">{{ category.name }}</span>
+            <div class="flex shrink-0 items-center gap-1">
+              <button type="button" class="ds-icon-btn border-0" (click)="startEdit(category)" [attr.aria-label]="'Rename ' + category.name">
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              </button>
+              <button type="button" class="ds-icon-btn border-0 text-live-strong" (click)="askDelete(category)" [attr.aria-label]="'Delete ' + category.name">
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

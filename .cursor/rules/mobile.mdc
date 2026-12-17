@@ -1,0 +1,30 @@
+---
+description: Mobile (Capacitor) conventions — forward guidance for the planned mobile app
+alwaysApply: false
+---
+
+# Mobile (Capacitor)
+
+The mobile app does not exist in this repo yet; mobile is the next priority. This rule is the target shape for when a Capacitor app is added, so web work done now stays mobile-ready. The existing Angular, state, styling, and accessibility rules still apply to mobile.
+
+## Structure and boundaries
+
+- Mobile lives in its own app root (e.g. `apps/mobile/` if the workspace is split later, or a dedicated Capacitor project). Web and mobile never import each other.
+- Share domain vocabulary, API contracts, the `--ds-*` design-token semantics, and behavioral specs before sharing implementation. Move a component to a shared library only when it is genuinely stable and used by both.
+- Platform-specific interactions stay in the owning app. No `if (isNative)` branches inside domain services — isolate native concerns behind an adapter.
+
+## Native projects and plugins
+
+- Treat `ios/` and `android/` as real projects: preserve signing, entitlements, manifests, permissions, and App/Universal Links. Do not blindly regenerate.
+- Plugin preference: existing working plugin → official Capacitor plugin → maintained community plugin → custom plugin only when justified. Don't upgrade Capacitor in unrelated work.
+- Build flow: Angular build → `webDir` → `cap sync` → native build/test.
+
+## Trust boundaries and security
+
+- Validate data from native bridges, deep links, and persisted storage before trusting it (same `unknown`-until-validated rule as the web). Fail gracefully on stale cached data.
+- No secrets in the native bundle; use secure platform storage for sensitive values. Prefer Universal/App Links over custom URL schemes.
+- Request minimal permissions; handle lifecycle, foreground/background, resume, and network transitions; clean up listeners.
+
+## Verification
+
+Web browser testing does not validate native behavior. Native plugins need a device or emulator. Degrade gracefully when a capability is unavailable.

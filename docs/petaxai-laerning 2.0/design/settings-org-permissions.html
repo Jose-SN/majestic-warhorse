@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings 2 — Organization Permissions — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../org-people-directory/PeopleDirectoryBento.html" title="People &amp; Assignments" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">group</span>
+            </a>
+            <a href="../reports-org-bento/OrgReportBento.html" title="Reports" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">bar_chart</span>
+            </a>
+            <a href="#" aria-current="page" title="Settings" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">settings</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAFJpjA0kjsYUV2JSz5bOYJazVlKieJs5leNfoxHymF1gzRsexWxACrmis-ZVeB_r2vOcywofEHd76z5OQN3NTJP-r4UVayF6acotj6WNQptwUhpXX4NSHRbVpWEP7hSODP7Sso3gLutYNcPFQ5Pe2jgs_92mjOwjamgtiMeJjKX_81hpXIf0rIMyyKaeXGbUdMeeuhv_M-m1qfPsmbKlaci8hNtYebU62FwqC2tTW--jmiSXRH4w" alt="Org Admin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main Permissions Workspace -->
+      <main class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Settings Header & Sub-Navigation -->
+        <header class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <h1 class="font-display text-[24px] font-bold text-ink tracking-tight">Organization Permissions</h1>
+              <p class="text-[13px] text-ink-muted">Grant or restrict organization-level capabilities, teacher impersonation, and role access.</p>
+            </div>
+            <button type="button" class="px-5 py-2.5 rounded-full bg-ink text-white text-[13px] font-semibold hover:opacity-90">Save Permissions</button>
+          </div>
+  
+          <nav aria-label="Settings sections" class="flex flex-wrap items-center gap-2 pt-2 border-t border-border-soft">
+            <a href="../settings-account-bento/SettingsAccountBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">person</span>
+              Account &amp; Profile
+            </a>
+            <a href="#" aria-current="page" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-accent-gold">admin_panel_settings</span>
+              Org Permissions
+            </a>
+            <a href="../settings-whitelabel-bento/SettingsWhiteLabelBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">palette</span>
+              White-Label &amp; App
+            </a>
+            <a href="../settings-privacy-exports/SettingsPrivacyExportsBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">shield</span>
+              Privacy &amp; Exports
+            </a>
+          </nav>
+        </header>
+  
+        <!-- Connected Organizations & Granted Access -->
+        <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-[17px] font-bold text-ink">Authorized Organizations</h2>
+              <p class="text-[12px] text-ink-muted">Control which organizations can manage your courses, view reports, or impersonate your account.</p>
+            </div>
+            <button type="button" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-[12px] font-semibold text-ink hover:bg-border-soft">+ Join Organization</button>
+          </div>
+  
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="font-display text-[15px] font-bold text-ink">PetaxAI Academy (Primary)</span>
+                <span class="text-[12px] text-ink-muted">Full Admin + Teacher Impersonation Granted</span>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Active</span>
+            </div>
+  
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="font-display text-[15px] font-bold text-ink">Majestic Sunday School Network</span>
+                <span class="text-[12px] text-ink-muted">Course Publishing &amp; Certificate Issuance</span>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Active</span>
+            </div>
+          </div>
+        </section>
+  
+        <!-- Granular Role Permission Matrix -->
+        <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-[17px] font-bold text-ink">Role Capability Matrix</h2>
+            <span class="text-[12px] text-ink-muted">Toggle permissions per role</span>
+          </div>
+  
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="border-b border-border-soft text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <th class="py-3 pr-4">Capability</th>
+                  <th class="py-3 px-4 text-center">Org Admin</th>
+                  <th class="py-3 px-4 text-center">Teacher</th>
+                  <th class="py-3 pl-4 text-center">Student</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-soft text-[13px]">
+                <tr>
+                  <td class="py-3.5 pr-4">
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-ink">Teacher Impersonation (Reports &amp; Assessments)</span>
+                      <span class="text-[11px] text-ink-muted">View teacher dashboards and reports in read-only mode</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-center"><input type="checkbox" checked aria-label="Org Admin impersonation" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                  <td class="py-3.5 px-4 text-center"><input type="checkbox" aria-label="Teacher impersonation" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                  <td class="py-3.5 pl-4 text-center"><input type="checkbox" aria-label="Student impersonation" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4">
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-ink">Assign Teachers ↔ Students</span>
+                      <span class="text-[11px] text-ink-muted">Manage roster pairings and approve pending accounts</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-center"><input type="checkbox" checked aria-label="Org Admin assign" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                  <td class="py-3.5 px-4 text-center"><input type="checkbox" checked aria-label="Teacher assign" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                  <td class="py-3.5 pl-4 text-center"><input type="checkbox" aria-label="Student assign" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4">
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-ink">Create &amp; Grade Assessments</span>
+                      <span class="text-[11px] text-ink-muted">Build quizzes, inspect previous responses, and override scores</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-center"><input type="checkbox" checked aria-label="Org Admin assessments" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                  <td class="py-3.5 px-4 text-center"><input type="checkbox" checked aria-label="Teacher assessments" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                  <td class="py-3.5 pl-4 text-center"><input type="checkbox" aria-label="Student assessments" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 pr-4">
+                    <div class="flex flex-col">
+                      <span class="font-display font-bold text-ink">White-Label &amp; Domain Customization</span>
+                      <span class="text-[11px] text-ink-muted">Edit app branding, custom domain, and theme tokens</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-center"><input type="checkbox" checked aria-label="Org Admin white-label" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                  <td class="py-3.5 px-4 text-center"><input type="checkbox" aria-label="Teacher white-label" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                  <td class="py-3.5 pl-4 text-center"><input type="checkbox" aria-label="Student white-label" class="w-5 h-5 rounded text-ink focus:ring-ink"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+  
+      </main>
+    </div>
+  
+  
+  </body></html>

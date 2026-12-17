@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports 2 — Teacher Report (Warm Bento) — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'accent-red-dark': '#BE123C',
+              'accent-red-soft': '#FFE4E6',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../teacher-history-bento/TeacherHistoryBento.html" title="Teaching History" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">history</span>
+            </a>
+            <a href="#" aria-current="page" title="My Teaching Reports" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">analytics</span>
+            </a>
+            <a href="../live-classes-bento/LiveClassesBento.html" title="Live Classes" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">videocam</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCSud_ZGB1GsfcNGrQEEVgNAV4AhZO2WTTLONQOQJFugi9R-vgz1VTH91Ub2xQm8HsdA8QLJmGOXYWNvmSmPdltEwTr4FKH_8j-ILBONDZegq1c9armdzbzd0iEaV2Yeck9erRpQO8PtREwG4IE8TR7lxtwbOuI4r0jWXb_CWjLUHosMzM8GlhkFfn_vLdfOAC-pDddhfqpWm4pGJhyTFS5nEpnApK7vHqJcA2YMPyVcfN2UJuUPg" alt="Dr. Elena Vance" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main Teacher Report -->
+      <main class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Top Header -->
+        <header class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCSud_ZGB1GsfcNGrQEEVgNAV4AhZO2WTTLONQOQJFugi9R-vgz1VTH91Ub2xQm8HsdA8QLJmGOXYWNvmSmPdltEwTr4FKH_8j-ILBONDZegq1c9armdzbzd0iEaV2Yeck9erRpQO8PtREwG4IE8TR7lxtwbOuI4r0jWXb_CWjLUHosMzM8GlhkFfn_vLdfOAC-pDddhfqpWm4pGJhyTFS5nEpnApK7vHqJcA2YMPyVcfN2UJuUPg" alt="Dr. Elena Vance" class="w-12 h-12 rounded-2xl object-cover border border-border-soft shrink-0">
+            <div class="flex flex-col">
+              <div class="flex items-center gap-2">
+                <h1 class="font-display text-[22px] font-bold text-ink tracking-tight">My Teaching Reports</h1>
+                <span class="px-2.5 py-0.5 rounded-full bg-accent-gold-soft text-ink text-[11px] font-bold">Instructor View</span>
+              </div>
+              <p class="text-[13px] text-ink-muted">Reach, quiz mastery, and student outcomes across Dr. Elena Vance&#39;s assigned courses.</p>
+            </div>
+          </div>
+  
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-[12px] font-semibold text-ink hover:bg-border-soft">All Courses (6)</button>
+            <button type="button" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-accent-gold">download</span>
+              Download Gradebook
+            </button>
+          </div>
+        </header>
+  
+        <!-- 6 KPI Summary Cards -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">My Courses</span>
+            <span class="font-display text-[24px] font-bold text-ink tabular-nums">6</span>
+            <span class="text-[11px] font-medium text-ink-muted">5 active</span>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">Published</span>
+            <span class="font-display text-[24px] font-bold text-ink tabular-nums">5</span>
+            <span class="text-[11px] font-medium text-ink-muted">1 draft</span>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">Enrolments</span>
+            <span class="font-display text-[24px] font-bold text-ink tabular-nums">284</span>
+            <span class="text-[11px] font-semibold text-emerald-dark">18 assigned</span>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">Certificates</span>
+            <span class="font-display text-[24px] font-bold text-ink tabular-nums">102</span>
+            <span class="text-[11px] font-semibold text-emerald-dark">36% earned</span>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">Avg Score</span>
+            <span class="font-display text-[24px] font-bold text-ink tabular-nums">88.3%</span>
+            <span class="text-[11px] font-semibold text-emerald-dark">+3.4% vs org</span>
+          </div>
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex flex-col gap-1">
+            <span class="text-[12px] font-medium text-ink-muted">Pass Rate</span>
+            <span class="font-display text-[24px] font-bold text-ink tabular-nums">93.5%</span>
+            <span class="text-[11px] font-semibold text-emerald-dark">Top 10%</span>
+          </div>
+        </section>
+  
+        <!-- Bento Insight Row: Student Follow-ups & Top Performing Quiz -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-[16px] font-bold text-ink">Students Needing Follow-Up</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-accent-red-soft text-accent-red-dark text-[11px] font-bold">2 flagged</span>
+            </div>
+  
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-2">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-[14px] font-bold text-ink truncate">Liam Patel</span>
+                  <span class="text-[12px] text-ink-muted truncate">Python Quiz 3 · 58% (1 attempt)</span>
+                </div>
+                <button type="button" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold shrink-0">Message</button>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-2">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-[14px] font-bold text-ink truncate">Chloe Park</span>
+                  <span class="text-[12px] text-ink-muted truncate">Attention Heads · Inactive 6d</span>
+                </div>
+                <button type="button" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold shrink-0">Nudge</button>
+              </div>
+            </div>
+          </div>
+  
+          <div class="lg:col-span-5 bg-card border border-border-soft rounded-3xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-[16px] font-bold text-ink">Highest Mastery Assessment</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">96% Pass</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-accent-gold-soft/70 border border-border-soft flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="font-display text-[14px] font-bold text-ink">Backpropagation Checkpoint</span>
+                <span class="text-[12px] text-ink-muted tabular-nums">124 attempts · Avg 91.4%</span>
+              </div>
+              <span class="material-symbols-outlined text-[24px] text-ink">emoji_events</span>
+            </div>
+          </div>
+        </section>
+  
+        <!-- Teacher's Course Table -->
+        <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-[17px] font-bold text-ink">My Course Assessment Performance</h2>
+            <span class="text-[12px] text-ink-muted tabular-nums">5 published · 1 draft</span>
+          </div>
+  
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[720px]">
+              <thead>
+                <tr class="border-b border-border-soft text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <th class="py-3 pr-4">Course</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Enrolled</th>
+                  <th class="py-3 px-3 text-right">Certificates</th>
+                  <th class="py-3 px-3 text-right">Quizzes</th>
+                  <th class="py-3 px-3 text-right">Attempts</th>
+                  <th class="py-3 px-3 text-right">Avg Score</th>
+                  <th class="py-3 pl-3 text-right">Pass Rate</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-soft text-[13px]">
+                <tr class="hover:bg-tile/60">
+                  <td class="py-3.5 pr-4 font-display font-bold text-ink">Applied Transformer Lab</td>
+                  <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Published</span></td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">142</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">64</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">8</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">418</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums font-semibold">89.2%</td>
+                  <td class="py-3.5 pl-3 text-right tabular-nums font-bold text-emerald-dark">94%</td>
+                </tr>
+                <tr class="hover:bg-tile/60">
+                  <td class="py-3.5 pr-4 font-display font-bold text-ink">Python for Data Science</td>
+                  <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Published</span></td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">112</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">38</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">10</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">388</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums font-semibold">87.4%</td>
+                  <td class="py-3.5 pl-3 text-right tabular-nums font-bold text-emerald-dark">92%</td>
+                </tr>
+                <tr class="hover:bg-tile/60">
+                  <td class="py-3.5 pr-4 font-display font-bold text-ink">Backpropagation Basics</td>
+                  <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Published</span></td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">30</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">0</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">4</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums">72</td>
+                  <td class="py-3.5 px-3 text-right tabular-nums font-semibold">88.0%</td>
+                  <td class="py-3.5 pl-3 text-right tabular-nums font-bold text-emerald-dark">95%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+  
+      </main>
+    </div>
+  
+  
+  </body></html>

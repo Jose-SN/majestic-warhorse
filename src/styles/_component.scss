@@ -1,4 +1,4 @@
-@import '../styles/mixins';
+@use '../styles/mixins';
 app-login-page,
 app-forgot-password {
   display: block;
@@ -23,9 +23,16 @@ app-dashboard {
   max-height: 100vh;
   overflow: hidden;
 }
-app-dashboard-sidepanel,
+app-dashboard-sidepanel {
+  @include mixins.flex(flex, null, null, null);
+}
 app-dashboard-overview {
-  @include flex(flex, null, null, null);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  min-height: min-content;
+  flex-grow: 0;
 }
 app-search-profile {
   flex-shrink: 0;
@@ -35,7 +42,6 @@ app-dashboard-sidepanel {
   width: 100%;
   flex-shrink: 0;
 }
-app-dashboard-overview,
 app-ai-mode,
 app-courses,
 app-course-overview,
@@ -101,14 +107,5 @@ app-under-construction {
     height: auto;
     min-height: min-content;
     flex-grow: 0;
-  }
-
-  app-ai-mode:has(.ai-mode.has-thread) {
-    display: flex;
-    flex-direction: column;
-    height: calc(100dvh - 180px);
-    max-height: calc(100dvh - 180px);
-    min-height: 0;
-    overflow: hidden;
   }
 }

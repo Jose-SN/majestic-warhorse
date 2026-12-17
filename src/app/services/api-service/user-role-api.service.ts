@@ -15,6 +15,19 @@ export interface UserRoleSavePayload {
   contact?: { email?: string; phone?: string };
 }
 
+/** A capability and the roles that hold it (read-only; fixed by the platform). */
+export interface ICapability {
+  code: string;
+  name: string;
+  description?: string | null;
+  roleCodes: string[];
+}
+
+export interface ICapabilityMatrix {
+  roles: { code: string; name: string }[];
+  capabilities: ICapability[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class UserRoleApiService {
   private readonly _apiUrl = environment.majesticWarhorseApi;
@@ -54,6 +67,31 @@ export class UserRoleApiService {
           if (Array.isArray(data)) return data as string[];
           return (data as { permissions?: string[] })?.permissions ?? [];
         }),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  listRoles(): Observable<unknown[]> {
+    return this.http.get<CourseApiResponse<unknown[]>>(`${this._apiUrl}user-role/roles`).pipe(
+      map((res) => (Array.isArray(res?.data) ? res.data : [])),
+      catchError(this.commonService.handleError)
+    );
+  }
+
+  getCapabilityMatrix(): Observable<ICapabilityMatrix> {
+    return this.http
+      .get<CourseApiResponse<ICapabilityMatrix>>(`${this._apiUrl}user-role/capability-matrix`)
+      .pipe(
+        map((res) => res.data ?? { roles: [], capabilities: [] }),
+        catchError(this.commonService.handleError)
+      );
+  }
+
+  listPermissionCatalog(): Observable<unknown[]> {
+    return this.http
+      .get<CourseApiResponse<unknown[]>>(`${this._apiUrl}user-role/permission-catalog`)
+      .pipe(
+        map((res) => (Array.isArray(res?.data) ? res.data : [])),
         catchError(this.commonService.handleError)
       );
   }

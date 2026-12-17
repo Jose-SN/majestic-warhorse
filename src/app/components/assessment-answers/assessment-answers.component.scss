@@ -1,4 +1,8 @@
-@import '../../../styles/index';
+@use '../../../styles/index';
+@use "../../../styles/dashboard-scale";
+@use "../../../styles/mixins";
+@use "../../../styles/typography";
+
 
 :host {
   display: flex;
@@ -29,7 +33,7 @@
 
   p {
     margin: 0;
-    @include type-body;
+    @include typography.type-body;
   }
 }
 
@@ -62,8 +66,8 @@
 }
 
 .glass-panel {
-  @include dashboard-glass-card;
-  @include mc-luminous-stroke;
+  @include dashboard-scale.dashboard-glass-card;
+  @include dashboard-scale.mc-luminous-stroke;
   overflow: hidden;
 
   &::before {
@@ -72,7 +76,7 @@
 }
 
 .aa-panel {
-  @include border-radius(12px);
+  @include mixins.border-radius(12px);
   padding: 20px;
 
   &__title {
@@ -82,8 +86,8 @@
     margin: 0 0 16px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--mc-outline-variant);
-    @include type-caption;
-    @include type-weight-bold;
+    @include typography.type-caption;
+    @include typography.type-weight-bold;
     letter-spacing: normal;
     text-transform: none;
     color: var(--mc-on-surface-variant);
@@ -97,21 +101,21 @@
 
 .aa-label {
   margin: 0;
-  @include type-caption;
-  @include type-weight-medium;
+  @include typography.type-caption;
+  @include typography.type-weight-medium;
   letter-spacing: normal;
   text-transform: none;
   color: var(--mc-on-surface-variant);
 }
 
 .aa-mono {
-  @include type-weight-medium;
+  @include typography.type-weight-medium;
   letter-spacing: normal;
 }
 
 .aa-state {
   margin: 0;
-  @include type-body-small;
+  @include typography.type-body-small;
   color: var(--mc-on-surface-variant);
   text-align: center;
 
@@ -123,7 +127,7 @@
     gap: 10px;
     min-height: 220px;
     padding: 28px;
-    @include border-radius(12px);
+    @include mixins.border-radius(12px);
     border: 1px dashed var(--mc-outline-variant);
     background: var(--mc-surface-container-low);
 
@@ -179,14 +183,14 @@
     width: 100%;
     aspect-ratio: 1;
     max-height: 160px;
-    @include border-radius(12px);
+    @include mixins.border-radius(12px);
     border: 1px solid var(--mc-outline-variant);
     background: var(--mc-surface-container);
-    @include flex(flex, null, center, center);
+    @include mixins.flex(flex, null, center, center);
 
     span {
-      @include type-h1;
-      @include type-weight-bold;
+      @include typography.type-h1;
+      @include typography.type-weight-bold;
       color: var(--mc-primary);
       letter-spacing: normal;
     }
@@ -195,16 +199,16 @@
   &__meta {
     h2 {
       margin: 6px 0 4px;
-      @include type-h4;
+      @include typography.type-h4;
       color: var(--mc-on-surface);
-      @include text-ellipsis($lines: 1);
+      @include mixins.text-ellipsis($lines: 1);
     }
 
     .aa-mono {
       margin: 0;
-      @include type-caption;
+      @include typography.type-caption;
       color: var(--mc-on-surface-variant);
-      @include text-ellipsis($lines: 1);
+      @include mixins.text-ellipsis($lines: 1);
     }
   }
 
@@ -230,14 +234,14 @@
 
     p {
       margin: 0;
-      @include type-body-small;
+      @include typography.type-body-small;
     }
   }
 }
 
 .aa-metric {
   padding: 10px;
-  @include border-radius(8px);
+  @include mixins.border-radius(8px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: var(--mc-surface-container-low);
 
@@ -247,8 +251,8 @@
   }
 
   strong {
-    @include type-h5;
-    @include type-weight-medium;
+    @include typography.type-h5;
+    @include typography.type-weight-medium;
     color: var(--mc-on-surface);
   }
 }
@@ -260,12 +264,12 @@
   width: 100%;
   padding: 10px 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  @include border-radius(8px);
+  @include mixins.border-radius(8px);
   background: var(--mc-surface-container-low);
   color: inherit;
   text-align: left;
   cursor: pointer;
-  @include transition(border-color 0.2s ease, background 0.2s ease);
+  @include mixins.transition(border-color 0.2s ease, background 0.2s ease);
 
   &:hover {
     border-color: rgba(255, 107, 44, 0.45);
@@ -282,11 +286,11 @@
     width: 36px;
     height: 36px;
     flex-shrink: 0;
-    @include border-radius(50%);
-    @include flex(flex, null, center, center);
+    @include mixins.border-radius(50%);
+    @include mixins.flex(flex, null, center, center);
     background: var(--mc-brand-gradient);
-    @include type-caption;
-    @include type-weight-bold;
+    @include typography.type-caption;
+    @include typography.type-weight-bold;
     color: var(--white);
   }
 
@@ -298,16 +302,16 @@
     gap: 2px;
 
     strong {
-      @include type-body-small;
+      @include typography.type-body-small;
       color: var(--mc-on-surface);
-      @include text-ellipsis($lines: 1);
+      @include mixins.text-ellipsis($lines: 1);
     }
 
     small {
-      @include type-caption;
-      @include type-weight-medium;
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
       color: var(--mc-on-surface-variant);
-      @include text-ellipsis($lines: 1);
+      @include mixins.text-ellipsis($lines: 1);
     }
   }
 
@@ -316,12 +320,12 @@
     min-width: 36px;
     height: 28px;
     padding: 0 8px;
-    @include border-radius(6px);
-    @include flex(flex, null, center, center);
+    @include mixins.border-radius(6px);
+    @include mixins.flex(flex, null, center, center);
     border: 1px solid rgba(255, 181, 154, 0.3);
     background: rgba(255, 107, 44, 0.08);
-    @include type-caption;
-    @include type-weight-bold;
+    @include typography.type-caption;
+    @include typography.type-weight-bold;
     color: var(--mc-primary);
     white-space: nowrap;
   }
@@ -345,13 +349,13 @@
 
     h1 {
       margin: 0 0 6px;
-      @include type-h2;
+      @include typography.type-h2;
       color: var(--mc-on-surface);
     }
 
     p {
       margin: 0;
-      @include type-body;
+      @include typography.type-body;
       color: var(--mc-on-surface-variant);
     }
   }
@@ -372,8 +376,8 @@
 
 .aa-answer {
   padding: 20px;
-  @include border-radius(12px);
-  @include transition(border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease);
+  @include mixins.border-radius(12px);
+  @include mixins.transition(border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease);
 
   &:hover {
     border-color: rgba(255, 181, 154, 0.35);
@@ -390,18 +394,18 @@
   }
 
   &__index {
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--mc-primary);
     text-transform: none;
   }
 
   &__type {
     padding: 4px 8px;
-    @include border-radius(6px);
+    @include mixins.border-radius(6px);
     border: 1px solid rgba(255, 181, 154, 0.3);
     background: rgba(255, 107, 44, 0.08);
-    @include type-caption;
-  @include type-weight-medium;
+    @include typography.type-caption;
+  @include typography.type-weight-medium;
     letter-spacing: normal;
     text-transform: none;
     color: var(--mc-primary);
@@ -409,7 +413,7 @@
 
   h4 {
     margin: 0 0 14px;
-    @include type-quiz-question;
+    @include typography.type-quiz-question;
     color: var(--mc-on-surface);
   }
 
@@ -432,7 +436,7 @@
   padding: 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-left: 3px solid var(--aa-status);
-  @include border-radius(10px);
+  @include mixins.border-radius(10px);
   background: var(--aa-status-soft);
 
   &[data-status='fail'] {
@@ -480,8 +484,8 @@
   }
 
   &__label {
-    @include type-caption;
-    @include type-weight-semibold;
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
     letter-spacing: normal;
     text-transform: none;
     color: var(--mc-on-surface-variant);
@@ -499,9 +503,9 @@
     align-items: center;
     min-height: 22px;
     padding: 0 8px;
-    @include border-radius(999px);
-    @include type-caption;
-    @include type-weight-semibold;
+    @include mixins.border-radius(999px);
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
     letter-spacing: normal;
     color: var(--mc-on-surface-variant);
     border: 1px solid var(--mc-outline-variant);
@@ -513,9 +517,9 @@
     align-items: center;
     min-height: 22px;
     padding: 0 8px;
-    @include border-radius(999px);
-    @include type-caption;
-    @include type-weight-semibold;
+    @include mixins.border-radius(999px);
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
     letter-spacing: normal;
     color: #fff;
     background: var(--aa-status);
@@ -531,13 +535,13 @@
   &__value {
     position: relative;
     padding: 12px 14px;
-    @include border-radius(8px);
+    @include mixins.border-radius(8px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: var(--mc-surface-container);
 
     p {
       margin: 0;
-      @include type-quiz-option;
+      @include typography.type-quiz-option;
       color: var(--mc-on-surface);
       word-break: break-word;
       line-height: 1.6;
@@ -557,7 +561,7 @@
 
   &__comment {
     margin: 8px 0 0;
-    @include type-body-small;
+    @include typography.type-body-small;
     color: var(--aa-status-text);
   }
 }
@@ -597,8 +601,8 @@
   &__hint {
     margin: 12px 0 0;
     text-align: center;
-    @include type-caption;
-  @include type-weight-medium;
+    @include typography.type-caption;
+  @include typography.type-weight-medium;
     letter-spacing: normal;
     color: var(--mc-on-surface-variant);
     font-style: italic;
@@ -613,7 +617,7 @@
   flex-direction: column;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--mc-outline-variant);
-  @include transition(border-color 0.2s ease, box-shadow 0.2s ease);
+  @include mixins.transition(border-color 0.2s ease, box-shadow 0.2s ease);
 
   &:focus-within {
     border-bottom-color: var(--mc-primary);
@@ -630,7 +634,7 @@
     border: 0;
     border-radius: 0;
     background: transparent;
-    @include type-form-input;
+    @include typography.type-form-input;
     color: var(--mc-on-surface);
     outline: none;
 
@@ -654,8 +658,8 @@
     opacity: 0.45;
 
     span {
-      @include type-caption;
-  @include type-weight-medium;
+      @include typography.type-caption;
+  @include typography.type-weight-medium;
       color: var(--mc-on-surface-variant);
     }
   }
@@ -673,15 +677,15 @@
     min-height: 40px;
     padding: 8px;
     border: 1px solid var(--mc-outline-variant);
-    @include border-radius(8px);
+    @include mixins.border-radius(8px);
     background: var(--mc-surface-container-low);
-    @include type-button;
-    @include type-weight-semibold;
+    @include typography.type-button;
+    @include typography.type-weight-semibold;
     letter-spacing: normal;
     text-transform: none;
     color: var(--mc-on-surface-variant);
     cursor: pointer;
-    @include transition(all 0.2s ease);
+    @include mixins.transition(all 0.2s ease);
 
     &:hover:not(:disabled) {
       border-color: rgba(255, 107, 44, 0.45);
@@ -708,7 +712,7 @@
   align-items: center;
   gap: 10px;
   margin-top: 4px;
-  @include type-body-small;
+  @include typography.type-body-small;
   color: var(--mc-on-surface);
   cursor: pointer;
   user-select: none;
@@ -772,16 +776,16 @@
     min-width: 22px;
     height: 22px;
     padding: 0 6px;
-    @include border-radius(999px);
-    @include type-caption;
-    @include type-weight-semibold;
+    @include mixins.border-radius(999px);
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
     color: var(--mc-on-surface);
     background: var(--mc-surface-container-high);
   }
 
   &__empty {
     margin: 0;
-    @include type-body-small;
+    @include typography.type-body-small;
     color: var(--mc-on-surface-variant);
   }
 
@@ -802,7 +806,7 @@
     padding: 12px;
     border: 1px solid color-mix(in srgb, var(--aa-hist-accent) 35%, transparent);
     border-left: 3px solid var(--aa-hist-accent);
-    @include border-radius(10px);
+    @include mixins.border-radius(10px);
     background: color-mix(in srgb, var(--aa-hist-accent) 8%, transparent);
 
     &[data-status='fail'] { --aa-hist-accent: #e5484d; }
@@ -821,8 +825,8 @@
   }
 
   &__who {
-    @include type-caption;
-    @include type-weight-semibold;
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
     color: var(--mc-on-surface);
   }
 
@@ -833,9 +837,9 @@
     align-items: center;
     min-height: 22px;
     padding: 0 8px;
-    @include border-radius(999px);
-    @include type-caption;
-    @include type-weight-semibold;
+    @include mixins.border-radius(999px);
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
     letter-spacing: normal;
   }
 
@@ -864,7 +868,7 @@
 
   &__summary {
     margin: 0;
-    @include type-body-small;
+    @include typography.type-body-small;
     color: var(--mc-on-surface);
     white-space: pre-wrap;
     word-break: break-word;
@@ -873,7 +877,7 @@
   &__date {
     display: block;
     margin-top: 8px;
-    @include type-caption;
+    @include typography.type-caption;
     color: var(--mc-on-surface-variant);
   }
 }
@@ -886,12 +890,12 @@
   min-height: 44px;
   padding: 12px 18px;
   border: 0;
-  @include type-button;
-  @include type-weight-bold;
+  @include typography.type-button;
+  @include typography.type-weight-bold;
   letter-spacing: normal;
   text-transform: none;
   cursor: pointer;
-  @include transition(background 0.2s ease, opacity 0.2s ease, color 0.2s ease);
+  @include mixins.transition(background 0.2s ease, opacity 0.2s ease, color 0.2s ease);
 
   .material-symbols-outlined {
     font-size: 18px;
@@ -899,7 +903,7 @@
 
   &--primary {
     width: 100%;
-    @include border-radius(8px);
+    @include mixins.border-radius(8px);
     background: var(--mc-brand-gradient);
     box-shadow: 0 4px 20px rgba(255, 107, 44, 0.35);
     color: var(--black);
@@ -917,7 +921,7 @@
 
   &--danger {
     flex-shrink: 0;
-    @include border-radius(8px);
+    @include mixins.border-radius(8px);
     border: 1px solid transparent;
     background:
       linear-gradient(var(--mc-surface-container-low), var(--mc-surface-container-low)) padding-box,
@@ -945,7 +949,7 @@
   &__dot {
     width: 8px;
     height: 8px;
-    @include border-radius(50%);
+    @include mixins.border-radius(50%);
     background: var(--mc-primary);
     animation: aa-pulse 1.5s ease-in-out infinite;
   }
@@ -957,8 +961,8 @@
 
     p {
       margin: 0;
-      @include type-caption;
-  @include type-weight-medium;
+      @include typography.type-caption;
+  @include typography.type-weight-medium;
       letter-spacing: normal;
       color: var(--mc-on-surface-variant);
     }

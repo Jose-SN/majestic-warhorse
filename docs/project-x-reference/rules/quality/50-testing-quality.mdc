@@ -1,0 +1,76 @@
+---
+description: Testing standards — Vitest target, Encore integration, Playwright E2E, adversarial cases
+globs: backend/**/*.test.ts,frontend/**/*.spec.ts,frontend/**/*.test.ts,frontend/e2e/**,backend/vitest.config.ts,frontend/vitest.config.mjs
+alwaysApply: false
+---
+
+# Testing & Quality
+
+## Target runners
+
+- **Backend:** Vitest 5 (`backend/vitest.config.ts`); `encore test` for Encore-aware integration tests.
+- **Frontend web:** Vitest 4 (`frontend/apps/web/vitest.config.mts`); `cd frontend && npm run test:web` / `test:web:coverage`.
+- **Frontend libs:** Vitest 4 (`frontend/vitest.config.mjs`).
+- **Mobile:** Vitest (`mobile:test`) with legacy Jest target where still wired — migrate incrementally; do not create new Jest tests.
+- **E2E:** Playwright 1.60 (`frontend/e2e/playwright.config.ts`).
+
+Do not create new Jest tests.
+
+Vitest 5 constraints that matter here: `vi.mock` / `vi.unmock` / `vi.hoisted` must be at module top level (nested calls throw); `clearMocks` defaults to `true`; await `expect(...).resolves` / `.rejects`.
+
+## Placement
+
+- **Backend:** put `*.test.ts` in a `tests/` subfolder alongside the module it covers (e.g. `extra-value/tests/extra-value.service.test.ts`, `platform/jobs/core/tests/background-job.service.test.ts`). This is the dominant backend pattern; use it for every module, not just `FEATURE_GATES` ones.
+- **Frontend:** colocate `*.spec.ts` next to the file it tests — this is the dominant frontend pattern, keep it.
+- Shared fixtures: `backend/test/`, `frontend/e2e/`. AAA structure; descriptive test names.
+
+## Required coverage mindset
+
+Branches, money, auth, authorization, migrations (replay idempotency), integrations — ship tests with non-trivial changes. Coverage is diagnostic, not the goal.
+
+Frontend UI changes require component behavior coverage, including template bindings, user interactions, error/empty states, and shared UI owners.
+
+**Web:** Production changes under `frontend/apps/web/src/` must ship with updated colocated `*.spec.ts` in the same diff.
+
+**Web Vitest:** extend the colocated `*.spec.ts`. Do not add `*.coverage-100.spec.ts`, `*.coverage-extra.ts`, `*.coverage-branches*.ts`, or new `coverageExclude` globs in `apps/web/vitest.config.mts` to hide production code. `npm run test:web:coverage` finds gaps; it is not a percentage to chase. When editing an existing coverage-helper spec, fold those cases into the main spec and delete the helper.
+
+**Web Vitest harness:** `frontend/apps/web/vitest.config.mts`, `webMockFn` / existing stubs. Do not create new Jest tests. AAA structure; names describe behavior.
+
+## Adversarial cases (where applicable)
+
+Unauthorized, cross-tenant, invalid input, rate limits, duplicate requests, retries, concurrency, webhook/Pub/Sub duplicates, invalid signatures, partial failure, recovery.
+
+## Scheduled workflows
+
+Where meaningful, test application behavior independently from scheduler infrastructure: successful execution, duplicate invocation, retry, partial failure, idempotency, authorization, tenant/account isolation, Pub/Sub redelivery, invalid payload/context, external-provider failure. Do not test GCP itself — test Project X behavior and configuration contracts. See `backend/13-jobs-integrations.mdc`.
+
+## Runtime validation boundaries (where introduced)
+
+When code introduces or changes an Encore schema constraint or runtime validation boundary, test Project X behavior and error mapping.
+
+Where relevant, cover: valid input; missing required fields; malformed types; invalid enums/identifiers; unexpected nested structures; boundary values; malformed external/provider responses; stale persisted frontend data; malicious/unexpected values; graceful validation failure and error mapping.
+
+Do not log or assert on raw secrets, tokens, or full PII payloads in tests.
+
+Deterministic tests — no arbitrary sleeps or uncontrolled real network.
+
+## Backend Vitest projects (feature gates)
+
+Single config: [`backend/vitest.config.ts`](backend/vitest.config.ts). No per-feature Vitest config files.
+
+| Project        | Scope                                                                | Coverage gate                                                                |
+| -------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `unit`         | All `**/*.test.ts` under `backend/`, except `FEATURE_GATES` paths    | Report only                                                                  |
+| Gated features | Each `FEATURE_GATES` entry (today: `profile`, `status`, `file-kind`) | **100%** statements / branches / functions / lines on in-scope runtime files |
+
+- `FEATURE_GATES` is defined in `vitest.config.ts`. The `unit` project excludes gated paths so `npx vitest run` does not run the same tests twice.
+- Gated feature tests: `npm run test:<feature>`, `npm run test:coverage:<feature>`.
+- All gated features: `npm run test:features`, `npm run test:coverage:features`.
+- Single project: `npx vitest run --project <name>`.
+- Profile uses `services/api/features/profile/tests/profile-vitest-setup.ts` for global Encore mocks; other gated features mock inline or add feature `setupFiles` when needed.
+- `npx vitest run` runs all projects. The `unit` project excludes `node_modules`. The broader `unit` suite may have pre-existing failures — use `--project` for a green slice.
+- Adding a gate: follow [backend/test/README.md#adding-a-gated-feature-checklist](backend/test/README.md). Long-form reference: [backend/test/README.md](backend/test/README.md).
+
+## Commands
+
+`cd backend && npm run test -- <file>`, `encore test`, `cd frontend && npm run test`, `cd frontend && npm run test:web`, `cd frontend && npm run test:web:coverage`, `npm run vitest` (repo root, web Vitest), `npm run e2e:web-accessibility`, `npm run e2e:mobile-auth`, `npm run build:web`.

@@ -1,4 +1,5 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 import { Router, RouterModule } from '@angular/router';
 import {
   FormBuilder,
@@ -8,7 +9,6 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { LoginService } from './login.service';
-import { AuthService } from 'src/app/services/api-service/auth.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { OAuthService } from 'src/app/core/auth/oauth.service';
@@ -17,25 +17,25 @@ import { BrandingService } from 'src/app/core/branding/branding.service';
 import { AppBranding } from 'src/app/core/branding/branding.model';
 
 @Component({
-  selector: 'app-login-page',
-  standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterModule],
-  templateUrl: './login-page.component.html',
-  styleUrl: './login-page.component.scss',
+    selector: 'app-login-page',
+    imports: [FormsModule, ReactiveFormsModule, RouterModule],
+    templateUrl: './login-page.component.html',
+    styleUrl: './login-page.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginPageComponent implements OnInit, OnDestroy {
   public loginForm!: FormGroup;
-  public isGoogleLoading = false;
+  readonly isGoogleLoading = signal(false);
   public heroTransform = 'scale(1.05)';
-  public brandLogo = '';
-  public appName = '';
-  public tagline = '';
+  readonly brandLogo = signal('');
+  readonly appName = signal('');
+  readonly tagline = signal('');
   private destroy$ = new Subject<void>();
   constructor(
+    private session: SessionFacade,
     private formBuilder: FormBuilder,
     private loginService: LoginService,
     private router: Router,
-    private authService: AuthService,
     private oauthService: OAuthService,
     private commonService: CommonService,
     private brandingService: BrandingService
@@ -49,8 +49,8 @@ export class LoginPageComponent implements OnInit, OnDestroy {
       email: ['', Validators.required],
       password: ['', Validators.required],
     });
-    if (this.authService.isLoggedIn()) {
-      if (sessionStorage.getItem('needsOrgPicker') === 'true') {
+    if (this.session.isAuthenticated()) {
+      if (this.session.needsOrgPicker()) {
         this.router.navigate(['/org-picker']);
       } else {
         this.router.navigate(['/dashboard']);
@@ -59,9 +59,9 @@ export class LoginPageComponent implements OnInit, OnDestroy {
   }
 
   private applyBrand(branding: AppBranding): void {
-    this.brandLogo = this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt);
-    this.appName = branding.appName;
-    this.tagline = branding.tagline;
+    this.brandLogo.set(this.withCacheBust(this.brandingService.displayLogoUrl(branding), branding.updatedAt));
+    this.appName.set(branding.appName);
+    this.tagline.set(branding.tagline);
   }
 
   private withCacheBust(url: string, version?: string): string {
@@ -87,15 +87,15 @@ export class LoginPageComponent implements OnInit, OnDestroy {
     }
   }
   async signInWithGoogle(): Promise<void> {
-    if (this.isGoogleLoading) return;
-    this.isGoogleLoading = true;
+    if (this.isGoogleLoading()) return;
+    this.isGoogleLoading.set(true);
     try {
       const accountType = this.loginForm.get('accountType')?.value === 'organization'
         ? 'organization'
         : 'user';
       await this.oauthService.signInWithGoogle(accountType);
     } catch (error: any) {
-      this.isGoogleLoading = false;
+      this.isGoogleLoading.set(false);
       this.commonService.openToaster({
         message: error?.message || 'Unable to start Google sign-in. Please try again.',
         messageType: TOASTER_MESSAGE_TYPE.ERROR,

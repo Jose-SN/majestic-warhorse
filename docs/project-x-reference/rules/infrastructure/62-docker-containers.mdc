@@ -1,0 +1,26 @@
+---
+description: Docker images and containers — multi-stage builds, secrets, supply chain
+globs: "**/Dockerfile*,**/.dockerignore,**/docker-compose*.yml,**/docker-compose*.yaml"
+---
+
+# Docker & Containers
+
+Primary image: `frontend/Dockerfile` (Node 24.18 Alpine build → nginx Alpine serve on 8080).
+
+## Practices
+
+- Multi-stage builds; minimal runtime image; small context via `.dockerignore`
+- Pin base images intentionally (`node:24.18.0-alpine`, `nginx:alpine`)
+- Deterministic `npm ci` install
+- Non-root runtime where practical
+- BuildKit secrets for build-time credentials; runtime-injected secrets only
+- Immutable image across environments (build args like `APP_ENV` for staging vs production only)
+- Graceful termination (SIGTERM handling)
+
+## Never bake secrets into
+
+`ARG`, `ENV`, or image layers.
+
+Review vulnerabilities via canonical CI/supply-chain checks. Do not duplicate platform health checks if Encore/GCP owns them differently.
+
+Do not change Docker deployment behavior unless explicitly requested.

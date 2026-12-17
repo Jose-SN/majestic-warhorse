@@ -1,0 +1,43 @@
+---
+description: GitHub Actions and YAML — CI gates, preflight, branch protection, no bypasses
+globs: .github/workflows/**,.github/actions/**
+---
+
+# GitHub Actions & CI YAML
+
+Treat CI/YAML as code. Prettier-format where supported; syntax-valid; schema-validate where practical.
+
+## Workflows (existing)
+
+`.github/workflows/`: `promotion-gate.yml`, `release.yml`, reusable build/deploy/rollback for backend, frontend, mobile iOS, Encore/Prisma client sync. Node 24.18.0 in CI.
+
+## Security
+
+- Least-privilege `permissions`
+- Prefer OIDC/WIF over cloud keys
+- Pin security-sensitive third-party actions
+- Never run untrusted PR code with privileged secrets
+- Careful with `pull_request_target`; environments/approvals for deploys
+- Timeouts and concurrency groups for deploy/migrate jobs
+
+## Preflight policy (canonical command — to converge)
+
+Deterministic checks run locally before push where practical; CI runs inexpensive PRE-FLIGHT/GATE job before expensive jobs.
+
+Should validate applicable: Prettier, ESLint, TypeScript, Angular config, Vitest, Encore, Prisma schema/migrations, YAML, OpenTofu fmt/validate (when present), infra contracts, Docker checks, workflow validity.
+
+Local and CI must invoke same underlying validation logic. No `continue-on-error` on required checks.
+
+## Quality gates
+
+Progression: local preflight → push → required CI checks pass → review → merge → deployment gates → deploy.
+
+Do not merge/deploy with failing, cancelled, skipped, or pending required checks.
+
+No bypass via `|| true`, swallowed exit codes, committed `.only`/`.skip`, weakened branch protection, or manual deploy after failed gate.
+
+Flaky required tests are defects — fix or explicitly quarantine with owner and removal condition.
+
+Protected branches should enforce required status checks, up-to-date branch, reviews, resolved conversations.
+
+Do not modify GitHub Actions behavior unless explicitly requested.

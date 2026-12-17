@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
@@ -12,9 +11,9 @@ import {
 } from './data/pricing.data';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-pricing-page',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './pricing-page.component.html',
   styleUrl: './pricing-page.component.scss',
 })
@@ -36,10 +35,8 @@ export class PricingPageComponent {
     if (plan.monthlyPrice === 0 && plan.annualPrice === 0) {
       return `${plan.currency}0`;
     }
-    const amount =
-      this.billingCycle === 'monthly' ? plan.monthlyPrice : plan.annualPrice;
-    const formatted =
-      amount % 1 === 0 ? String(amount) : amount.toFixed(2);
+    const amount = this.billingCycle === 'monthly' ? plan.monthlyPrice : plan.annualPrice;
+    const formatted = amount % 1 === 0 ? String(amount) : amount.toFixed(2);
     return `${plan.currency}${formatted}`;
   }
 

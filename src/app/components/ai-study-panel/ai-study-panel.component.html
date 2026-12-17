@@ -1,0 +1,253 @@
+<section class="ds-card flex flex-col gap-4 p-panel text-content" aria-labelledby="ai-study-title">
+  <div class="flex flex-col gap-1">
+    <h3 id="ai-study-title" class="m-0 text-ui-lg font-semibold">AI study</h3>
+    <p class="m-0 text-ui-sm text-content-muted">
+      Answers come only from this course's material and show the sources they used.
+    </p>
+  </div>
+
+  <div class="flex flex-wrap gap-2" role="tablist" aria-label="AI study tools">
+    @for (t of tools(); track t.id) {
+      <button
+        type="button"
+        role="tab"
+        class="rounded-full border px-3 py-1 text-ui-sm"
+        [class.border-primary]="tool() === t.id"
+        [class.text-primary]="tool() === t.id"
+        [class.border-border]="tool() !== t.id"
+        [attr.aria-selected]="tool() === t.id"
+        (click)="selectTool(t.id)"
+      >
+        {{ t.label }}
+      </button>
+    }
+  </div>
+
+  @if (tool() !== 'progress' && tool() !== 'class' && lessons().length) {
+    <label class="flex max-w-md flex-col gap-1 text-ui-sm">
+      Focus on
+      <select class="rounded-card border border-border bg-surface p-2" [formControl]="lesson">
+        <option value="">Whole course</option>
+        @for (l of lessons(); track l.id) {
+          <option [value]="l.id">{{ l.label }}</option>
+        }
+      </select>
+    </label>
+  }
+
+  @if (error()) {
+    <p class="m-0 text-ui-sm text-[var(--ds-error)]" role="alert">{{ error() }}</p>
+  }
+
+  <div role="tabpanel" class="flex flex-col gap-3" [attr.aria-busy]="busy()">
+    @switch (tool()) {
+      @case ('tutor') {
+        <label class="flex flex-col gap-1 text-ui-sm" for="ai-tutor-question">Your question</label>
+        <textarea
+          id="ai-tutor-question"
+          class="rounded-card border border-border bg-surface p-2"
+          rows="3"
+          maxlength="2000"
+          [formControl]="question"
+          [attr.aria-invalid]="question.touched && question.invalid"
+          aria-describedby="ai-tutor-question-error"
+        ></textarea>
+        @if (question.touched && question.invalid) {
+          <p id="ai-tutor-question-error" class="m-0 text-ui-sm text-[var(--ds-error)]">
+            Enter a question (up to 2,000 characters).
+          </p>
+        }
+        <button type="button" class="ds-btn-primary self-start" [disabled]="busy()" (click)="askTutor()">
+          {{ busy() ? 'Thinking…' : 'Ask' }}
+        </button>
+        @if (tutorAnswer(); as a) {
+          <app-ai-answer
+            feature="tutor"
+            [courseId]="courseId()"
+            [text]="a.text"
+            [citations]="a.citations"
+            [notice]="a.notice"
+            [grounded]="a.grounded"
+          />
+        }
+      }
+
+      @case ('summary') {
+        <button type="button" class="ds-btn-primary self-start" [disabled]="busy()" (click)="summarize()">
+          {{ busy() ? 'Summarising…' : 'Summarise' }}
+        </button>
+        @if (summary(); as s) {
+          <app-ai-answer
+            feature="summary"
+            [courseId]="courseId()"
+            [text]="s.text"
+            [citations]="s.citations"
+            [notice]="s.notice"
+            [grounded]="s.grounded"
+          />
+        }
+      }
+
+      @case ('flashcards') {
+        <button type="button" class="ds-btn-primary self-start" [disabled]="busy()" (click)="makeFlashcards()">
+          {{ busy() ? 'Creating…' : 'Create flashcards' }}
+        </button>
+        @if (flashcards(); as f) {
+          <ul class="m-0 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-2">
+            @for (card of f.cards; track $index) {
+              <li>
+                <button
+                  type="button"
+                  class="flex min-h-24 w-full flex-col gap-1 rounded-card border border-border bg-surface-alt p-3 text-left"
+                  [attr.aria-expanded]="revealed().has($index)"
+                  (click)="toggleCard($index)"
+                >
+                  <span class="text-ui-base font-semibold">{{ card.front }}</span>
+                  @if (revealed().has($index)) {
+                    <span class="text-ui-sm">{{ card.back }} [{{ card.sourceRef }}]</span>
+                  } @else {
+                    <span class="text-ui-2xs text-content-muted">Select to reveal</span>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+          <app-ai-answer feature="flashcards" [courseId]="courseId()" [citations]="f.citations" [notice]="f.notice" />
+        }
+      }
+
+      @case ('quiz') {
+        <button type="button" class="ds-btn-primary self-start" [disabled]="busy()" (click)="makeQuiz()">
+          {{ busy() ? 'Writing questions…' : 'Generate practice quiz' }}
+        </button>
+        @if (quiz(); as q) {
+          <ol class="m-0 flex flex-col gap-3 pl-5">
+            @for (item of q.questions; track $index; let i = $index) {
+              <li class="flex flex-col gap-2">
+                <fieldset class="m-0 flex flex-col gap-1 border-0 p-0">
+                  <legend class="text-ui-base font-semibold">{{ item.prompt }}</legend>
+                  @for (o of item.options; track o.id) {
+                    <label class="flex items-center gap-2 text-ui-sm">
+                      <input
+                        type="radio"
+                        [name]="'ai-quiz-' + i"
+                        [checked]="picks()[i] === o.id"
+                        [disabled]="checked()"
+                        (change)="pick(i, o.id)"
+                      />
+                      {{ o.text }}
+                    </label>
+                  }
+                </fieldset>
+                @if (checked()) {
+                  <p class="m-0 text-ui-sm" role="status">
+                    @if (picks()[i] === item.correct[0]) {
+                      <span class="text-[var(--ds-success)]">Correct.</span>
+                    } @else {
+                      <span class="text-[var(--ds-error)]">Not quite.</span>
+                      Correct answer: {{ optionText(i, item.correct[0]) }}.
+                    }
+                    {{ item.explanation }} [{{ item.sourceRef }}]
+                  </p>
+                }
+              </li>
+            }
+          </ol>
+          <div class="flex flex-wrap items-center gap-2">
+            @if (!checked()) {
+              <button type="button" class="ds-btn-primary" (click)="checked.set(true)">Check answers</button>
+            } @else if (quizScore(); as score) {
+              <span class="text-ui-sm">Practice score: {{ score.correct }}/{{ score.total }} (not recorded)</span>
+            }
+            @if (isStaff()) {
+              <button type="button" class="ds-btn-secondary" [disabled]="busy()" (click)="saveQuiz()">
+                Save to question bank
+              </button>
+            }
+          </div>
+          @if (saveMessage()) {
+            <p class="m-0 text-ui-sm" role="status">{{ saveMessage() }}</p>
+          }
+          <app-ai-answer feature="quiz" [courseId]="courseId()" [citations]="q.citations" [notice]="q.notice" />
+        }
+      }
+
+      @case ('teach_back') {
+        <p class="m-0 text-ui-sm text-content-muted">
+          Explain a topic in your own words. The AI compares it with the course material and suggests what to
+          revisit.
+        </p>
+        <label class="flex max-w-md flex-col gap-1 text-ui-sm">
+          Topic (optional)
+          <input class="rounded-card border border-border bg-surface p-2" maxlength="200" [formControl]="topic" />
+        </label>
+        <label class="flex flex-col gap-1 text-ui-sm" for="ai-teach-back">Your explanation</label>
+        <textarea
+          id="ai-teach-back"
+          class="rounded-card border border-border bg-surface p-2"
+          rows="6"
+          maxlength="4000"
+          [formControl]="explanation"
+          [attr.aria-invalid]="explanation.touched && explanation.invalid"
+          aria-describedby="ai-teach-back-error"
+        ></textarea>
+        @if (explanation.touched && explanation.invalid) {
+          <p id="ai-teach-back-error" class="m-0 text-ui-sm text-[var(--ds-error)]">
+            Write at least 40 characters (up to 4,000).
+          </p>
+        }
+        <button type="button" class="ds-btn-primary self-start" [disabled]="busy()" (click)="submitTeachBack()">
+          {{ busy() ? 'Reviewing…' : 'Get feedback' }}
+        </button>
+        @if (teachBackResult(); as r) {
+          <div class="flex flex-col gap-2">
+            <p class="m-0 text-ui-base">
+              <span class="font-semibold">AI coverage estimate:</span> {{ r.coverageEstimate }}%
+            </p>
+            @if (r.strengths.length) {
+              <div>
+                <p class="m-0 text-ui-sm font-semibold">What you covered well</p>
+                <ul class="m-0 pl-5 text-ui-sm">
+                  @for (s of r.strengths; track $index) { <li>{{ s }}</li> }
+                </ul>
+              </div>
+            }
+            @if (r.gaps.length) {
+              <div>
+                <p class="m-0 text-ui-sm font-semibold">What to add</p>
+                <ul class="m-0 pl-5 text-ui-sm">
+                  @for (g of r.gaps; track $index) { <li>{{ g }}</li> }
+                </ul>
+              </div>
+            }
+            @if (r.misconceptions.length) {
+              <div>
+                <p class="m-0 text-ui-sm font-semibold">Possible misconceptions</p>
+                <ul class="m-0 pl-5 text-ui-sm">
+                  @for (m of r.misconceptions; track $index) { <li>{{ m }}</li> }
+                </ul>
+              </div>
+            }
+            @if (r.followUpQuestions.length) {
+              <div>
+                <p class="m-0 text-ui-sm font-semibold">Try answering next</p>
+                <ul class="m-0 pl-5 text-ui-sm">
+                  @for (f of r.followUpQuestions; track $index) { <li>{{ f }}</li> }
+                </ul>
+              </div>
+            }
+            <app-ai-answer feature="teach_back" [courseId]="courseId()" [citations]="r.citations" [notice]="r.notice" />
+          </div>
+        }
+      }
+
+      @case ('progress') {
+        <app-ai-learning-insights [courseId]="courseId()" mode="learner" />
+      }
+
+      @case ('class') {
+        <app-ai-learning-insights [courseId]="courseId()" mode="instructor" />
+      }
+    }
+  </div>
+</section>

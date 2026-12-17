@@ -1,23 +1,92 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { LogoutService } from 'src/app/core/auth/logout.service';
+import { BrandingService } from 'src/app/core/branding/branding.service';
+import { ThemeService } from 'src/app/core/theme/theme.service';
+import { NotificationBellComponent } from 'src/app/components/notification-bell/notification-bell.component';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { SessionFacade } from 'src/app/store/session/session.facade';
+import { CommonSearchProfileComponent } from './common-search-profile.component';
 
-import { MainHeaderComponent } from './main-header.component';
+describe('CommonSearchProfileComponent', () => {
+  let fixture: ComponentFixture<CommonSearchProfileComponent>;
+  let el: HTMLElement;
 
-describe('MainHeaderComponent', () => {
-  let component: MainHeaderComponent;
-  let fixture: ComponentFixture<MainHeaderComponent>;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [CommonSearchProfileComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: SessionFacade,
+          useValue: { loginType: () => 'student', activeOrganizationName: () => '' },
+        },
+        { provide: LogoutService, useValue: {} },
+        {
+          provide: CommonService,
+          useValue: {
+            loginedUserInfo: { id: 'u1', role: 'student', firstName: 'Ada', contact: { email: 'ada@example.org', phone: '07990268510' } },
+            decodeUrl: (value: string) => value,
+            getUserProfile$: () => of(null),
+            transformText: (value: string) => value,
+          },
+        },
+        {
+          provide: BrandingService,
+          useValue: { branding$: of({ appName: 'PetaxAI Learning' }), displayLogoUrl: () => 'assets/logo.svg' },
+        },
+        { provide: ThemeService, useValue: { options: [], mode: 'light', mode$: of('light') } },
+      ],
+    }).overrideComponent(CommonSearchProfileComponent, {
+      remove: { imports: [NotificationBellComponent] },
+      add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+    });
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [MainHeaderComponent]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(MainHeaderComponent);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(CommonSearchProfileComponent);
     fixture.detectChanges();
+    fixture.componentInstance.isMobileViewport.set(false);
+    fixture.detectChanges();
+    el = fixture.nativeElement as HTMLElement;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('prompts for courses, lessons and topics', () => {
+    expect(el.querySelector('input[type="text"]')?.getAttribute('placeholder')).toBe(
+      'Search courses, lessons and topics…'
+    );
+  });
+
+  it('drops the page title on the desktop home page, as in the mockup', () => {
+    expect(el.querySelector('.page-title')).toBeNull();
+  });
+
+  it('offers help and keeps the notification bell', () => {
+    expect(el.querySelector('a[aria-label="Help"]')?.getAttribute('href')).toBe('/how-it-works');
+    expect(el.querySelector('app-notification-bell')).not.toBeNull();
+  });
+
+  it('opens the account menu from the avatar', () => {
+    const avatar = el.querySelector<HTMLButtonElement>('button[aria-label="Open account menu"]')!;
+    expect(avatar.getAttribute('aria-expanded')).toBe('false');
+
+    avatar.click();
+    fixture.detectChanges();
+
+    expect(avatar.getAttribute('aria-expanded')).toBe('true');
+    const items = Array.from(el.querySelectorAll('[role="menu"] [role="menuitem"]')).map((node) =>
+      node.textContent?.replace('logout', '').trim()
+    );
+    expect(items).toEqual(['Account', 'Switch Organization', 'Log Out']);
+  });
+
+  it('shows who is signed in at the top of the account menu', () => {
+    el.querySelector<HTMLButtonElement>('button[aria-label="Open account menu"]')!.click();
+    fixture.detectChanges();
+    const details = el.querySelector('[data-testid="user-menu-details"]')?.textContent ?? '';
+    expect(details).toContain('Ada');
+    expect(details).toContain('student');
+    expect(details).toContain('ada@example.org');
+    expect(details).toContain('07990268510');
   });
 });

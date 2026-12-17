@@ -1,10 +1,9 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-loader',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './loader.component.html',
   styleUrl: './loader.component.scss',
 })

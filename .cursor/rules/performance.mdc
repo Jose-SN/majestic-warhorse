@@ -1,0 +1,20 @@
+---
+description: Frontend performance and caching — bundle size, lazy routes, client cache
+alwaysApply: false
+---
+
+# Performance & caching
+
+Optimize with evidence, not by guess: measure → find the bottleneck → improve → bound the work → cache only when justified.
+
+## Review areas
+
+- **Bundle size.** The production build currently exceeds its `allScript` budget (see `angular.json`). New heavy dependencies make this worse — check the budget after adding one. Routes are eagerly loaded today; lazy-loading routes is the main lever to pull.
+- **Rendering.** `ChangeDetectionStrategy.OnPush` on new components; `@defer` for heavy below-the-fold subtrees; avoid expensive work in templates and getters.
+- **Network.** Avoid duplicate HTTP for the same data during navigation; prefer reading from the store the facade already populated.
+- **Assets.** Size and lazy-load images; prefer build-managed hashed assets.
+
+## Client cache
+
+- The NgRx store is the in-memory cache that prevents duplicate round-trips. Clear or refresh it on logout and organization/account switch (the session slice already drives this).
+- Any other cache needs an explicit owner, key, TTL, invalidation, and failure behavior. Do not cache by default, and do not keep competing copies of the same state across NgRx, signals, and services.

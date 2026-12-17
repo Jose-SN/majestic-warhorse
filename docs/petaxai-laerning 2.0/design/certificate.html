@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificates 2 — Credential Wallet &amp; Ledger — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../my-courses/MyCourses.html" title="My Courses" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">menu_book</span>
+            </a>
+            <a href="../live-classes-bento/LiveClassesBento.html" title="Live Classes" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">videocam</span>
+            </a>
+            <a href="#" aria-current="page" title="Certificates" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">workspace_premium</span>
+            </a>
+            <a href="../learning-history-bento/LearningHistoryBento.html" title="Learning History" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">history</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBvnCBfOWOmrH-y94IM_8eO1j0-zzy57qUuWalYx3UpSHLi1a8LtLAM_CgbcQcGjx-rdlKNHNLaiaTDxOoe_QXMpAWfauxVpiU_ZjxsS1xGf73IvN-53FYEfEKyIRWvRQJ4nermsLqLZv4Rk6pbc_iSCluJqrkislMJ8jnslc04qNPBjnMbzJEbQ2cmY_cy0do0VA_heSL1a-4oWHENqiwEaLfca5GYFXkEK5W0S74dzlyt8TSj" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main Credential Wallet -->
+      <div class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Public Credential Profile Banner -->
+        <section class="bg-card border border-border-soft rounded-3xl p-5 lg:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-display text-[24px] font-bold text-ink tracking-tight">Credential Wallet &amp; Verification</h1>
+            <p class="text-[14px] text-ink-muted">Manage verified certificates, copy public proof links, and export transcripts.</p>
+          </div>
+  
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="px-4 py-2 rounded-full bg-tile border border-border-soft text-[12px] font-mono text-ink">
+              petaxai.learn/u/maya-lin
+            </div>
+            <button type="button" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[15px] text-accent-gold">content_copy</span>
+              Copy Profile URL
+            </button>
+          </div>
+        </section>
+  
+        <!-- 3 Summary Tiles -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-2xl bg-ink text-accent-gold flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">verified</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-display text-[20px] font-bold text-ink tabular-nums">2 Verified</span>
+              <span class="text-[12px] text-ink-muted">Active Credentials</span>
+            </div>
+          </div>
+  
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-2xl bg-accent-gold-soft text-ink flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">schedule</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-display text-[20px] font-bold text-ink tabular-nums">24.5 hrs</span>
+              <span class="text-[12px] text-ink-muted">Certified Learning</span>
+            </div>
+          </div>
+  
+          <div class="bg-card border border-border-soft rounded-3xl p-4 flex items-center gap-3.5">
+            <span class="w-11 h-11 rounded-2xl bg-emerald-soft text-emerald-dark flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]">shield</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-display text-[20px] font-bold text-ink tabular-nums">100%</span>
+              <span class="text-[12px] text-ink-muted">Employer Verifiable</span>
+            </div>
+          </div>
+        </section>
+  
+        <!-- Featured Framed Certificate Preview (Merged from reference) -->
+        <section class="bg-card border border-border-soft rounded-3xl p-5 lg:p-6 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-[20px] font-bold text-ink tracking-tight">Certificates</h2>
+              <p class="text-[13px] text-ink-muted">Showcase, verify, and download your earned PetaxAI credentials.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="px-4 py-2 rounded-full bg-tile text-[12px] font-semibold text-ink hover:bg-border-soft inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">share</span>
+                Share Link
+              </button>
+              <button type="button" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold hover:opacity-90 inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-accent-gold">download</span>
+                Download PDF
+              </button>
+            </div>
+          </div>
+  
+          <div class="rounded-3xl bg-tile border-2 border-border-soft p-6 md:p-7 flex flex-col justify-between gap-5">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[19px]">school</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="font-display text-[13px] font-bold text-ink">PetaxAI Learning</span>
+                  <span class="text-[11px] text-ink-muted">Certificate of Completion</span>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">verified</span>
+                Verified
+              </span>
+            </div>
+  
+            <div class="flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-ink-muted">Awarded to</span>
+              <h3 class="font-display text-[24px] font-bold text-ink tracking-tight">Maya Lin</h3>
+              <p class="text-[14px] text-ink-muted">For successfully completing <strong id="cert-course" class="text-ink">Everyday Digital Skills</strong> with 100% mastery.</p>
+            </div>
+  
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border-soft">
+              <div class="flex flex-wrap items-center gap-6">
+                <div class="flex flex-col">
+                  <span class="text-[11px] text-ink-muted">Instructor</span>
+                  <span id="cert-instructor" class="text-[13px] font-semibold text-ink">Prof. Marcus Chen</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-[11px] text-ink-muted">Issued Date</span>
+                  <span id="cert-date" class="text-[13px] font-semibold text-ink tabular-nums">Dec 8, 2026</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-[11px] text-ink-muted">Credential ID</span>
+                  <span id="cert-id" class="text-[12px] font-mono font-semibold text-ink tabular-nums">PTX-2026-8492</span>
+                </div>
+              </div>
+              <div class="w-11 h-11 rounded-full bg-accent-gold text-ink flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">workspace_premium</span>
+              </div>
+            </div>
+          </div>
+        </section>
+  
+        <!-- Ledger List -->
+        <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-[17px] font-bold text-ink">Issued &amp; Pending Credentials</h2>
+            <span class="text-[12px] text-ink-muted tabular-nums">3 total</span>
+          </div>
+  
+          <div class="flex flex-col gap-3">
+            <!-- Row 1 -->
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-ink text-accent-gold flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]">workspace_premium</span>
+                </span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-[15px] font-bold text-ink">Everyday Digital Skills</span>
+                  <span class="text-[12px] text-ink-muted">Prof. Marcus Chen · Issued Dec 8, 2026</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <span class="px-3 py-1 rounded-full bg-card border border-border-soft text-[11px] font-mono text-ink">PTX-2026-8492</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Verified</span>
+                <button type="button" onclick="selectCert(&#39;Everyday Digital Skills&#39;, &#39;Prof. Marcus Chen&#39;, &#39;Dec 8, 2026&#39;, &#39;PTX-2026-8492&#39;)" class="px-4 py-1.5 rounded-full bg-card border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft">Preview</button>
+                <button type="button" class="px-4 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold">Download</button>
+              </div>
+            </div>
+  
+            <!-- Row 2 -->
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-accent-gold-soft text-ink flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]">workspace_premium</span>
+                </span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-[15px] font-bold text-ink">Abhihu Introduction</span>
+                  <span class="text-[12px] text-ink-muted">Sunday School · Issued Dec 12, 2026</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <span class="px-3 py-1 rounded-full bg-card border border-border-soft text-[11px] font-mono text-ink">PTX-2026-9104</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Verified</span>
+                <button type="button" onclick="selectCert(&#39;Abhihu Introduction&#39;, &#39;Prof. Marcus Chen&#39;, &#39;Dec 12, 2026&#39;, &#39;PTX-2026-9104&#39;)" class="px-4 py-1.5 rounded-full bg-card border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft">Preview</button>
+                <button type="button" class="px-4 py-1.5 rounded-full bg-ink text-white text-[12px] font-semibold">Download</button>
+              </div>
+            </div>
+  
+            <!-- Row 3 -->
+            <div class="p-4 rounded-2xl bg-tile border border-border-soft flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-card border border-border-soft text-ink-muted flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]">hourglass_top</span>
+                </span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-display text-[15px] font-bold text-ink">Python for Data Science</span>
+                  <span class="text-[12px] text-ink-muted">Dr. Elena Vance · 60% complete</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <span class="px-3 py-1 rounded-full bg-accent-gold-soft text-ink text-[11px] font-bold">4 lessons left</span>
+                <a href="../my-courses/MyCourses.html" class="px-4 py-1.5 rounded-full bg-card border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft">Continue Course</a>
+              </div>
+            </div>
+          </div>
+        </section>
+  
+      </div>
+    </div>
+  
+    <script>
+      function selectCert(course, instructor, date, id) {
+        document.getElementById('cert-course').textContent = course;
+        document.getElementById('cert-instructor').textContent = instructor;
+        document.getElementById('cert-date').textContent = date;
+        document.getElementById('cert-id').textContent = id;
+      }
+    </script>
+  
+  
+  </body></html>

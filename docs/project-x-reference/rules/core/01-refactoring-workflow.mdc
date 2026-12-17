@@ -1,0 +1,119 @@
+---
+description: Safe refactoring workflow — discovery, incremental change, release and migration safety
+alwaysApply: true
+---
+
+# Refactoring Workflow
+
+Team prompts and onboarding: `docs/refactoring/cursor-rules-team-guide.md`. Engineering constraints live in `.cursor/rules/**`, the canonical engineering policy. Root `AGENTS.md` provides the shared rule-selection workflow. Claude Code's `.claude/CLAUDE.md` imports root `AGENTS.md`. Agents must read the baseline and applicable specialized `.mdc` bodies; do not maintain a parallel policy. Nested `AGENTS.md` files are not required by this shared setup. Do not wait for a personal skill (including `/project-x-refactor`) before selecting rules or inspecting a frontend feature.
+
+## Applicable rules
+
+Always applied: `core/00-core-engineering`, `core/01-refactoring-workflow`, `core/02-code-reuse-dry`, `quality/56-readme-and-doc-dates`, `quality/70-agent-efficiency`.
+
+Glob-scoped rules attach from files in context. Description-only rules still apply when the work matches their trigger — glob silence is not a skip.
+
+For high-risk work, state which specialized rules apply and why before editing.
+
+| Work touches | Apply |
+| --- | --- |
+| Login, session, identity, permission, tenant, resource access, audit log | `backend/12-security-authorization` |
+| Encore HTTP API / feature datatype (rate limit, metrics, permissions, audit) | `backend/15-http-cross-cutting`, plus `core/07-idempotency-rate-limiting`, `core/09-observability-logging`, `backend/12-security-authorization` as they apply |
+| Mutating / expensive / public endpoint, webhook, Pub/Sub, background or scheduled job | `core/07-idempotency-rate-limiting`, `core/08-resilience-error-handling`, `backend/13-jobs-integrations`, often `core/09-observability-logging` |
+| External provider/API | `core/08-resilience-error-handling`, `backend/13-jobs-integrations`, often `core/09-observability-logging` |
+| Prisma queries and schema design | `database/20-database-schema` |
+| Schema changes, SQL migrations, release plans, migration runners, migration CI, cutover, or recovery | `database/21-database-migrations` plus `database/20-database-schema` for schema work |
+| Slow or unbounded query or UI | `quality/40-performance-caching` |
+| Architectural ownership or dependency direction | `core/03-architecture-boundaries` |
+| Distributed / scaling / DR | `core/05-system-design-scalability-reliability` |
+| Web + mobile behavior or client compatibility | `core/04-cross-platform-architecture` and `frontend/35-capacitor-mobile` when native |
+| Meaningful feature rewrite or public contract docs | `quality/55-jsdoc-documentation` |
+| Angular 22-oriented modernization | `frontend/34-angular-22-readiness` |
+| Web main listing, split pane, detail tabs, pop-out overlays (chips, edit mode, clicks) | `frontend/39-web-listing-split-popup-ui`, plus `frontend/36-frontend-architecture`, `frontend/32-angular-tailwind-ui-accessibility`, `frontend/38-web-wcag-aa-accessibility` |
+| Payment / billing | `backend/14-stripe-payments-billing` |
+| Dependency, formatter, lockfile, or tsconfig | `quality/60-dependencies-context7` |
+| Backend Vitest config, `FEATURE_GATES`, feature tests under `services/api/features/` | `quality/50-testing-quality` + `backend/test/README.md` |
+| Module README or maintained Markdown docs | `quality/56-readme-and-doc-dates`, `quality/55-jsdoc-documentation` |
+| Code exploration, impact analysis, test coverage discovery | `quality/70-agent-efficiency` + `code-review-graph` MCP (`AGENTS.md`) |
+
+## Frontend feature completeness
+
+When the request is frontend (or full-stack UI):
+
+1. Identify the requested feature's files — not only the first `.ts` store module in context.
+2. Inspect components, templates, styles, interactions, state, services, API consumers, and tests. Components call feature facades only. Facades only select and dispatch the store. The feature HTTP service is what calls the API, from an effect. Components do not call the backend, `Store`, or load methods (`frontend/33-angular-state-rxjs`).
+3. Follow shared behavior into `frontend/libs/shared-ui` and `frontend/libs/shared-services`.
+4. Check other routes/apps that share the same state or components (web vs mobile).
+
+A store-only or effects-only review is not complete frontend verification.
+
+## Before editing
+
+0. Use `code-review-graph` MCP (`semantic_search_nodes`, `query_graph`, `get_impact_radius`, `get_review_context`, `detect_changes`) before broad Grep/Glob/Read. Use `query_graph` with `tests_for` when adding or changing tests. Fall back to file search only when the graph does not cover the question. See `AGENTS.md`.
+1. Discover existing behavior, callers, tests, and contracts.
+2. Add characterization tests for risky or poorly covered behavior before changing logic.
+3. Inspect installed dependency versions once; use version-compatible patterns only.
+4. For runtime data entering the area, identify the trust boundary and current validator — see Runtime trust boundaries below.
+
+## Runtime trust boundaries
+
+When refactoring code that receives external, persisted, or dynamically typed runtime data, explicitly ask:
+
+- Is untrusted runtime data entering this area?
+- Where is the trust boundary?
+- What currently validates the value?
+- Does Encore already validate this request schema (`encore.dev/validate`)? Does Angular already validate this form?
+- Would an external validation layer create a duplicate schema or source of truth?
+- Does the value come from a third-party provider or browser/native persisted storage — could it be malformed or stale?
+- Is the validated value tenant-owned or authorization-sensitive? Is resource/size validation also needed?
+
+Select the simplest authoritative validation mechanism for the actual boundary (Encore native validation on backend API contracts, Angular typed forms on frontend). Canonical policy: `core/06-typescript`, `backend/10-backend`, `frontend/30-angular`.
+
+
+## Scheduled-work refactors
+
+When the area involves cron, periodic jobs, scheduled sync/cleanup, or recurring background work, ask:
+
+- Is this actually scheduled work?
+- Who should own the schedule — Cloud Scheduler + OpenTofu (default) or Encore Cron (exception)?
+- Direct authenticated Encore endpoint, or Pub/Sub?
+- Is the operation idempotent? What happens on duplicate execution, retry, or partial failure?
+- What tenant/account context is required? What IAM identity invokes it?
+- How is failure observed? What are the cost/resource implications?
+
+Canonical policy: `backend/13-jobs-integrations.mdc`, `infrastructure/61-gcp-opentofu-infrastructure.mdc`, `core/07-idempotency-rate-limiting.mdc`, `core/08-resilience-error-handling.mdc`.
+
+## During change
+
+- Incremental, focused diffs; boy-scout fixes only when directly related.
+- Preserve external API/event/webhook contracts unless explicitly authorized to break them.
+- Canonical replacement before removal: migrate consumers, validate, then delete legacy paths.
+- No permanent old + new + wrapper architecture.
+- Do not combine unrelated refactors with feature/fix work in one diff.
+- When behavior, architecture, authorization, integrations, or operational requirements change meaningfully, update the feature's maintained Markdown (feature-local `README.md` or appropriate `docs/*` path) in the same change — or remove obsolete docs. Do not leave stale documentation beside the new implementation.
+
+## Concurrency ownership
+
+Do not add a dedicated concurrency rule. Existing owners:
+
+| Kind | Owner |
+| --- | --- |
+| RxJS in-flight, cancel, order, duplicate | `frontend/33-angular-state-rxjs` |
+| Flatten nested `switchMap` / `exhaustMap` style | `core/06-typescript` |
+| Rate limits vs concurrency caps | `core/07-idempotency-rate-limiting` |
+| Worker / backpressure bounds | `core/05-system-design-scalability-reliability` |
+| Retry amplification and timeouts | `core/08-resilience-error-handling` |
+| CI job concurrency groups | `infrastructure/63-github-actions-ci-yaml` |
+| Race / duplicate / isolation tests | `quality/50-testing-quality` |
+
+## Release safety
+
+- Plan rollback vs roll-forward; support staged deployments and mixed-version clients (web, iOS, Android).
+- Database: expand/contract ordering — additive schema first, deploy tolerant code, then contract. Schema or migration SQL changes must follow `database/21-database-migrations` (idempotent SQL, no casual edits to applied history, verified recovery for destructive work).
+- Feature flags only when justified: each flag needs purpose, owner, default, rollout plan, removal condition; delete after rollout.
+- Old mobile clients may lag; backend must tolerate or explicitly version-break with intent.
+
+## Validation
+
+- Narrow validation first (`typecheck`, focused test), then broader gates before claiming done.
+- Report out-of-scope improvements; do not silently expand scope.

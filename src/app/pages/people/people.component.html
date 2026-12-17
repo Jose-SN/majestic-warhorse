@@ -1,0 +1,248 @@
+<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+  <div class="relative w-full sm:w-72">
+    <input
+      #query
+      type="search"
+      class="ds-input rounded-pill bg-surface pr-10"
+      placeholder="Search teachers, students, email..."
+      aria-label="Search people"
+      [value]="searchText()"
+      (input)="searchText.set(query.value)"
+    />
+    <span
+      class="material-symbols-outlined pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ui-md text-content-muted"
+      aria-hidden="true"
+    >
+      search
+    </span>
+  </div>
+
+  <header class="ds-card flex flex-col gap-4 p-bento">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-col gap-0.5">
+        <h1 class="m-0 font-display text-ui-section font-bold">People and assignments</h1>
+        <p class="m-0 text-ui-sm text-content-muted">
+          Members, approvals, and teacher–student pairings across your organization.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-ui-sm font-semibold tabular-nums">
+        @if (showTeachersTab) {
+          <span class="ds-chip ds-chip-md border border-border bg-surface-alt">{{ teachers().length }} {{ teachers().length === 1 ? 'teacher' : 'teachers' }}</span>
+        }
+        <span class="ds-chip ds-chip-md border border-border bg-surface-alt">{{ students().length }} {{ students().length === 1 ? 'student' : 'students' }}</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+      <div class="inline-flex gap-1 rounded-pill border border-border bg-surface-alt p-1" role="group" aria-label="People sections">
+        @if (showTeachersTab) {
+          <button
+            type="button"
+            class="ds-segment rounded-pill bg-transparent px-4"
+            [attr.aria-pressed]="activeTab() === 'teachers'"
+            (click)="setTab('teachers')"
+          >
+            Teachers
+          </button>
+        }
+        <button
+          type="button"
+          class="ds-segment rounded-pill bg-transparent px-4"
+          [attr.aria-pressed]="activeTab() === 'students'"
+          (click)="setTab('students')"
+        >
+          Students
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
+        @for (option of statusOptions; track option.value) {
+          <button
+            type="button"
+            class="ds-segment rounded-pill px-3.5"
+            [attr.aria-pressed]="statusFilter() === option.value"
+            (click)="setStatusFilter(option.value)"
+          >
+            {{ option.label }}{{ option.value === 'pending' && pendingCount() ? ' (' + pendingCount() + ')' : '' }}
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 gap-gutter lg:grid-cols-12" aria-hidden="true">
+      <div class="h-72 rounded-card bg-surface motion-safe:animate-pulse lg:col-span-7"></div>
+      <div class="h-72 rounded-card bg-surface motion-safe:animate-pulse lg:col-span-5"></div>
+    </div>
+    <p class="sr-only" role="status">Loading the roster…</p>
+  } @else {
+    <div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+      <section class="ds-card flex flex-col gap-3 p-bento" [class]="canApprove ? 'lg:col-span-7' : 'lg:col-span-12'" aria-label="Directory">
+        @if (rows().length) {
+          <div class="hidden grid-cols-12 border-b border-border px-3 pb-2 text-ui-2xs font-semibold text-content-muted sm:grid" aria-hidden="true">
+            <span class="col-span-5">{{ activeTab() === 'teachers' ? 'Teacher' : 'Student' }}</span>
+            <span class="col-span-3">{{ activeTab() === 'teachers' ? 'Assigned students' : 'Assigned teachers' }}</span>
+            <span class="col-span-2">Status</span>
+            <span class="col-span-2 text-right">Action</span>
+          </div>
+
+          <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+            @for (person of rows(); track getId(person) || $index) {
+              @let name = rosterName(person);
+              @let isSelected = selected() === person;
+              <li
+                data-testid="person-row"
+                class="flex flex-col gap-3 rounded-card p-3.5 transition-colors sm:grid sm:grid-cols-12 sm:items-center"
+                [class]="isSelected ? 'border-2 border-ink bg-highlight-soft' : 'border border-border bg-surface-alt hover:border-border-strong'"
+                (click)="canApprove && select(person)"
+              >
+                <button
+                  type="button"
+                  class="flex min-w-0 items-center gap-3 border-0 bg-transparent p-0 text-left text-content sm:col-span-5"
+                  [attr.aria-pressed]="isSelected"
+                  [attr.aria-label]="canApprove ? 'Open ' + name : null"
+                  [disabled]="!canApprove"
+                  (click)="select(person)"
+                >
+                  @if (getAvatar(person); as src) {
+                    <img class="size-10 shrink-0 rounded-pill border border-border object-cover" [src]="src" [alt]="name" />
+                  } @else {
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-pill font-display text-ui-sm font-bold" [class]="avatarTone(name)" aria-hidden="true">{{ initials(name) }}</span>
+                  }
+                  <span class="flex min-w-0 flex-col">
+                    <span class="truncate font-display text-ui-base font-bold">{{ name }}</span>
+                    <span class="truncate text-ui-sm text-content-muted">{{ rosterEmail(person) || 'No email' }}</span>
+                  </span>
+                </button>
+
+                <div class="flex items-center sm:col-span-3">
+                  <span
+                    class="ds-chip ds-chip-md border border-border bg-surface font-semibold tabular-nums"
+                    [class.text-content-muted]="!hasAssignments(person)"
+                  >
+                    {{ assignedLabel(person) }}
+                  </span>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <span class="ds-chip ds-chip-sm font-bold" [class]="statusTone(person)">{{ getStatusLabel(person) }}</span>
+                </div>
+
+                <div class="flex justify-end gap-1.5 sm:col-span-2">
+                  @if (canApprove) {
+                    @if (isPending(person)) {
+                      <button
+                        type="button"
+                        class="ds-action ds-action-sm bg-cat-green-soft font-bold text-cat-green-fg"
+                        [disabled]="isApproving(person)"
+                        (click)="approve(person); $event.stopPropagation()"
+                      >
+                        {{ isApproving(person) ? 'Approving…' : 'Approve' }}
+                      </button>
+                    } @else if (getStatus(person) === 'suspended') {
+                      <button
+                        type="button"
+                        class="ds-action ds-action-sm bg-cat-green-soft font-bold text-cat-green-fg"
+                        [disabled]="isApproving(person)"
+                        (click)="reactivate(person); $event.stopPropagation()"
+                      >
+                        Reactivate
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="ds-action ds-action-sm font-semibold"
+                        [class]="isSelected ? 'ds-action-ink' : 'ds-action-outline'"
+                        [attr.aria-label]="(isSelected ? 'Assign for ' : 'Manage ') + name"
+                        (click)="select(person); $event.stopPropagation()"
+                      >
+                        {{ isSelected ? 'Assign' : 'Manage' }}
+                      </button>
+                    }
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        } @else if (tabRows().length) {
+          <div class="flex flex-col items-center gap-1 p-6 text-center">
+            <span class="material-symbols-outlined text-ui-lg text-content-muted" aria-hidden="true">search_off</span>
+            <h2 class="m-0 font-display text-ui-md font-bold">No matches</h2>
+            <p class="m-0 text-ui-sm text-content-muted">No one matches this filter or search. Try different terms.</p>
+          </div>
+        } @else {
+          <div class="flex flex-col items-center gap-1 p-6 text-center">
+            <span class="material-symbols-outlined text-ui-lg text-content-muted" aria-hidden="true">groups</span>
+            <h2 class="m-0 font-display text-ui-md font-bold">No people yet</h2>
+            <p class="m-0 text-ui-sm text-content-muted">No {{ activeTab() }} have joined yet.</p>
+          </div>
+        }
+      </section>
+
+      @if (canApprove && selected(); as person) {
+        @let name = rosterName(person);
+        <aside class="ds-card flex flex-col gap-4 p-bento lg:col-span-5" aria-label="Selected person">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              @if (getAvatar(person); as src) {
+                <img class="size-12 shrink-0 rounded-icon border border-border object-cover" [src]="src" [alt]="name" />
+              } @else {
+                <span class="flex size-12 shrink-0 items-center justify-center rounded-icon bg-ink font-display text-ui-md font-bold text-highlight" aria-hidden="true">{{ initials(name) }}</span>
+              }
+              <div class="flex min-w-0 flex-col">
+                <h2 class="m-0 truncate font-display text-ui-md font-bold" data-testid="inspector-name">{{ name }}</h2>
+                <span class="truncate text-ui-sm text-content-muted">{{ rosterEmail(person) || 'No email' }}</span>
+              </div>
+            </div>
+            <span class="ds-chip ds-chip-md font-bold" [class]="statusTone(person)">{{ getStatusLabel(person) }}</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 rounded-card border border-border bg-surface-alt p-3.5">
+            <div class="flex flex-col">
+              <span class="text-ui-2xs font-semibold text-content-muted">Role and access</span>
+              <span class="text-ui-sm font-bold">{{ roleLabel() }}</span>
+            </div>
+            @if (isPending(person)) {
+              <button
+                type="button"
+                class="ds-action ds-action-sm bg-cat-green-soft font-semibold text-cat-green-fg"
+                [disabled]="isApproving(person)"
+                (click)="approve(person)"
+              >
+                Approve
+              </button>
+            } @else if (getStatus(person) === 'suspended') {
+              <button
+                type="button"
+                class="ds-action ds-action-sm bg-cat-green-soft font-semibold text-cat-green-fg"
+                [disabled]="isApproving(person)"
+                (click)="reactivate(person)"
+              >
+                Reactivate
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="ds-action ds-action-sm bg-live-soft font-semibold text-live-strong"
+                data-testid="suspend"
+                [disabled]="isApproving(person)"
+                (click)="suspend(person)"
+              >
+                Suspend
+              </button>
+            }
+          </div>
+
+          @if (assignContext(); as context) {
+            <app-people-assign-panel [context]="context" [candidates]="candidates()" (saved)="onAssignmentsSaved()" />
+          } @else {
+            <p class="m-0 text-ui-sm text-content-muted">
+              Assignments open once {{ name }} is active.
+            </p>
+          }
+        </aside>
+      }
+    </div>
+  }
+</div>

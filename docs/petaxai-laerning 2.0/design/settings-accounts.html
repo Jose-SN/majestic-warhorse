@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings 1 — Account &amp; Profile — PetaxAI Learning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'canvas': '#F4F1EA',
+              'card': '#FFFFFF',
+              'tile': '#F6F4EE',
+              'ink': '#18191C',
+              'ink-muted': '#52555C',
+              'accent-gold': '#F5C428',
+              'accent-gold-soft': '#FEF7DB',
+              'emerald-dark': '#047857',
+              'emerald-soft': '#ECFDF5',
+              'accent-red-dark': '#BE123C',
+              'accent-red-soft': '#FFE4E6',
+              'border-soft': '#E7E3DA',
+            },
+            fontFamily: {
+              'display': ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'mono': ['"JetBrains Mono"', 'monospace'],
+            },
+          }
+        }
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink font-body antialiased">
+    <div class="min-h-[1024px] p-4 lg:p-6 max-w-[1440px] mx-auto flex gap-4 lg:gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+      <!-- Slim Floating Icon-Rail Sidebar -->
+      <aside class="hidden md:flex flex-col items-center justify-between w-[72px] shrink-0 min-h-[1024px] py-1" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col items-center gap-4 w-full">
+          <a href="../home-dashboard-bento/HomeDashboardBento.html" class="flex flex-col items-center gap-1" title="PetaxAI Learning">
+            <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <span class="font-display text-[12px] font-bold text-ink">PetaxAI</span>
+          </a>
+  
+          <nav aria-label="Primary rail" class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+            <a href="../home-dashboard-bento/HomeDashboardBento.html" title="Home" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">home</span>
+            </a>
+            <a href="../my-courses/MyCourses.html" title="My Courses" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">menu_book</span>
+            </a>
+            <a href="../live-classes-bento/LiveClassesBento.html" title="Live Classes" class="w-10 h-10 rounded-full text-ink-muted hover:bg-tile hover:text-ink flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[20px]">videocam</span>
+            </a>
+            <a href="#" aria-current="page" title="Settings" class="w-10 h-10 rounded-full bg-ink text-accent-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">settings</span>
+            </a>
+          </nav>
+        </div>
+  
+        <div class="bg-card rounded-full p-2 flex flex-col items-center gap-2 border border-border-soft">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyoKu8gGgwsRPY9fEU1xeeUDDy8XNOSXNMTjRhsqSEAvKof1tohmMl-1qEDBDCOJppF0H_DkoCMJpJK0ZasAMn1RUl4f8LIcjp_t3NgC6cCv7s9O-o_0gCyMxaG31V8fiO1teN4p2w0dJjt1MWFE_cn3n3g_JKm4k-r4_2bCnbR5c_cK7JbYoqt5guqtscuTybvAHBS5kCBS0e5rWPHWXhh-CtL_fRGxuAgAiy2Ta0UioysXqy" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover border border-border-soft">
+        </div>
+      </aside>
+  
+      <!-- Main Settings Workspace -->
+      <main class="flex-1 flex flex-col gap-5 min-w-0">
+  
+        <!-- Settings Header & Sub-Navigation -->
+        <header class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <h1 class="font-display text-[24px] font-bold text-ink tracking-tight">Settings</h1>
+              <p class="text-[13px] text-ink-muted">Manage your account details, organization permissions, white-label branding, and data privacy.</p>
+            </div>
+            <button type="button" class="px-5 py-2.5 rounded-full bg-ink text-white text-[13px] font-semibold hover:opacity-90">Save Changes</button>
+          </div>
+  
+          <nav aria-label="Settings sections" class="flex flex-wrap items-center gap-2 pt-2 border-t border-border-soft">
+            <a href="#" aria-current="page" class="px-4 py-2 rounded-full bg-ink text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-accent-gold">person</span>
+              Account &amp; Profile
+            </a>
+            <a href="../settings-permissions-bento/SettingsPermissionsBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">admin_panel_settings</span>
+              Org Permissions
+            </a>
+            <a href="../settings-whitelabel-bento/SettingsWhiteLabelBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">palette</span>
+              White-Label &amp; App
+            </a>
+            <a href="../settings-privacy-exports/SettingsPrivacyExportsBento.html" class="px-4 py-2 rounded-full bg-tile border border-border-soft text-ink text-[12px] font-semibold hover:bg-border-soft inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-ink-muted">shield</span>
+              Privacy &amp; Exports
+            </a>
+          </nav>
+        </header>
+  
+        <!-- Account Details Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  
+          <!-- Left: Profile & Personal Details (7 cols) -->
+          <section class="lg:col-span-7 bg-card border border-border-soft rounded-3xl p-5 lg:p-6 flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border-soft">
+              <div class="flex items-center gap-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyoKu8gGgwsRPY9fEU1xeeUDDy8XNOSXNMTjRhsqSEAvKof1tohmMl-1qEDBDCOJppF0H_DkoCMJpJK0ZasAMn1RUl4f8LIcjp_t3NgC6cCv7s9O-o_0gCyMxaG31V8fiO1teN4p2w0dJjt1MWFE_cn3n3g_JKm4k-r4_2bCnbR5c_cK7JbYoqt5guqtscuTybvAHBS5kCBS0e5rWPHWXhh-CtL_fRGxuAgAiy2Ta0UioysXqy" alt="Maya Lin" class="w-16 h-16 rounded-2xl object-cover border border-border-soft">
+                <div class="flex flex-col">
+                  <span class="font-display text-[17px] font-bold text-ink">Maya Lin</span>
+                  <span class="text-[12px] text-ink-muted">Public handle: @maya-lin</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3.5 py-2 rounded-full bg-tile border border-border-soft text-[12px] font-semibold text-ink hover:bg-border-soft">Change Photo</button>
+                <button type="button" class="px-3.5 py-2 rounded-full bg-accent-red-soft text-accent-red-dark text-[12px] font-semibold">Remove</button>
+              </div>
+            </div>
+  
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="acc-first" class="text-[12px] font-semibold text-ink">First Name</label>
+                <input id="acc-first" type="text" value="Maya" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[14px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="acc-last" class="text-[12px] font-semibold text-ink">Last Name</label>
+                <input id="acc-last" type="text" value="Lin" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[14px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+              </div>
+              <div class="sm:col-span-2 flex flex-col gap-1.5">
+                <label for="acc-email" class="text-[12px] font-semibold text-ink">Email Address</label>
+                <input id="acc-email" type="email" value="maya.lin@petaxai.org" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[14px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="acc-phone" class="text-[12px] font-semibold text-ink">Phone Number</label>
+                <input id="acc-phone" type="tel" value="+1 (415) 555-0194" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[14px] text-ink tabular-nums focus:bg-card focus:border-ink focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="acc-role" class="text-[12px] font-semibold text-ink">Role / Title</label>
+                <input id="acc-role" type="text" value="Learner &amp; Teaching Fellow" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[14px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+              </div>
+              <div class="sm:col-span-2 flex flex-col gap-1.5">
+                <label for="acc-bio" class="text-[12px] font-semibold text-ink">Short Bio</label>
+                <textarea id="acc-bio" rows="2" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[13px] text-ink focus:bg-card focus:border-ink focus:ring-0">Exploring applied transformers, data science, and community Sunday School workshops.</textarea>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="acc-tz" class="text-[12px] font-semibold text-ink">Timezone</label>
+                <select id="acc-tz" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[13px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+                  <option>America/Los_Angeles (PST)</option>
+                  <option>America/New_York (EST)</option>
+                  <option>Asia/Kuala_Lumpur (MYT)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="acc-lang" class="text-[12px] font-semibold text-ink">Language</label>
+                <select id="acc-lang" class="rounded-xl bg-tile border border-border-soft px-3.5 py-2.5 text-[13px] text-ink focus:bg-card focus:border-ink focus:ring-0">
+                  <option>English (US)</option>
+                  <option>English (UK)</option>
+                  <option>Bahasa Melayu</option>
+                </select>
+              </div>
+            </div>
+          </section>
+  
+          <!-- Right: Security & Connected Accounts (5 cols) -->
+          <aside class="lg:col-span-5 flex flex-col gap-5">
+            <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-4">
+              <h2 class="font-display text-[17px] font-bold text-ink">Sign-In &amp; Security</h2>
+              <div class="p-3.5 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span class="text-[13px] font-bold text-ink">Password</span>
+                  <span class="text-[11px] text-ink-muted">Last changed 42 days ago</span>
+                </div>
+                <button type="button" class="px-3.5 py-1.5 rounded-full bg-card border border-border-soft text-[12px] font-semibold text-ink hover:bg-border-soft">Update</button>
+              </div>
+  
+              <div class="p-3.5 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span class="text-[13px] font-bold text-ink">Two-Factor Authentication</span>
+                  <span class="text-[11px] text-emerald-dark font-semibold">Enabled via Authenticator App</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Active</span>
+              </div>
+            </section>
+  
+            <section class="bg-card border border-border-soft rounded-3xl p-5 flex flex-col gap-3">
+              <h2 class="font-display text-[17px] font-bold text-ink">Connected Accounts</h2>
+              <div class="p-3.5 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span class="text-[13px] font-bold text-ink">Google Workspace</span>
+                  <span class="text-[11px] text-ink-muted">maya.lin@petaxai.org</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-dark text-[11px] font-bold">Linked</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-tile border border-border-soft flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span class="text-[13px] font-bold text-ink">GitHub</span>
+                  <span class="text-[11px] text-ink-muted">Not connected</span>
+                </div>
+                <button type="button" class="px-3.5 py-1.5 rounded-full bg-ink text-white text-[11px] font-semibold">Connect</button>
+              </div>
+            </section>
+          </aside>
+  
+        </div>
+      </main>
+    </div>
+  
+  
+  </body></html>

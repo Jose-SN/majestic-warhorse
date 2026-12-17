@@ -1,15 +1,15 @@
 <section class="auth-callback">
   <div class="callback-card">
-    @if (loading) {
+    @if (loading()) {
     <app-loader
       message="Signing you in…"
       subMessage="Please wait while we complete your Google sign-in."
     />
-    } @else if (errorMessage) {
+    } @else if (errorMessage()) {
     <div class="error-state">
       <div class="error-icon">!</div>
       <h2>Sign-in failed</h2>
-      <p>{{ errorMessage }}</p>
+      <p>{{ errorMessage() }}</p>
       <button type="button" class="btn-back" (click)="backToLogin()">Back to Login</button>
     </div>
     }

@@ -1,10 +1,10 @@
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
+import { GlobalErrorHandler } from './core/errors/global-error-handler';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { LoginPageComponent } from './pages/login-page/login-page.component';
 import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
 import { ParticleComponent } from './particle/particle.component';
 import { ToastrModule } from 'ngx-toastr';
@@ -23,6 +23,33 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from 'src/environments/environment';
 import { actionSanitizer, metaReducers, reducers, stateSanitizer } from './store';
 import { IamEffects } from './store/iam/iam.effects';
+import { CoursesEffects } from './store/courses/courses.effects';
+import { StudentsEffects } from './store/students/students.effects';
+import { TeachersEffects } from './store/teachers/teachers.effects';
+import { BrandingEffects } from './store/branding/branding.effects';
+import { FavoritesEffects } from './store/favorites/favorites.effects';
+import { DiscussionsEffects } from './store/discussions/discussions.effects';
+import { UserRoleEffects } from './store/user-role/user-role.effects';
+import { QuestionnaireEffects } from './store/questionnaire/questionnaire.effects';
+import { ChatEffects } from './store/chat/chat.effects';
+import { MailEffects } from './store/mail/mail.effects';
+import { FileDownloadEffects } from './store/file-download/file-download.effects';
+import { HealthCheckEffects } from './store/health-check/health-check.effects';
+import { TeacherStudentMapEffects } from './store/teacher-student-map/teacher-student-map.effects';
+import { EnrollmentEffects } from './store/enrollment/enrollment.effects';
+import { NotesEffects } from './store/notes/notes.effects';
+import { AnnouncementsEffects } from './store/announcements/announcements.effects';
+import { CertificatesEffects } from './store/certificates/certificates.effects';
+import { AssessmentsEffects } from './store/assessments/assessments.effects';
+import { NotificationsEffects } from './store/notifications/notifications.effects';
+import { LearningHistoryEffects } from './store/learning-history/learning-history.effects';
+import { QuestionBanksEffects } from './store/question-banks/question-banks.effects';
+import { ReportingEffects } from './store/reporting/reporting.effects';
+import { PrivacyEffects } from './store/privacy/privacy.effects';
+import { PaymentsEffects } from './store/payments/payments.effects';
+import { LiveClassesEffects } from './store/live-classes/live-classes.effects';
+import { CategoryEffects } from './store/category/category.effects';
+import { AiLearningEffects } from './store/ai-learning/ai-learning.effects';
 
 @NgModule({
   declarations: [AppComponent],
@@ -35,7 +62,6 @@ import { IamEffects } from './store/iam/iam.effects';
       enabled: false,
       registrationStrategy: 'registerWhenStable:30000',
     }),
-    LoginPageComponent,
     HttpClientModule,
     ParticleComponent,
     ToastrModule.forRoot(),
@@ -50,18 +76,48 @@ import { IamEffects } from './store/iam/iam.effects';
         strictActionImmutability: true,
         strictStateSerializability: !environment.production,
         strictActionSerializability: !environment.production,
-        strictActionWithinNgZone: !environment.production,
+        // Zoneless: there is no NgZone, so this check is disabled.
+        strictActionWithinNgZone: false,
         strictActionTypeUniqueness: true,
       },
     }),
-    EffectsModule.forRoot([IamEffects]),
+    EffectsModule.forRoot([
+      IamEffects,
+      CoursesEffects,
+      StudentsEffects,
+      TeachersEffects,
+      BrandingEffects,
+      FavoritesEffects,
+      DiscussionsEffects,
+      UserRoleEffects,
+      QuestionnaireEffects,
+      ChatEffects,
+      MailEffects,
+      FileDownloadEffects,
+      HealthCheckEffects,
+      TeacherStudentMapEffects,
+      EnrollmentEffects,
+      NotesEffects,
+      AnnouncementsEffects,
+      CertificatesEffects,
+      AssessmentsEffects,
+      NotificationsEffects,
+      LearningHistoryEffects,
+      QuestionBanksEffects,
+      ReportingEffects,
+      PrivacyEffects,
+      PaymentsEffects,
+      LiveClassesEffects,
+      CategoryEffects,
+      AiLearningEffects,
+    ]),
     ...(environment.production
       ? []
       : [
           StoreDevtoolsModule.instrument({
             maxAge: 25,
             logOnly: false,
-            connectInZone: true,
+            connectInZone: false,
             actionSanitizer,
             stateSanitizer,
             features: {
@@ -77,6 +133,7 @@ import { IamEffects } from './store/iam/iam.effects';
       useClass: HeaderInterceptors,
       multi: true,
     },
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
     DatePipe,
   ],
   bootstrap: [AppComponent],

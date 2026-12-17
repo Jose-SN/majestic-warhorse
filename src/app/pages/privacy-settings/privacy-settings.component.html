@@ -1,0 +1,82 @@
+<div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+  <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-6" aria-labelledby="holds-heading">
+    <div>
+      <h2 id="holds-heading" class="m-0 font-display text-ui-md font-bold">Data this platform holds</h2>
+      <p class="m-0 text-ui-sm text-content-muted">
+        Your login and profile are managed separately by your sign-in provider and are not part of an export.
+      </p>
+    </div>
+    <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+      @for (item of dataCategories; track item.label) {
+        <li class="flex items-center gap-3 rounded-card border border-border bg-surface-alt p-3.5" data-testid="data-category">
+          <span class="material-symbols-outlined text-content-muted" aria-hidden="true">{{ item.icon }}</span>
+          <div class="flex flex-col">
+            <span class="text-ui-sm font-bold">{{ item.label }}</span>
+            <span class="text-ui-2xs text-content-muted">{{ item.detail }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <div class="flex flex-col gap-gutter lg:col-span-6">
+    <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="exports-heading">
+      <h2 id="exports-heading" class="m-0 font-display text-ui-md font-bold">Data exports</h2>
+      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-4">
+        <div class="flex flex-col">
+          <span class="text-ui-sm font-bold">Assessment and quiz responses</span>
+          <span class="text-ui-2xs text-content-muted">All attempts, scores and timestamps (CSV)</span>
+        </div>
+        <button type="button" class="ds-action ds-action-md ds-action-outline shrink-0" [disabled]="busy()" (click)="exportAttemptsCsv()" data-testid="export-csv">
+          Export CSV
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-3 rounded-card border border-border bg-surface-alt p-4">
+        <div class="flex flex-col">
+          <span class="text-ui-sm font-bold">Full account archive</span>
+          <span class="text-ui-2xs text-content-muted">Everything above in one machine-readable file (JSON)</span>
+        </div>
+        <button type="button" class="ds-action ds-action-md ds-action-ink shrink-0" [disabled]="busy()" (click)="exportData()" data-testid="export-json">
+          Download my data
+        </button>
+      </div>
+    </section>
+
+    <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="delete-heading">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col">
+          <h2 id="delete-heading" class="m-0 font-display text-ui-base font-bold">Delete your data</h2>
+          <span class="text-ui-sm text-content-muted">
+            Permanently remove your learning data. This cannot be undone. Your audit history is kept for accountability but no longer linked to you.
+          </span>
+        </div>
+        @if (!confirmOpen()) {
+          <button type="button" class="ds-action ds-action-md shrink-0 bg-live-soft font-bold text-live-strong" (click)="openConfirm()" data-testid="open-delete">
+            Delete my data
+          </button>
+        }
+      </div>
+
+      @if (confirmOpen()) {
+        <div class="flex flex-col gap-3 border-t border-border pt-4" data-testid="delete-confirm">
+          <label class="flex flex-col gap-1.5 text-ui-sm font-semibold">
+            <span>Type DELETE to confirm</span>
+            <input type="text" [(ngModel)]="confirmText" autocomplete="off" class="ds-input" aria-label="Type DELETE to confirm" />
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="ds-action ds-action-md bg-live-soft font-bold text-live-strong"
+              [disabled]="!canConfirm || busy()"
+              (click)="confirmDelete()"
+              data-testid="confirm-delete"
+            >
+              Permanently delete
+            </button>
+            <button type="button" class="ds-action ds-action-md ds-action-tile" [disabled]="busy()" (click)="cancelConfirm()">Cancel</button>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+</div>

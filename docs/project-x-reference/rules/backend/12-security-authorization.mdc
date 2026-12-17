@@ -1,0 +1,65 @@
+---
+description: Security and authorization completion gate — use when changing auth, permissions, tenancy, audit logs, uploads, webhooks, HTML rendering, secrets, IAM, or any protected resource/API surface
+globs: backend/shared/permissions/**,backend/shared/audit/**,backend/**/permissions-*.ts,backend/shared/middleware/permissions.middleware.ts
+---
+
+# Security & Authorization
+
+Project-wide completion gate. Assess applicable OWASP ASVS, API Top 10, and MASVS (mobile) controls.
+
+## Auth vs authorization
+
+- Better Auth (`backend/services/auth/`): authentication, sessions, passkeys, bearer tokens.
+- Server/domain: authorization, tenancy, object-level access — validate on every protected resource.
+- Never trust client tenant/account IDs as proof of ownership.
+- Tag middleware (`write-access`, `owner-access`, `admin-access`, `key-possession`) is **role/lease** authorization, not object denylist access. See `backend/shared/middleware/README.md`.
+
+## Resource permissions (`backend/shared/permissions/`)
+
+Object-level denylist **gate** vs **response shaping** are separate. UUID presence is not access. Do not import `shared-old/utils/access/permissions`.
+
+| Layer | What | Status |
+| --- | --- | --- |
+| HTTP gate | `permissions.middleware.ts` + catalogs (`permissions-{datatype}.ts`) | **Not** registered on `encore.service.ts`. Unmatched method+path would pass through. Do not wire it unless explicitly requested. |
+| Response / socket shaping | `permissions.shape.ts` / `.resources.ts` / `.events.ts` | Live. Controllers emit canonical DTOs, then shape HTTP for the caller. Socket emitter redacts per RoleCache (`accountRole`). |
+| Catalogs | `registerPermissionRoutes` on import | Next to the live feature. `shared/permissions/datatypes/` holds `services-old` resources only. List/search without ids are not registered. |
+
+`fullAccess` skips denylists but still tenant-scopes loads and still honors object `showLocation` / `showOwnership` when **shaping**. Engine hide predicates ignore those two flags. Field name: `hiddenProfilePlacementCount`. Contacts/contact lists are out of scope.
+
+## Audit logs (`backend/shared/audit/`)
+
+Security trail on Prisma `audit_logs`, not an application activity feed.
+
+- Writer: `bestEffortAuditWriter(createPrismaAuditLogWriter(prisma))`. A failed insert **must not** fail login, key ops, or signup. Tests: `noopAuditWriter`.
+- Domain catalogs stay with the feature: auth (`services/api/auth/security/auth-audit.ts`), encryption (`services/api/encryption/audit/`), accounts (signup/join). Do not emit `LOGIN_SUCCESS` from encryption, or key events from auth.
+- Reads: `GET /api/auth/audit-logs/*` (`services/api/auth/audit-log/`).
+- Metadata: identifiers, booleans, numbers, short labels only. `redactAuditMetadata` drops secret-like keys and blob-like values; nested objects/arrays are dropped. Never persist tokens, PKCS#8, wraps, challenges, or recovery keys.
+
+Ordinary profile/status CRUD **does** write a `data` audit row (`recordDataChange`) in the same transaction as the mutation. Auth and encryption events stay `category: auth` and best-effort. Checklist with rate limit/metrics: `backend/15-http-cross-cutting`.
+
+## Structural validation ≠ authorization
+
+Runtime validation (Encore request validation, format checks) confirms structure — not permission.
+
+- Valid UUID ≠ authorized resource.
+- Valid `accountId` ≠ authorized account.
+- Validated webhook JSON ≠ authentic webhook (verify signatures/secrets separately).
+
+Structural validation of an `accountId` confirms expected runtime shape only. The backend must establish that the authenticated principal is authorized for the relevant account. Tenant-owned reads, writes, jobs, and webhooks must use that authorized account as the query/mutation scope — a valid UUID in the payload is not tenancy. Never interpret structural validation as tenancy authorization.
+
+Request validation does not replace auth, authorization, size limits, rate limiting, or database constraints. See `core/06-typescript` and `backend/10-backend`.
+
+
+## Attack classes to consider
+
+Broken access control/IDOR, auth failures, privilege escalation, mass assignment, XSS (sanitize HTML — DOMPurify), CSRF where cookie sessions apply, injection (SQL via Prisma parameterized/raw SQL only when justified), SSRF, path traversal, unsafe uploads/downloads, deserialization, DoS, brute force, replay, webhook forgery, secret exposure, IAM misconfiguration.
+
+## Secrets & surfaces
+
+No secrets in source, logs, `frontend/apps/*/public/`, mobile bundles, Docker layers, CI artifacts, or `infra-config/*.json`.
+
+## Testing
+
+Add negative/adversarial tests for critical controls: unauthorized, cross-tenant, invalid input, rate limits, replay, invalid signatures.
+
+Least privilege for IAM, service accounts, and API scopes.

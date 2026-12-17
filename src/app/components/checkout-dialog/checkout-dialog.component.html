@@ -1,0 +1,82 @@
+<div class="checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+  <div class="checkout__backdrop" (click)="cancel()" aria-hidden="true"></div>
+
+  <div class="checkout__panel">
+    <div class="checkout__header">
+      <h2 id="checkout-title" class="checkout__title">Checkout</h2>
+      <button
+        type="button"
+        class="checkout__close"
+        aria-label="Close checkout"
+        [disabled]="phase() === 'processing'"
+        (click)="cancel()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    @if (courseTitle()) {
+      <p class="checkout__course">{{ courseTitle() }}</p>
+    }
+
+    @if (phase() === 'loading') {
+      <p class="checkout__status">Starting checkout…</p>
+    } @else if (phase() === 'load-error') {
+      <p class="checkout__error" role="alert">{{ errorMessage() }}</p>
+      <div class="checkout__actions">
+        <button type="button" class="checkout__btn checkout__btn--ghost" (click)="cancel()">
+          Close
+        </button>
+      </div>
+    } @else {
+      <div class="checkout__amount">
+        <span class="checkout__amount-label">Total</span>
+        <span class="checkout__amount-value">{{ amountLabel }}</span>
+      </div>
+
+      <p class="checkout__demo-note">
+        Demo payment — no real charge. Use card 4242 4242 4242 4242 to succeed, or
+        4000 0000 0000 0002 to see a decline.
+      </p>
+
+      <label class="checkout__field">
+        <span class="checkout__field-label">Card number</span>
+        <input
+          type="text"
+          inputmode="numeric"
+          autocomplete="cc-number"
+          class="checkout__input"
+          [formControl]="card"
+          [attr.aria-invalid]="card.invalid && card.touched"
+          placeholder="Card number"
+        />
+        @if (card.invalid && card.touched) {
+          <span class="checkout__field-error">Enter a card number.</span>
+        }
+      </label>
+
+      @if (errorMessage()) {
+        <p class="checkout__error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <div class="checkout__actions">
+        <button
+          type="button"
+          class="checkout__btn checkout__btn--ghost"
+          [disabled]="phase() === 'processing'"
+          (click)="cancel()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="checkout__btn checkout__btn--primary"
+          [disabled]="phase() === 'processing'"
+          (click)="pay()"
+        >
+          {{ phase() === 'processing' ? 'Processing…' : 'Pay ' + amountLabel }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

@@ -12,6 +12,7 @@ import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { PostLoginWorkflowService } from './post-login-workflow.service';
 import { AppContextService } from '../app-context.service';
 import { getOAuthCallbackUrl } from './auth-redirect.util';
+import { SessionFacade } from 'src/app/store/session/session.facade';
 
 type LoginType = 'user' | 'organization';
 
@@ -29,7 +30,8 @@ export class OAuthService {
     private appContext: AppContextService,
     private commonService: CommonService,
     private router: Router,
-    private zone: NgZone
+    private zone: NgZone,
+    private session: SessionFacade
   ) {}
 
   /** Guards against registering the native deep-link listener more than once. */
@@ -76,10 +78,16 @@ export class OAuthService {
     const appId = sessionStorage.getItem('app_id');
     const application = sessionStorage.getItem('application');
     const clientId = sessionStorage.getItem('client_id');
-    ['authToken', 'token', 'login_details', 'user', 'loginType', 'isAuthenticated',
-     'authProvider', 'organization_id', 'userRoles'].forEach((key) =>
-      sessionStorage.removeItem(key)
-    );
+    this.session.patch({
+      authToken: null,
+      loginDetails: null,
+      loginType: null,
+      isAuthenticated: false,
+      authProvider: null,
+      organizationId: null,
+      userRoles: [],
+    });
+    sessionStorage.removeItem('user'); // legacy stray key, not in the session slice
     if (appId) sessionStorage.setItem('app_id', appId);
     if (application) sessionStorage.setItem('application', application);
     if (clientId) sessionStorage.setItem('client_id', clientId);
@@ -89,14 +97,16 @@ export class OAuthService {
   async signInWithGoogle(loginType: LoginType = 'user'): Promise<void> {
     await this.appContext.ensureAppId();
 
-    sessionStorage.setItem('loginType', loginType);
-    sessionStorage.setItem('socialAuthMode', 'signin');
-    sessionStorage.setItem('socialProvider', 'google');
-    localStorage.setItem('pendingSocialLoginType', loginType);
-    localStorage.setItem('pendingSocialAuthMode', 'signin');
+    this.session.patch({
+      loginType,
+      socialAuthMode: 'signin',
+      socialProvider: 'google',
+      pendingSocialLoginType: loginType,
+      pendingSocialAuthMode: 'signin',
+    });
 
     this.clearIamSessionKeepAppId();
-    sessionStorage.setItem('loginType', loginType);
+    this.session.patch({ loginType });
 
     // Allow a fresh callback each sign-in (the native app is not reloaded
     // between attempts the way a web redirect reloads the page).
@@ -171,8 +181,8 @@ export class OAuthService {
     }
 
     const loginType: LoginType =
-      (sessionStorage.getItem('loginType') as LoginType) ||
-      (localStorage.getItem('pendingSocialLoginType') as LoginType) ||
+      (this.session.loginType() as LoginType) ||
+      (this.session.pendingSocialLoginType() as LoginType) ||
       'user';
 
     const googleContext = {
@@ -239,7 +249,7 @@ export class OAuthService {
 
     const user: IamUser = iamUser ?? { contact: { email: ctx.email } };
     const jwt = user.jwt ?? ctx.accessToken;
-    const roleIntent = sessionStorage.getItem('pendingRoleIntent') as 'teacher' | 'student' | null;
+    const roleIntent = this.session.pendingRoleIntent() as 'teacher' | 'student' | null;
 
     await this.postLoginWorkflow.completeLogin({
       jwt,
@@ -314,6 +324,7 @@ export class OAuthService {
     const appId = sessionStorage.getItem('app_id');
     const application = sessionStorage.getItem('application');
     const clientId = sessionStorage.getItem('client_id');
+    this.session.clear();
     sessionStorage.clear();
     if (appId) sessionStorage.setItem('app_id', appId);
     if (application) sessionStorage.setItem('application', application);
