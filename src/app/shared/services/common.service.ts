@@ -5,7 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Subject, throwError } from 'rxjs';
 import { ActivityService } from 'src/app/core/activity/activity.service';
 import { TOASTER_MESSAGE_TYPE } from '../toaster/toaster-info';
-import { IConfirmOptions, IModelInfo } from 'src/app/components/common-dialog/model/popupmodel';
+import { IConfirmOptions, IModelInfo } from 'src/app/shared/ui/common-dialog/model/popupmodel';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
 import { isActiveStatus } from 'src/app/models/user-status.model';
 import { SessionFacade } from 'src/app/store/session/session.facade';

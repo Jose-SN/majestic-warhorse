@@ -1,7 +1,7 @@
 @use "sass:meta";
-@use '../../../styles/index';
-@use "../../../styles/mixins";
-@use "../../../styles/typography";
+@use '../../../../styles/index';
+@use "../../../../styles/mixins";
+@use "../../../../styles/typography";
 
 .dialog-overlay {
     position: fixed;
@@ -62,7 +62,7 @@
 .full-width {
     width: 100%;
     height: 100%;
-}@include meta.load-css('../../../styles/index');
+}@include meta.load-css('../../../../styles/index');
 .dialog-overlay {
     position: fixed;
     top: 0;

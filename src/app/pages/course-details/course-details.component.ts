@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ChapterDetail, CreatedBy, FileDetail, ICourseList } from '../courses/modal/course-list';
 import { CoursesService } from '../courses/courses.service';
-import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
+import { VideoPlayerComponent } from 'src/app/shared/ui/video-player/video-player.component';
 import { LogoutService } from 'src/app/core/auth/logout.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { FileDownloadService } from 'src/app/shared/services/file-download.service';

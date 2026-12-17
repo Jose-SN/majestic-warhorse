@@ -221,7 +221,7 @@ const routes: Routes = [
       {
         path: '**',
         loadComponent: () =>
-          import('./components/under-construction/under-construction.component').then((m) => m.UnderConstructionComponent),
+          import('./shared/ui/under-construction/under-construction.component').then((m) => m.UnderConstructionComponent),
       },
     ],
   },

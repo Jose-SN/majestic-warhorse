@@ -33,7 +33,7 @@ Node 20–24 is required (`engines`). Package manager is npm 10.9.2.
 - `majesticWarhorseApi` — the main "Logic" backend (courses, students, teachers, AI mode, etc.).
 - Supabase (`supabaseUrl` / `supabaseAnonKey`) handles OAuth sign-in flows via `src/app/core/auth/`.
 
-API clients live in `src/app/services/api-service/` (one service per domain: courses, students, teachers, registration, chat, branding, …). Cross-cutting services are in `src/app/shared/services/`; auth/session/branding/theme primitives are in `src/app/core/`.
+API clients live in `src/app/services/api-service/` (one service per domain: courses, students, teachers, registration, chat, branding, …). Cross-cutting services are in `src/app/shared/services/`; presentational components (dialogs, modal, video player, toast stack) are in `src/app/shared/ui/`, which ESLint stops from importing `pages/`, `store/`, `services/api-service/` or `components/`; auth/session/branding/theme primitives are in `src/app/core/`.
 
 **HTTP headers are injected globally** by `HeaderInterceptors` (`src/app/interceptors/header.interceptor.ts`): it reads the bearer token from `sessionStorage.authToken` and an `x-app-id` from `AppContextService`. Do not add these headers manually in individual requests. (The 401 auto-logout path is currently commented out pending backend auth work.)
 

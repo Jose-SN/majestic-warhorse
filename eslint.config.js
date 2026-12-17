@@ -42,6 +42,38 @@ module.exports = tseslint.config(
     },
   },
   {
+    // shared/ui is presentational: inputs, outputs and styling. It must not know about
+    // pages, the store, API services or feature components, so any screen (web now,
+    // a mobile shell later) can use it. Specs may reach further.
+    files: ['src/app/shared/ui/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/pages/**', 'src/app/pages/**'],
+              message: 'shared/ui must not import from pages. Pass data in through inputs.',
+            },
+            {
+              group: ['**/store/**', 'src/app/store/**'],
+              message: 'shared/ui must not import the store. Pass data in through inputs.',
+            },
+            {
+              group: ['**/services/api-service/**', 'src/app/services/api-service/**'],
+              message: 'shared/ui must not call API services. Pass data in through inputs.',
+            },
+            {
+              group: ['**/components/**', 'src/app/components/**'],
+              message: 'shared/ui must not import feature components.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {

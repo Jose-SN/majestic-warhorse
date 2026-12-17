@@ -12,7 +12,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SpinnerInterceptor } from './interceptors/spinner.interceptor';
 import { HeaderInterceptors } from './interceptors/header.interceptor';
 import { StarRatingModule } from 'angular-star-rating';
-import { CommonDialogComponent } from './components/common-dialog/common-dialog.component';
+import { CommonDialogComponent } from './shared/ui/common-dialog/common-dialog.component';
 import { DatePipe } from '@angular/common';
 import { PortalModule } from '@angular/cdk/portal';
 import { FormsModule } from '@angular/forms';

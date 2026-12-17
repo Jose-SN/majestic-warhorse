@@ -25,7 +25,7 @@ import { IAttachmentObjectInfo, IFileObjectInfo } from './model/file-object-info
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from 'src/app/shared/toaster/toaster-info';
 import { COMPONENT_NAME } from 'src/app/constants/popup-constants';
-import { VideoPlayerComponent } from 'src/app/components/video-player/video-player.component';
+import { VideoPlayerComponent } from 'src/app/shared/ui/video-player/video-player.component';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { CategoryFacade } from 'src/app/store/category/category.facade';

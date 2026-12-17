@@ -26,7 +26,7 @@ import {
 } from 'src/app/pages/dashboard/dashboard-routes.config';
 import { DashboardFooterComponent } from 'src/app/components/dashboard-footer/dashboard-footer.component';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IModelInfo } from '../common-dialog/model/popupmodel';
+import { IModelInfo } from 'src/app/shared/ui/common-dialog/model/popupmodel';
 import { BrandingService } from 'src/app/core/branding/branding.service';
 
 interface SideNavItem {
