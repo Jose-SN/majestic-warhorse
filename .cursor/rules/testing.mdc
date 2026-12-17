@@ -1,11 +1,21 @@
 ---
-description: Testing standards — Karma/Jasmine, colocated specs, behavior coverage
+description: Testing standards — Vitest-compatible specs on Karma/Jasmine today, colocated specs, behavior coverage
 globs: src/**/*.spec.ts
 ---
 
 # Testing
 
-Runner is Karma + Jasmine via `ng test` (Chrome, karma-chrome-launcher). Run one spec by narrowing: `ng test --include='src/app/store/iam/iam.reducer.spec.ts'` (or Jasmine `fdescribe`/`fit` locally — never commit a focused spec; it silently drops the rest of the suite). Colocate `*.spec.ts` next to the file it covers.
+The runner is Karma + Jasmine via `ng test` (Chrome, karma-chrome-launcher). The target is Vitest through `@angular/build:unit-test`. See *Moving from Jasmine to Vitest* below. Run one spec by narrowing: `ng test --include='src/app/store/iam/iam.reducer.spec.ts'` (or Jasmine `fdescribe`/`fit` locally — never commit a focused spec; it silently drops the rest of the suite). Colocate `*.spec.ts` next to the file it covers.
+
+## Moving from Jasmine to Vitest
+
+The runner is one setting for the whole project, so specs cannot be switched one at a time. What can be done incrementally is keeping specs convertible.
+
+- **New and touched specs use the common subset.** `describe`, `it`, `beforeEach`, `afterEach`, `expect` with `toBe`, `toEqual`, `toContain`, `toBeTruthy`, `toHaveBeenCalledWith`, `toThrow`. Avoid Jasmine-only APIs: `jasmine.createSpyObj`, `spyOn(...).and.returnValue`, `jasmine.clock`, `jasmine.any`, `fdescribe`/`fit`. Create spies in one small place per spec (a local `const fn = ...` helper) so the later conversion edits one line, not every assertion.
+- **When you touch a spec, remove its Jasmine-only calls** if the change is small. Do not rewrite a whole spec file for this.
+- **One dedicated change switches the runner.** Per the Angular guide: set the test builder to `@angular/build:unit-test`, install `vitest` and a DOM (`jsdom`), run `ng g @schematics/angular:refactor-jasmine-vitest` (experimental, review its diff), then remove Karma and Jasmine packages. Check first that the project builds with an application builder, because the unit-test builder runs on the `buildTarget`, and this project still builds with the webpack `browser` builder.
+- **Before that change**, get the suite green (it has known pre-existing failures) so the conversion is judged against a clean baseline.
+- Keep `npm test` and `ng test --include=...` working during the move.
 
 ## What to cover
 

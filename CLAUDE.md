@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Angular 18 single-page app (`majestic-warhorse`) — a learning/course platform with admin, teacher, and student roles. Uses NgRx for state, Angular Material + CDK for UI, Supabase for OAuth, and deploys to Cloudflare Workers (static assets + SPA fallback).
+Angular 21 single-page app (`majestic-warhorse`, zoneless) — a learning/course platform with admin, teacher, and student roles. Uses NgRx for state, Angular Material + CDK for UI, Supabase for OAuth, and deploys to Cloudflare Workers (static assets + SPA fallback).
 
 The app uses **NgModule-based bootstrap** (`AppModule`), not standalone bootstrapping. New features follow the existing module/component conventions; individual components may be marked `standalone` and imported into the module.
 
@@ -39,7 +39,7 @@ API clients live in `src/app/services/api-service/` (one service per domain: cou
 
 **State management (NgRx).** Store lives in `src/app/store/`. The `iam` feature (`store/iam/`) is the main slice and follows the actions / reducer / effects / selectors / **facade** / state / utils pattern — components inject the `*.facade.ts`, not the store directly. `IamEffects` is the only effect registered in `AppModule`. `store-sanitizer.ts` strips sensitive data from Redux DevTools (dev only). Strict runtime checks are on; serializability checks are dev-only.
 
-**Routing / app shell.** `app-routing.module.ts` — `DashboardComponent` is the authenticated app shell; the overview lives at `/dashboard` and other pages are flat routes (`/courses`, `/settings`, …), guarded by `authGuard`. Routes are **eagerly loaded** (components imported directly, no lazy modules).
+**Routing / app shell.** `app-routing.module.ts` — `DashboardComponent` is the authenticated app shell; the overview lives at `/dashboard` and other pages are flat routes (`/courses`, `/settings`, …), guarded by `authGuard`. Page routes are lazy-loaded with `loadComponent`; keep new routes lazy.
 
 **Service worker is intentionally disabled.** `ServiceWorkerModule` is registered with `enabled: false`, and `main.ts` actively unregisters any legacy Angular service worker and clears Cache Storage on startup (guarded by the `mw-sw-cleanup-v1` localStorage key, kept in sync with `index.html`). Don't re-enable the SW without coordinating both places.
 
@@ -59,12 +59,15 @@ This repo is developed on Windows (PowerShell). Per `.cursor/rules/windows-shell
 
 These apply to **new and changed code**. Don't mass-migrate existing code to match — adopt per file as you touch it.
 
-**Incremental migration (when you touch a file).** When you edit a file for a task, bring the parts you are already changing up to the current patterns, in the same change:
+**Incremental migration (when you touch a file).** Migrate slowly and only what the task already touches. Do not start a migration on its own, and do not rewrite a component just because it is old. When you edit a file for a task, bring the parts you are already changing up to the current patterns, in the same change:
 
-- **Styling** → Tailwind utilities + `--ds-*` semantic tokens per [`STYLING.md`](STYLING.md). Replace hardcoded hex and the touched component SCSS/inline styles; prefer utilities over new `*.component.scss`.
-- **Data access** → the `component → facade → store → effect → *-api.service` call path below. If the file you are editing still injects an `*-api.service` (or `Store`) directly, route it through the feature facade.
+- **Styling** → Tailwind utilities + `--ds-*` token classes per [`STYLING.md`](STYLING.md). In the component you touch, replace hardcoded hex and px values, and move inline styles and component SCSS to utilities. Prefer utilities over new `*.component.scss`. A component's remaining SCSS stays until you next change that part. The goal is one source: to change a size, radius, spacing or colour, you edit `src/styles/_variables.scss` (colours in `_themes.scss`), not individual pages.
+- **Data access** → the `component → facade → store → effect → *-api.service` call path below. If the file you are editing still injects an `*-api.service` (or `Store`) directly, route it through the feature facade. If the feature has no slice yet, add the smallest one that fits the `store/iam/` pattern (actions, reducer, effects, selectors, facade).
+- **Component style** → standalone, `OnPush`, `inject()`, signals, `@if` / `@for`, typed forms, `takeUntilDestroyed()`, for the component you are changing.
+- **Tests** → new and changed specs follow the Vitest-compatible subset in [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc). Specs you touch move off Jasmine-only APIs. The runner switch itself is one dedicated change, not something to start inside a feature.
+- **Responsive** → every UI change works on mobile, tablet and desktop (rules below).
 
-Scope it to what the task already touches and its immediate surroundings — this does not license rewriting unrelated code in the file (see *Surgical changes*). Preserve the existing design and behavior exactly; a styling migration must not change colours, spacing, or interaction states. Keep the diff reviewable and verify the build/tests. If a full migration of the touched area would balloon the diff or risk behavior, do the task, migrate what is safe, and note what remains rather than forcing it.
+Scope all of this to what the task touches and its immediate surroundings. It does not license rewriting unrelated code in the file (see *Surgical changes*). Preserve the existing design and behavior exactly: a styling migration must not change colours, spacing or interaction states. Keep the diff reviewable and verify the build and tests. If a full migration of the touched area would balloon the diff or risk behavior, do the task, migrate what is safe, and note what remains rather than forcing it.
 
 **Detailed rules.** Read the matching `.cursor/rules/*.mdc` before editing the area it covers:
 
@@ -73,7 +76,7 @@ Scope it to what the task already touches and its immediate surroundings — thi
 - [`.cursor/rules/typescript.mdc`](.cursor/rules/typescript.mdc) — TS strictness, runtime validation at boundaries, early returns.
 - [`.cursor/rules/angular-state-rxjs.mdc`](.cursor/rules/angular-state-rxjs.mdc) — signals, NgRx, and RxJS hygiene around the call path above.
 - [`.cursor/rules/styling-accessibility.mdc`](.cursor/rules/styling-accessibility.mdc) — Tailwind + `--ds-*` tokens + Angular Material and WCAG 2.1 AA (see also [`STYLING.md`](STYLING.md)).
-- [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc) — Karma/Jasmine, colocated specs, behavior coverage.
+- [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc) — Karma/Jasmine today, Vitest-compatible specs, colocated specs, behavior coverage.
 - [`.cursor/rules/performance.mdc`](.cursor/rules/performance.mdc) — bundle size, lazy routes, client cache.
 - [`.cursor/rules/documentation.mdc`](.cursor/rules/documentation.mdc) — JSDoc, feature READMEs, Last verified dates.
 - [`.cursor/rules/infrastructure.mdc`](.cursor/rules/infrastructure.mdc) — Cloudflare Workers deploy and GitHub Actions CI.
@@ -97,7 +100,7 @@ component → facade → store → effect → *-api.service → API
 
 Components must not start fetches; a lifecycle or filter-change **effect** loads data. The `iam` slice (`store/iam/`) is the reference implementation of the actions/reducer/effects/selectors/**facade**/state/utils pattern.
 
-**Angular component style (Angular 18 — all available today):**
+**Angular component style (Angular 21, zoneless):**
 
 - **Standalone components** (`standalone: true`); `inject()` for DI; `private` on private members. `LoginPageComponent` is an existing standalone example.
 - **`ChangeDetectionStrategy.OnPush`** on new components.
@@ -108,6 +111,8 @@ Components must not start fetches; a lifecycle or filter-change **effect** loads
 - **Trust boundaries:** validate `sessionStorage`/`localStorage` values and route/deep-link params before trusting them. Avoid `as any`.
 
 **Styling.** Use the `--ds-*` semantic tokens from `src/styles/` — no hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components (see the design-system work in `src/styles/_design-system.scss` and `_themes.scss`). Gradients and extra colours only through named `--ds-*` tokens (`bg-hero`, `bg-ai`, `cat-*`, `badge`; see `STYLING.md`). Sentence case for labels.
+
+**Responsive (mobile, tablet, desktop).** Every new or changed screen works at 375px (phone), 768px (tablet) and 1280px (desktop) before it is done. Build mobile-first: unprefixed utilities are the phone layout, then `sm:` (640px), `md:` (768px, tablet), `lg:` (1024px), `xl:` (1280px) add to it. Do not stop at `sm:` and `lg:`; check what a 768px to 1023px tablet gets. No fixed pixel widths on containers (use `w-full`, `max-w-*`, `min-w-0`), tables and wide content scroll inside `overflow-x-auto`, touch targets are at least 44px, and nothing relies on hover alone. Details and a checklist are in [`STYLING.md`](STYLING.md). Say in your summary which widths you checked, and do not claim a visual check you did not do.
 
 **Accessibility (WCAG 2.1 AA).** Icon-only buttons need an `aria-label` (decorative icons `aria-hidden="true"`); every `<img>` needs `alt`; dialogs trap focus and restore it on close; keyboard focus rings must be visible in all three themes.
 

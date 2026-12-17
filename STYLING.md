@@ -186,6 +186,39 @@ Example:
 </section>
 ```
 
+## Responsive
+
+Every screen works on phone, tablet and desktop. Build mobile-first: a utility
+with no prefix is the phone layout, and the prefixes add to it.
+
+| Prefix | From   | Device                      |
+| ------ | ------ | --------------------------- |
+| (none) | 0      | Phone, 375px and up         |
+| `sm:`  | 640px  | Large phone, small tablet   |
+| `md:`  | 768px  | Tablet portrait             |
+| `lg:`  | 1024px | Tablet landscape, laptop    |
+| `xl:`  | 1280px | Desktop                     |
+
+Most pages today jump from `sm:` to `lg:`, so a tablet in portrait gets a
+stretched phone layout. Give `md:` a real layout (two columns instead of one,
+a compact sidebar) when the content has room for it.
+
+Checklist before you call a UI change done:
+
+- Check 375px, 768px and 1280px. In browser devtools, use the device toolbar.
+- Nothing scrolls sideways at the page level. Tables and wide content sit in
+  `overflow-x-auto`.
+- Containers use `w-full` and `max-w-*`, not fixed widths. Flex children that
+  hold text have `min-w-0`.
+- Touch targets are at least 44px (`ds-action-md` plus padding, or `min-h-11`).
+  Icon buttons that are smaller get extra hit area.
+- No action depends on hover.
+- Full-height layouts use `dvh`, not `vh`.
+- Dialogs, drawers and side panels become full-width sheets on phones.
+- Form fields stack on phones and use 16px text there, so iOS does not zoom.
+- New media queries in component SCSS use the breakpoints above. Prefer
+  utilities.
+
 ## Rules
 
 - Do not hard-code hex, gradients, glows, or px sizes in components. Gradients

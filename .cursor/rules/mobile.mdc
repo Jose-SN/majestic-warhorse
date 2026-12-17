@@ -7,6 +7,8 @@ alwaysApply: false
 
 The mobile app does not exist in this repo yet; mobile is the next priority. This rule is the target shape for when a Capacitor app is added, so web work done now stays mobile-ready. The existing Angular, state, styling, and accessibility rules still apply to mobile.
 
+Until the native app exists, the web app has to work well in a phone and tablet browser. The responsive rules in `styling-accessibility.mdc` and `STYLING.md` apply to every UI change.
+
 ## Structure and boundaries
 
 - Mobile lives in its own app root (e.g. `apps/mobile/` if the workspace is split later, or a dedicated Capacitor project). Web and mobile never import each other.
