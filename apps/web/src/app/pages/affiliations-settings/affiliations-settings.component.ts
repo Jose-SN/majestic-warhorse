@@ -8,9 +8,9 @@ import {
 import { DASHBOARD_NAV_ROUTES } from '@web-app/pages/dashboard/dashboard-routes.config';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
-import { getErrorMessage } from '@web-app/store/iam/iam.utils';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { UserRoleFacade } from '@web-app/store/user-role/user-role.facade';
+import { getErrorMessage } from '@shared-services/store/iam/iam.utils';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { UserRoleFacade } from '@shared-services/store/user-role/user-role.facade';
 
 interface RoleRow {
   role: RoleIntent;

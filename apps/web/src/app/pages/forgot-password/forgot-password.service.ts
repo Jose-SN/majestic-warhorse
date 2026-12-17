@@ -4,7 +4,7 @@ import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 
 @Injectable({
   providedIn: 'root',

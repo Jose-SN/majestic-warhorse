@@ -10,8 +10,8 @@ import { catchError, Observable, throwError } from 'rxjs';
 import { CommonService } from '../shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { LogoutService } from '../core/auth/logout.service';
-import { AppContextService } from '../core/app-context.service';
-import { SessionFacade } from '../store/session/session.facade';
+import { AppContextService } from '@shared-services/core/app-context.service';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { injectEnvironment } from '@shared-services';
 @Injectable()
 export class HeaderInterceptors implements HttpInterceptor {

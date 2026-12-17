@@ -2,8 +2,8 @@ import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { ChatFacade } from '@web-app/store/chat/chat.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { ChatFacade } from '@shared-services/store/chat/chat.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { AiModeComponent } from './ai-mode.component';
 

@@ -6,8 +6,8 @@ import {
   IAiGroundedAnswer,
   IAiQuiz,
   IAiTeachBack,
-} from '@web-app/services/api-service/ai-learning-api.service';
-import { AiLearningFacade } from '@web-app/store/ai-learning/ai-learning.facade';
+} from '@shared-services/api-service/ai-learning-api.service';
+import { AiLearningFacade } from '@shared-services/store/ai-learning/ai-learning.facade';
 import { AiAnswerComponent } from '../ai-answer/ai-answer.component';
 import { AiLearningInsightsComponent } from '../ai-learning-insights/ai-learning-insights.component';
 

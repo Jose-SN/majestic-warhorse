@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ILiveClass, ILiveClassReplay } from '@web-app/services/api-service/live-classes-api.service';
+import { ILiveClass, ILiveClassReplay } from '@shared-services/api-service/live-classes-api.service';
 import { weekDays } from '../live-classes.view-model';
 
 interface DayEntry {

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { JoinCodeOwner } from '@web-app/services/api-service/teacher-links-api.service';
+import { JoinCodeOwner } from '@shared-services/api-service/teacher-links-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
-import { getErrorMessage } from '@web-app/store/iam/iam.utils';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { TeacherLinksFacade } from '@web-app/store/teacher-links/teacher-links.facade';
+import { getErrorMessage } from '@shared-services/store/iam/iam.utils';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { TeacherLinksFacade } from '@shared-services/store/teacher-links/teacher-links.facade';
 
 /** Join codes use letters and digits only; anything else is not a code. */
 const JOIN_CODE_PATTERN = /^[A-Za-z0-9]{4,32}$/;

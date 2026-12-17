@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
-import { LibraryApiService } from '@web-app/services/api-service/library-api.service';
+import { LibraryApiService } from '@shared-services/api-service/library-api.service';
 import {
   LIBRARY_ALLOWED_EXTENSIONS,
   LIBRARY_MAX_FILE_BYTES,

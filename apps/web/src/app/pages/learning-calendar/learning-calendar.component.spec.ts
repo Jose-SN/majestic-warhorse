@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { LearningCalendarComponent } from './learning-calendar.component';
-import { ILiveClass } from '@web-app/services/api-service/live-classes-api.service';
+import { ILiveClass } from '@shared-services/api-service/live-classes-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
 
 describe('LearningCalendarComponent', () => {
   const at = (dayOffset: number, hour: number): string => {

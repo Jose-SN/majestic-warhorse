@@ -2,7 +2,7 @@ import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { OrgInviteComponent } from './org-invite.component';
 
 describe('OrgInviteComponent', () => {

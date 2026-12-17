@@ -22,7 +22,7 @@ npm run prettier              # format src/**
 ```
 
 Run a **single test** by narrowing the run (do not commit `it.only`):
-`ng test --include='apps/web/src/app/store/iam/iam.reducer.spec.ts'`. Tests run in jsdom (no browser needed). Run them from a shell whose working directory starts with an uppercase drive letter (`C:/...`), or Vitest cannot find its runner on Windows.
+`ng test shared-services --include='libs/shared-services/src/store/iam/iam.reducer.spec.ts'`. Tests run in jsdom (no browser needed). Run them from a shell whose working directory starts with an uppercase drive letter (`C:/...`), or Vitest cannot find its runner on Windows.
 
 Node 20–24 is required (`engines`). Package manager is npm 10.9.2.
 
@@ -33,11 +33,11 @@ Node 20–24 is required (`engines`). Package manager is npm 10.9.2.
 - `majesticWarhorseApi` — the main "Logic" backend (courses, students, teachers, AI mode, etc.).
 - Supabase (`supabaseUrl` / `supabaseAnonKey`) handles OAuth sign-in flows via `apps/web/src/app/core/auth/`.
 
-API clients live in `apps/web/src/app/services/api-service/` (one service per domain: courses, students, teachers, registration, chat, branding, …). Cross-cutting services are in `apps/web/src/app/shared/services/`; presentational components (dialogs, modal, video player, toast stack) are in `libs/shared-ui` (`@shared-ui`) and generic services in `libs/shared-services` (`@shared-services`); the sidebar, footer and phone bottom nav are in `apps/web/src/app/components/layout/`; auth/session/branding/theme primitives are in `apps/web/src/app/core/`.
+API clients live in `libs/shared-services/src/api-service/` (`@shared-services/api-service/*`) (one service per domain: courses, students, teachers, registration, chat, branding, …). Cross-cutting services are in `apps/web/src/app/shared/services/`; presentational components (dialogs, modal, video player, toast stack) are in `libs/shared-ui` (`@shared-ui`) and generic services in `libs/shared-services` (`@shared-services`); the sidebar, footer and phone bottom nav are in `apps/web/src/app/components/layout/`; auth/session/branding/theme primitives are in `apps/web/src/app/core/`.
 
 **HTTP headers are injected globally** by `HeaderInterceptors` (`apps/web/src/app/interceptors/header.interceptor.ts`): it reads the bearer token from `sessionStorage.authToken` and an `x-app-id` from `AppContextService`. Do not add these headers manually in individual requests. (The 401 auto-logout path is currently commented out pending backend auth work.)
 
-**State management (NgRx).** Store lives in `apps/web/src/app/store/`. The `iam` feature (`store/iam/`) is the main slice and follows the actions / reducer / effects / selectors / **facade** / state / utils pattern — components inject the `*.facade.ts`, not the store directly. `IamEffects` is the only effect registered in `AppModule`. `store-sanitizer.ts` strips sensitive data from Redux DevTools (dev only). Strict runtime checks are on; serializability checks are dev-only.
+**State management (NgRx).** Store lives in `libs/shared-services/src/store/` (`@shared-services/store/*`), so the web, mobile and desktop apps share it. The `iam` feature (`store/iam/`) is the main slice and follows the actions / reducer / effects / selectors / **facade** / state / utils pattern — components inject the `*.facade.ts`, not the store directly. `IamEffects` is the only effect registered in `AppModule`. `store-sanitizer.ts` strips sensitive data from Redux DevTools (dev only). Strict runtime checks are on; serializability checks are dev-only.
 
 **Routing / app shell.** `app-routing.module.ts` — `DashboardComponent` is the authenticated app shell; the overview lives at `/dashboard` and other pages are flat routes (`/courses`, `/settings`, …), guarded by `authGuard`. Page routes are lazy-loaded with `loadComponent`; keep new routes lazy.
 
@@ -109,7 +109,7 @@ component → facade → store → effect → *-api.service → API
 | Component | Inject the feature `*.facade.ts`; read via `toSignal(facade.x$)` or `async` pipe; dispatch through facade methods; hold local `signal()`/`computed()` UI state | Inject `Store`; dispatch actions directly; call effects; call an `*-api.service` or Supabase client; kick off loads (`loadX()`) |
 | Facade | `select` from the store; expose `dispatch` wrappers (create/update/delete, setFilter, …) | HTTP, Supabase, or any `*-api.service` call |
 | Effect | Call the feature `*-api.service.ts`, dispatch results | — |
-| `*-api.service` (`services/api-service/`) | Call HTTP / Supabase | Be called from a component or facade — effects only |
+| `*-api.service` (`api-service/`) | Call HTTP / Supabase | Be called from a component or facade — effects only |
 
 Components must not start fetches; a lifecycle or filter-change **effect** loads data. The `iam` slice (`store/iam/`) is the reference implementation of the actions/reducer/effects/selectors/**facade**/state/utils pattern.
 

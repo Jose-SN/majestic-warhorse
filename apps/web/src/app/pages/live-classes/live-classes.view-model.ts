@@ -1,4 +1,4 @@
-import { ILiveClass } from '@web-app/services/api-service/live-classes-api.service';
+import { ILiveClass } from '@shared-services/api-service/live-classes-api.service';
 
 export interface FeaturedClass<T extends ILiveClass = ILiveClass> {
   liveClass: T;

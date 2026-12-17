@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { Router, RouterModule } from '@angular/router';
 import {
   FormBuilder,

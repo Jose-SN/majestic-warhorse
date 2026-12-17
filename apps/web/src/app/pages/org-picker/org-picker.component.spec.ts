@@ -6,8 +6,8 @@ import { LogoutService } from '@web-app/core/auth/logout.service';
 import { PostLoginWorkflowService } from '@web-app/core/auth/post-login-workflow.service';
 import { UserOrganizationEntry } from '@shared-services';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { OrgPickerComponent } from './org-picker.component';
 
 describe('OrgPickerComponent', () => {

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, signal } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -8,7 +8,7 @@ import { DashboardMobileNavComponent } from '@web-app/components/layout/dashboar
 import { Subject, filter, takeUntil } from 'rxjs';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { CommonSearchProfileComponent } from '@web-app/components/common-search-profile/common-search-profile.component';
-import { AssignTeacherService } from '@web-app/components/assign-teachers/assign-teacher.service';
+import { AssignTeacherService } from '@shared-services/core/assign-teacher.service';
 import { DASHBOARD_NAV_ROUTES, DASHBOARD_TECHNICAL_BACKDROP_SEGMENTS, isDashboardNavActive } from './dashboard-routes.config';
 import { BannerComponent } from '@web-app/shared/banner/banner.component';
 

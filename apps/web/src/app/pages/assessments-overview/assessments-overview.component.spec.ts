@@ -4,12 +4,12 @@ import { flushPromises } from '@web-testing/flush';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { AssessmentsOverviewComponent } from './assessments-overview.component';
-import { ReportingFacade } from '@web-app/store/reporting/reporting.facade';
-import { AssessmentsFacade } from '@web-app/store/assessments/assessments.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { ReportingFacade } from '@shared-services/store/reporting/reporting.facade';
+import { AssessmentsFacade } from '@shared-services/store/assessments/assessments.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
-import { IReportAssessmentRow } from '@web-app/services/api-service/reporting-api.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
+import { IReportAssessmentRow } from '@shared-services/api-service/reporting-api.service';
 
 describe('AssessmentsOverviewComponent', () => {
   const row = (

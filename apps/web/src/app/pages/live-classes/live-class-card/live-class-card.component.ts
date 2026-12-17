@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { IManagedLiveClass, LiveClassStatus } from '@web-app/services/api-service/live-classes-api.service';
+import { IManagedLiveClass, LiveClassStatus } from '@shared-services/api-service/live-classes-api.service';
 import { DASHBOARD_NAV_ROUTES } from '@web-app/pages/dashboard/dashboard-routes.config';
 
 /** One live class: details, Join, and lifecycle actions for managers. Extra content is projected below. */

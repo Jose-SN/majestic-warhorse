@@ -14,11 +14,11 @@ import { firstValueFrom } from 'rxjs';
 import { PostLoginWorkflowService } from '@web-app/core/auth/post-login-workflow.service';
 import { UserOrganizationEntry } from '@shared-services';
 import { LogoutService } from '@web-app/core/auth/logout.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { decodeText } from '@web-app/shared/utils/utils';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 @Component({
   selector: 'app-org-picker',

@@ -7,7 +7,7 @@ import { BrandingService } from '@web-app/core/branding/branding.service';
 import { ThemeService } from '@web-app/core/theme/theme.service';
 import { NotificationBellComponent } from '@web-app/components/notification-bell/notification-bell.component';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonSearchProfileComponent } from './common-search-profile.component';
 
 describe('CommonSearchProfileComponent', () => {

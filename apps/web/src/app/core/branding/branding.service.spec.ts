@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { BrandingFacade } from '@web-app/store/branding/branding.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { BrandingFacade } from '@shared-services/store/branding/branding.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { DEFAULT_APP_BRANDING, DEFAULT_THEME_COLORS } from './branding.defaults';
 import { BrandingService } from './branding.service';

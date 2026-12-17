@@ -4,8 +4,8 @@ import {
   AiFeature,
   AiFeedbackReason,
   IAiCitation,
-} from '@web-app/services/api-service/ai-learning-api.service';
-import { AiLearningFacade } from '@web-app/store/ai-learning/ai-learning.facade';
+} from '@shared-services/api-service/ai-learning-api.service';
+import { AiLearningFacade } from '@shared-services/store/ai-learning/ai-learning.facade';
 
 const REASONS: { value: AiFeedbackReason; label: string }[] = [
   { value: 'incorrect', label: 'Incorrect' },

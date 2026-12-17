@@ -1,30 +1,17 @@
-import { EventEmitter, Injectable } from '@angular/core';
-import { UserModel } from '@shared-services';
+import { EventEmitter, inject, Injectable } from '@angular/core';
+import { UserContextService, UserModel } from '@shared-services';
 import { IToasterModel } from '@shared-services';
-import { HttpErrorResponse } from '@angular/common/http';
-import { BehaviorSubject, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ActivityService } from '@shared-services';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
-import { IConfirmOptions, IModelInfo } from '@shared-ui';
-import { COMPONENT_NAME } from '@web-app/constants/popup-constants';
 import { isActiveStatus } from '@shared-services';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CommonService {
-  public loginedUserInfo!: UserModel;
-  /** For students: true = has teachers from teacher_students table, false = none, null = not yet checked */
-  public hasAssignedTeachers: boolean | null = null;
-  public userPermissions: string[] = [];
-  private _allUsersList: UserModel[] = [];
-  private allUsersList$ = new BehaviorSubject<UserModel[]>([]);
-  public adminRoleType: string[] = ['organization', 'teacher'];
-  private openpopupModel$: Subject<any> = new Subject<any>();
-  private closePopupModel$: Subject<any> = new Subject<any>();
-  /** Pending resolver for the current confirm dialog, if one is open. */
-  private confirmResolver?: (result: boolean) => void;
+  private readonly userContext = inject(UserContextService);
   private commonSearchText: Subject<string> = new BehaviorSubject('');
   private userProfile$ = new BehaviorSubject<UserModel | null>(null);
   public onlineStatusChanged = new EventEmitter<boolean>();
@@ -33,6 +20,32 @@ export class CommonService {
     private session: SessionFacade
   ) {
     this.initializeStatus();
+  }
+
+  // State below lives in UserContextService (shared-services); these accessors keep existing callers working.
+  get loginedUserInfo(): UserModel {
+    return this.userContext.loginedUserInfo;
+  }
+  set loginedUserInfo(value: UserModel) {
+    this.userContext.loginedUserInfo = value;
+  }
+  get hasAssignedTeachers(): boolean | null {
+    return this.userContext.hasAssignedTeachers;
+  }
+  set hasAssignedTeachers(value: boolean | null) {
+    this.userContext.hasAssignedTeachers = value;
+  }
+  get userPermissions(): string[] {
+    return this.userContext.userPermissions;
+  }
+  set userPermissions(value: string[]) {
+    this.userContext.userPermissions = value;
+  }
+  get adminRoleType(): string[] {
+    return this.userContext.adminRoleType;
+  }
+  set adminRoleType(value: string[]) {
+    this.userContext.adminRoleType = value;
   }
 
   /** Emit when the logged-in user's profile fields change (e.g. avatar update). */
@@ -48,17 +61,16 @@ export class CommonService {
     return this.userProfile$.asObservable();
   }
   get allUsersList(): UserModel[] {
-    return this._allUsersList;
+    return this.userContext.allUsersList;
   }
   set allUsersList(value: UserModel[]) {
-    this._allUsersList = value ?? [];
-    this.allUsersList$.next(this._allUsersList);
+    this.userContext.allUsersList = value;
   }
   set alluserList(userList: UserModel[]) {
-    this.allUsersList = userList;
+    this.userContext.allUsersList = userList;
   }
   getAllUsersList$() {
-    return this.allUsersList$.asObservable();
+    return this.userContext.getAllUsersList$();
   }
   public openToaster(toasterData: IToasterModel) {
     switch (toasterData.messageType) {
@@ -76,47 +88,8 @@ export class CommonService {
         break;
     }
   }
-  public handleError(errorHandler: HttpErrorResponse) {
-    return throwError(() => errorHandler.error);
-  }
   public isEmpty(object: { [key: string]: string | number }) {
     return Object.keys(object).length === 0;
-  }
-  public openPopupModel(modalInfo: IModelInfo) {
-    this.openpopupModel$.next(modalInfo);
-  }
-  public getOpenpopupModelHandle() {
-    return this.openpopupModel$.asObservable();
-  }
-  public closePopupModel(close: boolean) {
-    this.closePopupModel$.next(close);
-  }
-  public closePopupModelHandle() {
-    return this.closePopupModel$.asObservable();
-  }
-
-  /**
-   * Open the shared confirm dialog and resolve with the user's choice.
-   * Replaces native `window.confirm` so confirmations match the app's dialog.
-   */
-  public openConfirm(options: IConfirmOptions): Promise<boolean> {
-    // Settle any dialog still pending (defensive) before opening a new one.
-    this.settleConfirm(false);
-    return new Promise<boolean>((resolve) => {
-      this.confirmResolver = resolve;
-      this.openPopupModel({
-        data: options,
-        title: options.title ?? 'Please confirm',
-        componentName: COMPONENT_NAME.CONFIRM,
-      });
-    });
-  }
-
-  /** Resolve the open confirm dialog once; later calls are a no-op until the next open. */
-  public settleConfirm(result: boolean) {
-    const resolver = this.confirmResolver;
-    this.confirmResolver = undefined;
-    resolver?.(result);
   }
   transformText(text: string) {
     return text.charAt(0).toUpperCase() + text.slice(1);

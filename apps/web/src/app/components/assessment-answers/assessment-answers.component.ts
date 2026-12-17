@@ -8,11 +8,11 @@ import {
   SimpleChanges,
   input,
 } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
-import { QuestionnaireFacade } from '@web-app/store/questionnaire/questionnaire.facade';
+import { QuestionnaireFacade } from '@shared-services/store/questionnaire/questionnaire.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { ConfirmationPopupService } from '@web-app/shared/confirmation-popup/confirmation-popup.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';

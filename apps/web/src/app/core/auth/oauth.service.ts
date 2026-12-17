@@ -5,15 +5,15 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { SupabaseService } from './supabase.service';
-import { IamUser, UserSyncPayload } from './user-oauth.service';
-import { IamOrganization, OrganizationSyncPayload } from './organization-oauth.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamUser, UserSyncPayload } from '@shared-services/core/auth/user-oauth.service';
+import { IamOrganization, OrganizationSyncPayload } from '@shared-services/core/auth/organization-oauth.service';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { PostLoginWorkflowService } from './post-login-workflow.service';
-import { AppContextService } from '../app-context.service';
+import { AppContextService } from '@shared-services/core/app-context.service';
 import { getOAuthCallbackUrl } from './auth-redirect.util';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 type LoginType = 'user' | 'organization';
 

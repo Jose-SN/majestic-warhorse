@@ -4,16 +4,16 @@ import { flushPromises } from '@web-testing/flush';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { PeopleComponent } from './people.component';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { TeacherStudentMapFacade } from '@web-app/store/teacher-student-map/teacher-student-map.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { TeacherStudentMapFacade } from '@shared-services/store/teacher-student-map/teacher-student-map.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
 import {
   RosterDisplayService,
   RosterDisplayUser,
-} from '@web-app/services/api-service/roster-display.service';
+} from '@shared-services/api-service/roster-display.service';
 import { ApproveTeacherService } from '../approval-list/approve-teacher.service';
-import { AssignTeacherService } from '@web-app/components/assign-teachers/assign-teacher.service';
+import { AssignTeacherService } from '@shared-services/core/assign-teacher.service';
 
 describe('PeopleComponent', () => {
   const teachers = [

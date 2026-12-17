@@ -7,7 +7,7 @@ import { CoursesService } from '../courses/courses.service';
 import { CourseUploadService } from '../course-upload/course-upload.service';
 import { ICourseList } from '@shared-services';
 import { LogoutService } from '@web-app/core/auth/logout.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { DashboardService } from '../dashboard/dashboard.service';
 import { CourseDetailsService } from '../course-details/course-details.service';

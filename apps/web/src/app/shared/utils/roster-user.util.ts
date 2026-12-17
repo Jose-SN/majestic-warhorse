@@ -1,4 +1,4 @@
-import { RosterDisplayUser } from '@web-app/services/api-service/roster-display.service';
+import { RosterDisplayUser } from '@shared-services/api-service/roster-display.service';
 
 /** Display name of a roster user, or "Unknown" when none is set. */
 export function rosterName(user: RosterDisplayUser): string {

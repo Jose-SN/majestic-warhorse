@@ -20,12 +20,12 @@ import {
   RoomEvent,
   Track,
 } from 'livekit-client';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
 import {
   IJoinGrant,
   ILiveClassPoll,
   ModerationAction,
-} from '@web-app/services/api-service/live-classes-api.service';
+} from '@shared-services/api-service/live-classes-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 
 type ClassroomStatus = 'connecting' | 'connected' | 'error' | 'ended';

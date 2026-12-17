@@ -5,9 +5,10 @@ import {
   OnInit,
   Input,
   ChangeDetectorRef,
+  inject,
   viewChild, OnDestroy,
 } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,8 +17,9 @@ import { CoursesService } from '../courses/courses.service';
 import { VideoPlayerComponent } from '@shared-ui';
 import { LogoutService } from '@web-app/core/auth/logout.service';
 import { CommonService } from '@web-app/shared/services/common.service';
+import { DialogService } from '@web-app/shared/services/dialog.service';
 import { FileDownloadService } from '@web-app/shared/services/file-download.service';
-import { MediaUrlFacade } from '@web-app/store/media-url/media-url.facade';
+import { MediaUrlFacade } from '@shared-services/store/media-url/media-url.facade';
 import { CourseDetailsService } from './course-details.service';
 import { ClickEvent, StarRatingModule } from 'angular-star-rating';
 import { Subject, takeUntil } from 'rxjs';
@@ -31,9 +33,9 @@ import { QuestionnaireComponent } from '../questionnaire/questionnaire.component
 import { AssessmentAnswersComponent } from '@web-app/components/assessment-answers/assessment-answers.component';
 import { StudentAssessmentComponent } from '@web-app/components/student-assessment/student-assessment.component';
 import { AssessmentsComponent } from '@web-app/components/assessments/assessments.component';
-import { FavoritesFacade } from '@web-app/store/favorites/favorites.facade';
-import { EnrollmentFacade } from '@web-app/store/enrollment/enrollment.facade';
-import { IEnrollmentAccess } from '@web-app/services/api-service/enrollment-api.service';
+import { FavoritesFacade } from '@shared-services/store/favorites/favorites.facade';
+import { EnrollmentFacade } from '@shared-services/store/enrollment/enrollment.facade';
+import { IEnrollmentAccess } from '@shared-services/api-service/enrollment-api.service';
 import { CheckoutDialogComponent } from '@web-app/components/checkout-dialog/checkout-dialog.component';
 import { CourseBulkEnrollDrawerComponent } from '@web-app/components/course-bulk-enroll-drawer/course-bulk-enroll-drawer.component';
 import { CourseLiveClassesComponent } from '@web-app/components/course-live-classes/course-live-classes.component';
@@ -41,12 +43,12 @@ import {
   AiLessonOption,
   AiStudyPanelComponent,
 } from '@web-app/components/ai-study-panel/ai-study-panel.component';
-import { NotesFacade } from '@web-app/store/notes/notes.facade';
-import { ILessonNote } from '@web-app/services/api-service/notes-api.service';
-import { AnnouncementsFacade } from '@web-app/store/announcements/announcements.facade';
-import { IAnnouncement } from '@web-app/services/api-service/announcements-api.service';
-import { CertificatesFacade } from '@web-app/store/certificates/certificates.facade';
-import { ICertificateEligibility } from '@web-app/services/api-service/certificates-api.service';
+import { NotesFacade } from '@shared-services/store/notes/notes.facade';
+import { ILessonNote } from '@shared-services/api-service/notes-api.service';
+import { AnnouncementsFacade } from '@shared-services/store/announcements/announcements.facade';
+import { IAnnouncement } from '@shared-services/api-service/announcements-api.service';
+import { CertificatesFacade } from '@shared-services/store/certificates/certificates.facade';
+import { ICertificateEligibility } from '@shared-services/api-service/certificates-api.service';
 import { printCertificate as openCertificatePrint } from '@web-app/shared/certificates/print-certificate';
 import {
   COURSE_DETAILS_DEMO,
@@ -56,8 +58,8 @@ import {
 import { DemoModeService } from '@shared-services';
 import { UserModel } from '@shared-services';
 import { Organization } from '@shared-services';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
-import { DiscussionsFacade } from '@web-app/store/discussions/discussions.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
+import { DiscussionsFacade } from '@shared-services/store/discussions/discussions.facade';
 import { CourseDiscussionItem, CourseDiscussionRecord } from '@shared-services';
 import { mapOrganizationToUserShape } from '@shared-services';
 import { firstValueFrom } from 'rxjs';
@@ -142,6 +144,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
   @Input() selectedCourseInfo: ICourseList = {} as ICourseList;
   readonly btnTrigger = viewChild.required<ElementRef<HTMLButtonElement>>('btnTrigger');
   readonly videoPlayerComponent = viewChild.required(VideoPlayerComponent);
+  private readonly dialog = inject(DialogService);
   constructor(
     private session: SessionFacade,
     private logoutService: LogoutService,
@@ -1246,7 +1249,7 @@ export class CourseDetailsComponent implements OnDestroy, OnInit {
     }
   }
   previewDocument(attachment: IAttachmentObjectInfo) {
-    this.commonService.openPopupModel({
+    this.dialog.openPopupModel({
       url: attachment.fileURL,
       data: attachment,
       title: attachment.name,

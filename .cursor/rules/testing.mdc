@@ -5,7 +5,7 @@ globs: src/**/*.spec.ts
 
 # Testing
 
-The runner is Vitest (jsdom) through `@angular/build:unit-test`. `ng test` watches in a terminal and runs once in CI; `npm run test:ci` always runs once. The test build is the `test-build` target in `angular.json` (application builder), not the production `build` target. Run one spec by narrowing: `ng test --include='apps/web/src/app/store/iam/iam.reducer.spec.ts'`. Colocate `*.spec.ts` next to the file it covers. Never commit `it.only` or `describe.only`.
+The runner is Vitest (jsdom) through `@angular/build:unit-test`. `ng test` watches in a terminal and runs once in CI; `npm run test:ci` always runs once. The test build is the `test-build` target in `angular.json` (application builder), not the production `build` target. Run one spec by narrowing: `ng test shared-services --include='libs/shared-services/src/store/iam/iam.reducer.spec.ts'`. Colocate `*.spec.ts` next to the file it covers. Never commit `it.only` or `describe.only`.
 
 ## Environment
 

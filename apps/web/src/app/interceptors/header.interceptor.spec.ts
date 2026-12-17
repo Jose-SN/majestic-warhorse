@@ -11,9 +11,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { HeaderInterceptors } from './header.interceptor';
 import { CommonService } from '../shared/services/common.service';
 import { LogoutService } from '../core/auth/logout.service';
-import { AppContextService } from '../core/app-context.service';
-import { SessionFacade } from '../store/session/session.facade';
-import { ContextMode } from '../store/session/session.state';
+import { AppContextService } from '@shared-services/core/app-context.service';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { ContextMode } from '@shared-services/store/session/session.state';
 import { environment } from '@web-env/environment';
 import { provideTestEnvironment } from '@web-testing/app-test-providers';
 

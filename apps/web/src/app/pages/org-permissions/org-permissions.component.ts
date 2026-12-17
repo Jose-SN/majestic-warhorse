@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ICapability, ICapabilityMatrix } from '@web-app/services/api-service/user-role-api.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { UserRoleFacade } from '@web-app/store/user-role/user-role.facade';
+import { ICapability, ICapabilityMatrix } from '@shared-services/api-service/user-role-api.service';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { UserRoleFacade } from '@shared-services/store/user-role/user-role.facade';
 import { decodeText } from '@web-app/shared/utils/utils';
 
 /** Left to right in the matrix; any other role the platform adds follows alphabetically. */

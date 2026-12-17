@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AssessmentsFacade } from '@web-app/store/assessments/assessments.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { AssessmentsFacade } from '@shared-services/store/assessments/assessments.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
 import {
   IAssessmentSubmissions,
   IStaffAttemptDetail,
   ISubmissionAttempt,
   ISubmissionStudent,
-} from '@web-app/services/api-service/assessments-api.service';
+} from '@shared-services/api-service/assessments-api.service';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { initials, plural } from '../learning-shared/person.utils';
 import { loadRosterNames } from '../learning-shared/roster-names';

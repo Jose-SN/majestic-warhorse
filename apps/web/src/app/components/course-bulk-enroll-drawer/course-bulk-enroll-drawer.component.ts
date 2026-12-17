@@ -12,14 +12,14 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import {
   RosterDisplayService,
   RosterDisplayUser,
-} from '@web-app/services/api-service/roster-display.service';
-import { EnrollmentFacade } from '@web-app/store/enrollment/enrollment.facade';
-import { IBulkEnrollResult } from '@web-app/services/api-service/enrollment-api.service';
+} from '@shared-services/api-service/roster-display.service';
+import { EnrollmentFacade } from '@shared-services/store/enrollment/enrollment.facade';
+import { IBulkEnrollResult } from '@shared-services/api-service/enrollment-api.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 
 /**

@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { ISidepanel } from './modal/dashboard-modal';
 import { lastValueFrom } from 'rxjs';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { DashboardApiService } from '@web-app/services/api-service/dashboard-api.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
-import { TeacherStudentMapFacade } from '@web-app/store/teacher-student-map/teacher-student-map.facade';
+import { DashboardApiService } from '@shared-services/api-service/dashboard-api.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
+import { TeacherStudentMapFacade } from '@shared-services/store/teacher-student-map/teacher-student-map.facade';
 import { isActiveStatus } from '@shared-services';
 
 @Injectable({

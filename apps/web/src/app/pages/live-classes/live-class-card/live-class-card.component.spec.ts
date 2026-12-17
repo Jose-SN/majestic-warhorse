@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { IManagedLiveClass } from '@web-app/services/api-service/live-classes-api.service';
+import { IManagedLiveClass } from '@shared-services/api-service/live-classes-api.service';
 import { LiveClassCardComponent } from './live-class-card.component';
 
 describe('LiveClassCardComponent', () => {

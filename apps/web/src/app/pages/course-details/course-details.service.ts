@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { Subject, takeUntil } from 'rxjs';
-import { CourseStatusListParams } from '@web-app/services/api-service/courses-api.service';
-import { CoursesFacade } from '@web-app/store/courses/courses.facade';
+import { CourseStatusListParams } from '@shared-services/api-service/courses-api.service';
+import { CoursesFacade } from '@shared-services/store/courses/courses.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { ICourseStatus } from '@shared-services';

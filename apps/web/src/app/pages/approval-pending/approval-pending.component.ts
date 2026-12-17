@@ -3,8 +3,8 @@ import { Router, RouterModule } from '@angular/router';
 import { interval, Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
-import { UserRoleFacade } from '@web-app/store/user-role/user-role.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { UserRoleFacade } from '@shared-services/store/user-role/user-role.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 @Component({
     selector: 'app-approval-pending',

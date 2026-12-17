@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,

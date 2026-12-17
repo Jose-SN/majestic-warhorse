@@ -1,7 +1,7 @@
 import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { AiLearningFacade } from '@web-app/store/ai-learning/ai-learning.facade';
+import { AiLearningFacade } from '@shared-services/store/ai-learning/ai-learning.facade';
 import { AiAnswerComponent } from './ai-answer.component';
 
 describe('AiAnswerComponent', () => {

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
-import { FileDownloadFacade } from '@web-app/store/file-download/file-download.facade';
+import { FileDownloadFacade } from '@shared-services/store/file-download/file-download.facade';
 
 @Injectable({
   providedIn: 'root',

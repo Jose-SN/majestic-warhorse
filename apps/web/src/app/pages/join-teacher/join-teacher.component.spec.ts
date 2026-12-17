@@ -2,10 +2,10 @@ import type { Mock, MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
-import { JoinCodeOwner } from '@web-app/services/api-service/teacher-links-api.service';
+import { JoinCodeOwner } from '@shared-services/api-service/teacher-links-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { TeacherLinksFacade } from '@web-app/store/teacher-links/teacher-links.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { TeacherLinksFacade } from '@shared-services/store/teacher-links/teacher-links.facade';
 import { JoinTeacherComponent } from './join-teacher.component';
 
 describe('JoinTeacherComponent', () => {

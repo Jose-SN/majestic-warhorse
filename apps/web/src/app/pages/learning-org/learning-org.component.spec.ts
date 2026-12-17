@@ -3,14 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LearningOrgComponent } from './learning-org.component';
-import { LearningHistoryFacade } from '@web-app/store/learning-history/learning-history.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { LearningHistoryFacade } from '@shared-services/store/learning-history/learning-history.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
 import {
   IOrgOverview,
   ITeacherRoster,
-} from '@web-app/services/api-service/learning-history-api.service';
+} from '@shared-services/api-service/learning-history-api.service';
 
 describe('LearningOrgComponent', () => {
   const overview$ = new BehaviorSubject<IOrgOverview | null>(null);

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { AccountSettingsComponent } from './account-settings.component';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { RegistrationPageService } from '../registration-page/registration-page.service';
 
 describe('AccountSettingsComponent', () => {

@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { MyAssessmentsComponent } from './my-assessments.component';
-import { AssessmentsFacade } from '@web-app/store/assessments/assessments.facade';
+import { AssessmentsFacade } from '@shared-services/store/assessments/assessments.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import {
   IAttemptResult,
   IMyAssessment,
   IMyAttempt,
-} from '@web-app/services/api-service/assessments-api.service';
+} from '@shared-services/api-service/assessments-api.service';
 
 describe('MyAssessmentsComponent', () => {
   const mineRow = (id: string, over: Partial<IMyAssessment> = {}): IMyAssessment => ({

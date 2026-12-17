@@ -10,14 +10,14 @@ import {
 import { DatePipe, DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
 import {
   ILiveClassAttendance,
   ILiveClassReplay,
   ILiveClassResource,
   IManagedLiveClass,
   LiveClassStatus,
-} from '@web-app/services/api-service/live-classes-api.service';
+} from '@shared-services/api-service/live-classes-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { DASHBOARD_NAV_ROUTES } from '@web-app/pages/dashboard/dashboard-routes.config';

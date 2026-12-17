@@ -7,11 +7,11 @@ import { ICourseList } from '@shared-services';
 import { DashboardService } from '@web-app/pages/dashboard/dashboard.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { DemoModeService } from '@shared-services';
-import { AiLearningFacade } from '@web-app/store/ai-learning/ai-learning.facade';
-import { CoursesFacade } from '@web-app/store/courses/courses.facade';
-import { EnrollmentFacade } from '@web-app/store/enrollment/enrollment.facade';
-import { LearningHistoryFacade } from '@web-app/store/learning-history/learning-history.facade';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
+import { AiLearningFacade } from '@shared-services/store/ai-learning/ai-learning.facade';
+import { CoursesFacade } from '@shared-services/store/courses/courses.facade';
+import { EnrollmentFacade } from '@shared-services/store/enrollment/enrollment.facade';
+import { LearningHistoryFacade } from '@shared-services/store/learning-history/learning-history.facade';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
 import { DashboardOverviewComponent } from './dashboard-overview.component';
 
 describe('DashboardOverviewComponent', () => {

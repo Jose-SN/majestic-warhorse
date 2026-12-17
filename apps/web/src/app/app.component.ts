@@ -4,7 +4,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { ParticleComponent } from './particle/particle.component';
 import { PARTICLE_ROUTES_LIST } from './constants/common-constant';
-import { CommonService } from './shared/services/common.service';
+import { DialogService } from './shared/services/dialog.service';
 import { Subject, takeUntil } from 'rxjs';
 import { IModelInfo } from '@shared-ui';
 import { ActivityToastStackComponent } from '@shared-ui';
@@ -12,14 +12,14 @@ import { CommonDialogComponent } from '@shared-ui';
 import { COMPONENT_NAME } from './constants/popup-constants';
 import { FileViwerComponent } from '@shared-ui';
 import { ConfirmDialogComponent } from '@web-app/components/confirm-dialog/confirm-dialog.component';
-import { AppContextService } from './core/app-context.service';
-import { SessionFacade } from './store/session/session.facade';
+import { AppContextService } from '@shared-services/core/app-context.service';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { AppDataBootstrapService } from './shared/services/app-data-bootstrap.service';
 import { DashboardService } from './pages/dashboard/dashboard.service';
 import {
   HealthCheckService,
   ServicesHealthState,
-} from './services/api-service/health-check.service';
+} from '@shared-services/api-service/health-check.service';
 import { BrandingService } from './core/branding/branding.service';
 import { ThemeService } from './core/theme/theme.service';
 import { OAuthService } from './core/auth/oauth.service';
@@ -52,7 +52,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
-    private commonService: CommonService,
+    private dialog: DialogService,
     private appContext: AppContextService,
     private session: SessionFacade,
     private appDataBootstrap: AppDataBootstrapService,
@@ -86,13 +86,13 @@ export class AppComponent implements OnInit, OnDestroy {
         this.activeRouteName.set(event?.url?.split('/')?.[1]?.toUpperCase());
       }
     });
-    this.commonService
+    this.dialog
       .getOpenpopupModelHandle()
       .pipe(takeUntil(this.destroy$))
       .subscribe((modelInfo: IModelInfo) => {
         this.loadPopupComponent(modelInfo);
       });
-    this.commonService
+    this.dialog
       .closePopupModelHandle()
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
@@ -143,7 +143,7 @@ export class AppComponent implements OnInit, OnDestroy {
   closeModel() {
     // If a confirm dialog is open and the user closed it via the header X,
     // treat it as a cancel. No-op when nothing is pending.
-    this.commonService.settleConfirm(false);
+    this.dialog.settleConfirm(false);
     this.isDialogOpen.set(!this.isDialogOpen());
     this.popupModelInfo.set({} as IModelInfo);
   }

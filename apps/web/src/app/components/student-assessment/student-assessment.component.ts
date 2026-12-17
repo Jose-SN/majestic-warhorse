@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, OnChanges, Simpl
 import { FormsModule } from '@angular/forms';
 
 import { Subject, takeUntil } from 'rxjs';
-import { QuestionnaireFacade } from '@web-app/store/questionnaire/questionnaire.facade';
+import { QuestionnaireFacade } from '@shared-services/store/questionnaire/questionnaire.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { ConfirmationPopupService } from '@web-app/shared/confirmation-popup/confirmation-popup.service';
 import { IQuestion } from '@shared-services';

@@ -10,8 +10,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
-import { ILiveClass } from '@web-app/services/api-service/live-classes-api.service';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
+import { ILiveClass } from '@shared-services/api-service/live-classes-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { LiveClassManageComponent } from '@web-app/components/live-class-manage/live-class-manage.component';

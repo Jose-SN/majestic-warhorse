@@ -14,10 +14,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, of, switchMap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { AssignTeacherService } from '@web-app/components/assign-teachers/assign-teacher.service';
-import { RosterDisplayUser } from '@web-app/services/api-service/roster-display.service';
+import { AssignTeacherService } from '@shared-services/core/assign-teacher.service';
+import { RosterDisplayUser } from '@shared-services/api-service/roster-display.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { initials } from '@web-app/pages/learning-shared/person.utils';
 import {

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { CoursesFacade } from '@web-app/store/courses/courses.facade';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
-import { TeacherStudentMapFacade } from '@web-app/store/teacher-student-map/teacher-student-map.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { CoursesFacade } from '@shared-services/store/courses/courses.facade';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
+import { TeacherStudentMapFacade } from '@shared-services/store/teacher-student-map/teacher-student-map.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 
 /**

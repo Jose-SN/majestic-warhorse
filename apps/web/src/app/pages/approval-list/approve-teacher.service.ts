@@ -4,8 +4,8 @@ import {
   ApprovalNotificationService,
   StudentApprovalRecipient,
 } from '@web-app/services/approval-notification.service';
-import { TeachersFacade } from '@web-app/store/teachers/teachers.facade';
-import { StudentsFacade } from '@web-app/store/students/students.facade';
+import { TeachersFacade } from '@shared-services/store/teachers/teachers.facade';
+import { StudentsFacade } from '@shared-services/store/students/students.facade';
 
 @Injectable({
   providedIn: 'root',

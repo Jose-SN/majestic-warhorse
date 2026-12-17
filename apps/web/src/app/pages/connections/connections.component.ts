@@ -6,13 +6,13 @@ import {
   ConnectionLink,
   ConnectionPerson,
   TeacherLinkStatus,
-} from '@web-app/services/api-service/teacher-links-api.service';
+} from '@shared-services/api-service/teacher-links-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
-import { getErrorMessage } from '@web-app/store/iam/iam.utils';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { TeacherLinksFacade } from '@web-app/store/teacher-links/teacher-links.facade';
-import { UserRoleFacade } from '@web-app/store/user-role/user-role.facade';
+import { getErrorMessage } from '@shared-services/store/iam/iam.utils';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { TeacherLinksFacade } from '@shared-services/store/teacher-links/teacher-links.facade';
+import { UserRoleFacade } from '@shared-services/store/user-role/user-role.facade';
 
 const STATUS_LABEL: Record<TeacherLinkStatus, string> = {
   pending: 'Waiting for approval',

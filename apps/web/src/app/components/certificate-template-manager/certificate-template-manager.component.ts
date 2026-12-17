@@ -6,9 +6,9 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { ICertificateTemplate } from '@web-app/services/api-service/certificates-api.service';
-import { CertificatesFacade } from '@web-app/store/certificates/certificates.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { ICertificateTemplate } from '@shared-services/api-service/certificates-api.service';
+import { CertificatesFacade } from '@shared-services/store/certificates/certificates.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 

@@ -2,10 +2,10 @@ import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { PeopleAssignPanelComponent } from './people-assign-panel.component';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { AssignTeacherService } from '@web-app/components/assign-teachers/assign-teacher.service';
-import { RosterDisplayUser } from '@web-app/services/api-service/roster-display.service';
+import { AssignTeacherService } from '@shared-services/core/assign-teacher.service';
+import { RosterDisplayUser } from '@shared-services/api-service/roster-display.service';
 
 describe('PeopleAssignPanelComponent', () => {
   const teacher = {

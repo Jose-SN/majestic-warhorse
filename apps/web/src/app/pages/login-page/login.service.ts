@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { Subject, takeUntil } from 'rxjs';
 import { PostLoginWorkflowService } from '@web-app/core/auth/post-login-workflow.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 
 @Injectable({
   providedIn: 'root',

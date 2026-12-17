@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
 import { UserModel } from '@shared-services';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { ContextMode } from '@web-app/store/session/session.state';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { ContextMode } from '@shared-services/store/session/session.state';
 import { CommonService } from './common.service';
 
 describe('CommonService', () => {

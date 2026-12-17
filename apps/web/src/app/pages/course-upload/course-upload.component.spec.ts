@@ -7,7 +7,8 @@ import { of } from 'rxjs';
 import { CourseUploadComponent } from './course-upload.component';
 import { CourseUploadService } from './course-upload.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { CategoryFacade } from '@web-app/store/category/category.facade';
+import { DialogService } from '@web-app/shared/services/dialog.service';
+import { CategoryFacade } from '@shared-services/store/category/category.facade';
 import { IChapterInfo } from './model/chapter-info';
 
 describe('CourseUploadComponent', () => {
@@ -78,9 +79,11 @@ describe('CourseUploadComponent', () => {
             loginedUserInfo: { firstName: 'Ada', lastName: 'Lovelace' },
             decodeUrl: (url: string) => url,
             openToaster: () => undefined,
-            openConfirm: () => Promise.resolve(false),
-            openPopupModel: () => undefined,
           },
+        },
+        {
+          provide: DialogService,
+          useValue: { openConfirm: () => Promise.resolve(false), openPopupModel: () => undefined },
         },
         { provide: NgxSpinnerService, useValue: { show: () => undefined, hide: () => undefined } },
         { provide: CategoryFacade, useValue: { categories$: of([]), load: () => undefined } },

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { CommonService } from '@web-app/shared/services/common.service';
+import { DialogService } from '@web-app/shared/services/dialog.service';
 import { IConfirmOptions, IModelInfo } from '@shared-ui';
 
 /**
  * Confirm dialog rendered inside the shared CommonDialog host. Opened through
- * `CommonService.openConfirm`, which resolves with the user's choice. The host
+ * `DialogService.openConfirm`, which resolves with the user's choice. The host
  * sets `popupModelInfo` on this instance; its `data` carries the IConfirmOptions.
  */
 @Component({
@@ -17,19 +17,19 @@ import { IConfirmOptions, IModelInfo } from '@shared-ui';
 export class ConfirmDialogComponent {
   /** Set directly by CommonDialogComponent.loadComponent when the dialog opens. */
   public popupModelInfo: IModelInfo = {} as IModelInfo;
-  private commonService = inject(CommonService);
+  private dialog = inject(DialogService);
 
   get options(): IConfirmOptions {
     return (this.popupModelInfo?.data ?? { message: '' }) as IConfirmOptions;
   }
 
   confirm(): void {
-    this.commonService.settleConfirm(true);
-    this.commonService.closePopupModel(true);
+    this.dialog.settleConfirm(true);
+    this.dialog.closePopupModel(true);
   }
 
   cancel(): void {
-    this.commonService.settleConfirm(false);
-    this.commonService.closePopupModel(false);
+    this.dialog.settleConfirm(false);
+    this.dialog.closePopupModel(false);
   }
 }

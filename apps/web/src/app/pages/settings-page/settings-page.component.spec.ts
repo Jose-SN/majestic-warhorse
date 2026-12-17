@@ -5,7 +5,7 @@ import { BehaviorSubject } from 'rxjs';
 import { SettingsPageComponent } from './settings-page.component';
 import { LogoutService } from '@web-app/core/auth/logout.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 @Component({ selector: 'app-account-settings', template: '<p>account-stub</p>' })
 class AccountStub {}

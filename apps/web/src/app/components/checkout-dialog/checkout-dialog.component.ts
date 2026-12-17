@@ -10,8 +10,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
-import { PaymentsFacade } from '@web-app/store/payments/payments.facade';
-import { IPaymentIntent } from '@web-app/services/api-service/payments-api.service';
+import { PaymentsFacade } from '@shared-services/store/payments/payments.facade';
+import { IPaymentIntent } from '@shared-services/api-service/payments-api.service';
 
 type CheckoutPhase = 'loading' | 'ready' | 'processing' | 'load-error';
 

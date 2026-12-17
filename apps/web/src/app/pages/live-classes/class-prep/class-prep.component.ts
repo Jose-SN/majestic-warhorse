@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ILiveClass, ILiveClassResource } from '@web-app/services/api-service/live-classes-api.service';
+import { ILiveClass, ILiveClassResource } from '@shared-services/api-service/live-classes-api.service';
 import { safeLink } from '../live-classes.view-model';
 
 /** Resources of the featured class, to look at before joining. */

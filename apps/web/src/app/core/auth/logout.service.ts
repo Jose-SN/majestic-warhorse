@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 /**
  * Application logout orchestration. Lives here (not on SessionFacade) because it

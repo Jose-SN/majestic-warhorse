@@ -15,12 +15,12 @@ import { UserModel, isOrganization } from '@shared-services';
 import type { Organization } from '@shared-services';
 
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { decodeText } from '@web-app/shared/utils/utils';
 import { BrandingService } from '@web-app/core/branding/branding.service';
 import { AppBranding } from '@shared-services';
 import { OAuthService } from '@web-app/core/auth/oauth.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 @Component({
   selector: 'app-registration-page',

@@ -4,11 +4,11 @@ import { flushPromises } from '@web-testing/flush';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
-import { ReportingFacade } from '@web-app/store/reporting/reporting.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { ReportingFacade } from '@shared-services/store/reporting/reporting.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
-import { ICourseReport } from '@web-app/services/api-service/reporting-api.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
+import { ICourseReport } from '@shared-services/api-service/reporting-api.service';
 
 describe('ReportsComponent', () => {
   const report$ = new BehaviorSubject<ICourseReport | null>(null);

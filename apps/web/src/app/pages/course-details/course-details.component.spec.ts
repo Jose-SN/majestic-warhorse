@@ -10,7 +10,7 @@ import { StarRatingModule } from 'angular-star-rating';
 import { of } from 'rxjs';
 
 import { CourseDetailsComponent } from './course-details.component';
-import { MediaUrlFacade } from '@web-app/store/media-url/media-url.facade';
+import { MediaUrlFacade } from '@shared-services/store/media-url/media-url.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { UserModel } from '@shared-services';
 

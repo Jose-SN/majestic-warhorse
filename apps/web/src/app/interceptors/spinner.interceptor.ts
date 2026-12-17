@@ -4,7 +4,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { Observable } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { Router } from '@angular/router';
-import { SKIP_SPINNER_HEADER } from '../services/api-service/health-check.service';
+import { SKIP_SPINNER_HEADER } from '@shared-services/api-service/health-check.service';
 
 @Injectable()
 export class SpinnerInterceptor implements HttpInterceptor {

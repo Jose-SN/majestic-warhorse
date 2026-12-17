@@ -4,11 +4,11 @@ import { provideRouter } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { LogoutService } from '@web-app/core/auth/logout.service';
 import { BrandingService } from '@web-app/core/branding/branding.service';
-import { ILiveClass } from '@web-app/services/api-service/live-classes-api.service';
+import { ILiveClass } from '@shared-services/api-service/live-classes-api.service';
 import { AppService } from '@web-app/shared/services/app.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { DashboardSidepanelComponent } from './dashboard-sidepanel.component';
 
 describe('DashboardSidepanelComponent', () => {

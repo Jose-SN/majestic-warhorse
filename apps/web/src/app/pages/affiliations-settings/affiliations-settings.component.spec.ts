@@ -4,9 +4,9 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { PostLoginWorkflowService } from '@web-app/core/auth/post-login-workflow.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { ContextMode } from '@web-app/store/session/session.state';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { UserRoleFacade } from '@web-app/store/user-role/user-role.facade';
+import { ContextMode } from '@shared-services/store/session/session.state';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { UserRoleFacade } from '@shared-services/store/user-role/user-role.facade';
 import { AffiliationsSettingsComponent } from './affiliations-settings.component';
 
 describe('AffiliationsSettingsComponent', () => {

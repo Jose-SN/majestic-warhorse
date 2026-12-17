@@ -6,7 +6,7 @@ import { LibraryService } from './library.service';
 import { LibraryFileItem, LibraryStats } from './models/library.models';
 import { DemoModeService } from '@shared-services';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 describe('LibraryPageComponent', () => {
   const file = (id: string, over: Partial<LibraryFileItem> = {}): LibraryFileItem => ({

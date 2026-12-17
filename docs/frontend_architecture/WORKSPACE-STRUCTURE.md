@@ -13,8 +13,6 @@ apps/
       pages/              route components
       components/         reusable app components
         layout/           sidebar, footer, phone bottom nav
-      store/              NgRx slices and facades
-      services/           api-service/ (one service per backend domain)
       core/ shared/ models/ constants/ interceptors/
     src/environments/  src/assets/  src/tailwind.css  src/animations.css
   mobile/                 (planned) Capacitor app for Android and iOS
@@ -22,6 +20,10 @@ apps/
 libs/
   shared-ui/              presentational components, no knowledge of any app
   shared-services/        framework-level services, no knowledge of any app
+    src/store/            NgRx slices and facades (192 files)
+    src/api-service/      one HTTP client per backend domain
+    src/core/             app context, OAuth clients, assign-teacher service
+    src/models/ utils/ user-context/ environment/ activity/ ...
 styles/                   global SCSS and design tokens, used by every app
 e2e/                      Playwright
 android/                  Capacitor Android project
@@ -46,7 +48,8 @@ apps/web  ->  @shared-ui  ->  @shared-services
 apps/mobile  ->  @shared-ui  ->  @shared-services
 apps/web  X  apps/mobile  X  apps/desktop      (apps never import each other)
 shared-services  X  shared-ui                  (services never import components)
-libs  X  apps, pages, store, api-service
+libs  X  apps, pages
+shared-ui  X  shared-services/store, api-service, core   (components take data through inputs)
 ```
 
 ESLint enforces these in `eslint.config.js`. Anything two apps need goes into a library, never one app into another.
@@ -66,22 +69,19 @@ Native behaviour (status bar, keyboard, deep links, secure storage) lives in an 
 3. Reuse the styles by listing `styles/styles.scss` and the shared Tailwind entry in its `styles` array.
 4. Add a CI job and a `README.md` with a `Last verified` date.
 
-## Moving the data layer into libs/shared-services
+## The data layer lives in libs/shared-services
 
-`store/` (192 files) and `services/api-service/` (39 files) still live in the web app, so a second app would have to copy them. They move to `libs/shared-services` in steps, because they import app code. Progress:
+`store/` and `api-service/` moved out of the web app so `apps/mobile` and `apps/desktop` can reuse them. Import them through the deep alias, for example `@shared-services/store/iam/iam.facade` or `@shared-services/api-service/courses-api.service`. They are not in the `@shared-services` barrel, which keeps it small and avoids name clashes between slices.
 
-| Step | Status | Notes |
-| ---- | ------ | ----- |
-| `environment` through `APP_ENVIRONMENT` | Done | Every service, effect and interceptor reads `injectEnvironment()`. Only `AppModule` and `AppComponent` import `environment.ts` directly. Specs use `provideTestEnvironment()` or `provideAppTesting()`. |
-| Plain models and types | Done (15 files) | In `libs/shared-services/src/models/` (`user`, `organization`, `course`, `questionnaire`, `auth`, `branding`). |
-| Small helpers | Done | `session-role.util`, `user-mapper.util` (in `utils/`), `toaster-info`, `toaster.model` (in `toaster/`). |
-| Split `CommonService` | To do | 37 of the data layer's remaining imports are this one file. It mixes API error handling, session state, toasts and dialogs. The dialog part needs `@shared-ui`, which `shared-services` may not import, so it must be separated. |
-| Move `store/` and `api-service/` | Last | They now import only 7 app files: `common.service`, `app-context.service`, `assign-teacher.service`, `shared/api-service/common-api.service` and the two `core/auth/*-oauth.service` files. All of them depend only on the data layer, so they move in the same change. After the `CommonService` split the move is a rename plus an import rewrite. |
+How it got there, in order:
 
-After that, `components/` can gain a `features/` folder for product domains, as in the reference, with `components/` kept free of domain logic.
+1. The environment became the `APP_ENVIRONMENT` token. Every service, effect and interceptor reads `injectEnvironment()`, and each app provides the values. Specs use `provideTestEnvironment()` or `provideAppTesting()`.
+2. Plain models and helpers moved into `models/`, `utils/` and `toaster/`.
+3. `CommonService` was split. `handleHttpError` and `UserContextService` (user, roster and permission state) are in the lib. `DialogService` (popups, uses `@shared-ui`) stays in `apps/web/src/app/shared/services`. `CommonService` keeps app-only helpers and delegates user state to `UserContextService` until its callers are migrated.
+4. `store/`, `api-service/` and the files that only they use (`core/app-context.service`, `core/auth/user-oauth.service`, `core/auth/organization-oauth.service`, `core/assign-teacher.service`, `api-service/common-api.service`) moved into the lib.
 
-A new app provides its own settings:
+Things to know:
 
-```ts
-providers: [{ provide: APP_ENVIRONMENT, useValue: environment }]
-```
+- A native app provides its own `APP_ENVIRONMENT` value and registers the store with `provideStore(reducers)` from `@shared-services/store/app.state`.
+- `shared-ui` may not import `@shared-services/store`, `api-service` or `core`. ESLint enforces it.
+- Specs in the lib still import `@web-testing/app-test-providers` and `@web-env/environment` for the test environment. ESLint allows this in specs. A native app that wants to run these specs needs its own equivalent.

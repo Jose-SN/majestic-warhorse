@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { ThemeService } from '@web-app/core/theme/theme.service';
 import { LiveClassesComponent } from './live-classes.component';

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { forkJoin, map, Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { CoursesFacade } from '@web-app/store/courses/courses.facade';
+import { CoursesFacade } from '@shared-services/store/courses/courses.facade';
 import { ICourseList } from '@shared-services';
 import { CourseDetailsService } from '../course-details/course-details.service';
 import { CommonService } from '@web-app/shared/services/common.service';

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { BehaviorSubject, Observable, firstValueFrom } from 'rxjs';
 import { AppBranding, BrandingThemeColors } from '@shared-services';
 import {
@@ -9,7 +9,7 @@ import {
   DEFAULT_THEME_COLORS,
 } from './branding.defaults';
 import { resolveDisplayFaviconUrl, resolveDisplayLogoUrl } from './themed-logo';
-import { BrandingFacade } from '@web-app/store/branding/branding.facade';
+import { BrandingFacade } from '@shared-services/store/branding/branding.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 
 const STORAGE_PREFIX = 'mw-branding';

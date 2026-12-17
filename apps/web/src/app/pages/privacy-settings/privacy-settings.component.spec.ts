@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import { PrivacySettingsComponent } from './privacy-settings.component';
 import { LogoutService } from '@web-app/core/auth/logout.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { PrivacyFacade } from '@web-app/store/privacy/privacy.facade';
+import { PrivacyFacade } from '@shared-services/store/privacy/privacy.facade';
 
 describe('PrivacySettingsComponent', () => {
   function create() {

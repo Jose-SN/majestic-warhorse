@@ -13,15 +13,15 @@ import { FormsModule } from '@angular/forms';
 import { Subject, forkJoin, takeUntil } from 'rxjs';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
-import { AssessmentsFacade } from '@web-app/store/assessments/assessments.facade';
-import { QuestionBanksFacade } from '@web-app/store/question-banks/question-banks.facade';
-import { AiLearningFacade } from '@web-app/store/ai-learning/ai-learning.facade';
-import { IAiGroundedAnswer } from '@web-app/services/api-service/ai-learning-api.service';
+import { AssessmentsFacade } from '@shared-services/store/assessments/assessments.facade';
+import { QuestionBanksFacade } from '@shared-services/store/question-banks/question-banks.facade';
+import { AiLearningFacade } from '@shared-services/store/ai-learning/ai-learning.facade';
+import { IAiGroundedAnswer } from '@shared-services/api-service/ai-learning-api.service';
 import { AiAnswerComponent } from '../ai-answer/ai-answer.component';
 import {
   IQuestionBank,
   IQuestionBankItem,
-} from '@web-app/services/api-service/question-banks-api.service';
+} from '@shared-services/api-service/question-banks-api.service';
 import {
   AssessmentFeedbackMode,
   AssessmentQuestionType,
@@ -31,7 +31,7 @@ import {
   IAssessmentReport,
   IAttemptResult,
   IAttemptSession,
-} from '@web-app/services/api-service/assessments-api.service';
+} from '@shared-services/api-service/assessments-api.service';
 
 type Mode = 'list' | 'take' | 'result';
 

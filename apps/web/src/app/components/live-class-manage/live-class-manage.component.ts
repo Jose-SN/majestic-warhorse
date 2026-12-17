@@ -10,12 +10,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
 import {
   ILiveClassPoll,
   ILiveClassRecording,
   ILiveClassResource,
-} from '@web-app/services/api-service/live-classes-api.service';
+} from '@shared-services/api-service/live-classes-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 

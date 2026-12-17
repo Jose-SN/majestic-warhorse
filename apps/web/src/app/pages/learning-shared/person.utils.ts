@@ -1,4 +1,4 @@
-import { RosterDisplayUser } from '@web-app/services/api-service/roster-display.service';
+import { RosterDisplayUser } from '@shared-services/api-service/roster-display.service';
 
 /** Best available display name for a roster user, or '' when none is set. */
 export function displayName(user: RosterDisplayUser): string {

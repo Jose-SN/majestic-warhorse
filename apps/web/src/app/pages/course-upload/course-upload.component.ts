@@ -23,13 +23,14 @@ import { Subject } from 'rxjs';
 import { ICourseList } from '@shared-services';
 import { IAttachmentObjectInfo, IFileObjectInfo } from '@shared-services';
 import { CommonService } from '@web-app/shared/services/common.service';
+import { DialogService } from '@web-app/shared/services/dialog.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { COMPONENT_NAME } from '@web-app/constants/popup-constants';
 import { VideoPlayerComponent } from '@shared-ui';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { NgxSpinnerService } from 'ngx-spinner';
-import { CategoryFacade } from '@web-app/store/category/category.facade';
-import { ICategory } from '@web-app/services/api-service/category-api.service';
+import { CategoryFacade } from '@shared-services/store/category/category.facade';
+import { ICategory } from '@shared-services/api-service/category-api.service';
 
 /** What the studio's centre pane edits: the course details, or a chapter by index. */
 type StudioSelection = 'course' | number;
@@ -72,6 +73,8 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   readonly categoryOptions = toSignal(this.categoryFacade.categories$, {
     initialValue: [] as ICategory[],
   });
+
+  private readonly dialog = inject(DialogService);
 
   constructor(
     private courseUploadService: CourseUploadService,
@@ -457,7 +460,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
     }
 
     const title = this.mainCourseInfo.courseTitle?.trim() || 'this course';
-    const confirmed = await this.commonService.openConfirm({
+    const confirmed = await this.dialog.openConfirm({
       title: 'Delete course',
       message: `Delete “${title}”? This permanently removes the course and cannot be undone.`,
       confirmLabel: 'Delete course',
@@ -597,7 +600,7 @@ export class CourseUploadComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   previewAttachment(attachment: IAttachmentObjectInfo): void {
-    this.commonService.openPopupModel({
+    this.dialog.openPopupModel({
       data: attachment,
       title: attachment.name,
       fileType: 'ATTACHMENT',

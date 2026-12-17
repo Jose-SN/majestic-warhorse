@@ -25,5 +25,7 @@ export * from './models/user/user-status.model';
 // Helpers shared by every app
 export * from './toaster/toaster-info';
 export * from './toaster/toaster.model';
+export * from './user-context/user-context.service';
+export * from './utils/http-error.util';
 export * from './utils/session-role.util';
 export * from './utils/user-mapper.util';

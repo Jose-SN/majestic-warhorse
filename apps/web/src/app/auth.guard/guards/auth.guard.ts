@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CanActivateFn } from '@angular/router';
-import { SessionFacade } from '../../store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 export const authGuard: CanActivateFn = () => {
   const session = inject(SessionFacade);

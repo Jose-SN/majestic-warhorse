@@ -4,9 +4,9 @@ import { of } from 'rxjs';
 
 import { UserModel } from '@shared-services';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { CoursesFacade } from '@web-app/store/courses/courses.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { ContextMode } from '@web-app/store/session/session.state';
+import { CoursesFacade } from '@shared-services/store/courses/courses.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { ContextMode } from '@shared-services/store/session/session.state';
 import { CourseDetailsService } from '../course-details/course-details.service';
 import { CoursesService } from './courses.service';
 

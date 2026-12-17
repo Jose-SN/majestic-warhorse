@@ -1,4 +1,4 @@
-import { ITeacherCourse, ITeacherSession } from '@web-app/services/api-service/learning-history-api.service';
+import { ITeacherCourse, ITeacherSession } from '@shared-services/api-service/learning-history-api.service';
 import { plural } from './person.utils';
 
 export function formatDate(iso: string): string {

@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { OrgPermissionsComponent } from './org-permissions.component';
-import { ICapabilityMatrix } from '@web-app/services/api-service/user-role-api.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { UserRoleFacade } from '@web-app/store/user-role/user-role.facade';
+import { ICapabilityMatrix } from '@shared-services/api-service/user-role-api.service';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { UserRoleFacade } from '@shared-services/store/user-role/user-role.facade';
 
 describe('OrgPermissionsComponent', () => {
   const matrix: ICapabilityMatrix = {

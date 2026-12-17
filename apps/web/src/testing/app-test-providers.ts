@@ -6,7 +6,7 @@ import { provideStore } from '@ngrx/store';
 
 import { APP_ENVIRONMENT } from '@shared-services';
 import { environment } from '@web-env/environment';
-import { reducers } from '@web-app/store/app.state';
+import { reducers } from '@shared-services/store/app.state';
 
 /**
  * Providers a spec needs to create most app services and components: HTTP

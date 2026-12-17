@@ -4,15 +4,15 @@ import { flushPromises } from '@web-testing/flush';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { AssessmentSubmissionsComponent } from './assessment-submissions.component';
-import { AssessmentsFacade } from '@web-app/store/assessments/assessments.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { AssessmentsFacade } from '@shared-services/store/assessments/assessments.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
 import {
   IAssessmentSubmissions,
   IStaffAttemptDetail,
   ISubmissionAttempt,
-} from '@web-app/services/api-service/assessments-api.service';
+} from '@shared-services/api-service/assessments-api.service';
 
 describe('AssessmentSubmissionsComponent', () => {
   const attempt = (id: string, n: number, score: number): ISubmissionAttempt => ({

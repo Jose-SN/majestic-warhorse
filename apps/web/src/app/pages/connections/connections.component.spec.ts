@@ -5,11 +5,11 @@ import { PostLoginWorkflowService } from '@web-app/core/auth/post-login-workflow
 import {
   ConnectionLink,
   DiscoverableTeacher,
-} from '@web-app/services/api-service/teacher-links-api.service';
+} from '@shared-services/api-service/teacher-links-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { TeacherLinksFacade } from '@web-app/store/teacher-links/teacher-links.facade';
-import { UserRoleFacade } from '@web-app/store/user-role/user-role.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { TeacherLinksFacade } from '@shared-services/store/teacher-links/teacher-links.facade';
+import { UserRoleFacade } from '@shared-services/store/user-role/user-role.facade';
 import { ConnectionsComponent } from './connections.component';
 
 const link = (over: Partial<ConnectionLink>): ConnectionLink => ({

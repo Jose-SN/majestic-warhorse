@@ -2,17 +2,17 @@ import type { MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { AssignTeacherService } from '@web-app/components/assign-teachers/assign-teacher.service';
+import { AssignTeacherService } from '@shared-services/core/assign-teacher.service';
 import { BrandingService } from '@web-app/core/branding/branding.service';
 import { UserModel } from '@shared-services';
-import { MyLearningContext } from '@web-app/services/api-service/user-role-api.service';
-import { RosterRegistrationService } from '@web-app/services/api-service/roster-registration.service';
+import { MyLearningContext } from '@shared-services/api-service/user-role-api.service';
+import { RosterRegistrationService } from '@shared-services/api-service/roster-registration.service';
 import { AppDataBootstrapService } from '@web-app/shared/services/app-data-bootstrap.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { SessionState } from '@web-app/store/session/session.state';
-import { UserRoleFacade } from '@web-app/store/user-role/user-role.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { SessionState } from '@shared-services/store/session/session.state';
+import { UserRoleFacade } from '@shared-services/store/user-role/user-role.facade';
 import { PostLoginWorkflowService } from './post-login-workflow.service';
 
 describe('PostLoginWorkflowService (learning context)', () => {

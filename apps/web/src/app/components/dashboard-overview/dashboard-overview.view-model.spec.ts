@@ -1,12 +1,12 @@
 import { ChapterDetail, ICourseList } from '@shared-services';
 import { ICourseStatus } from '@shared-services';
-import { IAiLearnerInsights } from '@web-app/services/api-service/ai-learning-api.service';
-import { ILiveClass } from '@web-app/services/api-service/live-classes-api.service';
+import { IAiLearnerInsights } from '@shared-services/api-service/ai-learning-api.service';
+import { ILiveClass } from '@shared-services/api-service/live-classes-api.service';
 import {
   ILearningAssessmentAttempt,
   ILearningCourseProgress,
   ILearningHistory,
-} from '@web-app/services/api-service/learning-history-api.service';
+} from '@shared-services/api-service/learning-history-api.service';
 import {
   DashboardCourseCard,
   buildCourseActivity,

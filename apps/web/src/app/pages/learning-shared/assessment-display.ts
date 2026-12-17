@@ -1,4 +1,4 @@
-import { IAttemptQuestionResult } from '@web-app/services/api-service/assessments-api.service';
+import { IAttemptQuestionResult } from '@shared-services/api-service/assessments-api.service';
 
 /** Text of a response or answer key: option ids become their option text; short answers are shown as typed. */
 export function answerText(result: IAttemptQuestionResult, ids: string[] | undefined): string {

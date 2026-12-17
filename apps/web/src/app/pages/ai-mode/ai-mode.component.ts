@@ -1,5 +1,5 @@
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -23,8 +23,8 @@ import {
   ChatMessage,
   ChatReasoning,
   ChatStreamEvent,
-} from '@web-app/services/api-service/chat-api.service';
-import { ChatFacade } from '@web-app/store/chat/chat.facade';
+} from '@shared-services/api-service/chat-api.service';
+import { ChatFacade } from '@shared-services/store/chat/chat.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import {

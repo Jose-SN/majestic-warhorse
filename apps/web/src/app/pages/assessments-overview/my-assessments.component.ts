@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AssessmentsFacade } from '@web-app/store/assessments/assessments.facade';
+import { AssessmentsFacade } from '@shared-services/store/assessments/assessments.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { IAttemptResult, IMyAssessment, IMyAttempt } from '@web-app/services/api-service/assessments-api.service';
+import { IAttemptResult, IMyAssessment, IMyAttempt } from '@shared-services/api-service/assessments-api.service';
 import { DASHBOARD_NAV_ROUTES } from '@web-app/pages/dashboard/dashboard-routes.config';
 import { plural } from '@web-app/pages/learning-shared/person.utils';
 import { answerText, percent } from '@web-app/pages/learning-shared/assessment-display';

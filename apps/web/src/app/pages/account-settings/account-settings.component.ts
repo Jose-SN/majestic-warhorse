@@ -4,7 +4,7 @@ import { Subject, takeUntil } from 'rxjs';
 import type { Organization } from '@shared-services';
 import { UserModel, isOrganization } from '@shared-services';
 import { RegistrationPageService } from '../registration-page/registration-page.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { FormValidators } from '@web-app/shared/form-validators';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';

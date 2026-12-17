@@ -10,8 +10,8 @@ import {
 import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CategoryFacade } from '@web-app/store/category/category.facade';
-import { ICategory } from '@web-app/services/api-service/category-api.service';
+import { CategoryFacade } from '@shared-services/store/category/category.facade';
+import { ICategory } from '@shared-services/api-service/category-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 

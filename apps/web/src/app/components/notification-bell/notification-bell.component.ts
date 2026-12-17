@@ -12,9 +12,9 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NotificationsFacade } from '@web-app/store/notifications/notifications.facade';
+import { NotificationsFacade } from '@shared-services/store/notifications/notifications.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { INotification } from '@web-app/services/api-service/notifications-api.service';
+import { INotification } from '@shared-services/api-service/notifications-api.service';
 
 /**
  * Header notification bell: unread badge + dropdown of recent notifications.

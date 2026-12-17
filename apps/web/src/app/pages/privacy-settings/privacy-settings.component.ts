@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { PrivacyFacade } from '@web-app/store/privacy/privacy.facade';
+import { PrivacyFacade } from '@shared-services/store/privacy/privacy.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { LogoutService } from '@web-app/core/auth/logout.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';

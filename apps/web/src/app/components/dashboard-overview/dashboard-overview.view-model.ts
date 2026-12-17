@@ -4,12 +4,12 @@ import { DASHBOARD_NAV_ROUTES } from '@web-app/pages/dashboard/dashboard-routes.
 import {
   IAiLearnerInsights,
   IAiLearningStep,
-} from '@web-app/services/api-service/ai-learning-api.service';
+} from '@shared-services/api-service/ai-learning-api.service';
 import {
   ILearningHistory,
   ILearningStats,
-} from '@web-app/services/api-service/learning-history-api.service';
-import { ILiveClass } from '@web-app/services/api-service/live-classes-api.service';
+} from '@shared-services/api-service/learning-history-api.service';
+import { ILiveClass } from '@shared-services/api-service/live-classes-api.service';
 import type { ActivityFeedItem } from './data/dashboard-demo.data';
 
 /**

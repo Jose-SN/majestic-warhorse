@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ReportingFacade } from '@web-app/store/reporting/reporting.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { ReportingFacade } from '@shared-services/store/reporting/reporting.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
-import { IReportCourseRow, IReportFollowUp } from '@web-app/services/api-service/reporting-api.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
+import { IReportCourseRow, IReportFollowUp } from '@shared-services/api-service/reporting-api.service';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 import { displayName, initials, plural } from '../learning-shared/person.utils';
 import { downloadCsv } from './report-csv';

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
-import { MailFacade } from '@web-app/store/mail/mail.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
+import { MailFacade } from '@shared-services/store/mail/mail.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 
 export interface StudentApprovalRecipient {

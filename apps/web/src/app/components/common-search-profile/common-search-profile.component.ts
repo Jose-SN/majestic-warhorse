@@ -9,7 +9,7 @@ import {
   viewChild,
   output,
 } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { FormsModule } from '@angular/forms';
 
 import { NavigationEnd, Router, RouterLink } from '@angular/router';

@@ -3,13 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { CertificatesComponent } from './certificates.component';
-import { CertificatesFacade } from '@web-app/store/certificates/certificates.facade';
-import { LearningHistoryFacade } from '@web-app/store/learning-history/learning-history.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { CertificatesFacade } from '@shared-services/store/certificates/certificates.facade';
+import { LearningHistoryFacade } from '@shared-services/store/learning-history/learning-history.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
-import { ICertificate } from '@web-app/services/api-service/certificates-api.service';
-import { ILearningHistory } from '@web-app/services/api-service/learning-history-api.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
+import { ICertificate } from '@shared-services/api-service/certificates-api.service';
+import { ILearningHistory } from '@shared-services/api-service/learning-history-api.service';
 
 describe('CertificatesComponent', () => {
   const mine$ = new BehaviorSubject<ICertificate[]>([]);

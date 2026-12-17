@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { LearningHistoryFacade } from '@web-app/store/learning-history/learning-history.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { LearningHistoryFacade } from '@shared-services/store/learning-history/learning-history.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
 import {
   ILearningAssessmentAttempt,
   ILearningTimelineEvent,
-} from '@web-app/services/api-service/learning-history-api.service';
+} from '@shared-services/api-service/learning-history-api.service';
 import { DASHBOARD_NAV_ROUTES } from '../dashboard/dashboard-routes.config';
 
 /**

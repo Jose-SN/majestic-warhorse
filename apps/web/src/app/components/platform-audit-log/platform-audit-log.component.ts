@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
-import { AuditLogRow } from '@web-app/services/api-service/audit-api.service';
-import { AuditFacade } from '@web-app/store/audit/audit.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
+import { AuditLogRow } from '@shared-services/api-service/audit-api.service';
+import { AuditFacade } from '@shared-services/store/audit/audit.facade';
 
 @Component({
   selector: 'app-platform-audit-log',

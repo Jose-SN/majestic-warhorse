@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { PostLoginWorkflowService } from '@web-app/core/auth/post-login-workflow.service';
-import { CommonApiService } from '@web-app/shared/api-service/common-api.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { CommonApiService } from '@shared-services/api-service/common-api.service';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { IRegistrationModel } from '@shared-services';
 import type { OrganizationCreatePayload } from '@shared-services';
 import { Subject, takeUntil } from 'rxjs';
 import { HttpEventType } from '@angular/common/http';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 
 @Injectable({
   providedIn: 'root',

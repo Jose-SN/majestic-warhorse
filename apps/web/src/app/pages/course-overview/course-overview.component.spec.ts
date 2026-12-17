@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAppTesting } from '@web-testing/app-test-providers';
 
-import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
 import { CourseOverviewComponent } from './course-overview.component';
 
 describe('CourseOverviewComponent', () => {

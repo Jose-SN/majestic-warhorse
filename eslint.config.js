@@ -42,8 +42,8 @@ module.exports = tseslint.config(
     },
   },
   {
-    // Libraries know nothing about an app: no imports from apps/, the web app aliases, pages,
-    // the store or API services. Data comes in through inputs and providers. Specs may reach further.
+    // Libraries know nothing about an app: no imports from apps/, the web app aliases or pages.
+    // Specs may reach further.
     files: ['libs/**/*.ts'],
     ignores: ['**/*.spec.ts'],
     rules: {
@@ -52,7 +52,24 @@ module.exports = tseslint.config(
         {
           patterns: [
             { group: ['@web-*', '@web-*/**', '**/apps/**'], message: 'A library must not import app code. Pass data in through inputs or providers.' },
-            { group: ['**/pages/**', '**/store/**', '**/services/api-service/**'], message: 'A library must not import pages, the store or API services.' },
+            { group: ['**/pages/**'], message: 'A library must not import pages.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // shared-ui is presentational: data comes in through inputs and providers, never from the store or API services.
+    files: ['libs/shared-ui/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@web-*', '@web-*/**', '**/apps/**'], message: 'A library must not import app code. Pass data in through inputs or providers.' },
+            { group: ['**/pages/**'], message: 'A library must not import pages.' },
+            { group: ['@shared-services/store/**', '@shared-services/api-service/**', '@shared-services/core/**'], message: 'shared-ui must not import the store or API services. Pass data in through inputs.' },
           ],
         },
       ],

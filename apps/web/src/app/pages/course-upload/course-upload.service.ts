@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { IChapterInfo, ISaveCourse } from './model/chapter-info';
 import { IFileObjectInfo } from '@shared-services';
 import { IMainCourseInfo } from './model/course-info';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { Subject, takeUntil } from 'rxjs';
-import { CommonApiService } from '@web-app/shared/api-service/common-api.service';
-import { CoursesFacade } from '@web-app/store/courses/courses.facade';
+import { CommonApiService } from '@shared-services/api-service/common-api.service';
+import { CoursesFacade } from '@shared-services/store/courses/courses.facade';
 import { HttpEventType } from '@angular/common/http';
 import { CoursesService } from '../courses/courses.service';
 

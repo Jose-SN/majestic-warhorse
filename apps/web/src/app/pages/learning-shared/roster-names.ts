@@ -1,4 +1,4 @@
-import { RosterDisplayService, RosterDisplayUser } from '@web-app/services/api-service/roster-display.service';
+import { RosterDisplayService, RosterDisplayUser } from '@shared-services/api-service/roster-display.service';
 import { displayName } from './person.utils';
 
 export interface RosterNames {

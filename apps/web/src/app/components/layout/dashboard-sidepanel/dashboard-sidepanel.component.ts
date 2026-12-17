@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,7 +18,7 @@ import { FormControl, FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { Subject, catchError, filter, of, take, takeUntil } from 'rxjs';
 import { isUpcomingLiveClass } from '@web-app/components/dashboard-overview/dashboard-overview.view-model';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
 import {
   DASHBOARD_NAV_ACTIVE_SEGMENTS,
   DASHBOARD_NAV_ROUTES,

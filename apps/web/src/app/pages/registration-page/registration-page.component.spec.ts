@@ -5,8 +5,8 @@ import { of } from 'rxjs';
 import { OAuthService } from '@web-app/core/auth/oauth.service';
 import { BrandingService } from '@web-app/core/branding/branding.service';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { IamFacade } from '@web-app/store/iam/iam.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { IamFacade } from '@shared-services/store/iam/iam.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { RegistrationPageComponent } from './registration-page.component';
 import { RegistrationPageService } from './registration-page.service';
 

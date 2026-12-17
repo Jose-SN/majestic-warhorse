@@ -3,11 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LearningHistoryComponent } from './learning-history.component';
-import { LearningHistoryFacade } from '@web-app/store/learning-history/learning-history.facade';
-import { SessionFacade } from '@web-app/store/session/session.facade';
+import { LearningHistoryFacade } from '@shared-services/store/learning-history/learning-history.facade';
+import { SessionFacade } from '@shared-services/store/session/session.facade';
 import { CommonService } from '@web-app/shared/services/common.service';
-import { RosterDisplayService } from '@web-app/services/api-service/roster-display.service';
-import { ILearningHistory } from '@web-app/services/api-service/learning-history-api.service';
+import { RosterDisplayService } from '@shared-services/api-service/roster-display.service';
+import { ILearningHistory } from '@shared-services/api-service/learning-history-api.service';
 
 describe('LearningHistoryComponent', () => {
   const history$ = new BehaviorSubject<ILearningHistory | null>(null);

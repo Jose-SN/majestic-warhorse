@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DestroyRef } from '@angular/core';
-import { LiveClassesFacade } from '@web-app/store/live-classes/live-classes.facade';
-import { ILiveClass } from '@web-app/services/api-service/live-classes-api.service';
+import { LiveClassesFacade } from '@shared-services/store/live-classes/live-classes.facade';
+import { ILiveClass } from '@shared-services/api-service/live-classes-api.service';
 import { CommonService } from '@web-app/shared/services/common.service';
 import { TOASTER_MESSAGE_TYPE } from '@shared-services';
 import { addDays, dayKey, isSameDay, monthWeeks, startOfDay, weekDays } from './calendar-grid';
