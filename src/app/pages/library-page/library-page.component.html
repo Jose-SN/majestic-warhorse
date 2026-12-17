@@ -1,7 +1,7 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <header class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-col gap-0.5">
-      <h1 class="m-0 font-display text-ui-section font-bold" data-testid="library-title">Library</h1>
+      <h1 class="ds-page-title" data-testid="library-title">Library</h1>
       <p class="m-0 text-ui-sm text-content-muted">
         Upload, preview and manage learning files. {{ roleLabel(role) }} view.
       </p>
@@ -229,7 +229,7 @@
       } @else if (!files.length) {
         <div class="flex flex-col items-center gap-1 py-10 text-center">
           <span class="material-symbols-outlined text-content-muted" aria-hidden="true">folder_off</span>
-          <h2 class="m-0 font-display text-ui-md font-bold">{{ emptyTitle }}</h2>
+          <h2 class="ds-card-title">{{ emptyTitle }}</h2>
           <p class="m-0 text-ui-sm text-content-muted">{{ emptyMessage }}</p>
         </div>
       } @else {
@@ -368,7 +368,7 @@
         </div>
       } @else {
         <div class="flex flex-col items-center gap-1 py-10 text-center">
-          <h2 id="inspector-heading" class="m-0 font-display text-ui-md font-bold">File inspector</h2>
+          <h2 id="inspector-heading" class="ds-card-title">File inspector</h2>
           <p class="m-0 text-ui-sm text-content-muted">Select a file to preview it and see its AI indexing status.</p>
         </div>
       }

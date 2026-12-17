@@ -11,6 +11,7 @@ export const DASHBOARD_NAV_ROUTES = {
   account: '/settings/account',
   customizeApp: '/settings/customize',
   more: '/more',
+  designTokens: '/design-tokens',
   pricing: '/pricing',
   library: '/library',
   learningHistory: '/insights',

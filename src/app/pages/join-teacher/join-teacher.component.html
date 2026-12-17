@@ -3,13 +3,13 @@
     @if (loading()) {
       <p class="m-0 text-ui-sm text-content-muted" role="status">Checking the link…</p>
     } @else if (error()) {
-      <h1 class="m-0 font-display text-ui-section font-bold">We could not use this link</h1>
+      <h1 class="ds-page-title">We could not use this link</h1>
       <p class="m-0 text-ui-sm text-live-strong" role="alert">{{ error() }}</p>
       <a class="ds-action ds-action-md ds-action-outline w-fit font-semibold" routerLink="/dashboard">
         Go to my dashboard
       </a>
     } @else {
-      <h1 class="m-0 font-display text-ui-section font-bold">Study with {{ ownerName() }}?</h1>
+      <h1 class="ds-page-title">Study with {{ ownerName() }}?</h1>
       <p class="m-0 text-ui-sm text-content-muted">
         We will send {{ ownerName() }} a request. Once they approve it, their private courses open for you.
       </p>

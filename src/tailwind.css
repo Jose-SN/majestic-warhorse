@@ -113,6 +113,71 @@
   --container-page-max: var(--ds-page-max);
 }
 
+/*
+ * Page frame and heading roles. Change a size in _variables.scss (--ds-title-*)
+ * and every page that uses the class follows.
+ *   ds-page-frame · ds-hero-title · ds-page-title · ds-section-title
+ *   ds-card-title-lg · ds-card-title · ds-sub-title
+ */
+@utility ds-page-frame {
+  margin-inline: auto;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--ds-gutter);
+  padding-block: 0.5rem;
+  color: var(--ds-text);
+  @media (min-width: 40rem) {
+    padding-block: 1rem;
+  }
+  @media (min-width: 64rem) {
+    padding: var(--ds-page-padding);
+  }
+}
+
+@utility ds-hero-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-hero);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.025em;
+}
+
+@utility ds-page-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-page);
+  font-weight: var(--font-weight-bold);
+}
+
+@utility ds-section-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-section);
+  font-weight: var(--font-weight-bold);
+}
+
+@utility ds-card-title-lg {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-card-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+@utility ds-card-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-card);
+  font-weight: var(--font-weight-bold);
+}
+
+@utility ds-sub-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--ds-title-sub);
+  font-weight: var(--font-weight-bold);
+}
+
 /* Named gradient surfaces (tokens in _themes.scss): bg-hero · bg-ai. */
 @utility bg-hero {
   background-image: var(--ds-hero-gradient);
@@ -175,8 +240,8 @@
 
 /* Compact header action (pill-height, control-size text). */
 @utility ds-action-xs {
-  padding: var(--ds-chip-lg-pad-y) var(--ds-chip-lg-pad-x);
-  font-size: var(--ds-action-font);
+  padding: var(--ds-action-xs-pad-y) var(--ds-action-xs-pad-x);
+  font-size: var(--ds-action-xs-font);
 }
 
 @utility ds-action-sm {

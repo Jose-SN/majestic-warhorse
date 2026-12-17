@@ -67,7 +67,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 24px 16px;
+  padding: var(--ds-space-6) var(--ds-space-5) var(--ds-space-4);
   min-height: 0;
   overflow-y: auto;
 }
@@ -85,7 +85,7 @@
   position: relative;
   width: 13rem;
   height: 13rem;
-  margin-bottom: 2rem;
+  margin-bottom: var(--ds-space-6);
 
   &__pulse {
     position: absolute;
@@ -140,7 +140,7 @@
   }
 
   &__label {
-    margin-top: 1rem;
+    margin-top: var(--ds-space-4);
     @include typography.type-caption;
     font-weight: var(--font-weight-medium);
     letter-spacing: normal;
@@ -208,7 +208,7 @@
   &__divider {
     width: 6rem;
     height: 4px;
-    margin: 1.5rem auto;
+    margin: var(--ds-space-5) auto;
     background: linear-gradient(
       90deg,
       transparent,
@@ -227,9 +227,9 @@
 .ap-status-board {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
-  margin-top: 3rem;
-  padding: 1.5rem;
+  gap: var(--ds-space-5);
+  margin-top: var(--ds-space-8);
+  padding: var(--ds-space-5);
   text-align: left;
   border: 1px solid var(--mc-outline);
   border-left: 4px solid var(--mc-primary-container);
@@ -243,7 +243,7 @@
   }
 
   &__label {
-    margin-bottom: 0.25rem;
+    margin-bottom: var(--ds-space-1);
     @include typography.type-caption;
     font-weight: var(--font-weight-medium);
     letter-spacing: normal;
@@ -265,7 +265,7 @@
     &--secondary {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--ds-space-2);
       color: var(--mc-secondary);
     }
   }
@@ -289,8 +289,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
-  margin-top: 3rem;
+  gap: var(--ds-space-5);
+  margin-top: var(--ds-space-8);
 
   @media (min-width: 640px) {
     flex-direction: row;
@@ -301,10 +301,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--ds-space-2);
     min-height: 48px;
-    padding: 0 24px;
-    border: 1px solid #334155;
+    padding: 0 var(--ds-space-5);
+    border: 1px solid var(--ds-border-strong);
     border-radius: var(--radius-button);
     background: var(--mc-surface-container-high);
     color: var(--mc-on-surface);
@@ -315,7 +315,7 @@
     transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
 
     .material-symbols-outlined {
-      font-size: 1.25rem;
+      font-size: var(--text-ui-lg);
       color: var(--mc-primary);
     }
 
@@ -360,8 +360,8 @@
   &__support {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding-bottom: 0.25rem;
+    gap: var(--ds-space-2);
+    padding-bottom: var(--ds-space-1);
     border-bottom: 1px solid transparent;
     color: var(--mc-on-surface-variant);
     @include typography.type-navigation;
@@ -371,7 +371,7 @@
     transition: color 0.2s ease, border-color 0.2s ease;
 
     .material-symbols-outlined {
-      font-size: 1.125rem;
+      font-size: var(--text-ui-title);
     }
 
     &:hover {
@@ -388,9 +388,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--ds-space-4);
   flex-shrink: 0;
-  padding: 1rem 24px 1.25rem;
+  padding: var(--ds-space-4) var(--ds-space-5) 1.25rem;
   border-top: 1px solid var(--mc-outline-variant);
   background: color-mix(in srgb, var(--mc-surface) 70%, transparent);
   color: var(--mc-on-surface-variant);
@@ -403,7 +403,7 @@
   &__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: var(--ds-space-5);
     @include typography.type-caption;
     font-weight: var(--font-weight-medium);
     letter-spacing: normal;
@@ -412,11 +412,11 @@
     span {
       display: inline-flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: var(--ds-space-1);
     }
 
     .material-symbols-outlined {
-      font-size: 14px;
+      font-size: var(--text-ui-base);
     }
   }
 
@@ -499,16 +499,16 @@
 
 @media screen and (max-width: 768px) {
   .ap-main {
-    padding: 24px 16px 12px;
+    padding: var(--ds-space-5) var(--ds-space-4) var(--ds-space-3);
   }
 
   .ap-status-indicator {
     width: 11rem;
     height: 11rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--ds-space-5);
   }
 
   .ap-footer {
-    padding: 1rem 16px;
+    padding: var(--ds-space-4) var(--ds-space-4);
   }
 }

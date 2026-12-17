@@ -1,4 +1,4 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <!-- Title + KPI tiles -->
   <section class="ds-card flex flex-col gap-5 p-bento lg:p-card-lg" aria-labelledby="lh-title">
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -99,7 +99,7 @@
       <!-- Course progress -->
       <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-7" aria-labelledby="lh-courses">
         <div class="flex items-center justify-between gap-2">
-          <h2 id="lh-courses" class="m-0 font-display text-ui-section font-bold">Course progress</h2>
+          <h2 id="lh-courses" class="ds-section-title">Course progress</h2>
           @if (!isViewingOther && h.courses.length) {
             <a class="text-ui-sm font-semibold text-content hover:underline" [routerLink]="routes.courses">View all</a>
           }
@@ -149,7 +149,7 @@
       <!-- Certificates -->
       <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-5" aria-labelledby="lh-certs">
         <div class="flex items-center justify-between gap-2">
-          <h2 id="lh-certs" class="m-0 font-display text-ui-section font-bold">Certificates</h2>
+          <h2 id="lh-certs" class="ds-section-title">Certificates</h2>
           <span class="text-ui-sm tabular-nums text-content-muted">{{ h.certificates.length }} earned</span>
         </div>
         @for (cert of h.certificates; track cert.id; let first = $first) {
@@ -179,7 +179,7 @@
       <!-- Assessment results -->
       <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-7" aria-labelledby="lh-assessments">
         <div class="flex items-center justify-between gap-2">
-          <h2 id="lh-assessments" class="m-0 font-display text-ui-section font-bold">Assessment results</h2>
+          <h2 id="lh-assessments" class="ds-section-title">Assessment results</h2>
           @if (h.assessments.length) {
             <span class="text-ui-sm text-content-muted">{{ h.assessments.length }} {{ h.assessments.length === 1 ? 'attempt' : 'attempts' }}</span>
           }
@@ -204,7 +204,7 @@
       <!-- Activity -->
       <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-5" aria-labelledby="lh-activity">
         <div class="flex items-center justify-between gap-2">
-          <h2 id="lh-activity" class="m-0 font-display text-ui-section font-bold">Activity</h2>
+          <h2 id="lh-activity" class="ds-section-title">Activity</h2>
           <span class="text-ui-sm text-content-muted">Recent feed</span>
         </div>
         <ul class="m-0 flex list-none flex-col gap-3 p-0">

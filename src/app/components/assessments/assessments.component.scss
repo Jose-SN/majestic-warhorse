@@ -3,15 +3,15 @@
 
 .aq {
   display: block;
-  padding: 16px 0;
+  padding: var(--ds-space-4) 0;
 }
 
 .aq-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-4);
 }
 
 .aq-title {
@@ -21,7 +21,7 @@
 }
 
 .aq-subhead {
-  margin: 24px 0 8px;
+  margin: var(--ds-space-5) 0 var(--ds-space-2);
   @include typography.type-body;
   @include typography.type-weight-bold;
   color: var(--ds-text, var(--mc-on-surface));
@@ -29,9 +29,9 @@
 
 .aq-card {
   border: 1px solid var(--ds-border, var(--mc-outline-variant));
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 12px;
+  border-radius: var(--ds-radius-sm);
+  padding: var(--ds-space-4);
+  margin-bottom: var(--ds-space-3);
   background: var(--ds-surface, var(--mc-surface-container-low));
 }
 
@@ -39,7 +39,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ds-space-3);
   flex-wrap: wrap;
 
   &__main {
@@ -49,13 +49,13 @@
 
   &__actions {
     display: flex;
-    gap: 8px;
+    gap: var(--ds-space-2);
     flex-wrap: wrap;
   }
 }
 
 .aq-item-title {
-  margin: 0 8px 4px 0;
+  margin: 0 var(--ds-space-2) var(--ds-space-1) 0;
   display: inline;
   @include typography.type-body;
   @include typography.type-weight-bold;
@@ -63,13 +63,13 @@
 }
 
 .aq-desc {
-  margin: 4px 0;
+  margin: var(--ds-space-1) 0;
   @include typography.type-body-small;
   color: var(--ds-text, var(--mc-on-surface));
 }
 
 .aq-meta {
-  margin: 4px 0 0;
+  margin: var(--ds-space-1) 0 0;
   @include typography.type-caption;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
@@ -77,13 +77,13 @@
 .aq-timer {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin: 8px 0 0;
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-2) 0 0;
   font-weight: 600;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
   .material-symbols-outlined {
-    font-size: 1.1rem;
+    font-size: var(--text-ui-title);
   }
 }
 
@@ -92,9 +92,9 @@
 }
 
 .aq-expired {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: var(--ds-radius-md, 8px);
+  margin: 0 0 var(--ds-space-3);
+  padding: 10px var(--ds-space-3);
+  border-radius: var(--ds-radius-md);
   background: color-mix(in srgb, var(--ds-error) 12%, transparent);
   color: var(--ds-error);
   font-weight: 600;
@@ -102,8 +102,8 @@
 
 .aq-badge {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 2px var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
   @include typography.type-caption;
   background: var(--ds-surface-2, var(--mc-surface-container));
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
@@ -117,10 +117,10 @@
 .aq-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) 14px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-primary, var(--mc-primary));
   color: var(--ds-on-primary, var(--mc-on-primary));
   cursor: pointer;
@@ -163,8 +163,8 @@
 .aq-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 12px;
+  gap: var(--ds-space-1);
+  margin-bottom: var(--ds-space-3);
 
   span {
     @include typography.type-caption;
@@ -175,8 +175,8 @@
   textarea,
   select {
     width: 100%;
-    padding: 9px 12px;
-    border-radius: 6px;
+    padding: 9px var(--ds-space-3);
+    border-radius: var(--ds-radius-sm);
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
     background: var(--ds-surface, var(--mc-surface));
     color: var(--ds-text, var(--mc-on-surface));
@@ -187,21 +187,21 @@
 .aq-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
+  gap: var(--ds-space-3);
 }
 
 .aq-checks {
   display: flex;
-  gap: 16px;
+  gap: var(--ds-space-4);
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: var(--ds-space-3);
   @include typography.type-body-small;
   color: var(--ds-text, var(--mc-on-surface));
 
   label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--ds-space-2);
   }
 }
 
@@ -215,34 +215,34 @@
 }
 
 .aq-expand {
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: var(--ds-space-4);
+  padding-top: var(--ds-space-4);
   border-top: 1px solid var(--ds-border, var(--mc-outline-variant));
 }
 
 .aq-report {
   display: flex;
-  gap: 16px;
+  gap: var(--ds-space-4);
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: var(--ds-space-3);
   @include typography.type-caption;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
 
 .aq-qlist {
   list-style: none;
-  margin: 0 0 16px;
+  margin: 0 0 var(--ds-space-4);
   padding: 0;
 
   &__item {
-    padding: 10px 0;
+    padding: var(--ds-space-3) 0;
     border-bottom: 1px dashed var(--ds-border, var(--mc-outline-variant));
   }
 
   &__prompt {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--ds-space-2);
     flex-wrap: wrap;
     @include typography.type-body-small;
     color: var(--ds-text, var(--mc-on-surface));
@@ -250,8 +250,8 @@
 
   &__opts {
     list-style: none;
-    margin: 6px 0 0;
-    padding: 0 0 0 16px;
+    margin: var(--ds-space-2) 0 0;
+    padding: 0 0 0 var(--ds-space-4);
 
     li {
       @include typography.type-caption;
@@ -266,41 +266,41 @@
 }
 
 .aq-chip {
-  padding: 1px 7px;
-  border-radius: 999px;
+  padding: 1px var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
   background: var(--ds-surface-2, var(--mc-surface-container));
   @include typography.type-caption;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
 
 .aq-answer-note {
-  margin: 6px 0 0;
+  margin: var(--ds-space-2) 0 0;
   @include typography.type-caption;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 }
 
 .aq-qform {
   background: var(--ds-surface-2, var(--mc-surface-container));
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: var(--ds-radius-sm);
+  padding: var(--ds-space-3);
 }
 
 .aq-opts-edit {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-3);
 }
 
 .aq-opt-edit {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
 
   input[type='text'] {
     flex: 1;
-    padding: 7px 10px;
-    border-radius: 6px;
+    padding: var(--ds-space-2) var(--ds-space-3);
+    border-radius: var(--ds-radius-sm);
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
     background: var(--ds-surface, var(--mc-surface));
     color: var(--ds-text, var(--mc-on-surface));
@@ -314,12 +314,12 @@
   padding: 0;
 
   &__q {
-    padding: 14px 0;
+    padding: var(--ds-space-4) 0;
     border-bottom: 1px solid var(--ds-border, var(--mc-outline-variant));
   }
 
   &__prompt {
-    margin: 0 0 10px;
+    margin: 0 0 var(--ds-space-3);
     @include typography.type-body;
     color: var(--ds-text, var(--mc-on-surface));
   }
@@ -327,16 +327,16 @@
   &__opts {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--ds-space-2);
   }
 
   &__opt {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-2) 10px;
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
-    border-radius: 6px;
+    border-radius: var(--ds-radius-sm);
     cursor: pointer;
     @include typography.type-body-small;
     color: var(--ds-text, var(--mc-on-surface));
@@ -349,8 +349,8 @@
 
   &__short {
     width: 100%;
-    padding: 9px 12px;
-    border-radius: 6px;
+    padding: 9px var(--ds-space-3);
+    border-radius: var(--ds-radius-sm);
     border: 1px solid var(--ds-border, var(--mc-outline-variant));
     background: var(--ds-surface, var(--mc-surface));
     color: var(--ds-text, var(--mc-on-surface));
@@ -361,10 +361,10 @@
 .aq-result-summary {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 10px;
-  margin-bottom: 16px;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-sm);
+  margin-bottom: var(--ds-space-4);
   background: var(--ds-surface-2, var(--mc-surface-container));
 
   &.is-pass {
@@ -393,14 +393,14 @@
   padding: 0;
 
   &__item {
-    padding: 10px 0;
+    padding: var(--ds-space-3) 0;
     border-bottom: 1px solid var(--ds-border, var(--mc-outline-variant));
   }
 
   &__prompt {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--ds-space-2);
     margin: 0;
     @include typography.type-body-small;
     color: var(--ds-text, var(--mc-on-surface));
@@ -419,7 +419,7 @@
   }
 
   &__explain {
-    margin: 6px 0 0 20px;
+    margin: var(--ds-space-2) 0 0 20px;
     @include typography.type-caption;
     color: var(--ds-text-muted, var(--mc-on-surface-variant));
   }
@@ -433,8 +433,8 @@
   &__item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px 0;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-2) 0;
     border-bottom: 1px solid var(--ds-border, var(--mc-outline-variant));
   }
 
@@ -465,23 +465,23 @@
 }
 
 .aq-bank {
-  margin: 10px 0;
+  margin: var(--ds-space-3) 0;
 }
 
 .aq-bank__panel {
-  margin-top: 8px;
-  padding: 12px;
+  margin-top: var(--ds-space-2);
+  padding: var(--ds-space-3);
   border: 1px solid var(--ds-border, var(--mc-outline-variant));
-  border-radius: 8px;
+  border-radius: var(--ds-radius-sm);
   background: var(--ds-surface-2, var(--mc-surface-container));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--ds-space-3);
 }
 
 .aq-bank__new {
   display: flex;
-  gap: 8px;
+  gap: var(--ds-space-2);
 
   input {
     flex: 1 1 auto;
@@ -492,7 +492,7 @@
 .aq-bank__picker {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--ds-space-2);
 }
 
 .aq-chip--btn {
@@ -511,13 +511,13 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--ds-space-2);
 }
 
 .aq-bank__item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
   cursor: pointer;
 }
 

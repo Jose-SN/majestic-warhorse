@@ -38,7 +38,7 @@
   flex-direction: column;
   min-height: 0;
   max-height: 100%;
-  padding: 40px 48px;
+  padding: var(--ds-space-7) var(--ds-space-8);
   overflow-y: auto;
   background: var(--mc-surface);
   scrollbar-width: thin;
@@ -50,14 +50,14 @@
 
   &::-webkit-scrollbar-thumb {
     background: rgba(255, 107, 44, 0.45);
-    border-radius: 6px;
+    border-radius: var(--ds-radius-sm);
   }
 
   &__title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 32px;
+    gap: var(--ds-space-3);
+    margin-bottom: var(--ds-space-6);
 
     .material-symbols-outlined {
       color: var(--mc-primary);
@@ -76,20 +76,20 @@
   &__body {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: var(--ds-space-6);
   }
 
   &__actions {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--ds-space-3);
   }
 }
 
 .qf-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .qf-label {
@@ -101,7 +101,7 @@
 
 .qf-prompt {
   position: relative;
-  padding: 16px 0 8px;
+  padding: var(--ds-space-4) 0 var(--ds-space-2);
   border-bottom: 1px solid var(--mc-outline-variant);
   background: transparent;
   box-shadow: none;
@@ -125,7 +125,7 @@
     position: absolute;
     top: 8px;
     right: 0;
-    font-size: 18px;
+    font-size: var(--text-ui-title);
     color: var(--mc-on-surface-variant);
     opacity: 0.45;
     pointer-events: none;
@@ -151,7 +151,7 @@
 .qf-vectors {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--ds-space-3);
 }
 
 .qf-vector {
@@ -167,16 +167,16 @@
   &__card {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    @include mixins.border-radius(8px);
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-3) 14px;
+    @include mixins.border-radius(var(--ds-radius-sm));
     border: 1px solid var(--mc-outline-variant);
     background: var(--mc-surface-container-low);
     box-shadow: none;
     @include mixins.transition(border-color 0.2s ease, background 0.2s ease);
 
     .material-symbols-outlined {
-      font-size: 20px;
+      font-size: var(--text-ui-lg);
       color: var(--mc-on-surface-variant);
       @include mixins.transition(color 0.2s ease);
     }
@@ -216,10 +216,10 @@
 .qf-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--ds-space-2);
   align-items: center;
-  padding: 16px;
-  @include mixins.border-radius(12px);
+  padding: var(--ds-space-4);
+  @include mixins.border-radius(var(--ds-radius-md));
   @include dashboard-scale.dashboard-glass-card;
   @include dashboard-scale.mc-luminous-stroke;
 }
@@ -227,9 +227,9 @@
 .qf-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  @include mixins.border-radius(6px);
+  gap: var(--ds-space-2);
+  padding: 6px var(--ds-space-3);
+  @include mixins.border-radius(var(--ds-radius-sm));
   border: 1px solid rgba(255, 181, 154, 0.35);
   background: rgba(255, 107, 44, 0.08);
   @include typography.type-caption;
@@ -248,7 +248,7 @@
     line-height: 1;
 
     .material-symbols-outlined {
-      font-size: 14px;
+      font-size: var(--text-ui-base);
     }
 
     &:hover {
@@ -260,7 +260,7 @@
 .qf-tags__add {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
   flex: 1;
   min-width: 180px;
 
@@ -268,7 +268,7 @@
     flex: 1;
     min-width: 0;
     height: 40px;
-    padding: 8px 0;
+    padding: var(--ds-space-2) 0;
     border: 0;
     border-bottom: 1px solid var(--mc-outline-variant);
     border-radius: 0;
@@ -290,9 +290,9 @@
 }
 
 .qf-tags__add-btn {
-  padding: 8px 16px;
+  padding: var(--ds-space-2) var(--ds-space-4);
   border: 1px solid transparent;
-  @include mixins.border-radius(8px);
+  @include mixins.border-radius(var(--ds-radius-sm));
   background:
     linear-gradient(var(--mc-surface-container-low), var(--mc-surface-container-low)) padding-box,
     var(--mc-brand-gradient) border-box;
@@ -312,7 +312,7 @@
 
 .qf-btn {
   min-height: 48px;
-  padding: 14px 20px;
+  padding: var(--ds-space-4) 20px;
   border: 0;
   @include typography.type-button;
   @include typography.type-weight-bold;
@@ -323,7 +323,7 @@
 
   &--primary {
     width: 100%;
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     background: var(--mc-brand-gradient);
     box-shadow: 0 4px 20px rgba(255, 107, 44, 0.35);
     color: var(--black);
@@ -340,7 +340,7 @@
 
   &--ghost {
     width: 100%;
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     border: 1px solid transparent;
     background:
       linear-gradient(var(--mc-surface-container-low), var(--mc-surface-container-low)) padding-box,
@@ -373,8 +373,8 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
-    padding: 32px;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-6);
     border-bottom: 1px solid var(--mc-outline-variant);
     min-height: 0;
   }
@@ -382,8 +382,8 @@
   &__title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
+    gap: var(--ds-space-3);
+    margin-bottom: var(--ds-space-2);
 
     .material-symbols-outlined {
       color: var(--mc-primary);
@@ -415,7 +415,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 24px 32px;
+    padding: var(--ds-space-5) var(--ds-space-6);
     display: block;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 107, 44, 0.45) rgba(255, 255, 255, 0.06);
@@ -430,25 +430,25 @@
 
     &::-webkit-scrollbar-thumb {
       background: rgba(255, 107, 44, 0.45);
-      border-radius: 6px;
+      border-radius: var(--ds-radius-sm);
     }
 
     > .qf-card + .qf-card {
-      margin-top: 16px;
+      margin-top: var(--ds-space-4);
     }
   }
 
   &__empty {
-    margin: 48px auto;
+    margin: var(--ds-space-8) auto;
     text-align: center;
-    padding: 40px 20px;
+    padding: var(--ds-space-7) 20px;
     color: var(--mc-on-surface-variant);
 
     .material-symbols-outlined {
       font-size: 2.5rem;
       color: var(--mc-primary);
       opacity: 0.65;
-      margin-bottom: 12px;
+      margin-bottom: var(--ds-space-3);
     }
 
     p {
@@ -461,15 +461,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 24px 32px;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-5) var(--ds-space-6);
     background: var(--mc-surface-container);
     border-top: 1px solid var(--mc-outline-variant);
     min-height: 0;
   }
 
   &__footer-label {
-    margin: 0 0 4px;
+    margin: 0 0 var(--ds-space-1);
     @include typography.type-caption;
     @include typography.type-weight-medium;
     letter-spacing: normal;
@@ -485,7 +485,7 @@
     line-height: 1;
 
     span {
-      margin-left: 8px;
+      margin-left: var(--ds-space-2);
       @include typography.type-caption;
       @include typography.type-weight-medium;
       letter-spacing: normal;
@@ -508,7 +508,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  @include mixins.border-radius(12px);
+  @include mixins.border-radius(var(--ds-radius-md));
   @include dashboard-scale.dashboard-glass-card;
   @include dashboard-scale.mc-luminous-stroke;
   @include mixins.transition(border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease);
@@ -522,8 +522,8 @@
   &__body {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-    padding: 18px 20px;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-4) 20px;
   }
 
   &__main {
@@ -533,7 +533,7 @@
 
   &__eyebrow {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: var(--ds-space-2);
     @include typography.type-caption;
     @include typography.type-weight-medium;
     letter-spacing: normal;
@@ -551,13 +551,13 @@
   &__options {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 10px;
+    gap: var(--ds-space-2);
+    margin-top: var(--ds-space-3);
   }
 
   &__option {
-    padding: 3px 8px;
-    @include mixins.border-radius(6px);
+    padding: 3px var(--ds-space-2);
+    @include mixins.border-radius(var(--ds-radius-sm));
     border: 1px solid rgba(255, 181, 154, 0.3);
     background: rgba(255, 107, 44, 0.08);
     @include typography.type-caption;
@@ -579,11 +579,11 @@
     background: transparent;
     color: var(--mc-on-surface-variant);
     cursor: pointer;
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     @include mixins.transition(color 0.2s ease, background 0.2s ease);
 
     .material-symbols-outlined {
-      font-size: 20px;
+      font-size: var(--text-ui-lg);
     }
   }
 
@@ -601,8 +601,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 20px;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-3) 20px;
     background: var(--mc-surface-container);
     border-top: 1px solid var(--mc-outline-variant);
   }
@@ -640,7 +640,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--ds-space-3);
   flex: 1;
   min-height: 240px;
   color: var(--mc-on-surface-variant);
@@ -669,7 +669,7 @@
     width: 100%;
     flex: 0 0 42%;
     max-height: 42%;
-    padding: 24px;
+    padding: var(--ds-space-5);
   }
 
   .qf-roster {
@@ -687,8 +687,8 @@
   .qf-roster__header,
   .qf-roster__list,
   .qf-roster__footer {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: var(--ds-space-4);
+    padding-right: var(--ds-space-4);
   }
 
   .qf-vectors {

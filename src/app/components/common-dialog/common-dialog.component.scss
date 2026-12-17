@@ -18,19 +18,19 @@
         padding: 20px;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         z-index: 1001;
-        border-radius: 8px;
+        border-radius: var(--ds-radius-sm);
         position: relative;
         @include mixins.flex(flex, column, null, null);
-        @include mixins.border-radius(15px);
+        @include mixins.border-radius(var(--ds-radius-tile));
         @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
         .dialog-header {
             h2 {
                 @include typography.type-weight-regular;
-                font-size: 1.25rem;
+                font-size: var(--text-ui-lg);
             }
             @include mixins.flex(flex, null, space-between, center);
             .btn-close {
-                font-size: 1.325rem;
+                font-size: var(--text-ui-lg);
                 background-color: transparent;
                 color: var(--white);
                 border: none;
@@ -80,18 +80,18 @@
         padding: 20px;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         z-index: 1001;
-        border-radius: 8px;
+        border-radius: var(--ds-radius-sm);
         position: relative;
         @include mixins.flex(flex, column, null, null);
-        @include mixins.border-radius(15px);
+        @include mixins.border-radius(var(--ds-radius-tile));
         .dialog-header {
             h2 {
                 @include typography.type-weight-regular;
-                font-size: 1.25rem;
+                font-size: var(--text-ui-lg);
             }
             @include mixins.flex(flex, null, space-between, center);
             .btn-close {
-                font-size: 1.325rem;
+                font-size: var(--text-ui-lg);
                 background-color: transparent;
                 color: var(--white);
                 border: none;

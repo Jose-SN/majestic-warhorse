@@ -1,4 +1,4 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <header class="flex flex-wrap items-center justify-between gap-3">
     <div class="relative w-full sm:w-72">
       <input
@@ -32,7 +32,7 @@
       <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-8" aria-labelledby="calendar-title">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <h1 id="calendar-title" class="m-0 font-display text-ui-section font-bold" data-testid="calendar-title">{{ title() }}</h1>
+            <h1 id="calendar-title" class="ds-page-title" data-testid="calendar-title">{{ title() }}</h1>
             <div class="flex items-center gap-1">
               <button type="button" class="ds-icon-btn-lg border-0 bg-surface-alt" aria-label="Previous" (click)="step(-1)">
                 <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
@@ -98,7 +98,7 @@
             <ul class="m-0 flex list-none flex-col gap-4 p-0" data-testid="agenda">
               @for (group of agendaGroups(); track group.key) {
                 <li class="flex flex-col gap-2">
-                  <h2 class="m-0 font-display text-ui-base font-bold">
+                  <h2 class="ds-sub-title">
                     {{ group.date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) }}
                   </h2>
                   @for (item of group.items; track item.id) {
@@ -139,7 +139,7 @@
               {{ joiningId() === next.id ? 'Joining…' : 'Join live classroom' }}
             </button>
           } @else {
-            <h2 id="up-next-heading" class="m-0 font-display text-ui-md font-bold">No upcoming classes</h2>
+            <h2 id="up-next-heading" class="ds-card-title">No upcoming classes</h2>
             <p class="m-0 text-ui-sm text-content-muted">Live classes for the courses you're enrolled in will appear here.</p>
           }
         </section>
@@ -147,7 +147,7 @@
         <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="agenda-heading">
           <div class="flex flex-col">
             <span class="text-ui-2xs font-semibold text-content-muted">Selected day</span>
-            <h2 id="agenda-heading" class="m-0 font-display text-ui-md font-bold" data-testid="selected-label">{{ selectedLabel() }}</h2>
+            <h2 id="agenda-heading" class="ds-card-title" data-testid="selected-label">{{ selectedLabel() }}</h2>
           </div>
           @if (selectedItems().length === 0) {
             <p class="m-0 text-ui-sm text-content-muted" data-testid="selected-empty">No classes on this day.</p>

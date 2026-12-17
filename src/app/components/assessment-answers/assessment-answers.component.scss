@@ -18,7 +18,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--ds-space-3);
   flex: 1;
   min-height: 240px;
   color: var(--mc-on-surface-variant);
@@ -47,7 +47,7 @@
   height: 100%;
   overflow: hidden;
   background: var(--mc-surface);
-  padding: 24px;
+  padding: var(--ds-space-5);
 
   &__glow {
     display: none;
@@ -76,15 +76,15 @@
 }
 
 .aa-panel {
-  @include mixins.border-radius(12px);
+  @include mixins.border-radius(var(--ds-radius-md));
   padding: 20px;
 
   &__title {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 0 0 16px;
-    padding-bottom: 12px;
+    gap: var(--ds-space-2);
+    margin: 0 0 var(--ds-space-4);
+    padding-bottom: var(--ds-space-3);
     border-bottom: 1px solid var(--mc-outline-variant);
     @include typography.type-caption;
     @include typography.type-weight-bold;
@@ -93,7 +93,7 @@
     color: var(--mc-on-surface-variant);
 
     .material-symbols-outlined {
-      font-size: 16px;
+      font-size: var(--text-ui-md);
       color: var(--mc-primary);
     }
   }
@@ -124,10 +124,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: var(--ds-space-3);
     min-height: 220px;
     padding: 28px;
-    @include mixins.border-radius(12px);
+    @include mixins.border-radius(var(--ds-radius-md));
     border: 1px dashed var(--mc-outline-variant);
     background: var(--mc-surface-container-low);
 
@@ -149,7 +149,7 @@
 .aa-cadets {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--ds-space-4);
   min-height: 0;
   height: 100%;
   overflow: hidden;
@@ -164,11 +164,11 @@
   &__list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--ds-space-2);
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
-    padding-right: 4px;
+    padding-right: var(--ds-space-1);
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 107, 44, 0.45) rgba(255, 255, 255, 0.06);
   }
@@ -177,13 +177,13 @@
 .aa-cadet-id {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--ds-space-4);
 
   &__avatar {
     width: 100%;
     aspect-ratio: 1;
     max-height: 160px;
-    @include mixins.border-radius(12px);
+    @include mixins.border-radius(var(--ds-radius-md));
     border: 1px solid var(--mc-outline-variant);
     background: var(--mc-surface-container);
     @include mixins.flex(flex, null, center, center);
@@ -198,7 +198,7 @@
 
   &__meta {
     h2 {
-      margin: 6px 0 4px;
+      margin: 6px 0 var(--ds-space-1);
       @include typography.type-h4;
       color: var(--mc-on-surface);
       @include mixins.text-ellipsis($lines: 1);
@@ -215,15 +215,15 @@
   &__stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding-top: 12px;
+    gap: var(--ds-space-3);
+    padding-top: var(--ds-space-3);
     border-top: 1px solid var(--mc-outline-variant);
   }
 
   &--empty {
     align-items: center;
     text-align: center;
-    padding: 20px 8px;
+    padding: 20px var(--ds-space-2);
     color: var(--mc-on-surface-variant);
 
     .material-symbols-outlined {
@@ -240,14 +240,14 @@
 }
 
 .aa-metric {
-  padding: 10px;
-  @include mixins.border-radius(8px);
+  padding: var(--ds-space-3);
+  @include mixins.border-radius(var(--ds-radius-sm));
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: var(--mc-surface-container-low);
 
   .aa-label {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: var(--ds-space-1);
   }
 
   strong {
@@ -260,11 +260,11 @@
 .aa-cadet-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ds-space-3);
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px var(--ds-space-3);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  @include mixins.border-radius(8px);
+  @include mixins.border-radius(var(--ds-radius-sm));
   background: var(--mc-surface-container-low);
   color: inherit;
   text-align: left;
@@ -319,8 +319,8 @@
     flex-shrink: 0;
     min-width: 36px;
     height: 28px;
-    padding: 0 8px;
-    @include mixins.border-radius(6px);
+    padding: 0 var(--ds-space-2);
+    @include mixins.border-radius(var(--ds-radius-sm));
     @include mixins.flex(flex, null, center, center);
     border: 1px solid rgba(255, 181, 154, 0.3);
     background: rgba(255, 107, 44, 0.08);
@@ -343,12 +343,12 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: var(--ds-space-4);
+    margin-bottom: var(--ds-space-4);
     flex-shrink: 0;
 
     h1 {
-      margin: 0 0 6px;
+      margin: 0 0 var(--ds-space-2);
       @include typography.type-h2;
       color: var(--mc-on-surface);
     }
@@ -367,8 +367,8 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding-right: 4px;
+    gap: var(--ds-space-4);
+    padding-right: var(--ds-space-1);
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 107, 44, 0.45) rgba(255, 255, 255, 0.06);
   }
@@ -376,7 +376,7 @@
 
 .aa-answer {
   padding: 20px;
-  @include mixins.border-radius(12px);
+  @include mixins.border-radius(var(--ds-radius-md));
   @include mixins.transition(border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease);
 
   &:hover {
@@ -389,8 +389,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: var(--ds-space-3);
+    margin-bottom: var(--ds-space-3);
   }
 
   &__index {
@@ -400,8 +400,8 @@
   }
 
   &__type {
-    padding: 4px 8px;
-    @include mixins.border-radius(6px);
+    padding: var(--ds-space-1) var(--ds-space-2);
+    @include mixins.border-radius(var(--ds-radius-sm));
     border: 1px solid rgba(255, 181, 154, 0.3);
     background: rgba(255, 107, 44, 0.08);
     @include typography.type-caption;
@@ -412,7 +412,7 @@
   }
 
   h4 {
-    margin: 0 0 14px;
+    margin: 0 0 var(--ds-space-4);
     @include typography.type-quiz-question;
     color: var(--mc-on-surface);
   }
@@ -420,10 +420,10 @@
   &__attempts {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--ds-space-3);
 
     &--multi {
-      gap: 12px;
+      gap: var(--ds-space-3);
     }
   }
 }
@@ -433,10 +433,10 @@
   --aa-status-soft: rgba(255, 255, 255, 0.04);
   --aa-status-text: var(--mc-on-surface-variant);
 
-  padding: 12px;
+  padding: var(--ds-space-3);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-left: 3px solid var(--aa-status);
-  @include mixins.border-radius(10px);
+  @include mixins.border-radius(var(--ds-radius-sm));
   background: var(--aa-status-soft);
 
   &[data-status='fail'] {
@@ -479,8 +479,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 8px;
+    gap: var(--ds-space-3);
+    margin-bottom: var(--ds-space-2);
   }
 
   &__label {
@@ -495,15 +495,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--ds-space-2);
   }
 
   &__version {
     display: inline-flex;
     align-items: center;
     min-height: 22px;
-    padding: 0 8px;
-    @include mixins.border-radius(999px);
+    padding: 0 var(--ds-space-2);
+    @include mixins.border-radius(var(--ds-radius-full));
     @include typography.type-caption;
     @include typography.type-weight-semibold;
     letter-spacing: normal;
@@ -516,8 +516,8 @@
     display: inline-flex;
     align-items: center;
     min-height: 22px;
-    padding: 0 8px;
-    @include mixins.border-radius(999px);
+    padding: 0 var(--ds-space-2);
+    @include mixins.border-radius(var(--ds-radius-full));
     @include typography.type-caption;
     @include typography.type-weight-semibold;
     letter-spacing: normal;
@@ -534,8 +534,8 @@
 
   &__value {
     position: relative;
-    padding: 12px 14px;
-    @include mixins.border-radius(8px);
+    padding: var(--ds-space-3) 14px;
+    @include mixins.border-radius(var(--ds-radius-sm));
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: var(--mc-surface-container);
 
@@ -546,7 +546,7 @@
       word-break: break-word;
       line-height: 1.6;
       font-weight: normal;
-      font-size: 16px;
+      font-size: var(--text-ui-md);
     }
 
     &--muted {
@@ -560,7 +560,7 @@
   }
 
   &__comment {
-    margin: 8px 0 0;
+    margin: var(--ds-space-2) 0 0;
     @include typography.type-body-small;
     color: var(--aa-status-text);
   }
@@ -570,7 +570,7 @@
 .aa-review {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--ds-space-4);
   min-height: 0;
   height: 100%;
   overflow: hidden;
@@ -586,7 +586,7 @@
   &__body {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--ds-space-4);
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -599,7 +599,7 @@
   }
 
   &__hint {
-    margin: 12px 0 0;
+    margin: var(--ds-space-3) 0 0;
     text-align: center;
     @include typography.type-caption;
   @include typography.type-weight-medium;
@@ -615,7 +615,7 @@
   min-height: 120px;
   display: flex;
   flex-direction: column;
-  padding-bottom: 4px;
+  padding-bottom: var(--ds-space-1);
   border-bottom: 1px solid var(--mc-outline-variant);
   @include mixins.transition(border-color 0.2s ease, box-shadow 0.2s ease);
 
@@ -630,7 +630,7 @@
     max-height: 220px;
     width: 100%;
     resize: vertical;
-    padding: 8px 0 28px;
+    padding: var(--ds-space-2) 0 28px;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -653,7 +653,7 @@
     right: 0;
     bottom: 8px;
     display: flex;
-    gap: 8px;
+    gap: var(--ds-space-2);
     pointer-events: none;
     opacity: 0.45;
 
@@ -668,16 +668,16 @@
 .aa-grade {
   &__options {
     display: flex;
-    gap: 8px;
-    margin-top: 8px;
+    gap: var(--ds-space-2);
+    margin-top: var(--ds-space-2);
   }
 
   &__btn {
     flex: 1;
     min-height: 40px;
-    padding: 8px;
+    padding: var(--ds-space-2);
     border: 1px solid var(--mc-outline-variant);
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     background: var(--mc-surface-container-low);
     @include typography.type-button;
     @include typography.type-weight-semibold;
@@ -710,8 +710,8 @@
 .aa-retry {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 4px;
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-1);
   @include typography.type-body-small;
   color: var(--mc-on-surface);
   cursor: pointer;
@@ -739,7 +739,7 @@
 
   .aa-history__head {
     flex-shrink: 0;
-    margin-bottom: 12px;
+    margin-bottom: var(--ds-space-3);
 
     .aa-panel__title {
       margin: 0;
@@ -755,14 +755,14 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--ds-space-3);
   overflow: hidden;
 
   &__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--ds-space-2);
 
     .aa-label {
       margin: 0;
@@ -775,8 +775,8 @@
     justify-content: center;
     min-width: 22px;
     height: 22px;
-    padding: 0 6px;
-    @include mixins.border-radius(999px);
+    padding: 0 var(--ds-space-2);
+    @include mixins.border-radius(var(--ds-radius-full));
     @include typography.type-caption;
     @include typography.type-weight-semibold;
     color: var(--mc-on-surface);
@@ -795,7 +795,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--ds-space-3);
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -803,10 +803,10 @@
 
   &__item {
     --aa-hist-accent: var(--ds-status-incomplete);
-    padding: 12px;
+    padding: var(--ds-space-3);
     border: 1px solid color-mix(in srgb, var(--aa-hist-accent) 35%, transparent);
     border-left: 3px solid var(--aa-hist-accent);
-    @include mixins.border-radius(10px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     background: color-mix(in srgb, var(--aa-hist-accent) 8%, transparent);
 
     &[data-status='fail'] { --aa-hist-accent: var(--ds-status-fail); }
@@ -820,8 +820,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: var(--ds-space-2);
+    margin-bottom: var(--ds-space-2);
   }
 
   &__who {
@@ -836,8 +836,8 @@
     display: inline-flex;
     align-items: center;
     min-height: 22px;
-    padding: 0 8px;
-    @include mixins.border-radius(999px);
+    padding: 0 var(--ds-space-2);
+    @include mixins.border-radius(var(--ds-radius-full));
     @include typography.type-caption;
     @include typography.type-weight-semibold;
     letter-spacing: normal;
@@ -876,7 +876,7 @@
 
   &__date {
     display: block;
-    margin-top: 8px;
+    margin-top: var(--ds-space-2);
     @include typography.type-caption;
     color: var(--mc-on-surface-variant);
   }
@@ -886,9 +886,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
   min-height: 44px;
-  padding: 12px 18px;
+  padding: var(--ds-space-3) 18px;
   border: 0;
   @include typography.type-button;
   @include typography.type-weight-bold;
@@ -898,12 +898,12 @@
   @include mixins.transition(background 0.2s ease, opacity 0.2s ease, color 0.2s ease);
 
   .material-symbols-outlined {
-    font-size: 18px;
+    font-size: var(--text-ui-title);
   }
 
   &--primary {
     width: 100%;
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     background: var(--mc-brand-gradient);
     box-shadow: 0 4px 20px rgba(255, 107, 44, 0.35);
     color: var(--black);
@@ -921,7 +921,7 @@
 
   &--danger {
     flex-shrink: 0;
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     border: 1px solid transparent;
     background:
       linear-gradient(var(--mc-surface-container-low), var(--mc-surface-container-low)) padding-box,
@@ -942,8 +942,8 @@
   &__head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: var(--ds-space-2);
+    margin-bottom: var(--ds-space-3);
   }
 
   &__dot {
@@ -957,7 +957,7 @@
   &__body {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--ds-space-2);
 
     p {
       margin: 0;
@@ -999,7 +999,7 @@
 
 @media screen and (max-width: 900px) {
   .aa-portal {
-    padding: 16px;
+    padding: var(--ds-space-4);
     overflow: auto;
   }
 

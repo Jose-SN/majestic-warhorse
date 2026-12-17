@@ -8,11 +8,11 @@
 }
 ::-webkit-scrollbar-thumb:horizontal {
   background: var(--bg-shadow);
-  border-radius: 10px;
+  border-radius: var(--ds-radius-sm);
 }
 ::-webkit-scrollbar-thumb:vertical {
   background: var(--bg-shadow);
-  border-radius: 10px;
+  border-radius: var(--ds-radius-sm);
 }
 .dashboard-container {
   height: 100%;
@@ -96,7 +96,7 @@
   max-width: 328px;
   width: 100%;
   flex-shrink: 0;
-  padding: 30px;
+  padding: var(--ds-space-6);
   @include mixins.flex(flex, column, null, null);
   .logo-main {
     margin-bottom: 50px;
@@ -109,7 +109,7 @@
   }
   header {
     @include mixins.flex(flex, null, null, null);
-    gap: 22px;
+    gap: var(--ds-space-5);
     .icon-mobile {
       display: none;
     }
@@ -118,10 +118,10 @@
     @include mixins.common-margin;
     list-style: none;
     li {
-      font-size: 1.125rem;
+      font-size: var(--text-ui-title);
       position: relative;
       figure {
-        margin-right: 30px;
+        margin-right: var(--ds-space-6);
       }
       a {
         svg {
@@ -133,14 +133,14 @@
         color: var(--bg-nav-color);
         padding: 20px;
         @include mixins.flex(flex, null, null, center);
-        @include mixins.border-radius(18px);
+        @include mixins.border-radius(var(--ds-radius-tile));
         @include mixins.transition(all 0.3s ease-in-out);
         &::before {
           content: '';
           @include mixins.gradient();
           width: 100%;
           height: 100%;
-          @include mixins.border-radius(18px);
+          @include mixins.border-radius(var(--ds-radius-tile));
           @include mixins.transition(all 0.3s ease-in-out);
           position: absolute;
           top: 0;
@@ -193,7 +193,7 @@
 .dashboard-right {
   @include mixins.flex(flex, column, null, null);  
   flex-grow: 1;
-  padding: 30px 25px;
+  padding: var(--ds-space-6) var(--ds-space-5);
   position: relative;
   overflow: hidden;
   .dashboard-inner {
@@ -215,29 +215,29 @@
   .search-holder {
     width: 100%;
     height: 100%;
-    margin-right: 15px;
+    margin-right: var(--ds-space-4);
     @include mixins.flex(flex, null, flex-end, null);
     h1 {
       figure {
         width: 35px;
         height: 35px;
-        margin-right: 10px;
+        margin-right: var(--ds-space-3);
       }
       @include mixins.flex(flex, null, null, center);
     }
-    gap: 15px;
+    gap: var(--ds-space-4);
     .input-holder {
       position: relative;
       input {
         @include typography.type-weight-regular;
-        font-size: 1rem;
+        font-size: var(--text-ui-md);
         color: var(--bg-label);
         border: 2px solid var(--bg-input-border);
         background: var(--bg-input);
         width: 300px;
         height: 100%;
-        padding: 12px 50px 12px 15px;
-        @include mixins.border-radius(15px);
+        padding: var(--ds-space-3) 50px var(--ds-space-3) 15px;
+        @include mixins.border-radius(var(--ds-radius-tile));
         @include mixins.transition(all 0.2s ease-in-out);
         &:focus {
           border-color: var(--bg-mit1);
@@ -257,13 +257,13 @@
       }
       select {
         @include typography.type-weight-regular;
-        font-size: 1rem;
+        font-size: var(--text-ui-md);
         color: var(--white);
         width: 160px;
         height: 100%;
         border: 2px solid var(--bg-input-border);
         background: transparent url(../../../assets/images/icon-arrow.svg) no-repeat 87% center;
-        @include mixins.border-radius(15px);
+        @include mixins.border-radius(var(--ds-radius-tile));
         text-indent: 15px;
         appearance: none;
         transition: opacity 0.25s;
@@ -275,7 +275,7 @@
     }
     h1 {
       @include typography.type-weight-bold;
-      font-size: 1.875rem;
+      font-size: var(--font-size-3xl);
       color: var(--white);
       line-height: 3.75rem;
       margin-right: auto;
@@ -284,11 +284,11 @@
   .profile-area {
     max-width: fit-content;
     @include mixins.flex(flex, null, flex-end, center);
-    gap: 15px;
+    gap: var(--ds-space-4);
     .common-holder {
       width: 60px;
       height: 60px;
-      @include mixins.border-radius(15px);
+      @include mixins.border-radius(var(--ds-radius-tile));
       border: 2px solid var(--bg-input-border);
       @include mixins.flex(flex, null, center, center);
       flex-shrink: 0;
@@ -314,20 +314,20 @@
   }
   .title-holder {
     margin: 20px 0 0;
-    padding: 15px 25px;
+    padding: var(--ds-space-4) var(--ds-space-5);
     @include mixins.flex(flex, null, space-between, center);
-    @include mixins.border-radius(8px);
+    @include mixins.border-radius(var(--ds-radius-sm));
     @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
     h1 {
       @include typography.type-weight-bold;
       font-weight: normal;
-      font-size: 1.875rem;
+      font-size: var(--font-size-3xl);
       color: var(--light-blue);
       letter-spacing: normal;
     }
     .data-refreshed-holder {
       span {
-        font-size: 0.875rem;
+        font-size: var(--text-ui-base);
         white-space: nowrap;
         margin-right: 33px;
         color: var(--white);
@@ -335,13 +335,13 @@
       }
       .refresh-date {
         @include typography.type-weight-medium;
-        font-size: 0.875rem;
+        font-size: var(--text-ui-base);
         text-align: center;
         letter-spacing: normal;
         color: var(--white);
         max-width: 312px;
-        padding: 15px 46px;
-        @include mixins.border-radius(5px);
+        padding: var(--ds-space-4) 46px;
+        @include mixins.border-radius(var(--ds-radius-sm));
         border: 1px solid var(--bg-input-border);
         background: var(--bg-input);
         text-overflow: ellipsis;
@@ -350,11 +350,11 @@
       }
       button {
         @include typography.type-weight-medium;
-        font-size: 0.875rem;
+        font-size: var(--text-ui-base);
         color: var(--white);
         width: 211px;
         height: 44px;
-        @include mixins.border-radius(20px);
+        @include mixins.border-radius(var(--ds-radius-tile));
         @include mixins.gradient();
         border: none;
         cursor: pointer;
@@ -364,7 +364,7 @@
         @include mixins.flex(flex, null, center, center);
       }
       img {
-        margin-right: 10px;
+        margin-right: var(--ds-space-3);
       }
     }
   }
@@ -372,11 +372,11 @@
     @include mixins.flex(flex, column, null, null);
     height: 100%;
     .common-wrapper {
-        padding: 30px;
-        @include mixins.border-radius(15px);
+        padding: var(--ds-space-6);
+        @include mixins.border-radius(var(--ds-radius-tile));
         @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
         flex-grow: 1;
-        margin: 30px 0 0;
+        margin: var(--ds-space-6) 0 0;
         height: 100%;
         position: relative;
         @include mixins.flex(flex, column, null, null);
@@ -389,13 +389,13 @@
           margin-bottom: 20px;
           h2 {
             @include typography.type-weight-bold;
-            font-size: 1.875rem;
+            font-size: var(--font-size-3xl);
             font-weight: normal;
             color: var(--white);
             letter-spacing: normal;
           }
           a {
-            font-size: 1.25rem;
+            font-size: var(--text-ui-lg);
             color: var(--bg-text-orange);
             height: 26px;
             position: relative;
@@ -423,16 +423,16 @@
             background: var(--bg-tab-nav);
             list-style: none;
             margin: 0;
-            padding: 5px;
-            @include mixins.border-radius(15px);
+            padding: var(--ds-space-1);
+            @include mixins.border-radius(var(--ds-radius-tile));
             @include mixins.flex(flex, null, null, center);
             li {
               @include typography.type-weight-regular;
-              font-size: 0.875rem;
+              font-size: var(--text-ui-base);
               font-weight: normal;
-              @include mixins.border-radius(15px);
+              @include mixins.border-radius(var(--ds-radius-tile));
               color: var(--white);
-              padding: 15px 24px;
+              padding: 15px var(--ds-space-5);
               cursor: pointer;
               @include mixins.transition(all 0.3s ease-in-out);
               &.active {
@@ -447,7 +447,7 @@
           @include mixins.flex(flex, null, null, null);
           flex-flow: column wrap;
           flex-direction: row;
-          gap: 15px;
+          gap: var(--ds-space-4);
           &.courses {
             height: 340px !important;
           }
@@ -455,7 +455,7 @@
             background: var(--bg-left-panel);
             max-width: 268px;
             width: 23.5%;
-            @include mixins.border-radius(10px);
+            @include mixins.border-radius(var(--ds-radius-sm));
             border: 1px solid var(--bg-card-border);
             @include mixins.flex(flex, column, null, null);
             overflow: hidden;
@@ -465,7 +465,7 @@
               max-height: 149px;
               &:first-child {
                 background: var(--bg-light-grey);                
-                padding: 25px 25px 0;
+                padding: var(--ds-space-5) var(--ds-space-5) 0;
                 overflow: hidden;
                 figure {
                   @include mixins.flex(flex, column, flex-end, null);
@@ -476,27 +476,27 @@
                 figure {
                   margin-top: 20px;
                 }
-                padding: 20px 20px 40px;
+                padding: 20px 20px var(--ds-space-7);
                 span {
                   @include typography.type-weight-regular;
-                  font-size: 0.75rem;
+                  font-size: var(--text-ui-sm);
                   color: var(--bg-light-grey);
                 }
                 h3 {
                   @include typography.type-weight-regular;
-                  font-size: 1.125rem;
+                  font-size: var(--text-ui-title);
                   color: var(--light-blue);
                   line-height: 1.25rem;
                   font-weight: normal;
                   min-height: 45px;
                   max-height: 45px;
-                  margin: 10px 0 0;
+                  margin: var(--ds-space-3) 0 0;
                 }
                 .loader-holder {
                   background: var(--white);
                   width: 100%;
                   height: 10px;                  
-                  margin-top: 10px;
+                  margin-top: var(--ds-space-3);
                   position: absolute;
                   bottom: 20px;
                   left: 0;
@@ -504,10 +504,10 @@
                   width: 100%;
                   right: 0;
                   margin: auto;
-                  @include mixins.border-radius(10px);
+                  @include mixins.border-radius(var(--ds-radius-sm));
                   span {
                     @include mixins.gradient();
-                    @include mixins.border-radius(10px);
+                    @include mixins.border-radius(var(--ds-radius-sm));
                     height: 100%;
                     position: absolute;
                     top: 0;
@@ -524,7 +524,7 @@
           .list-holder {
             max-width: 275px;
             width: 100%;
-            @include mixins.border-radius(10px);
+            @include mixins.border-radius(var(--ds-radius-sm));
             border: 1px solid var(--bg-card-border);
           }
         }
@@ -537,8 +537,8 @@
               display: flex;
               flex-flow: column wrap;
               flex-direction: row;
-              gap: 10px;
-              padding-right: 10px;
+              gap: var(--ds-space-3);
+              padding-right: var(--ds-space-3);
               align-items: center;
             }
             .scroll-container {
@@ -555,18 +555,18 @@
                   max-width: 284px;
                   width: 100%;
                   @include mixins.flex(flex, row, null, null);
-                  padding: 10px;
-                  gap: 15px;
+                  padding: var(--ds-space-3);
+                  gap: var(--ds-space-4);
                   position: relative;
                   border: 1px solid var(--bg-input-border);
-                  @include mixins.border-radius(15px);
+                  @include mixins.border-radius(var(--ds-radius-tile));
                   h4 {
                     @include typography.type-weight-regular;
-                    font-size: 0.938rem;
+                    font-size: var(--text-ui-card-title);
                     color: var(--light-blue);
                     font-weight: normal;
                     line-height: 18px;
-                    margin-bottom: 5px;
+                    margin-bottom: var(--ds-space-1);
                     @include mixins.text-ellipsis($lines: 1);
                   }
                   figure {
@@ -602,7 +602,7 @@ footer {
   color: var(--bg-grey);
   line-height: 1.313rem;
   span {
-    font-size: 0.75rem;
+    font-size: var(--text-ui-sm);
   }
 }
 
@@ -622,7 +622,7 @@ footer {
     }
   }
   .content-top {
-    padding: 10px;
+    padding: var(--ds-space-3);
   }
 }
 @media screen and (max-width: 1554px) {
@@ -645,14 +645,14 @@ footer {
     max-width: 275px;
     width: 100%;
     flex-shrink: 0;
-    padding: 15px;
+    padding: var(--ds-space-4);
     ul {
       li {
-        font-size: 16px;
+        font-size: var(--text-ui-md);
         a {
-          padding: 10px;
+          padding: var(--ds-space-3);
           figure {
-            margin-right: 10px;
+            margin-right: var(--ds-space-3);
           }
         }
       }
@@ -661,13 +661,13 @@ footer {
       .course-detail {
         max-width: 282px;
         width: 100%;
-        padding: 16px;
+        padding: var(--ds-space-4);
       }
       .detail-top {
         gap: 11;
       }
       h2 {
-        font-size: 18px;
+        font-size: var(--text-ui-title);
         width: 99%;
       }
       .icons {
@@ -676,17 +676,17 @@ footer {
       }
       .detail-bottom {
         span {
-          font-size: 16px;
+          font-size: var(--text-ui-md);
         }
         .rate-content {
           strong {
-            font-size: 20px;
+            font-size: var(--text-ui-lg);
             line-height: 18px;
           }
         }
         .type {
           strong {
-            font-size: 13px;
+            font-size: var(--text-ui-control);
             line-height: 16px;
           }
         }
@@ -695,10 +695,10 @@ footer {
         .card-content {
           &:last-child {
             span {
-              font-size: 14px;
+              font-size: var(--text-ui-base);
             }
             h3 {
-              font-size: 14px;
+              font-size: var(--text-ui-base);
             }
           }
         }
@@ -708,18 +708,18 @@ footer {
   .dashboard-right {
     .title-holder {
       h1 {
-        font-size: 1.375rem;
+        font-size: var(--text-ui-lg);
       }
       .data-refreshed-holder {
         .refresh-date {
           max-width: 275px;
-          padding: 15px 20px;
+          padding: var(--ds-space-4) 20px;
         }
       }
     }
     .content-area {
       span {
-        font-size: 20px;
+        font-size: var(--text-ui-lg);
       }
       .content-right {
         max-width: 280px;
@@ -738,13 +738,13 @@ footer {
           .course-top {
             flex-direction: column;
             h2 {
-              font-size: 1.375rem;
+              font-size: var(--text-ui-lg);
               text-align: center;
             }
             ul {
               max-width: 100%;
               justify-content: center;
-              margin-top: 10px;
+              margin-top: var(--ds-space-3);
             }
           }
           .course-card-holder {
@@ -762,7 +762,7 @@ footer {
     .title-holder {
       flex-direction: column;
       .data-refreshed-holder {
-        margin-top: 10px;
+        margin-top: var(--ds-space-3);
         span {
           display: none;
         }
@@ -787,7 +787,7 @@ footer {
     .search-and-profile {
       flex-direction: column;
       .search-holder {
-        margin-bottom: 10px;
+        margin-bottom: var(--ds-space-3);
         .input-holder {
           &:first-child {
             flex: 1;
@@ -803,11 +803,11 @@ footer {
     .content-area {
       .content-left {
         .courses-wrapper {
-          padding: 30px 20px;
+          padding: var(--ds-space-6) 20px;
           .course-top {
             ul {
               li {
-                padding: 12px 20px;
+                padding: var(--ds-space-3) 20px;
               }
             }
           }
@@ -819,7 +819,7 @@ footer {
 @media screen and (max-width: 1024px) {
   .dashboard-left {
     height: 100%;
-    padding: 30px 10px;
+    padding: var(--ds-space-6) var(--ds-space-3);
     position: absolute;
     left: 0;
     top: 0;

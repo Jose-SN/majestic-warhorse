@@ -149,7 +149,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     padding: var(--ds-space-3, 12px) var(--ds-space-4, 16px);
     background: color-mix(in srgb, var(--panel) 70%, transparent);
     border: 1px solid var(--line);
-    @include mixins.border-radius(12px);
+    @include mixins.border-radius(var(--ds-radius-md));
   }
 
   &__stat-label {
@@ -308,7 +308,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     background: var(--mc-brand-gradient);
     filter: blur(1rem);
     opacity: 0.22;
-    border-radius: var(--radius-md, 12px);
+    border-radius: var(--ds-radius-md);
   }
 
   &__eyebrow {
@@ -450,7 +450,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   cursor: pointer;
   background: var(--panel-alt);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md, 12px);
+  border-radius: var(--ds-radius-md);
   transition:
     border-color var(--ds-motion-fast, 150ms) ease,
     background var(--ds-motion-fast, 150ms) ease,
@@ -530,7 +530,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     color: var(--ink);
     background: var(--panel-alt);
     border: 1px solid var(--line);
-    border-radius: var(--radius-md, 12px);
+    border-radius: var(--ds-radius-md);
     outline: none;
     transition:
       border-color var(--ds-motion-fast, 150ms) ease,
@@ -598,7 +598,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   cursor: pointer;
   background: var(--mc-brand-gradient);
   border: none;
-  border-radius: var(--ds-radius-full, 999px);
+  border-radius: var(--ds-radius-full);
   box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 40%, transparent);
   transition:
     transform var(--ds-motion-fast, 150ms) ease,
@@ -640,7 +640,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
   cursor: pointer;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--ds-radius-full, 999px);
+  border-radius: var(--ds-radius-full);
   transition:
     background var(--ds-motion-fast, 150ms) ease,
     border-color var(--ds-motion-fast, 150ms) ease,
@@ -662,7 +662,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     text-transform: none;
     color: var(--on-accent);
     background: var(--mc-brand-gradient);
-    border-radius: var(--ds-radius-full, 999px);
+    border-radius: var(--ds-radius-full);
     box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
   }
 
@@ -763,7 +763,7 @@ $login-mobile-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD6
     opacity: 0;
     background: var(--panel-alt);
     border: 1px solid var(--line);
-    border-radius: var(--radius-md, 12px);
+    border-radius: var(--ds-radius-md);
     transition: opacity var(--ds-motion-fast, 150ms) ease;
   }
 }

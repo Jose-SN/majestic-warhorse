@@ -124,7 +124,7 @@
   &__user {
     margin: 0 0 var(--ds-space-5, 24px);
     padding: var(--ds-space-3, 12px) var(--ds-space-4, 16px);
-    border-radius: var(--radius-sm, 8px);
+    border-radius: var(--ds-radius-sm);
     border: 1px solid var(--line);
     background: var(--panel-alt);
     @include typography.type-metadata;
@@ -201,7 +201,7 @@
     min-height: var(--ds-input-height, 48px);
     padding: var(--ds-space-3, 12px) var(--ds-space-4, 16px);
     text-align: left;
-    border-radius: var(--radius-md, 12px);
+    border-radius: var(--ds-radius-md);
     border: 1px solid var(--line);
     background: var(--panel-alt);
     color: inherit;
@@ -262,7 +262,7 @@
   &__chevron {
     flex-shrink: 0;
     color: var(--muted);
-    font-size: 22px;
+    font-size: var(--text-ui-lg);
   }
 }
 
@@ -271,7 +271,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md, 12px);
+  border-radius: var(--ds-radius-md);
   background: var(--panel);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -288,7 +288,7 @@
 
     .material-symbols-outlined {
       flex-shrink: 0;
-      font-size: 20px;
+      font-size: var(--text-ui-lg);
       color: var(--muted);
     }
   }
@@ -387,7 +387,7 @@
 
   &__check {
     color: var(--accent);
-    font-size: 18px;
+    font-size: var(--text-ui-title);
   }
 
   &__badge {
@@ -398,7 +398,7 @@
     text-transform: none;
     color: var(--muted);
     border: 1px solid var(--line);
-    border-radius: var(--ds-radius-full, 999px);
+    border-radius: var(--ds-radius-full);
     padding: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
   }
 }
@@ -416,7 +416,7 @@
   gap: var(--ds-space-4, 16px);
   text-align: left;
   padding: var(--ds-space-4, 16px);
-  border-radius: var(--radius-md, 12px);
+  border-radius: var(--ds-radius-md);
   border: 1px solid var(--line);
   background: var(--panel-alt);
   color: inherit;
@@ -456,12 +456,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm, 8px);
+    border-radius: var(--ds-radius-sm);
     color: var(--ds-primary-dark, var(--mc-secondary-container));
     background: color-mix(in srgb, var(--ds-primary-dark, var(--mc-secondary-container)) 12%, transparent);
 
     .material-symbols-outlined {
-      font-size: 19px;
+      font-size: var(--text-ui-title);
     }
 
     &--student {
@@ -505,7 +505,7 @@
   align-self: center;
   padding: var(--ds-space-3, 12px) var(--ds-space-5, 24px);
   border: 1px solid var(--line);
-  border-radius: var(--ds-radius-full, 999px);
+  border-radius: var(--ds-radius-full);
   background: transparent;
   color: var(--muted);
   @include typography.type-button;

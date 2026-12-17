@@ -1,4 +1,4 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <div class="relative w-full sm:w-72">
     <input
       #query
@@ -20,7 +20,7 @@
   <header class="ds-card flex flex-col gap-4 p-bento">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-col gap-0.5">
-        <h1 class="m-0 font-display text-ui-section font-bold">People and assignments</h1>
+        <h1 class="ds-page-title">People and assignments</h1>
         <p class="m-0 text-ui-sm text-content-muted">
           Members, approvals, and teacher–student pairings across your organization.
         </p>
@@ -168,13 +168,13 @@
         } @else if (tabRows().length) {
           <div class="flex flex-col items-center gap-1 p-6 text-center">
             <span class="material-symbols-outlined text-ui-lg text-content-muted" aria-hidden="true">search_off</span>
-            <h2 class="m-0 font-display text-ui-md font-bold">No matches</h2>
+            <h2 class="ds-card-title">No matches</h2>
             <p class="m-0 text-ui-sm text-content-muted">No one matches this filter or search. Try different terms.</p>
           </div>
         } @else {
           <div class="flex flex-col items-center gap-1 p-6 text-center">
             <span class="material-symbols-outlined text-ui-lg text-content-muted" aria-hidden="true">groups</span>
-            <h2 class="m-0 font-display text-ui-md font-bold">No people yet</h2>
+            <h2 class="ds-card-title">No people yet</h2>
             <p class="m-0 text-ui-sm text-content-muted">No {{ activeTab() }} have joined yet.</p>
           </div>
         }

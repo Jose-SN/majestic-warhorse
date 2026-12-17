@@ -2,9 +2,9 @@
 
 .clc {
   display: block;
-  padding: 16px;
+  padding: var(--ds-space-4);
   border: 1px solid var(--ds-border);
-  border-radius: 12px;
+  border-radius: var(--ds-radius-md);
   background: var(--ds-surface);
 }
 
@@ -12,8 +12,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-3);
 }
 
 .clc__heading {
@@ -26,8 +26,8 @@
 .clc__add {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 12px;
+  gap: var(--ds-space-1);
+  padding: 6px var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-sm);
   background: transparent;
@@ -43,9 +43,9 @@
 .clc__form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px;
-  margin-bottom: 12px;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3);
+  margin-bottom: var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-sm);
   background: var(--ds-background);
@@ -53,7 +53,7 @@
 
 .clc__row {
   display: flex;
-  gap: 12px;
+  gap: var(--ds-space-3);
   flex-wrap: wrap;
 
   .clc__field {
@@ -64,11 +64,11 @@
 .clc__field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--ds-space-1);
 
   input,
   textarea {
-    padding: 8px 10px;
+    padding: var(--ds-space-2) 10px;
     border: 1px solid var(--ds-border);
     border-radius: var(--ds-radius-sm);
     background: var(--ds-surface);
@@ -95,7 +95,7 @@
 .clc__form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .clc__status {
@@ -110,15 +110,15 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .clc__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: var(--ds-space-3);
+  padding: 10px var(--ds-space-3);
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-radius-sm);
 }
@@ -144,7 +144,7 @@
 .clc__item-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
   flex: 0 0 auto;
 }
 
@@ -162,7 +162,7 @@
 
 .clc__btn {
   height: 34px;
-  padding: 0 14px;
+  padding: 0 var(--ds-space-4);
   border-radius: var(--ds-radius-sm);
   cursor: pointer;
   font: inherit;
@@ -175,7 +175,7 @@
 
 .clc__btn--primary {
   background: var(--ds-primary);
-  color: #fff;
+  color: var(--ds-on-accent);
   border: 1px solid var(--ds-primary);
 
   &:hover:not(:disabled) {

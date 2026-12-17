@@ -1,6 +1,6 @@
 <div class="mx-auto flex w-full max-w-4xl flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
   <header class="flex flex-col gap-1">
-    <h1 class="m-0 font-display text-ui-section font-bold">Connections</h1>
+    <h1 class="ds-page-title">Connections</h1>
     <p class="m-0 text-ui-sm text-content-muted">
       Ask a teacher to teach you, or invite your own students. A teacher's private courses open
       once they approve you. Public courses are always open.
@@ -14,7 +14,7 @@
   }
 
   <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="find-teacher-heading">
-    <h2 id="find-teacher-heading" class="m-0 font-display text-ui-base font-bold">Find a teacher</h2>
+    <h2 id="find-teacher-heading" class="ds-sub-title">Find a teacher</h2>
 
     <form class="flex flex-col gap-2" (ngSubmit)="requestByCode()">
       <label class="text-ui-sm font-semibold" for="join-code-input">I have a join code</label>
@@ -91,7 +91,7 @@
   </section>
 
   <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="my-teachers-heading">
-    <h2 id="my-teachers-heading" class="m-0 font-display text-ui-base font-bold">My teachers</h2>
+    <h2 id="my-teachers-heading" class="ds-sub-title">My teachers</h2>
     @if (loading() && !myTeachers().length) {
       <p class="m-0 text-ui-sm text-content-muted" role="status">Loading…</p>
     } @else if (myTeachers().length) {
@@ -122,7 +122,7 @@
 
   @if (canTeach()) {
     <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="invite-heading">
-      <h2 id="invite-heading" class="m-0 font-display text-ui-base font-bold">Invite students</h2>
+      <h2 id="invite-heading" class="ds-sub-title">Invite students</h2>
       @if (joinCode(); as code) {
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-ui-sm text-content-muted">Your join code</span>
@@ -146,7 +146,7 @@
     </section>
 
     <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="requests-heading">
-      <h2 id="requests-heading" class="m-0 font-display text-ui-base font-bold">
+      <h2 id="requests-heading" class="ds-sub-title">
         Requests
         @if (studentRequests().length) {
           <span class="ds-chip ds-chip-sm ds-chip-live-soft ml-2">{{ studentRequests().length }}</span>
@@ -174,7 +174,7 @@
     </section>
 
     <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="my-students-heading">
-      <h2 id="my-students-heading" class="m-0 font-display text-ui-base font-bold">My students</h2>
+      <h2 id="my-students-heading" class="ds-sub-title">My students</h2>
       @if (approvedStudents().length) {
         <ul class="m-0 flex list-none flex-col gap-2 p-0">
           @for (link of approvedStudents(); track link.id) {
@@ -192,7 +192,7 @@
     </section>
   } @else {
     <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="teach-heading">
-      <h2 id="teach-heading" class="m-0 font-display text-ui-base font-bold">Teach on your own</h2>
+      <h2 id="teach-heading" class="ds-sub-title">Teach on your own</h2>
       <p class="m-0 text-ui-sm text-content-muted">
         Become a teacher to create courses and approve your own students. You can still study as a
         student, and you do not need an organization.

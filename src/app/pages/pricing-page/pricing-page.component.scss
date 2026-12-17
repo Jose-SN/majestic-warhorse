@@ -79,7 +79,7 @@
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
 
   .material-symbols-outlined {
-    font-size: 1.1rem;
+    font-size: var(--text-ui-title);
     color: var(--ds-primary, var(--mc-primary-container));
   }
 }
@@ -108,7 +108,7 @@
   margin-top: var(--ds-space-3, 12px);
   padding: var(--ds-space-1, 4px);
   min-height: 48px;
-  border-radius: var(--radius-button, 999px);
+  border-radius: var(--ds-radius-full);
   border: 1px solid var(--ds-border, var(--mc-outline-variant));
   background: var(--ds-surface-alt, var(--mc-surface-container));
 }
@@ -118,9 +118,9 @@
   align-items: center;
   gap: var(--ds-space-2, 8px);
   min-height: 40px;
-  padding: 0 1.1rem;
+  padding: 0 var(--ds-space-4);
   border: none;
-  border-radius: 999px;
+  border-radius: var(--ds-radius-full);
   background: transparent;
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
   @include typography.type-body-small;
@@ -151,8 +151,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 22px;
-  padding: 0 0.45rem;
-  border-radius: 999px;
+  padding: 0 var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
   background: color-mix(in srgb, var(--mc-warning) 18%, transparent);
   color: var(--mc-warning);
   @include typography.type-caption;
@@ -206,8 +206,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 0 0.65rem;
-  border-radius: 999px;
+  padding: 0 var(--ds-space-3);
+  border-radius: var(--ds-radius-full);
   background: var(--mc-brand-gradient);
   color: var(--mc-on-primary);
   @include typography.type-caption;
@@ -219,8 +219,8 @@
 .pricing-card__head {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding-right: 5rem;
+  gap: var(--ds-space-1);
+  padding-right: var(--ds-space-10);
 }
 
 .pricing-card__name {
@@ -240,7 +240,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.4rem 0.55rem;
+  gap: var(--ds-space-2) var(--ds-space-2);
 }
 
 .pricing-card__amount {
@@ -260,8 +260,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 0 0.55rem;
-  border-radius: 999px;
+  padding: 0 var(--ds-space-2);
+  border-radius: var(--ds-radius-full);
   background: color-mix(in srgb, var(--mc-success) 16%, transparent);
   color: var(--mc-success);
   @include typography.type-caption;
@@ -282,7 +282,7 @@
   li {
     display: flex;
     align-items: flex-start;
-    gap: 0.55rem;
+    gap: var(--ds-space-2);
     @include typography.type-body-small;
     line-height: 1.5;
     color: var(--ds-text, var(--mc-on-surface));
@@ -291,7 +291,7 @@
   .material-symbols-outlined {
     flex-shrink: 0;
     margin-top: 0.05rem;
-    font-size: 1.15rem;
+    font-size: var(--text-ui-title);
     color: var(--ds-primary, var(--mc-primary-container));
   }
 }
@@ -299,8 +299,8 @@
 .pricing-card__cta {
   width: 100%;
   min-height: 48px;
-  padding: 0 24px;
-  border-radius: var(--radius-button, 999px);
+  padding: 0 var(--ds-space-5);
+  border-radius: var(--ds-radius-full);
   @include typography.type-button;
   @include typography.type-weight-semibold;
   letter-spacing: 0.02em;
@@ -377,7 +377,7 @@
   justify-content: center;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 999px;
+  border-radius: var(--ds-radius-full);
   background: var(--mc-brand-gradient);
   color: var(--mc-on-primary);
   box-shadow: var(--shadow-orange);
@@ -392,7 +392,7 @@
 }
 
 .pricing-trial__eyebrow {
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--ds-space-1);
   @include typography.type-caption;
   @include typography.type-weight-medium;
   letter-spacing: normal;
@@ -401,13 +401,13 @@
 }
 
 .pricing-trial__title {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--ds-space-2);
   @include typography.type-h3;
   color: var(--ds-text, var(--mc-on-surface));
 }
 
 .pricing-trial__desc {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--ds-space-4);
   max-width: 40rem;
   @include typography.type-body;
   line-height: 1.6;
@@ -420,18 +420,18 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem 1.25rem;
+  gap: var(--ds-space-3) 1.25rem;
 
   li {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--ds-space-1);
     @include typography.type-body-small;
     color: var(--ds-text, var(--mc-on-surface));
   }
 
   .material-symbols-outlined {
-    font-size: 1.05rem;
+    font-size: var(--text-ui-section);
     color: var(--mc-success);
   }
 }
@@ -446,9 +446,9 @@
 
 .pricing-trial__cta {
   min-height: 48px;
-  padding: 0 24px;
+  padding: 0 var(--ds-space-5);
   border: none;
-  border-radius: var(--radius-button, 999px);
+  border-radius: var(--ds-radius-full);
   background: var(--mc-brand-gradient);
   color: var(--mc-on-primary);
   @include typography.type-button;

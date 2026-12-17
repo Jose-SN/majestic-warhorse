@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-gutter">
   <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="context-heading">
     <div>
-      <h2 id="context-heading" class="m-0 font-display text-ui-md font-bold">Where you are acting</h2>
+      <h2 id="context-heading" class="ds-card-title">Where you are acting</h2>
       <p class="m-0 text-ui-sm text-content-muted">
         You can hold several roles at once. Use Switch context in the account menu to move between
         organizations and your own space.
@@ -15,7 +15,7 @@
 
   <section class="ds-card flex flex-col gap-4 p-bento" aria-labelledby="roles-heading">
     <div>
-      <h2 id="roles-heading" class="m-0 font-display text-ui-md font-bold">Your roles</h2>
+      <h2 id="roles-heading" class="ds-card-title">Your roles</h2>
       <p class="m-0 text-ui-sm text-content-muted">
         @if (isPersonal()) {
           Anyone can study on their own. Becoming a teacher needs no approval.
@@ -51,7 +51,7 @@
   </section>
 
   <section class="ds-card flex flex-col gap-3 p-bento" aria-labelledby="can-heading">
-    <h2 id="can-heading" class="m-0 font-display text-ui-md font-bold">What you can do here</h2>
+    <h2 id="can-heading" class="ds-card-title">What you can do here</h2>
     @if (capabilities().length) {
       <ul class="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
         @for (label of capabilities(); track label) {

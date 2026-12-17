@@ -35,7 +35,7 @@
 
 .checkout__title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--text-ui-lg);
 }
 
 .checkout__close {
@@ -85,7 +85,7 @@
 }
 
 .checkout__amount-value {
-  font-size: 1.5rem;
+  font-size: var(--text-ui-xl);
   font-weight: 600;
 }
 
@@ -95,7 +95,7 @@
   background: var(--ds-surface-alt);
   border-radius: var(--ds-radius-sm);
   color: var(--ds-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-ui-base);
   line-height: 1.4;
 }
 
@@ -107,7 +107,7 @@
 .checkout__field-label {
   display: block;
   margin-bottom: var(--ds-space-2);
-  font-size: 0.9rem;
+  font-size: var(--text-ui-base);
 }
 
 .checkout__input {
@@ -132,7 +132,7 @@
 .checkout__field-error,
 .checkout__error {
   color: var(--ds-error);
-  font-size: 0.85rem;
+  font-size: var(--text-ui-base);
 }
 
 .checkout__error {
@@ -171,7 +171,7 @@
 
 .checkout__btn--primary {
   background: var(--ds-primary);
-  color: #fff;
+  color: var(--ds-on-accent);
   border: 1px solid var(--ds-primary);
 
   &:hover:not(:disabled) {

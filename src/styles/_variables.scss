@@ -82,7 +82,8 @@ $titilliumWeb-regular: typography.$font-family-primary;
     'Liberation Mono',
     monospace;
 
-  --font-size-base: 16px;
+  /* App base: body text, and the default size everything else is measured from. */
+  --font-size-base: 14px;
   --font-size-xs: 12px;
   --font-size-sm: 14px;
   --font-size-md: 16px;
@@ -208,6 +209,19 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-status-retry: #ff6b2c;
   --ds-status-incomplete: #8b95a8;
   --ds-on-status: #ffffff;
+  /* Text on accent and status fills (badges, filled buttons). */
+  --ds-on-accent: #ffffff;
+  /* Heading roles: one size per role, used by ds-page-title and friends (tailwind.css). */
+  --ds-title-hero: var(--text-ui-xl);
+  --ds-title-page: var(--text-ui-section);
+  --ds-title-section: var(--text-ui-section);
+  --ds-title-card-lg: var(--text-ui-title);
+  --ds-title-card: var(--text-ui-md);
+  --ds-title-sub: var(--text-ui-base);
+  /* Video and live-classroom surfaces stay dark in every theme. */
+  --ds-media-bg: #000000;
+  --ds-media-bg-soft: #050a14;
+  --ds-media-fg: #ffffff;
   --ds-ink: var(--color-ink);
   --ds-on-ink: var(--color-on-ink);
   --ds-live: var(--color-live);
@@ -237,6 +251,9 @@ $titilliumWeb-regular: typography.$font-family-primary;
   --ds-action-sm-pad-y: 6px;
   --ds-action-sm-pad-x: 16px;
   --ds-action-sm-font: var(--text-ui-sm);
+  --ds-action-xs-pad-y: 6px;
+  --ds-action-xs-pad-x: 14px;
+  --ds-action-xs-font: var(--text-ui-control);
   --ds-pill-pad-y: 8px;
   --ds-pill-pad-x: 16px;
   --ds-pill-font: var(--text-ui-control);

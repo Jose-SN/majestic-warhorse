@@ -34,7 +34,7 @@
 ::-webkit-scrollbar-thumb:horizontal,
 ::-webkit-scrollbar-thumb:vertical {
   background: color-mix(in srgb, var(--ds-primary) 45%, transparent);
-  border-radius: var(--ds-radius-full, 999px);
+  border-radius: var(--ds-radius-full);
 }
 
 
@@ -43,13 +43,13 @@
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--ds-space-3);
 }
 
 header {
   @include mixins.flex(flex, null, space-between, flex-start);
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-2);
 
   .icon-mobile {
     display: none;
@@ -60,8 +60,8 @@ header {
 footer {
   color: var(--ds-text-muted, var(--mc-on-surface-variant));
   line-height: 1.4;
-  padding-top: 10px;
-  margin-top: 8px;
+  padding-top: var(--ds-space-3);
+  margin-top: var(--ds-space-2);
   flex-shrink: 0;
 
   span {

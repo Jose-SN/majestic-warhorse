@@ -1,8 +1,8 @@
-<div class="mx-auto flex w-full flex-col gap-gutter py-2 text-content sm:py-4 lg:p-page">
+<div class="ds-page-frame">
   <header class="ds-card flex flex-col justify-between gap-4 p-bento lg:flex-row lg:items-center">
     <div class="flex flex-col gap-0.5">
       <div class="flex flex-wrap items-center gap-2">
-        <h1 class="m-0 font-display text-ui-section font-bold">Assessment submissions and responses</h1>
+        <h1 class="ds-page-title">Assessment submissions and responses</h1>
         @if (teacherLabel(); as teacher) {
           <span class="ds-chip ds-chip-sm ds-chip-highlight font-bold" data-testid="teacher-chip">{{ teacher }}</span>
         }
@@ -26,7 +26,7 @@
     <div class="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
       <section class="ds-card flex flex-col gap-4 p-bento lg:col-span-5" aria-labelledby="attempts-heading">
         <div class="flex items-center justify-between gap-2">
-          <h2 id="attempts-heading" class="m-0 font-display text-ui-md font-bold">Student attempts</h2>
+          <h2 id="attempts-heading" class="ds-card-title">Student attempts</h2>
           <span class="truncate text-ui-sm text-content-muted" data-testid="assessment-title">{{ d.assessment.title }}</span>
         </div>
 

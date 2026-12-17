@@ -1,0 +1,147 @@
+<div class="ds-page-frame max-w-page-max">
+  <header class="flex flex-col gap-2">
+    <h1 class="ds-hero-title">Design tokens</h1>
+    <p class="m-0 max-w-3xl text-ui-base text-content-muted">
+      Sizes, radii, spacing and type used across the app. Values are read from the live styles. To
+      change one, edit the token in <code>src/styles/_variables.scss</code> (colours in
+      <code>_themes.scss</code>) and every page that uses its class follows.
+    </p>
+    <nav aria-label="Token groups" class="flex flex-wrap gap-2 pt-2">
+      @for (group of groups; track group.id) {
+        <a class="ds-chip ds-chip-md ds-chip-tile font-semibold" [attr.href]="'#' + group.id">{{
+          group.title
+        }}</a>
+      }
+    </nav>
+  </header>
+
+  @for (group of groups; track group.id) {
+    <section
+      class="ds-card flex flex-col gap-block"
+      [id]="group.id"
+      [attr.aria-labelledby]="group.id + '-title'"
+    >
+      <div class="flex flex-col gap-1">
+        <h2 class="ds-card-title-lg" [id]="group.id + '-title'">
+          {{ group.title }}
+        </h2>
+        <p class="m-0 text-ui-base text-content-muted">{{ group.description }}</p>
+      </div>
+
+      @switch (group.id) {
+        @case ('buttons') {
+          <div class="flex flex-wrap items-center gap-3 rounded-tile bg-surface-alt p-tile">
+            <button type="button" class="ds-action ds-action-md ds-action-ink font-semibold">
+              Medium
+            </button>
+            <button type="button" class="ds-action ds-action-sm ds-action-tile font-semibold">
+              Small
+            </button>
+            <button type="button" class="ds-action ds-action-xs ds-action-outline font-semibold">
+              Extra small
+            </button>
+            <button type="button" class="ds-pill" aria-pressed="true">Pill</button>
+            <button type="button" class="ds-icon-btn" aria-label="Icon button sample">+</button>
+            <button type="button" class="ds-icon-btn-lg" aria-label="Large icon button sample">
+              +
+            </button>
+          </div>
+        }
+        @case ('chips-forms') {
+          <div class="flex flex-wrap items-center gap-3 rounded-tile bg-surface-alt p-tile">
+            <span class="ds-chip ds-chip-sm ds-chip-live-soft font-semibold">Small</span>
+            <span class="ds-chip ds-chip-md ds-chip-surface font-semibold">Medium</span>
+            <span class="ds-chip ds-chip-lg ds-chip-highlight font-semibold">Large</span>
+            <input
+              class="ds-input max-w-48"
+              type="text"
+              aria-label="Field sample"
+              placeholder="Field"
+            />
+            <input
+              class="ds-input ds-input-sm max-w-48"
+              type="text"
+              aria-label="Compact field sample"
+              placeholder="Compact"
+            />
+          </div>
+        }
+        @case ('cards') {
+          <div
+            class="flex flex-wrap items-start gap-gutter-tile rounded-tile bg-surface-alt p-tile"
+          >
+            <div class="ds-card min-w-40">Main card</div>
+            <div class="rounded-tile border border-border bg-surface p-bento">Bento card</div>
+            <div class="rounded-tile border border-border bg-surface p-bento-sm">List card</div>
+            <div class="rounded-tile border border-border bg-surface p-stat">Stat tile</div>
+            <div class="rounded-tile border border-border bg-surface p-tile">Nested tile</div>
+          </div>
+        }
+      }
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-ui-base">
+          <thead>
+            <tr class="border-b border-border text-ui-sm text-content-muted">
+              <th scope="col" class="py-2 pr-4 font-semibold">Token</th>
+              <th scope="col" class="py-2 pr-4 font-semibold">Value</th>
+              <th scope="col" class="py-2 pr-4 font-semibold">Controls</th>
+              <th scope="col" class="py-2 pr-4 font-semibold">Class</th>
+              <th scope="col" class="py-2 font-semibold">Preview</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of group.rows; track row.token) {
+              <tr class="border-b border-border align-middle">
+                <td class="py-2 pr-4">
+                  <code class="text-ui-sm">{{ row.token }}</code>
+                </td>
+                <td class="py-2 pr-4 font-mono tabular-nums">{{ value(row.token) }}</td>
+                <td class="py-2 pr-4">{{ row.role }}</td>
+                <td class="py-2 pr-4">
+                  @if (row.usage) {
+                    <code class="text-ui-sm">{{ row.usage }}</code>
+                  }
+                </td>
+                <td class="py-2">
+                  @switch (group.id) {
+                    @case ('type') {
+                      <span class="font-display font-semibold" [style.font-size]="cssVar(row.token)"
+                        >Aa</span
+                      >
+                    }
+                    @case ('radius') {
+                      <span
+                        class="block size-10 border border-border-strong bg-surface-alt"
+                        [style.border-radius]="cssVar(row.token)"
+                      ></span>
+                    }
+                    @case ('spacing') {
+                      <span
+                        class="block h-3 rounded-pill bg-primary"
+                        [style.width]="cssVar(row.token)"
+                      ></span>
+                    }
+                    @case ('colours') {
+                      <span
+                        class="block size-8 rounded-icon border border-border"
+                        [style.background-color]="cssVar(row.token)"
+                      ></span>
+                    }
+                    @case ('cards') {
+                      <span
+                        class="block h-3 rounded-pill bg-primary"
+                        [style.width]="cssVar(row.token)"
+                        [style.max-width]="'12rem'"
+                      ></span>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

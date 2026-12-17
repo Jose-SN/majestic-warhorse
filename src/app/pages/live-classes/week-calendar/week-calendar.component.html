@@ -1,6 +1,6 @@
 <section class="flex flex-col gap-block rounded-card border border-border bg-surface p-bento" aria-label="Weekly schedule">
   <div class="flex items-center justify-between">
-    <h2 class="m-0 font-display text-ui-md font-bold">{{ selected() | date: 'MMMM y' }}</h2>
+    <h2 class="ds-card-title">{{ selected() | date: 'MMMM y' }}</h2>
     <div class="flex gap-1.5">
       <button type="button" class="ds-icon-btn" aria-label="Previous week" (click)="move(-1)">
         <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>

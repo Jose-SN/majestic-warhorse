@@ -9,8 +9,8 @@
   justify-content: space-between;
   gap: var(--ds-space-4, 16px);
   margin: 0 0 var(--ds-space-3, 12px);
-  padding: 10px 14px;
-  @include mixins.border-radius(var(--ds-radius-md, 12px));
+  padding: var(--ds-space-3) var(--ds-space-4);
+  @include mixins.border-radius(var(--ds-radius-md));
   flex-shrink: 0;
 
   &--demo {
@@ -42,13 +42,13 @@
 
   &__label {
     flex-shrink: 0;
-    padding: 4px 10px;
-    @include mixins.border-radius(var(--ds-radius-full, 999px));
+    padding: var(--ds-space-1) 10px;
+    @include mixins.border-radius(var(--ds-radius-full));
     background: color-mix(in srgb, var(--ds-primary) 22%, transparent);
     border: 1px solid color-mix(in srgb, var(--ds-primary) 45%, transparent);
     color: var(--ds-link, var(--ds-primary));
     @include typography.type-weight-medium;
-    font-size: 0.6875rem;
+    font-size: var(--text-ui-2xs);
     letter-spacing: normal;
     text-transform: none;
   }
@@ -57,28 +57,28 @@
     margin: 0;
     color: var(--ds-text);
     @include typography.type-weight-regular;
-    font-size: 0.875rem;
+    font-size: var(--text-ui-base);
     line-height: 1.4;
   }
 
   &__close {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--ds-space-2);
     flex-shrink: 0;
     min-height: 44px;
-    padding: 8px 12px;
+    padding: var(--ds-space-2) var(--ds-space-3);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    @include mixins.border-radius(var(--ds-radius-full, 999px));
+    @include mixins.border-radius(var(--ds-radius-full));
     background: color-mix(in srgb, var(--ds-surface-alt) 72%, transparent);
     color: var(--ds-text);
     @include typography.type-weight-regular;
-    font-size: 0.8125rem;
+    font-size: var(--text-ui-control);
     cursor: pointer;
     @include mixins.transition(all var(--ds-motion-fast, 150ms) ease-out);
 
     span[aria-hidden='true'] {
-      font-size: 1.125rem;
+      font-size: var(--text-ui-title);
       line-height: 1;
     }
 
@@ -99,12 +99,12 @@
   .banner {
     align-items: flex-start;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--ds-space-3);
 
     &__content {
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
+      gap: var(--ds-space-2);
     }
   }
 }

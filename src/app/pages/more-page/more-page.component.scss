@@ -10,7 +10,7 @@
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 8px 4px 24px;
+  padding: var(--ds-space-2) var(--ds-space-1) var(--ds-space-5);
 
   &__header {
     margin-bottom: 20px;
@@ -19,8 +19,8 @@
   &__crumb {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: var(--ds-space-2);
+    margin-bottom: var(--ds-space-2);
     @include typography.type-caption;
     color: var(--mc-on-surface-variant);
 
@@ -35,7 +35,7 @@
   }
 
   &__title {
-    margin: 0 0 6px;
+    margin: 0 0 var(--ds-space-2);
     @include typography.type-h2;
     color: var(--mc-on-surface);
   }
@@ -47,7 +47,7 @@
   }
 
   &__section-title {
-    margin: 28px 0 12px;
+    margin: 28px 0 var(--ds-space-3);
     @include typography.type-h3;
     color: var(--mc-on-surface);
   }
@@ -58,18 +58,18 @@
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--ds-space-3);
   }
 
   &__tile {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: var(--ds-space-3);
     min-height: 108px;
-    padding: 16px 10px 14px;
+    padding: var(--ds-space-4) 10px 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    @include mixins.border-radius(14px);
+    @include mixins.border-radius(var(--ds-radius-md));
     background: color-mix(in srgb, var(--mc-surface-container-high, #2a211e) 88%, transparent);
     color: var(--mc-on-surface);
     text-decoration: none;
@@ -91,10 +91,10 @@
   &__icon {
     width: 52px;
     height: 52px;
-    @include mixins.border-radius(14px);
+    @include mixins.border-radius(var(--ds-radius-md));
     @include mixins.flex(flex, null, center, center);
     background: var(--mc-brand-gradient, linear-gradient(135deg, #ff6b2c, #ab0063));
-    color: #fff;
+    color: var(--ds-on-accent);
     box-shadow: 0 8px 18px color-mix(in srgb, var(--mc-primary, #ff6b2c) 28%, transparent);
 
     .material-symbols-outlined {
@@ -114,7 +114,7 @@
   .more-page {
     &__grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
+      gap: var(--ds-space-4);
     }
   }
 }

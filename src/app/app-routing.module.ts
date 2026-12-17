@@ -95,6 +95,11 @@ const routes: Routes = [
         path: 'more',
         loadComponent: () => import('./pages/more-page/more-page.component').then((m) => m.MorePageComponent),
       },
+      {
+        path: 'design-tokens',
+        loadComponent: () =>
+          import('./pages/design-tokens/design-tokens.component').then((m) => m.DesignTokensComponent),
+      },
       { path: 'account', redirectTo: 'settings/account', pathMatch: 'full' },
       { path: 'customize-app', redirectTo: 'settings/customize', pathMatch: 'full' },
       {

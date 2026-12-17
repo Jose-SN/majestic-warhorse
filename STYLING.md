@@ -25,6 +25,37 @@ Because Tailwind v4 applies opacity with `color-mix`, modifiers like
 `bg-primary/50` work against the full-value `--ds-*` variables. No channel-triplet
 refactor is needed.
 
+## Single source of truth
+
+Sizes live in one place: `src/styles/_variables.scss`. Tailwind classes and the
+`ds-*` controls only read those tokens, so changing a token changes every page
+that uses the class. Colours follow the same rule in `_themes.scss`.
+
+- Base font size is `--font-size-base` (14px). Body text uses it. The root
+  `rem` stays at the browser default, so spacing in `rem` does not shrink with it.
+- To see every token with its current value and a live preview, open
+  `/design-tokens` (button, chip and field sizes, card padding, radius,
+  spacing, heading and UI type scale, core colours). The page reads the live
+  CSS, so it cannot drift from the styles. Add a token to
+  `src/app/pages/design-tokens/design-tokens.data.ts` when you create one.
+- Every page starts with `ds-page-frame` (frame: width, gutter, padding). Headings use one
+  class per role: `ds-hero-title`, `ds-page-title` (h1), `ds-section-title`,
+  `ds-card-title-lg`, `ds-card-title`, `ds-sub-title`. Their sizes are
+  `--ds-title-*` in `_variables.scss`.
+- Component SCSS uses the same tokens: `var(--text-ui-*)` for font size,
+  `var(--ds-radius-*)` for radius, `var(--ds-space-*)` for padding, margin and gap,
+  `var(--ds-on-accent)` for text on a coloured fill.
+- In a component, reach for a token class before anything else: `ds-action` +
+  size + tone for buttons, `ds-card` / `p-card` for cards, `rounded-card`,
+  `rounded-tile`, `rounded-icon`, `rounded-pill` for radius, `gap-gutter`,
+  `p-tile` and the other layout roles for spacing, `text-ui-*` for type.
+- If a size you need has no token, add the token first (`_variables.scss`,
+  then a utility in `tailwind.css` if it needs a class), then use the class.
+  Do not write a one-off `px` or `rem` value in a component.
+- A component with its own SCSS moves to these classes when you next edit it.
+  Replace the hardcoded values you are already touching, keep the look
+  identical, and leave the rest of the file alone.
+
 ## Where to change the design
 
 | To change                          | Edit                                                            |
@@ -34,6 +65,7 @@ refactor is needed.
 | Sand gold, red variants, buttons   | `html[data-theme='light'][data-skin='sand']` block in `src/styles/_themes.scss` |
 | Control sizes (buttons, pills, chips, icon buttons, fields) | `--ds-action-*`, `--ds-pill-*`, `--ds-chip-*`, `--ds-icon-btn-*`, `--ds-input-*` in `_variables.scss` |
 | Default accent (cobalt)            | `DEFAULT_THEME_COLORS.primaryContainer` in `src/app/core/branding/branding.defaults.ts` (orgs can override) |
+| Base font size                     | `--font-size-base` in `_variables.scss`                         |
 | Pre-boot colours, radii, fonts, spacing, type scale | `src/styles/_variables.scss` `:root`                |
 | Button fills                       | `--ds-btn-primary-*` / `--ds-btn-secondary-*` in `_variables.scss` (per theme in `_themes.scss`) |
 | Font files                         | Google Fonts links in `src/index.html`                          |
