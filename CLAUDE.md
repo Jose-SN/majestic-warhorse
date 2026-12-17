@@ -22,26 +22,39 @@ npm run prettier              # format src/**
 ```
 
 Run a **single test** by narrowing the run (do not commit `it.only`):
-`ng test --include='src/app/store/iam/iam.reducer.spec.ts'`. Tests run in jsdom (no browser needed). Run them from a shell whose working directory starts with an uppercase drive letter (`C:/...`), or Vitest cannot find its runner on Windows.
+`ng test --include='apps/web/src/app/store/iam/iam.reducer.spec.ts'`. Tests run in jsdom (no browser needed). Run them from a shell whose working directory starts with an uppercase drive letter (`C:/...`), or Vitest cannot find its runner on Windows.
 
 Node 20–24 is required (`engines`). Package manager is npm 10.9.2.
 
 ## Architecture
 
-**Two backend APIs + Supabase.** The frontend talks to two separate backends, configured in `src/environments/`:
+**Two backend APIs + Supabase.** The frontend talks to two separate backends, configured in `apps/web/src/environments/`:
 - `iamApi` — identity/auth/IAM backend (login, roles, organizations).
 - `majesticWarhorseApi` — the main "Logic" backend (courses, students, teachers, AI mode, etc.).
-- Supabase (`supabaseUrl` / `supabaseAnonKey`) handles OAuth sign-in flows via `src/app/core/auth/`.
+- Supabase (`supabaseUrl` / `supabaseAnonKey`) handles OAuth sign-in flows via `apps/web/src/app/core/auth/`.
 
-API clients live in `src/app/services/api-service/` (one service per domain: courses, students, teachers, registration, chat, branding, …). Cross-cutting services are in `src/app/shared/services/`; presentational components (dialogs, modal, video player, toast stack) are in `src/app/shared/ui/`, which ESLint stops from importing `pages/`, `store/`, `services/api-service/` or `components/`; auth/session/branding/theme primitives are in `src/app/core/`.
+API clients live in `apps/web/src/app/services/api-service/` (one service per domain: courses, students, teachers, registration, chat, branding, …). Cross-cutting services are in `apps/web/src/app/shared/services/`; presentational components (dialogs, modal, video player, toast stack) are in `libs/shared-ui` (`@shared-ui`) and generic services in `libs/shared-services` (`@shared-services`); the sidebar, footer and phone bottom nav are in `apps/web/src/app/components/layout/`; auth/session/branding/theme primitives are in `apps/web/src/app/core/`.
 
-**HTTP headers are injected globally** by `HeaderInterceptors` (`src/app/interceptors/header.interceptor.ts`): it reads the bearer token from `sessionStorage.authToken` and an `x-app-id` from `AppContextService`. Do not add these headers manually in individual requests. (The 401 auto-logout path is currently commented out pending backend auth work.)
+**HTTP headers are injected globally** by `HeaderInterceptors` (`apps/web/src/app/interceptors/header.interceptor.ts`): it reads the bearer token from `sessionStorage.authToken` and an `x-app-id` from `AppContextService`. Do not add these headers manually in individual requests. (The 401 auto-logout path is currently commented out pending backend auth work.)
 
-**State management (NgRx).** Store lives in `src/app/store/`. The `iam` feature (`store/iam/`) is the main slice and follows the actions / reducer / effects / selectors / **facade** / state / utils pattern — components inject the `*.facade.ts`, not the store directly. `IamEffects` is the only effect registered in `AppModule`. `store-sanitizer.ts` strips sensitive data from Redux DevTools (dev only). Strict runtime checks are on; serializability checks are dev-only.
+**State management (NgRx).** Store lives in `apps/web/src/app/store/`. The `iam` feature (`store/iam/`) is the main slice and follows the actions / reducer / effects / selectors / **facade** / state / utils pattern — components inject the `*.facade.ts`, not the store directly. `IamEffects` is the only effect registered in `AppModule`. `store-sanitizer.ts` strips sensitive data from Redux DevTools (dev only). Strict runtime checks are on; serializability checks are dev-only.
 
 **Routing / app shell.** `app-routing.module.ts` — `DashboardComponent` is the authenticated app shell; the overview lives at `/dashboard` and other pages are flat routes (`/courses`, `/settings`, …), guarded by `authGuard`. Page routes are lazy-loaded with `loadComponent`; keep new routes lazy.
 
 **Service worker is intentionally disabled.** `ServiceWorkerModule` is registered with `enabled: false`, and `main.ts` actively unregisters any legacy Angular service worker and clears Cache Storage on startup (guarded by the `mw-sw-cleanup-v1` localStorage key, kept in sync with `index.html`). Don't re-enable the SW without coordinating both places.
+
+## Workspace layout
+
+Full map, alias table and the plan for Android, iOS and desktop apps: [`docs/frontend_architecture/WORKSPACE-STRUCTURE.md`](docs/frontend_architecture/WORKSPACE-STRUCTURE.md).
+
+```
+apps/web/src/       the Angular app (app/, assets/, environments/, tailwind.css, animations.css)
+libs/shared-ui/     presentational components, imported as `@shared-ui`
+libs/shared-services/  framework-level services, imported as `@shared-services`
+styles/             global SCSS and design tokens (`@use 'styles/index'` works from anywhere)
+```
+
+Import app code with `@web-app/*`, `@web-env/*` and `@web-testing/*` (they map into `apps/web/src`). Libraries must not import app code, the store, pages or API services, `shared-services` must not import `shared-ui`, and apps never import each other; ESLint enforces this. `ng test` runs the app and both libraries; target one with `ng test shared-ui`. Reusable sidebar and nav pieces are in `components/layout/`. Native apps (`apps/mobile`, `apps/desktop`) are added later, each with its own alias prefix.
 
 ## Environments & secrets
 
@@ -61,7 +74,7 @@ These apply to **new and changed code**. Don't mass-migrate existing code to mat
 
 **Incremental migration (when you touch a file).** Migrate slowly and only what the task already touches. Do not start a migration on its own, and do not rewrite a component just because it is old. When you edit a file for a task, bring the parts you are already changing up to the current patterns, in the same change:
 
-- **Styling** → Tailwind utilities + `--ds-*` token classes per [`STYLING.md`](STYLING.md). In the component you touch, replace hardcoded hex and px values, and move inline styles and component SCSS to utilities. Prefer utilities over new `*.component.scss`. A component's remaining SCSS stays until you next change that part. The goal is one source: to change a size, radius, spacing or colour, you edit `src/styles/_variables.scss` (colours in `_themes.scss`), not individual pages.
+- **Styling** → Tailwind utilities + `--ds-*` token classes per [`STYLING.md`](STYLING.md). In the component you touch, replace hardcoded hex and px values, and move inline styles and component SCSS to utilities. Prefer utilities over new `*.component.scss`. A component's remaining SCSS stays until you next change that part. The goal is one source: to change a size, radius, spacing or colour, you edit `styles/_variables.scss` (colours in `_themes.scss`), not individual pages.
 - **Data access** → the `component → facade → store → effect → *-api.service` call path below. If the file you are editing still injects an `*-api.service` (or `Store`) directly, route it through the feature facade. If the feature has no slice yet, add the smallest one that fits the `store/iam/` pattern (actions, reducer, effects, selectors, facade).
 - **Component style** → standalone, `OnPush`, `inject()`, signals, `@if` / `@for`, typed forms, `takeUntilDestroyed()`, for the component you are changing.
 - **Tests** → every behavior change ships a Vitest spec per [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc). Touch a component, keep its spec green and add the case that covers your change.
@@ -110,7 +123,7 @@ Components must not start fetches; a lifecycle or filter-change **effect** loads
 - Unsubscribe with `takeUntilDestroyed()`, not manual `ngOnDestroy` bookkeeping.
 - **Trust boundaries:** validate `sessionStorage`/`localStorage` values and route/deep-link params before trusting them. Avoid `as any`.
 
-**Styling.** Use the `--ds-*` semantic tokens from `src/styles/` — no hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components (see the design-system work in `src/styles/_design-system.scss` and `_themes.scss`). Gradients and extra colours only through named `--ds-*` tokens (`bg-hero`, `bg-ai`, `cat-*`, `badge`; see `STYLING.md`). Sentence case for labels.
+**Styling.** Use the `--ds-*` semantic tokens from `styles/` — no hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components (see the design-system work in `styles/_design-system.scss` and `_themes.scss`). Gradients and extra colours only through named `--ds-*` tokens (`bg-hero`, `bg-ai`, `cat-*`, `badge`; see `STYLING.md`). Sentence case for labels.
 
 **Responsive (mobile, tablet, desktop).** Every new or changed screen works at 375px (phone), 768px (tablet) and 1280px (desktop) before it is done. Build mobile-first: unprefixed utilities are the phone layout, then `sm:` (640px), `md:` (768px, tablet), `lg:` (1024px), `xl:` (1280px) add to it. Do not stop at `sm:` and `lg:`; check what a 768px to 1023px tablet gets. No fixed pixel widths on containers (use `w-full`, `max-w-*`, `min-w-0`), tables and wide content scroll inside `overflow-x-auto`, touch targets are at least 44px, and nothing relies on hover alone. Details and a checklist are in [`STYLING.md`](STYLING.md). Say in your summary which widths you checked, and do not claim a visual check you did not do.
 

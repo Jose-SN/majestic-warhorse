@@ -3,6 +3,15 @@
   "compileOnSave": false,
   "compilerOptions": {
     "baseUrl": "./",
+    "paths": {
+      "@shared-services": ["libs/shared-services/src/index.ts"],
+      "@shared-services/*": ["libs/shared-services/src/*"],
+      "@shared-ui": ["libs/shared-ui/src/index.ts"],
+      "@shared-ui/*": ["libs/shared-ui/src/*"],
+      "@web-app/*": ["apps/web/src/app/*"],
+      "@web-env/*": ["apps/web/src/environments/*"],
+      "@web-testing/*": ["apps/web/src/testing/*"]
+    },
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,

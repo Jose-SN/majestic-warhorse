@@ -6,7 +6,7 @@ const eslintConfigPrettier = require('eslint-config-prettier');
 
 module.exports = tseslint.config(
   {
-    ignores: ['dist/**', 'coverage/**', 'android/**', '.angular/**', 'src/assets/**'],
+    ignores: ['dist/**', 'coverage/**', 'android/**', '.angular/**', 'apps/web/src/assets/**'],
   },
   {
     files: ['**/*.ts'],
@@ -42,34 +42,56 @@ module.exports = tseslint.config(
     },
   },
   {
-    // shared/ui is presentational: inputs, outputs and styling. It must not know about
-    // pages, the store, API services or feature components, so any screen (web now,
-    // a mobile shell later) can use it. Specs may reach further.
-    files: ['src/app/shared/ui/**/*.ts'],
+    // Libraries know nothing about an app: no imports from apps/, the web app aliases, pages,
+    // the store or API services. Data comes in through inputs and providers. Specs may reach further.
+    files: ['libs/**/*.ts'],
     ignores: ['**/*.spec.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
-            {
-              group: ['**/pages/**', 'src/app/pages/**'],
-              message: 'shared/ui must not import from pages. Pass data in through inputs.',
-            },
-            {
-              group: ['**/store/**', 'src/app/store/**'],
-              message: 'shared/ui must not import the store. Pass data in through inputs.',
-            },
-            {
-              group: ['**/services/api-service/**', 'src/app/services/api-service/**'],
-              message: 'shared/ui must not call API services. Pass data in through inputs.',
-            },
-            {
-              group: ['**/components/**', 'src/app/components/**'],
-              message: 'shared/ui must not import feature components.',
-            },
+            { group: ['@web-*', '@web-*/**', '**/apps/**'], message: 'A library must not import app code. Pass data in through inputs or providers.' },
+            { group: ['**/pages/**', '**/store/**', '**/services/api-service/**'], message: 'A library must not import pages, the store or API services.' },
           ],
         },
+      ],
+    },
+  },
+  {
+    // shared-services sits below shared-ui: services never import components.
+    files: ['libs/shared-services/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@web-*', '@web-*/**', '**/apps/**'], message: 'A library must not import app code.' },
+            { group: ['@shared-ui', '@shared-ui/**'], message: 'shared-services must not import shared-ui.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Apps never import each other (web <-> mobile <-> desktop). They share code through libs/.
+    files: ['apps/web/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/apps/mobile/**', '**/apps/desktop/**', '@mobile-*', '@desktop-*'], message: 'The web app must not import another app. Move shared code into libs/.' }] },
+      ],
+    },
+  },
+  {
+    files: ['apps/mobile/**/*.ts', 'apps/desktop/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/apps/web/**', '@web-*', '@web-*/**'], message: 'A native app must not import the web app. Move shared code into libs/.' }] },
       ],
     },
   },

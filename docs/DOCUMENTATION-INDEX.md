@@ -20,6 +20,7 @@
 | HTTP endpoints (Logic) + what the FE calls | [`API_DOCUMENTATION.md`](./API_DOCUMENTATION.md) |
 | Library + AI Mode FE MVP checklist | [`FRONTEND-MVP.md`](./FRONTEND-MVP.md) |
 | Angular structure, auth, HTTP wiring | [`frontend_architecture/FRONTEND-ARCHITECTURE.md`](./frontend_architecture/FRONTEND-ARCHITECTURE.md) |
+| Workspace layout, aliases, platform plan | [`frontend_architecture/WORKSPACE-STRUCTURE.md`](./frontend_architecture/WORKSPACE-STRUCTURE.md) |
 | Programme FE implementation (planned) | [`frontend_architecture/PROGRAMME_FE_IMPLEMENTATION.md`](./frontend_architecture/PROGRAMME_FE_IMPLEMENTATION.md) |
 | AI MVP shared HTTP contract (FE ↔ Logic ↔ AI) | [`ai-architecture/AI-MVP-SHARED-CONTRACT.md`](./ai-architecture/AI-MVP-SHARED-CONTRACT.md) |
 | Future course-file RAG (Phase 2) | [`ai-architecture/PHASE-2-COURSE-RAG.md`](./ai-architecture/PHASE-2-COURSE-RAG.md) |

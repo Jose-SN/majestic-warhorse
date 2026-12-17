@@ -1,5 +1,5 @@
 import type { CapacitorConfig } from '@capacitor/cli';
-import { NATIVE_APP_ID } from './src/app/core/auth/app-identity';
+import { NATIVE_APP_ID } from './apps/web/src/app/core/auth/app-identity';
 
 /**
  * Capacitor wraps the existing Angular build (dist/majestic-warhorse) as a

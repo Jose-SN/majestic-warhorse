@@ -43,7 +43,7 @@ src/app/
 
 1. Add children under `DashboardComponent` in [`app-routing.module.ts`](../../src/app/app-routing.module.ts) using `loadComponent`.
 2. Register paths in [`dashboard-routes.config.ts`](../../src/app/pages/dashboard/dashboard-routes.config.ts).
-3. Sidenav: [`dashboard-sidepanel`](../../src/app/components/dashboard-sidepanel/) — role + template-flag `@if`.
+3. Sidenav: [`dashboard-sidepanel`](../../src/app/web/dashboard-sidepanel/) — role + template-flag `@if`.
 4. Mirror in [`more-page.component.ts`](../../src/app/pages/more-page/more-page.component.ts).
 5. Prefer `:programmeId` / `:cohortId` / `:sessionId` — **do not** use `history.state` like course-details.
 

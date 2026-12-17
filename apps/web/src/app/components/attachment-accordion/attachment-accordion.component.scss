@@ -1,0 +1,100 @@
+@use 'styles/index';
+@use "styles/mixins";
+@use "styles/typography";
+
+::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+::-webkit-scrollbar-thumb:horizontal {
+  background: var(--bg-shadow);
+  border-radius: var(--ds-radius-sm);
+}
+::-webkit-scrollbar-thumb:vertical {
+  background: var(--bg-shadow);
+  border-radius: var(--ds-radius-sm);
+}
+.accordion {
+  @include typography.type-weight-regular;
+  font-size: var(--text-ui-base);
+  font-weight: normal;
+  background: var(--bg-input);
+  cursor: pointer;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  width: 100%;
+  border: none;
+  text-align: left;
+  outline: none;  
+  transition: 0.4s;  
+  border: 1px solid var(--bg-border-input);
+  color: color-mix(in srgb, var(--ds-text) 30%, transparent);
+  @include mixins.border-radius(var(--ds-radius-sm));
+}
+.accordion-content {
+  position: relative;
+  &:not(:last-child){
+    margin-bottom: 20px;
+  }
+}
+label {
+  font-size: var(--text-ui-control);
+  color:  var(--white); 
+  margin-bottom: var(--ds-space-3);
+}
+
+.accordion:after {
+  content: '\002B';
+  color: var( --bg-blue);
+  font-weight: bold;
+  float: right;
+  margin-left: var(--ds-space-1);
+}
+
+.active:after {
+  content: '\2212';
+  color: var(--);
+}
+
+.panel {
+  width: 100%;
+  background: var(--bg-panel-acco);
+  max-height: 0;
+  overflow: hidden;
+  color: var(--white);
+  position: absolute;
+  top: 64px;
+  left: 0;
+  @include mixins.border-radius(var(--ds-radius-sm));
+  transition: max-height 0.2s ease-out;
+  overflow-y: auto;
+  .panel-content {
+    padding: var(--ds-space-4);
+  }
+  .panel-list {
+    p {
+      font-size: var(--text-ui-base);
+      color: color-mix(in srgb, var(--ds-text) 30%, transparent);
+    }
+    ul {
+      @include mixins.common-margin;
+      list-style: none;
+      @include mixins.flex(flex, null, null, null);
+      margin: var(--ds-space-3) 0 0;
+      li {
+        font-size: var(--text-ui-control);
+        color: var( --bg-blue);
+        cursor: pointer;        
+        &:not(:last-child){
+          padding-right: var(--ds-space-1);
+          margin-right: var(--ds-space-1);
+          border-right: 1px solid var( --bg-blue);
+        }
+      }
+    }
+    &:not(:last-child){
+      border-bottom: 1px dashed color-mix(in srgb, var(--ds-text) 30%, transparent);
+      margin-bottom: var(--ds-space-3);
+      padding-bottom: var(--ds-space-3);
+    }
+  }
+}

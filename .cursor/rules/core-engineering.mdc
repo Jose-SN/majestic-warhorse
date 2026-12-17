@@ -26,7 +26,7 @@ pages / components → facade → store → effect → *-api.service → API / S
 
 ## Secrets and config
 
-- API endpoints live in `src/environments/` (`environment.ts` / `environment.prod.ts`), not in services. The Supabase anon key there is the public client key by design; it is not a secret.
+- API endpoints live in `apps/web/src/environments/` (`environment.ts` / `environment.prod.ts`), not in services. The Supabase anon key there is the public client key by design; it is not a secret.
 - Real secrets never go in source, logs, the client bundle, `wrangler.jsonc`, or CI output. Cloudflare secrets via `wrangler secret`; CI secrets via encrypted GitHub secrets.
 - Ask before adding a dependency, changing auth/session/PII behavior, or editing production config.
 

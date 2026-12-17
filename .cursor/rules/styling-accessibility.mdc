@@ -10,10 +10,10 @@ UI review covers the template and styles, not only the component class. Canonica
 ## Styling
 
 - Tailwind utilities for layout, spacing, typography, and new chrome; `--ds-*` semantic tokens for colour; Angular Material for complex controls. Reuse existing components before adding a pattern.
-- No hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components. Define a colour once in `src/styles/_design-system.scss` / `_themes.scss`, expose it in `src/tailwind.css` via `@theme inline`, then use the utility. Sentence case for labels; one accent per screen.
+- No hardcoded hex, gradients, glows, or `text-transform: uppercase` on labels in components. Define a colour once in `styles/_design-system.scss` / `_themes.scss`, expose it in `apps/web/src/tailwind.css` via `@theme inline`, then use the utility. Sentence case for labels; one accent per screen.
 - Add node_modules CSS through the `angular.json` `styles` array, not a `~` import inside SCSS (Tailwind's PostCSS pass does not resolve the webpack `~` prefix).
 - Prefer `host: { class: '…' }` over `:host` SCSS. Do not construct partial Tailwind class names dynamically (`text-${entity}`); use an explicit map of complete strings.
-- **Single source of truth.** Sizes, radii, spacing, heading sizes and control sizes come from tokens in `src/styles/_variables.scss` through token classes (`ds-action`, `ds-card`, `rounded-card`, `gap-gutter`, `ds-page-title`, `text-ui-*`). A page must not carry its own pixel value for something a token covers. If no token fits, add the token first, then use it. `/design-tokens` shows every token with its live value.
+- **Single source of truth.** Sizes, radii, spacing, heading sizes and control sizes come from tokens in `styles/_variables.scss` through token classes (`ds-action`, `ds-card`, `rounded-card`, `gap-gutter`, `ds-page-title`, `text-ui-*`). A page must not carry its own pixel value for something a token covers. If no token fits, add the token first, then use it. `/design-tokens` shows every token with its live value.
 - **Migrate slowly.** Move a component to Tailwind and tokens only when you are changing it, and only the part you are changing. Do not open a migration on its own.
 - A styling migration preserves the design: do not change colours, spacing, dimensions, radii, shadows, responsive layout, or interaction states incidentally. CSS/SCSS is justified only for keyframes, complex pseudo-elements, native behaviour utilities can't express, or Material/third-party integration a token can't own.
 

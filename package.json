@@ -14,8 +14,8 @@
     "test:ci": "ng test --watch=false",
     "e2e": "playwright test",
     "lint": "ng lint",
-    "lint:styles": "stylelint \"src/**/*.scss\"",
-    "prettier": "prettier --write \"src/**/*.{ts,js,json,css,scss,html}\"",
+    "lint:styles": "stylelint \"apps/web/src/**/*.scss\" \"libs/**/*.scss\" \"styles/**/*.scss\"",
+    "prettier": "prettier --write \"apps/**/*.{ts,js,json,css,scss,html}\" \"libs/**/*.{ts,js,json,css,scss,html}\"",
     "mobile:sync": "ng build --configuration production && cap sync",
     "mobile:android": "npm run mobile:sync && cap open android",
     "mobile:copy": "cap copy"

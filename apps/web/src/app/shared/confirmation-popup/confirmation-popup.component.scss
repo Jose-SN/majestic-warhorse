@@ -1,0 +1,76 @@
+@use 'styles/index';
+@use "styles/mixins";
+@use "styles/typography";
+
+
+.confirmation-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1050;
+  @include mixins.flex(flex, null, center, center);
+}
+
+.confirmation-dialog {
+  background: var(--bg-left-panel);
+  color: var(--white);
+  min-width: 320px;
+  max-width: 480px;
+  padding: var(--ds-space-5);
+  @include mixins.border-radius(var(--ds-radius-tile));
+  @include mixins.box-shadow(2px, 2px, 15px, var(--bg-shadow));
+}
+
+.confirmation-header {
+  margin-bottom: var(--ds-space-4);
+}
+
+.confirmation-title {
+  @include typography.type-weight-bold;
+  font-size: var(--text-ui-lg);
+  font-weight: normal;
+  color: var(--white);
+  margin: 0;
+}
+
+.confirmation-body {
+  margin-bottom: var(--ds-space-5);
+}
+
+.confirmation-message {
+  @include typography.type-weight-regular;
+  font-size: var(--text-ui-card-title);
+  line-height: 1.5;
+  color: var(--light-blue);
+  margin: 0;
+}
+
+.confirmation-actions {
+  @include mixins.flex(flex, null, flex-end, center);
+  gap: var(--ds-space-3);
+  flex-wrap: wrap;
+}
+
+.btn-confirm,
+.btn-cancel {
+  @include typography.type-weight-medium;
+  font-size: var(--text-ui-base);
+  color: var(--white);
+  padding: 0 var(--ds-space-5);
+  height: 44px;
+  @include mixins.border-radius(var(--ds-radius-sm));
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-confirm {
+  @include mixins.gradient();
+}
+
+.btn-cancel {
+  background: var(--bg-grey);
+}

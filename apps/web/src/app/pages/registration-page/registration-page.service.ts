@@ -1,0 +1,336 @@
+import { Injectable } from '@angular/core';
+import { PostLoginWorkflowService } from '@web-app/core/auth/post-login-workflow.service';
+import { CommonApiService } from '@web-app/shared/api-service/common-api.service';
+import { IamFacade } from '@web-app/store/iam/iam.facade';
+import { CommonService } from '@web-app/shared/services/common.service';
+import { TOASTER_MESSAGE_TYPE } from '@shared-services';
+import { IRegistrationModel } from '@shared-services';
+import type { OrganizationCreatePayload } from '@shared-services';
+import { Subject, takeUntil } from 'rxjs';
+import { HttpEventType } from '@angular/common/http';
+import { SessionFacade } from '@web-app/store/session/session.facade';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class RegistrationPageService {
+  public imageUrl: string = '';
+  public MAX_FILE_SIZE: number = 5 * 1024 * 1024; // 5 MB
+  public ALLOWED_FILE_TYPES: string[] = ['image/png', 'image/jpeg', 'image/jpg'];
+  constructor(
+    private iam: IamFacade,
+    private commonApiService: CommonApiService,
+    private commonService: CommonService,
+    private postLoginWorkflow: PostLoginWorkflowService,
+    private session: SessionFacade
+  ) {}
+
+  public onFileSelected(
+    _destroy$: Subject<void>,
+    selectedFile: File
+  ): Promise<{ [key: string]: string | boolean }> {
+    const formData: FormData = new FormData();
+    formData.append('bucket_name', 'profile');
+    formData.append('file', selectedFile);
+    return new Promise((resolve) => {
+      if (!this.ALLOWED_FILE_TYPES.includes(selectedFile.type)) {
+        resolve({
+          success: false,
+          message: 'Only PNG and JPEG files are allowed!',
+        });
+        return;
+      }
+      if (selectedFile.size > this.MAX_FILE_SIZE) {
+        resolve({
+          success: false,
+          message: 'File size should not exceed 5MB!',
+        });
+        return;
+      }
+      this.commonApiService
+        .uploadImage(formData)
+        .pipe(takeUntil(_destroy$))
+        .subscribe({
+          next: (event: any) => {
+            if (event.type === HttpEventType.UploadProgress && event.total) {
+              // progress handled by caller if needed
+            } else if (event.type === HttpEventType.Response) {
+              this.imageUrl = event?.body?.['url'];
+              resolve({
+                success: true,
+                url: this.imageUrl,
+              });
+            }
+          },
+          error: () => {
+            resolve({
+              success: false,
+              message: 'Error while uploading image, please re-upload',
+            });
+          },
+        });
+    });
+  }
+  public registerUserInfo(
+    _destroy$: Subject<void>,
+    registrationInfo: IRegistrationModel,
+    isEditMode: boolean = false
+  ): Promise<boolean> {
+    registrationInfo.profileImage = this.commonService.decodeUrl(encodeURI(this.imageUrl));
+    delete registrationInfo.confirmPassword;
+    
+    const shouldInclude = (value: any): boolean =>
+      value !== null && value !== undefined && value !== '';
+
+    const isOrganization = registrationInfo.role === 'organization';
+
+    let transformedPayload: any;
+
+    if (isOrganization && !isEditMode) {
+      const contact: OrganizationCreatePayload['contact'] = {};
+      if (shouldInclude(registrationInfo.email)) {
+        contact.email = registrationInfo.email!;
+      }
+      if (shouldInclude(registrationInfo.phone)) {
+        contact.phone = registrationInfo.phone!;
+      }
+      const orgPayload: OrganizationCreatePayload = {
+        name: registrationInfo.name || registrationInfo.firstName || '',
+        contact,
+        password: registrationInfo.password || '',
+      };
+      if (shouldInclude(registrationInfo.profileImage)) {
+        orgPayload.profile_image = registrationInfo.profileImage;
+      }
+      // app_id required for organization creation
+      const appId = this.iam.appId || sessionStorage.getItem('app_id');
+      if (appId) {
+        orgPayload.app_id = appId;
+      }
+      transformedPayload = orgPayload;
+    } else {
+      // User payload
+      transformedPayload = {};
+      if (shouldInclude(registrationInfo.firstName)) {
+        transformedPayload.first_name = registrationInfo.firstName;
+      }
+      if (shouldInclude(registrationInfo.lastName)) {
+        transformedPayload.last_name = registrationInfo.lastName;
+      }
+      if (shouldInclude(registrationInfo.profileImage)) {
+        transformedPayload.profile_image = registrationInfo.profileImage;
+      }
+      const contact: any = {};
+      if (shouldInclude(registrationInfo.email)) {
+        contact.email = registrationInfo.email;
+      }
+      if (shouldInclude(registrationInfo.phone)) {
+        contact.phone = registrationInfo.phone;
+      }
+      if (Object.keys(contact).length > 0) {
+        transformedPayload.contact = contact;
+      }
+      if (shouldInclude(registrationInfo.role)) {
+        transformedPayload.role = registrationInfo.role;
+      } else if (!isEditMode) {
+        transformedPayload.role = 'student';
+      }
+      if (shouldInclude(registrationInfo.password)) {
+        transformedPayload.password = registrationInfo.password;
+      }
+      if (!isEditMode) {
+        transformedPayload.status = 'active';
+      } else {
+        const loginedUser = this.commonService.loginedUserInfo;
+        if (loginedUser?.id) {
+          transformedPayload.id = loginedUser.id;
+        }
+        transformedPayload.status = loginedUser?.status || 'active';
+      }
+      if (shouldInclude(registrationInfo.organization_id)) {
+        transformedPayload.organization_id = registrationInfo.organization_id;
+      }
+      const applicationData = sessionStorage.getItem('application');
+      if (applicationData) {
+        try {
+          const appData = JSON.parse(applicationData);
+          if (appData.id) {
+            transformedPayload.app_id = appData.id;
+          }
+        } catch {
+          // ignore
+        }
+      }
+      if (shouldInclude(registrationInfo.app_id)) {
+        transformedPayload.app_id = registrationInfo.app_id;
+      }
+    }
+
+    return new Promise((resolve) => {
+      if (isEditMode) {
+        // Edit mode: use organization API when logged in as organization, else user API
+        const loginedUser = this.commonService.loginedUserInfo;
+        const isOrgEdit = loginedUser?.role === 'organization';
+        if (isOrgEdit) {
+          const contact: Record<string, string> = {};
+          if (shouldInclude(registrationInfo.email)) contact['email'] = registrationInfo.email!;
+          if (shouldInclude(registrationInfo.phone)) contact['phone'] = registrationInfo.phone!;
+          const orgUpdatePayload: any = {
+            id: loginedUser.id,
+            name: registrationInfo.name || loginedUser.name || '',
+            contact: Object.keys(contact).length ? contact : (loginedUser.contact ?? {}),
+            profile_image: registrationInfo.profileImage,
+          };
+          if (shouldInclude(registrationInfo.password)) {
+            orgUpdatePayload.password = registrationInfo.password;
+          }
+          this.iam
+            .updateOrganization(orgUpdatePayload)
+            .pipe(takeUntil(_destroy$))
+            .subscribe({
+              next: () => {
+                this.showToasterMessage('Account updated successfully', TOASTER_MESSAGE_TYPE.SUCCESS);
+                resolve(true);
+              },
+              error: (errorHandler) => {
+                if (errorHandler?.errors?.length) {
+                  errorHandler.errors.forEach((err: { [key: string]: string }) => {
+                    this.showToasterMessage(err['msg'], TOASTER_MESSAGE_TYPE.ERROR);
+                  });
+                } else {
+                  this.showToasterMessage('Error while updating...', TOASTER_MESSAGE_TYPE.ERROR);
+                }
+              },
+            });
+        } else {
+          this.iam
+            .updateUser(transformedPayload as Record<string, unknown>)
+            .pipe(takeUntil(_destroy$))
+            .subscribe({
+              next: (userUpdated) => {
+                if (userUpdated) {
+                  this.showToasterMessage('Account updated successfully', TOASTER_MESSAGE_TYPE.SUCCESS);
+                  resolve(true);
+                } else {
+                  this.showToasterMessage('Error while updating...', TOASTER_MESSAGE_TYPE.ERROR);
+                }
+              },
+              error: (errorHandler) => {
+                if (errorHandler?.errors?.length) {
+                  errorHandler.errors.forEach((error: { [key: string]: string }) => {
+                    this.showToasterMessage(error['msg'], TOASTER_MESSAGE_TYPE.ERROR);
+                  });
+                } else {
+                  this.showToasterMessage('Error while updating...', TOASTER_MESSAGE_TYPE.ERROR);
+                }
+              },
+            });
+        }
+      } else {
+        // Organization API requires app_id in header
+        if (isOrganization) {
+          const appId = this.iam.appId || sessionStorage.getItem('app_id');
+          if (!appId) {
+            this.showToasterMessage(
+              'Application not loaded. Please refresh the page and try again.',
+              TOASTER_MESSAGE_TYPE.ERROR
+            );
+            resolve(false);
+            return;
+          }
+        }
+        const save$ = isOrganization
+          ? this.iam.saveOrganization(transformedPayload as OrganizationCreatePayload)
+          : this.iam.saveUser(transformedPayload as Record<string, unknown>);
+        save$
+          .pipe(takeUntil(_destroy$))
+          .subscribe({
+            next: async (userAdded) => {
+              if (userAdded) {
+                if (isOrganization) {
+                  this.showToasterMessage(
+                    'Organization registered successfully',
+                    TOASTER_MESSAGE_TYPE.SUCCESS
+                  );
+                  resolve(true);
+                  return;
+                }
+
+                const role = registrationInfo.role === 'teacher' ? 'teacher' : 'student';
+                this.session.patch({
+                  pendingRoleIntent: role,
+                  ...(registrationInfo.organization_id
+                    ? { pendingOrganizationId: registrationInfo.organization_id }
+                    : {}),
+                });
+
+                this.iam
+                  .loginUser({
+                    email: registrationInfo.email!,
+                    password: registrationInfo.password!,
+                  })
+                  .pipe(takeUntil(_destroy$))
+                  .subscribe({
+                    next: async (response) => {
+                      const body = response as { success?: boolean; data?: Record<string, unknown> };
+                      const userExist = (body.success === true || body.success === false
+                        ? body.data
+                        : response) as Record<string, unknown> | undefined;
+                      if (userExist && Object.keys(userExist).length) {
+                        await this.postLoginWorkflow.completeLogin({
+                          jwt: String(userExist['jwt'] || ''),
+                          loginType: 'user',
+                          profile: userExist,
+                          authProvider: 'password',
+                          roleIntent: role,
+                        });
+                        this.showToasterMessage(
+                          'Account created successfully',
+                          TOASTER_MESSAGE_TYPE.SUCCESS
+                        );
+                        resolve(true);
+                      } else {
+                        this.showToasterMessage(
+                          'Account created. Please sign in.',
+                          TOASTER_MESSAGE_TYPE.SUCCESS
+                        );
+                        resolve(true);
+                      }
+                    },
+                    error: () => {
+                      this.showToasterMessage(
+                        'Account created. Please sign in.',
+                        TOASTER_MESSAGE_TYPE.SUCCESS
+                      );
+                      resolve(true);
+                    },
+                  });
+              } else {
+                this.showToasterMessage('Error while saving...', TOASTER_MESSAGE_TYPE.ERROR);
+              }
+            },
+            error: (errorHandler) => {
+              if (errorHandler?.errors?.length) {
+                errorHandler.errors.forEach((error: { [key: string]: string }) => {
+                  this.showToasterMessage(error['msg'], TOASTER_MESSAGE_TYPE.ERROR);
+                });
+              } else {
+                this.showToasterMessage('Error while saving...', TOASTER_MESSAGE_TYPE.ERROR);
+              }
+            },
+          });
+      }
+    });
+  }
+  private showToasterMessage(message: string, messageType: string) {
+    this.commonService.openToaster({
+      message: message,
+      messageType: messageType,
+    });
+  }
+  async convertUrlToFile(url: string, fileName: string): Promise<File> {
+    const response = await fetch(url); // Fetch the file from the URL
+    const blob = await response.blob(); // Convert response to Blob
+    return new File([blob], fileName, { type: blob.type }); // Create a File object
+  }
+}

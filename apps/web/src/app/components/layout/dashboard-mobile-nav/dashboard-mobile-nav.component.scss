@@ -1,0 +1,103 @@
+@use 'styles/mixins';
+@use 'styles/typography';
+
+:host {
+  display: contents;
+}
+
+/* Desktop uses the sidebar instead. */
+@media screen and (min-width: 1025px) {
+  .dashboard-mobile-nav {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  /* Floating bottom nav: a rounded, shadowed section like the sidebar card. */
+  .dashboard-mobile-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    left: calc(var(--mobile-gap) + env(safe-area-inset-left, 0px));
+    right: calc(var(--mobile-gap) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--mobile-gap) + var(--mobile-safe-bottom));
+    max-width: 520px;
+    margin-inline: auto;
+    z-index: 120;
+    height: var(--mobile-dashboard-nav-height);
+    padding: 0 var(--ds-space-2);
+    background: var(--ds-panel);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-card);
+    box-shadow: var(--ds-shadow-panel);
+
+    &__item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ds-space-1);
+      min-width: 56px;
+      min-height: 48px;
+      padding: var(--ds-space-1) var(--ds-space-3);
+      border: 0;
+      border-radius: var(--ds-radius-tile);
+      background: transparent;
+      color: var(--ds-text-muted, var(--mc-on-surface-variant));
+      cursor: pointer;
+
+      .material-symbols-outlined {
+        font-size: var(--text-ui-lg);
+      }
+
+      span:last-child {
+        @include typography.type-weight-medium;
+        font-size: var(--text-ui-2xs);
+        letter-spacing: normal;
+        text-transform: none;
+      }
+
+      &:hover {
+        color: var(--ds-text);
+      }
+
+      /* Selected: same highlight as the sidebar's active item. */
+      &.is-active {
+        background: var(--ds-selected-bg);
+        color: var(--ds-selected-fg);
+        font-weight: 600;
+
+        .material-symbols-outlined {
+          color: var(--ds-nav-active-icon);
+        }
+      }
+    }
+
+    &__fab {
+      width: 56px;
+      height: 56px;
+      margin-top: -28px;
+      border: 4px solid var(--ds-panel);
+      @include mixins.border-radius(50%);
+      background: var(--mc-brand-gradient);
+      color: var(--white);
+      cursor: pointer;
+      box-shadow: 0 0 15px color-mix(in srgb, var(--ds-primary) 35%, transparent);
+      @include mixins.flex(flex, null, center, center);
+      @include mixins.transition(transform 0.2s ease);
+
+      .material-symbols-outlined {
+        font-size: var(--font-size-3xl);
+      }
+
+      &:hover {
+        transform: scale(1.05);
+      }
+
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+  }
+}

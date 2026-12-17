@@ -7,34 +7,34 @@ working.
 
 ## How it fits together
 
-- `src/styles/_variables.scss`, `_design-system.scss` + `_themes.scss` define the
+- `styles/_variables.scss`, `_design-system.scss` + `_themes.scss` define the
   `--ds-*` / `--mc-*` CSS variables. `BrandingService` repaints the accent at
   runtime per organization; `ThemeService` repaints surfaces per light/dark mode.
-- `src/tailwind.css` is the Tailwind v4 entry. It maps a semantic set onto the
+- `apps/web/src/tailwind.css` is the Tailwind v4 entry. It maps a semantic set onto the
   `--ds-*` variables with `@theme inline`, so utilities follow the live theme.
 - Utilities are imported `important`. The global SCSS (element rules in
   `_reset.scss`, the light theme's `span, p, li { color: inherit }`) is unlayered
   and would otherwise beat every layered utility.
 - `.postcssrc.json` runs `@tailwindcss/postcss` once on each global stylesheet
-  entry from `angular.json` (including `src/tailwind.css`). That entry plus this
+  entry from `angular.json` (including `apps/web/src/tailwind.css`). That entry plus this
   PostCSS config is the intended Tailwind v4 pipeline — not two separate passes.
 - Preflight (Tailwind's base reset) is **not** imported. The app already has
-  `src/styles/_reset.scss`, and a global reset would fight Angular Material.
+  `styles/_reset.scss`, and a global reset would fight Angular Material.
 
 ### Build wiring (do not drop from PRs)
 
 These files work together; a diff that only touches `angular.json` or
-`.postcssrc.json` without `src/tailwind.css` is incomplete.
+`.postcssrc.json` without `apps/web/src/tailwind.css` is incomplete.
 
 | File | Role |
 | ---- | ---- |
-| `angular.json` → `projects.*.architect.build.options.styles` | Lists `src/styles/styles.scss` then `src/tailwind.css` (same order on `test-build`). |
+| `angular.json` → `projects.*.architect.build.options.styles` | Lists `styles/styles.scss` then `apps/web/src/tailwind.css` (same order on `test-build`). |
 | `.postcssrc.json` | `{ "@tailwindcss/postcss": {} }` for the CLI PostCSS step. |
-| `src/tailwind.css` | `@import 'tailwindcss/utilities.css' layer(utilities) important;` and `@theme inline { … }` mapping `--color-*`, `--radius-*`, etc. to `--ds-*` tokens. |
+| `apps/web/src/tailwind.css` | `@import 'tailwindcss/utilities.css' layer(utilities) important;` and `@theme inline { … }` mapping `--color-*`, `--radius-*`, etc. to `--ds-*` tokens. |
 
-The `important` import is required: see the header comment in `src/tailwind.css`.
+The `important` import is required: see the header comment in `apps/web/src/tailwind.css`.
 New semantic colours belong in `_design-system.scss` / `_themes.scss`, then map
-them in `@theme inline` in `src/tailwind.css`.
+them in `@theme inline` in `apps/web/src/tailwind.css`.
 
 Because Tailwind v4 applies opacity with `color-mix`, modifiers like
 `bg-primary/50` work against the full-value `--ds-*` variables. No channel-triplet
@@ -42,7 +42,7 @@ refactor is needed.
 
 ## Single source of truth
 
-Sizes live in one place: `src/styles/_variables.scss`. Tailwind classes and the
+Sizes live in one place: `styles/_variables.scss`. Tailwind classes and the
 `ds-*` controls only read those tokens, so changing a token changes every page
 that uses the class. Colours follow the same rule in `_themes.scss`.
 
@@ -52,7 +52,7 @@ that uses the class. Colours follow the same rule in `_themes.scss`.
   `/design-tokens` (button, chip and field sizes, card padding, radius,
   spacing, heading and UI type scale, core colours). The page reads the live
   CSS, so it cannot drift from the styles. Add a token to
-  `src/app/pages/design-tokens/design-tokens.data.ts` when you create one.
+  `apps/web/src/app/pages/design-tokens/design-tokens.data.ts` when you create one.
 - Every page starts with `ds-page-frame` (frame: width, gutter, padding). The dashboard
   shell adds no side padding, so the frame alone sets the gap from the sidebar and the
   right edge (`--ds-page-padding-lg` on desktop); the header strip uses the same inset.
@@ -60,7 +60,7 @@ that uses the class. Colours follow the same rule in `_themes.scss`.
   class per role: `ds-hero-title`, `ds-page-title` (h1), `ds-section-title`,
   `ds-card-title-lg`, `ds-card-title`, `ds-sub-title`. Their sizes are
   `--ds-title-*` in `_variables.scss`.
-- Motion lives in one file, `src/animations.css` (imported by `tailwind.css`). Use its classes
+- Motion lives in one file, `apps/web/src/animations.css` (imported by `tailwind.css`). Use its classes
   (`ds-hover-scale` for cards that grow under a pointer) instead of writing a hover transition in a
   page. The duration, curve and hover scale are `--ds-anim`, `--ds-ease` and `--ds-hover-scale` in
   `_variables.scss` (separate from `--motion-*`, which the calm themes zero);
@@ -83,15 +83,15 @@ that uses the class. Colours follow the same rule in `_themes.scss`.
 
 | To change                          | Edit                                                            |
 | ---------------------------------- | --------------------------------------------------------------- |
-| Light / dark surfaces, ink, live   | `LIGHT_THEME_SURFACES` / `DARK_THEME_SURFACES` in `src/app/core/theme/theme.defaults.ts` |
+| Light / dark surfaces, ink, live   | `LIGHT_THEME_SURFACES` / `DARK_THEME_SURFACES` in `apps/web/src/app/core/theme/theme.defaults.ts` |
 | Sand surfaces, ink, live           | `SAND_THEME_SURFACES` / `SAND_ACCENT` in `theme.defaults.ts`    |
-| Sand gold, red variants, buttons   | `html[data-theme='light'][data-skin='sand']` block in `src/styles/_themes.scss` |
+| Sand gold, red variants, buttons   | `html[data-theme='light'][data-skin='sand']` block in `styles/_themes.scss` |
 | Control sizes (buttons, pills, chips, icon buttons, fields) | `--ds-action-*`, `--ds-pill-*`, `--ds-chip-*`, `--ds-icon-btn-*`, `--ds-input-*` in `_variables.scss` |
-| Default accent (cobalt)            | `DEFAULT_THEME_COLORS.primaryContainer` in `src/app/core/branding/branding.defaults.ts` (orgs can override) |
+| Default accent (cobalt)            | `DEFAULT_THEME_COLORS.primaryContainer` in `apps/web/src/app/core/branding/branding.defaults.ts` (orgs can override) |
 | Base font size                     | `--font-size-base` in `_variables.scss`                         |
-| Pre-boot colours, radii, fonts, spacing, type scale | `src/styles/_variables.scss` `:root`                |
+| Pre-boot colours, radii, fonts, spacing, type scale | `styles/_variables.scss` `:root`                |
 | Button fills                       | `--ds-btn-primary-*` / `--ds-btn-secondary-*` in `_variables.scss` (per theme in `_themes.scss`) |
-| Font files                         | Google Fonts links in `src/index.html`                          |
+| Font files                         | Google Fonts links in `apps/web/src/index.html`                          |
 
 The current system is "PetaxAI violet": canvas `#F7F7FB`, card `#FFFFFF`,
 tile `#F6F8FB`, hairline `#ECEBF5`, ink `#0F172A`, muted `#475569`, accent
@@ -181,7 +181,7 @@ dark themes (gradient in the signature theme);
 `.ds-btn-secondary` uses the tile fill with ink text. In Sand both are 40px with
 13px text, the primary icon is gold, and the secondary has no border.
 
-Controls (defined with `@utility` in `src/tailwind.css`, so they beat the global
+Controls (defined with `@utility` in `apps/web/src/tailwind.css`, so they beat the global
 SCSS). Each control is shape + size + tone, and the three never set the same
 property, so any combination works. Weight comes from `font-medium`,
 `font-semibold` or `font-bold`.

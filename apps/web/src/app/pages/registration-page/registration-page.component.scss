@@ -1,0 +1,705 @@
+@use 'styles/mixins';
+@use 'styles/variables';
+@use 'styles/typography';
+
+/**
+ * Signup — same Dashboard tokens as login.
+ * Calm light/dark overrides live in _themes.scss (not html[data-theme] here).
+ */
+
+$signup-hero-image: url('/assets/images/hero-image-map.png');
+
+:host {
+  --ink: var(--ds-text, var(--mc-on-surface));
+  --muted: var(--ds-text-muted, var(--mc-on-surface-variant));
+  --panel: var(--ds-surface, var(--mc-surface));
+  --panel-alt: var(--ds-surface-alt, var(--mc-surface-container));
+  --line: var(--ds-border, var(--mc-outline-variant));
+  --accent: var(--ds-primary, var(--mc-primary-container));
+  --on-accent: var(--mc-on-primary);
+  --danger: var(--ds-error, var(--mc-error));
+  --page-bg: var(--ds-background, var(--mc-surface-container-lowest));
+}
+
+:host.signup-standalone {
+  display: block;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+.signup-page {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  background: var(--page-bg);
+  color: var(--ink);
+  @include typography.type-body;
+}
+
+/* ── Left hero ── */
+.signup-hero {
+  display: none;
+  position: relative;
+  z-index: 5;
+  overflow: hidden;
+
+  @media (min-width: 1024px) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 60%;
+    flex-shrink: 0;
+    padding: var(--ds-space-8, 48px);
+  }
+
+  &__bg {
+    position: absolute;
+    inset: 0;
+    background-image: $signup-hero-image;
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.04);
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, var(--page-bg) 0%, transparent 55%),
+      color-mix(in srgb, var(--page-bg) 35%, transparent);
+  }
+
+  &__content {
+    position: relative;
+    z-index: 2;
+    max-width: 50rem;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--ds-space-6, 32px);
+  }
+
+  &__logo {
+    display: block;
+    width: min(100%, 280px);
+    height: auto;
+    filter: drop-shadow(0 0 24px color-mix(in srgb, var(--accent) 35%, transparent));
+  }
+
+  &__title {
+    margin: 0 0 var(--ds-space-5, 24px);
+    @include typography.type-display;
+    color: var(--ink);
+  }
+
+  &__title-accent {
+    background: var(--mc-brand-text-gradient, var(--mc-brand-gradient));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  &__subtitle {
+    margin: 0 0 var(--ds-space-6, 32px);
+    max-width: 50rem;
+    @include typography.type-body-large;
+    color: var(--muted);
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-4, 16px);
+  }
+
+  &__stat {
+    padding: var(--ds-space-3, 12px) var(--ds-space-4, 16px);
+    background: color-mix(in srgb, var(--panel) 70%, transparent);
+    border: 1px solid var(--line);
+    @include mixins.border-radius(var(--ds-radius-md));
+  }
+
+  &__stat-label {
+    display: block;
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--accent);
+  }
+
+  &__stat-value {
+    display: block;
+    margin-top: var(--ds-space-1, 4px);
+    @include typography.type-metadata;
+    @include typography.type-weight-medium;
+    color: var(--ink);
+  }
+}
+
+/* ── Right pane ── */
+.signup-pane {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--ds-space-5, 24px) var(--ds-space-4, 16px) var(--ds-space-8, 48px);
+  background: var(--panel);
+
+  @media (min-width: 1024px) {
+    width: 40%;
+    align-items: center;
+    padding: var(--ds-space-7, 40px) var(--ds-space-8, 48px);
+  }
+
+  &__grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 100%);
+    mask-image: radial-gradient(circle at center, black 35%, transparent 100%);
+    opacity: 0.85;
+  }
+
+  &__scan {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    animation: signup-scan 4s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+.signup-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  padding: var(--ds-space-6, 32px);
+  overflow: hidden;
+  zoom: 0.9;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl, 24px);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-card), 0 0 48px -12px color-mix(in srgb, var(--accent) 18%, transparent);
+
+  @media (max-width: 767px) {
+    box-shadow: none;
+  }
+
+  @media (min-width: 640px) {
+    max-width: 34rem;
+  }
+
+  &__accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--mc-brand-gradient);
+  }
+
+  &__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: var(--ds-space-5, 24px);
+    text-align: center;
+  }
+
+  &__heading {
+    margin: 0;
+    @include typography.type-h3;
+    color: var(--ink);
+  }
+
+  &__footer {
+    margin-top: var(--ds-space-5, 24px);
+    text-align: center;
+
+    p {
+      margin: 0;
+      @include typography.type-body-small;
+      @include typography.type-weight-medium;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+
+    a {
+      @include typography.type-link;
+      @include typography.type-weight-bold;
+      color: var(--accent);
+      cursor: pointer;
+    }
+  }
+}
+
+/* Google CTA */
+.btn-google {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-3, 12px);
+  width: 100%;
+  min-height: var(--ds-btn-height, 48px);
+  padding: 0 var(--ds-space-5, 24px);
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--ds-radius-full);
+  transition:
+    background var(--ds-motion-fast, 150ms) ease,
+    border-color var(--ds-motion-fast, 150ms) ease,
+    box-shadow var(--ds-motion-fast, 150ms) ease,
+    transform var(--ds-motion-fast, 150ms) ease;
+
+  &--recommended {
+    margin-top: 0;
+  }
+
+  &__badge {
+    position: absolute;
+    top: -0.55rem;
+    right: var(--ds-space-4, 16px);
+    padding: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
+    @include typography.type-caption;
+    @include typography.type-weight-bold;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--on-accent);
+    background: var(--mc-brand-gradient);
+    border-radius: var(--ds-radius-full);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  &__icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--panel-alt);
+    border-color: var(--accent);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Form — login page order: type → Google → manual fields */
+.signup-form {
+  display: flex;
+  flex-direction: column;
+
+  &__roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ds-space-2, 8px);
+    margin-bottom: var(--ds-space-5, 24px);
+
+    .signup-role:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-3, 12px) var(--ds-space-4, 16px);
+    margin: calc(var(--ds-space-1, 4px) * -1) 0 var(--ds-space-5, 24px);
+  }
+
+  &__chips-label {
+    @include typography.type-caption;
+    @include typography.type-weight-medium;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--muted);
+  }
+
+  &__divider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: var(--ds-space-5, 24px) 0;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    span {
+      flex-shrink: 0;
+      margin: 0 var(--ds-space-4, 16px);
+      @include typography.type-caption;
+      @include typography.type-weight-medium;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--muted);
+    }
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-space-4, 16px) var(--ds-space-5, 24px);
+
+    @media (min-width: 560px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__actions {
+    padding-top: var(--ds-space-5, 24px);
+  }
+}
+
+.signup-role {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2, 8px);
+  padding: var(--ds-space-4, 16px);
+  cursor: pointer;
+  color: var(--muted);
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  @include mixins.border-radius(var(--ds-radius-sm));
+  transition:
+    border-color var(--ds-motion-fast, 150ms) ease,
+    background var(--ds-motion-fast, 150ms) ease,
+    color var(--ds-motion-fast, 150ms) ease;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .material-symbols-outlined {
+    font-size: var(--ds-space-5, 24px);
+    transition: color var(--ds-motion-fast, 150ms) ease;
+  }
+
+  &__label {
+    @include typography.type-button;
+    letter-spacing: 0.02em;
+  }
+
+  &--compact {
+    flex-direction: row;
+    gap: var(--ds-space-2, 8px);
+    min-height: 0;
+    padding: var(--ds-space-2, 8px) var(--ds-space-3, 12px);
+
+    .material-symbols-outlined {
+      font-size: var(--text-ui-title);
+    }
+
+    .signup-role__label {
+      @include typography.type-button;
+    }
+  }
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  &.is-active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--panel-alt));
+    box-shadow: 0 0 14px -4px color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--ink);
+
+    .material-symbols-outlined {
+      color: var(--accent);
+    }
+  }
+}
+
+.signup-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2, 8px);
+  padding: var(--ds-space-1, 4px);
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  @include mixins.border-radius(var(--ds-radius-full));
+}
+
+.signup-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1, 4px);
+  min-height: 1.85rem;
+  padding: var(--ds-space-1, 4px) var(--ds-space-3, 12px);
+  cursor: pointer;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  @include mixins.border-radius(var(--ds-radius-full));
+  transition:
+    background var(--ds-motion-fast, 150ms) ease,
+    color var(--ds-motion-fast, 150ms) ease,
+    box-shadow var(--ds-motion-fast, 150ms) ease;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .material-symbols-outlined {
+    font-size: var(--text-ui-card-title);
+  }
+
+  span:last-child {
+    @include typography.type-caption;
+    @include typography.type-weight-semibold;
+    letter-spacing: normal;
+  }
+
+  &:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  &.is-active {
+    color: var(--on-accent);
+    background: var(--mc-brand-gradient);
+    box-shadow: 0 0 14px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+
+    .material-symbols-outlined {
+      color: var(--on-accent);
+    }
+  }
+}
+
+.signup-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2, 8px);
+
+  &--full {
+    @media (min-width: 560px) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  label {
+    @include typography.type-form-label;
+    text-transform: none;
+    color: var(--muted);
+  }
+
+  input,
+  select {
+    width: 100%;
+    height: var(--ds-input-height, 48px);
+    padding: 0 var(--ds-space-4, 16px);
+    @include typography.type-form-input;
+    color: var(--ink);
+    background: var(--panel-alt);
+    border: 1px solid var(--line);
+    border-radius: var(--ds-radius-md);
+    outline: none;
+    transition:
+      border-color var(--ds-motion-fast, 150ms) ease,
+      box-shadow var(--ds-motion-fast, 150ms) ease;
+
+    &::placeholder {
+      color: var(--muted);
+    }
+
+    &:focus {
+      border-color: var(--accent);
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    @media (max-width: 767px) {
+      height: 52px;
+    }
+  }
+
+  select {
+    appearance: none;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+      linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+    background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: var(--ds-space-6, 32px);
+
+    option {
+      background: var(--panel-alt);
+      color: var(--ink);
+    }
+  }
+
+  &__password {
+    position: relative;
+
+    input {
+      padding-right: var(--ds-space-7, 40px);
+    }
+  }
+
+  &__eye {
+    position: absolute;
+    right: var(--ds-space-1, 4px);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--ds-space-1, 4px);
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color var(--ds-motion-fast, 150ms) ease;
+
+    .material-symbols-outlined {
+      font-size: var(--text-ui-lg);
+    }
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  &__error {
+    @include typography.type-form-helper;
+    color: var(--danger);
+  }
+
+  &__hints {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1, 4px);
+
+    span {
+      @include typography.type-form-helper;
+      color: var(--muted);
+    }
+  }
+}
+
+.btn-deploy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--ds-btn-height, 48px);
+  padding: 0 var(--ds-space-5, 24px);
+  @include typography.type-button;
+  @include typography.type-weight-semibold;
+  text-transform: none;
+  color: var(--on-accent);
+  cursor: pointer;
+  background: var(--mc-brand-gradient);
+  border: none;
+  border-radius: var(--ds-radius-full);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 40%, transparent);
+  transition:
+    transform var(--ds-motion-fast, 150ms) ease,
+    box-shadow var(--ds-motion-fast, 150ms) ease;
+
+  &:hover:not(:disabled) {
+    box-shadow: var(--shadow-orange);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes signup-scan {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  :host.signup-standalone {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .signup-page {
+    height: auto;
+    max-height: none;
+    min-height: 100vh;
+    overflow: visible;
+    flex-direction: column;
+  }
+
+  .signup-pane {
+    min-height: 100vh;
+    padding-top: var(--ds-space-5, 24px);
+    padding-bottom: var(--ds-space-3, 12px);
+  }
+}

@@ -1,0 +1,33 @@
+<section class="dashboard-container" [class.is-live-classes-route]="isLiveClassesRoute">
+  <aside
+    class="dashboard-left"
+    aria-label="Sidebar"
+    [ngClass]="{ active: isMobileNav, 'is-collapsed': sidebarCollapsed }"
+  >
+    <app-dashboard-sidepanel
+      [navDisabled]="isApprovalPendingRoute"
+      [collapsed]="sidebarCollapsed"
+      (collapsedChange)="sidebarCollapsed = $event"
+    ></app-dashboard-sidepanel>
+  </aside>
+
+  <div
+    class="dashboard-right"
+    [class.has-technical-backdrop]="showTechnicalBackdrop"
+    [class.is-live-classes-route]="isLiveClassesRoute"
+  >
+    @if (showTechnicalBackdrop) {
+      <div class="dashboard-right__backdrop" aria-hidden="true">
+        <div class="dashboard-right__backdrop-grid"></div>
+        <div class="dashboard-right__backdrop-scanline"></div>
+      </div>
+    }
+    <app-banner></app-banner>
+    <app-search-profile role="banner" (mobNavchild)="btnMobileMenu()"></app-search-profile>
+    <main class="common-container">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <app-dashboard-mobile-nav (navigated)="isMobileNav = false"></app-dashboard-mobile-nav>
+</section>

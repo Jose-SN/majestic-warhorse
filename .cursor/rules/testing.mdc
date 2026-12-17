@@ -5,14 +5,14 @@ globs: src/**/*.spec.ts
 
 # Testing
 
-The runner is Vitest (jsdom) through `@angular/build:unit-test`. `ng test` watches in a terminal and runs once in CI; `npm run test:ci` always runs once. The test build is the `test-build` target in `angular.json` (application builder), not the production `build` target. Run one spec by narrowing: `ng test --include='src/app/store/iam/iam.reducer.spec.ts'`. Colocate `*.spec.ts` next to the file it covers. Never commit `it.only` or `describe.only`.
+The runner is Vitest (jsdom) through `@angular/build:unit-test`. `ng test` watches in a terminal and runs once in CI; `npm run test:ci` always runs once. The test build is the `test-build` target in `angular.json` (application builder), not the production `build` target. Run one spec by narrowing: `ng test --include='apps/web/src/app/store/iam/iam.reducer.spec.ts'`. Colocate `*.spec.ts` next to the file it covers. Never commit `it.only` or `describe.only`.
 
 ## Environment
 
 - **Start the shell in a path with an uppercase drive letter** (`C:/Development/...`). A lowercase `c:` working directory makes Vitest load itself twice and every spec fails with "Vitest failed to find the runner".
 - **Globals** (`describe`, `it`, `expect`, `vi`) come from `vitest/globals` in `tsconfig.spec.json`. Do not import them.
-- **Zoneless.** `src/zoneless-test-setup.ts` gives every spec zoneless change detection and restores mocks after each test (`vi.restoreAllMocks()`). `fixture.whenStable()` does not wait for promises a component started itself: call `await flushPromises()` from `src/testing/flush`, then `fixture.detectChanges()`.
-- **Providers.** `provideAppTesting()` from `src/testing/app-test-providers` gives HTTP (test backend), a catch-all router, the real root reducers and toastr. Stub a facade when the component awaits one (a destroyed fixture leaves a pending promise that rejects and fails the run).
+- **Zoneless.** `src/zoneless-test-setup.ts` gives every spec zoneless change detection and restores mocks after each test (`vi.restoreAllMocks()`). `fixture.whenStable()` does not wait for promises a component started itself: call `await flushPromises()` from `apps/web/src/testing/flush`, then `fixture.detectChanges()`.
+- **Providers.** `provideAppTesting()` from `apps/web/src/testing/app-test-providers` gives HTTP (test backend), a catch-all router, the real root reducers and toastr. Stub a facade when the component awaits one (a destroyed fixture leaves a pending promise that rejects and fails the run).
 - **jsdom has no layout.** It has no `matchMedia` or clipboard (the setup file adds minimal stand-ins), `getClientRects` is empty, so the CDK focus trap sees every element as hidden. Mock what the test needs, or leave that behavior to a browser test.
 - **Partial mocks** are cast: `facade = { load: vi.fn() } as unknown as typeof facade`. Read calls with `vi.mocked(fn).mock.lastCall!`.
 

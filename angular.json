@@ -11,22 +11,31 @@
         }
       },
       "root": "",
-      "sourceRoot": "src",
+      "sourceRoot": "apps/web/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/majestic-warhorse",
-            "index": "src/index.html",
-            "main": "src/main.ts",
+            "index": "apps/web/src/index.html",
+            "main": "apps/web/src/main.ts",
             "polyfills": [],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": ["src/favicon.ico", "src/assets", "src/manifest.webmanifest"],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "."
+              ]
+            },
+            "assets": [
+              "apps/web/src/favicon.ico",
+              "apps/web/src/assets",
+              "apps/web/src/manifest.webmanifest"
+            ],
             "styles": [
-              "src/styles/styles.scss",
-              "src/tailwind.css",
+              "styles/styles.scss",
+              "apps/web/src/tailwind.css",
               "node_modules/css-star-rating/css/star-rating.min.css",
               "node_modules/ngx-spinner/animations/ball-clip-rotate-pulse.css"
             ],
@@ -38,8 +47,8 @@
             "production": {
               "fileReplacements": [
                 {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.prod.ts"
+                  "replace": "apps/web/src/environments/environment.ts",
+                  "with": "apps/web/src/environments/environment.prod.ts"
                 }
               ],
               "budgets": [
@@ -99,14 +108,23 @@
           "builder": "@angular/build:application",
           "options": {
             "outputPath": "dist/test-build",
-            "browser": "src/main.ts",
+            "browser": "apps/web/src/main.ts",
             "polyfills": [],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": ["src/favicon.ico", "src/assets", "src/manifest.webmanifest"],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "."
+              ]
+            },
+            "assets": [
+              "apps/web/src/favicon.ico",
+              "apps/web/src/assets",
+              "apps/web/src/manifest.webmanifest"
+            ],
             "styles": [
-              "src/styles/styles.scss",
-              "src/tailwind.css",
+              "styles/styles.scss",
+              "apps/web/src/tailwind.css",
               "node_modules/css-star-rating/css/star-rating.min.css",
               "node_modules/ngx-spinner/animations/ball-clip-rotate-pulse.css"
             ]
@@ -126,13 +144,76 @@
             "runner": "vitest",
             "buildTarget": "majestic-warhorse:test-build:development",
             "tsConfig": "tsconfig.spec.json",
-            "setupFiles": ["src/zoneless-test-setup.ts"]
+            "setupFiles": [
+              "apps/web/src/zoneless-test-setup.ts"
+            ]
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": [
+              "apps/web/src/**/*.ts",
+              "apps/web/src/**/*.html",
+              "libs/**/*.ts",
+              "libs/**/*.html"
+            ]
+          }
+        }
+      }
+    },
+    "shared-ui": {
+      "projectType": "library",
+      "root": "libs/shared-ui",
+      "sourceRoot": "libs/shared-ui/src",
+      "prefix": "app",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "buildTarget": "majestic-warhorse:test-build:development",
+            "tsConfig": "tsconfig.spec.json",
+            "setupFiles": [
+              "apps/web/src/zoneless-test-setup.ts"
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/shared-ui/**/*.ts",
+              "libs/shared-ui/**/*.html"
+            ]
+          }
+        }
+      }
+    },
+    "shared-services": {
+      "projectType": "library",
+      "root": "libs/shared-services",
+      "sourceRoot": "libs/shared-services/src",
+      "prefix": "app",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "buildTarget": "majestic-warhorse:test-build:development",
+            "tsConfig": "tsconfig.spec.json",
+            "setupFiles": [
+              "apps/web/src/zoneless-test-setup.ts"
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/shared-services/**/*.ts",
+              "libs/shared-services/**/*.html"
+            ]
           }
         }
       }
@@ -140,6 +221,8 @@
   },
   "cli": {
     "analytics": "42d4f737-a809-4704-b285-20ef82f5d000",
-    "schematicCollections": ["@angular-eslint/schematics"]
+    "schematicCollections": [
+      "@angular-eslint/schematics"
+    ]
   }
 }
