@@ -1,4 +1,4 @@
-<section class="mx-auto flex w-full flex-col gap-gutter-tile py-2 text-content sm:py-4 lg:p-page" aria-label="AI Mode">
+<section class="ds-page-frame lg:min-h-0 lg:flex-1" aria-label="AI Mode">
   <!-- Header -->
   <header class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-5 py-2.5 sm:rounded-pill">
     <div class="flex min-w-0 items-center gap-3">
@@ -30,15 +30,15 @@
   </header>
 
   <!-- Split workspace -->
-  <div class="grid grid-cols-1 items-stretch gap-gutter-tile lg:grid-cols-12">
+  <div class="grid grid-cols-1 items-stretch gap-gutter-tile lg:min-h-[26rem] lg:flex-1 lg:grid-cols-12 lg:grid-rows-1">
     <!-- Left: history -->
     <aside
       id="ai-mode-history"
-      class="ds-card order-2 flex-col justify-between gap-4 p-bento-sm lg:order-none lg:col-span-3 lg:flex"
+      class="ds-card order-2 flex-col justify-between gap-4 p-bento-sm lg:order-none lg:col-span-3 lg:flex lg:min-h-0"
       [class]="historyOpen ? 'flex' : 'hidden'"
       aria-label="Chat history"
     >
-      <div class="flex min-h-0 flex-col gap-3">
+      <div class="flex min-h-0 flex-col gap-3 lg:flex-1">
         <div class="flex items-center justify-between gap-2">
           <h2 class="ds-sub-title">History</h2>
           <span data-testid="history-count" class="ds-chip ds-chip-sm ds-chip-tile font-bold tabular-nums">{{ threads.length }}</span>
@@ -49,7 +49,7 @@
           <input type="search" class="ds-input ds-input-sm pl-9" [(ngModel)]="historySearch" placeholder="Search chats" aria-label="Search chat history" />
         </label>
 
-        <ul class="m-0 flex max-h-[28rem] list-none flex-col gap-2 overflow-y-auto p-0">
+        <ul class="m-0 flex max-h-[28rem] list-none flex-col gap-2 overflow-y-auto p-0 lg:max-h-none lg:min-h-0 lg:flex-1">
           @for (thread of filteredThreads; track thread.id) {
             @let isActive = thread.id === activeThreadId;
             <li class="group relative">
@@ -89,7 +89,7 @@
 
     <!-- Centre: conversation -->
     <section
-      class="ds-card order-1 flex h-[70vh] min-h-[32rem] min-w-0 flex-col gap-4 p-bento lg:order-none lg:col-span-6"
+      class="ds-card order-1 flex h-[70vh] min-h-[32rem] min-w-0 flex-col gap-4 p-bento lg:order-none lg:col-span-6 lg:h-auto lg:min-h-0"
       aria-label="Conversation"
     >
       <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto" #threadScroll>
@@ -237,7 +237,7 @@
     </section>
 
     <!-- Right: quick starters -->
-    <aside class="ds-card order-3 flex flex-col gap-4 p-bento-sm lg:order-none lg:col-span-3" aria-label="Quick starters">
+    <aside class="ds-card order-3 flex flex-col gap-4 p-bento-sm lg:order-none lg:col-span-3 lg:min-h-0" aria-label="Quick starters">
       <h2 class="ds-sub-title">Quick starters</h2>
 
       <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Filter quick starters">
@@ -248,7 +248,7 @@
         }
       </div>
 
-      <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+      <ul class="m-0 flex list-none flex-col gap-2.5 overflow-y-auto p-0 lg:min-h-0">
         @for (item of galleryItems; track item.id) {
           <li class="relative">
             <button

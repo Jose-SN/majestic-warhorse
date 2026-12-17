@@ -12,7 +12,7 @@ const WIDTHS = [
 ];
 
 const PUBLIC_PAGES = ['/login', '/signup', '/forgetpassword'];
-const SIGNED_IN_PAGES = ['/dashboard', '/courses', '/settings', '/design-tokens'];
+const SIGNED_IN_PAGES = ['/dashboard', '/courses', '/settings', '/design-tokens', '/ai-mode'];
 
 async function mockApis(page: Page): Promise<void> {
   await page.route(/localhost:80(80|81)/, (route) =>

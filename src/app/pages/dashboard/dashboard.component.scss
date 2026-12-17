@@ -115,7 +115,9 @@
   @include mixins.flex(flex, column, null, null);
   flex: 1;
   align-self: stretch;
-  padding: var(--ds-space-4, 16px) var(--ds-space-6, 32px) var(--ds-space-2, 8px);
+  /* No side padding: each page frame (ds-page-frame) owns the inset, so every route
+     sits the same distance from the sidebar and the right edge. */
+  padding: 0;
   position: relative;
   overflow: hidden;
   min-width: 0;
@@ -165,9 +167,19 @@
     max-height: calc(100vh / var(--dashboard-scale));
   }
 
-  .dashboard-right.is-live-classes-route {
-    padding: 0;
+  /* Header strip lines up with the page frame content below it. */
+  .dashboard-right {
+    app-banner,
+    app-search-profile {
+      margin-inline: var(--ds-page-padding-lg);
+    }
 
+    app-search-profile {
+      margin-top: var(--ds-space-4, 16px);
+    }
+  }
+
+  .dashboard-right.is-live-classes-route {
     app-banner,
     app-search-profile {
       display: none;

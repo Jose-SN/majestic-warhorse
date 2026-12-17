@@ -131,7 +131,7 @@
     padding-block: 1rem;
   }
   @media (min-width: 64rem) {
-    padding: var(--ds-page-padding);
+    padding: var(--ds-page-padding-lg);
   }
 }
 

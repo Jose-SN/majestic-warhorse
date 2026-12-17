@@ -38,7 +38,10 @@ that uses the class. Colours follow the same rule in `_themes.scss`.
   spacing, heading and UI type scale, core colours). The page reads the live
   CSS, so it cannot drift from the styles. Add a token to
   `src/app/pages/design-tokens/design-tokens.data.ts` when you create one.
-- Every page starts with `ds-page-frame` (frame: width, gutter, padding). Headings use one
+- Every page starts with `ds-page-frame` (frame: width, gutter, padding). The dashboard
+  shell adds no side padding, so the frame alone sets the gap from the sidebar and the
+  right edge (`--ds-page-padding-lg` on desktop); the header strip uses the same inset.
+  Do not wrap a page in its own `p-*` or `px-*` padding. Headings use one
   class per role: `ds-hero-title`, `ds-page-title` (h1), `ds-section-title`,
   `ds-card-title-lg`, `ds-card-title`, `ds-sub-title`. Their sizes are
   `--ds-title-*` in `_variables.scss`.
